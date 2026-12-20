@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import type { FrameLocator, Page } from 'playwright-core';
+
+// 从第一趟灯罩签收接续。浏览器、解压包与酒馆界面走同一路，所有确认都由画面发出。
+export async function tramRoad(frame:Page|FrameLocator,shot=async (_name:string)=>{}) {
+  const click=async (...ids:string[])=>{for(const id of ids) await frame.locator(id).click();};
+  const visible=async (id:string)=>frame.locator(id).waitFor();
+  const jug=async ()=>frame.locator('#jugValue').innerText();
+  const before=await jug();
+  await visible('#tram[data-status=tied]');
+  await click('#tram');
+  await visible('#tramSheet');
+  assert.match(await frame.locator('#tramSheet').innerText(),/索桥平台/);
+  await shot('camp-sign');
+  await click('#close','[data-go=ridge]','[data-go=cable]');
+  await visible('main[data-place=cable] #foe:has-text("听铃鳐")');
+  await visible(':is(#map,#world)[data-scene=cable]:visible');
+  assert.match(await frame.locator('#trace').innerText(),/雪/);
+  await shot('deck');
+  await click('#tram','#meetRay');
+  await visible('#engage');
+  assert.match(await frame.locator('#content').innerText(),/列.*行/);
+  await click('#engage');
+  await visible('#field[data-position="3"]');
+  assert.ok(!await frame.locator('#tram').isVisible());
+  assert.equal(await frame.locator('#field button.danger').count(),3);
+  await shot('sweep');
+  await click('#field button[data-cell="0"]','#execute');
+  await visible('#field[data-position="0"]');
+  await click('#moves [data-move=chime]','#execute');
+  await visible('#moves [data-move=call]:not(.unready)');
+  await click('#moves [data-move=call]','#execute');
+  await visible('main[data-fight=peace] #tram[data-status=ready]:enabled');
+  await shot('quiet');
+  await click('#tram');
+  await visible('#tramSheet');
+  await shot('ticket');
+  await click('#tramBack');
+  await visible('#stamp:has-text("托运")');
+  assert.match(await frame.locator('#ridePreview').innerText(),/仓库.*1 份/);
+  assert.equal(await jug(),before);
+  await shot('freight');
+  await click('#tramFront');
+  await visible('#stamp:has-text("乘车")');
+  assert.match(await frame.locator('#ridePreview').innerText(),/营火.*理智/s);
+  await click('#stamp');
+  await visible('main[data-place=camp] #tram[data-status=used]:enabled');
+  assert.equal(await jug(),before);
+  await click('#tram');
+  assert.match(await frame.locator('#tramSheet').innerText(),/已乘车.*06:00/s);
+  assert.ok(!await frame.locator('#stamp').isEnabled());
+  await shot('punched');
+  await click('#close');
+}

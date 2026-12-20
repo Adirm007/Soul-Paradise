@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头与装配对照 · 天亮只到城门</title>
+<style>
+:root{color-scheme:dark;--gold:#f3cb87;--paper:#f5ebd9;--muted:#b7bfd1;--rim:#3c465c;--link:#a9d6fd}
+*{box-sizing:border-box}html{font:15px/1.7 "Microsoft YaHei",sans-serif;color:var(--paper);background:#10141f}
+body{margin:0 auto;padding:1.3rem clamp(.7rem,2.8vw,3rem) 4rem;max-width:1920px}
+a{color:var(--link);text-underline-offset:.24em}a:hover{color:var(--gold)}
+header,nav,.top,figcaption,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1rem}
+header{border-bottom:1px solid var(--rim);padding-bottom:.9rem}header span,h2,figcaption b{color:var(--gold)}
+h1{font:600 clamp(1.5rem,3vw,2.45rem)/1.3 "SimSun",serif;letter-spacing:.06em;margin:.6rem 0}
+h2{font-size:1.08rem;margin:.1rem 0}p{margin:.5rem 0;color:var(--muted)}#counts{font-size:.92rem}
+nav{justify-content:flex-start;align-items:end;background:#191f2c;padding:.9rem 1rem;margin:1.15rem 0}
+label{min-width:0;display:grid;gap:.22rem;color:var(--muted);font-size:.87rem}
+select,button{border:1px solid #535f77;border-radius:.25rem;background:#121827;padding:.52rem .74rem;min-height:44px;color:var(--paper);font:inherit;font-size:1rem;min-width:0;max-width:100%}
+button{cursor:pointer}button:hover{background:#30394e}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+label:nth-child(2){flex:1 1 19rem}#more{color:var(--gold);border-color:#a38149}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem;max-width:100%;margin:1rem auto}
+#pair.portrait{max-width:940px}figure{margin:0;min-width:0;display:grid;grid-template-rows:auto 1fr}
+figcaption{font-size:.93rem;padding:.45rem 0;border-top:1px solid var(--rim)}
+figure a{display:grid;align-items:start;background:#080c13}figure img{display:block;max-height:85vh;max-width:100%;width:auto;height:auto;margin-inline:auto}
+.links{justify-content:flex-start;overflow-wrap:anywhere}footer{margin-top:1.4rem;border-top:1px solid var(--rim);font-size:.9rem}
+@media(max-width:740px){#pair{grid-template-columns:1fr}label{width:100%}nav{padding:.8rem;gap:.45rem}button{flex:auto}}
+</style>
+<header><span>天亮只到城门　/　M10.14</span><div class="links"><a href="index.html">八条路线</a><a href="终版对拍/index.html">六类基线</a><a href="镜头对照.json">取景记录</a></div></header>
+<main>
+<h1>镜头与装配对照</h1>
+<p id="counts"></p>
+<nav aria-label="切换照片">
+  <label>检查项目<select id="kind"></select></label>
+  <label>种子与机位<select id="shot"></select></label>
+  <button id="less">上一组</button><button id="more">下一组</button>
+</nav>
+<div class="top"><h2 id="heading"></h2><span id="number"></span></div>
+<p id="note" aria-live="polite"></p>
+<div id="pair"></div>
+<div id="extra" class="links"></div>
+</main>
+<footer>
+<p>点图打开原幅。镜头和梯井采用完整操作界面。林缘取自相同基线站位，岩床和库房取自同一动作序列的公开快照。对照画面保留天气、待机与景深的瞬时差异。</p>
+<p id="edition"></p>
+</footer>
+<script>
+const data=__REVIEW__;
+const $=id=>document.getElementById(id);
+const kinds={near:'近看与点人',street:'街面初见',back:'简图返回',forest:'背坡与林缘',shaft:'梯井与踏步',ridge:'岩床与峰肩',cellar:'地库装配'};
+const c=data.counts;
+$('counts').textContent='两组种子 · 六种尺寸 · '+c.states+' 个界面状态　｜　遮脸状态从 '+c.old+' 个降至 '+c.new+' 个　｜　触控 '+c.touch+' 次，鼠标 '+c.mouse+' 次，输入返回 '+c.returned+' 次';
+$('edition').textContent=data.worldVersion+'　·　Chrome '+data.browser+'　·　'+data.items.length+' 组对照，共 '+Object.keys(data.images).length+' 幅原图';
+const kind=$('kind'),shot=$('shot');
+for(const [key,title] of Object.entries(kinds)) kind.add(new Option(title,key));
+let group;
+function link(path,label){
+  const a=document.createElement('a');a.href=path;a.target='_blank';a.rel='noopener';a.textContent=label;return a;
+}
+function show(){
+  const row=group[shot.selectedIndex];
+  $('heading').textContent=row.title+'　·　'+row.seed;
+  $('number').textContent=row.viewport+'　　'+(shot.selectedIndex+1)+' / '+group.length;
+  const notes={forest:'观察针叶分枝、林隙和转镜时近景的层次。',shaft:'检查转向后承托、上层洞口和脚下踏板是否同时可见。',
+    ridge:'观察连续岩层和顶峰的相对走向，以及沿崖错开的石片和藤叶。',cellar:'检查墙跨装配的重复、铁箅与家具的间距、梯井的退隐。'};
+  $('note').textContent=row.stage?'地图可视宽度 '+row.viewWidth.toFixed(2)+' 格，画布尺寸保持一致。修改前 '+row.old+' 处遮挡，其中 '+row.camera+' 处涉及镜头按钮，修改后 0 处。':notes[row.kind]+(row.foot?'　脚点 '+row.foot:'');
+  const pair=$('pair');pair.replaceChildren();pair.classList.toggle('portrait',row.width<row.height);
+  for(const [key,label] of [['before','修改前'],['after','修改后']]){
+    const f=document.createElement('figure'),cap=document.createElement('figcaption'),b=document.createElement('b');
+    b.textContent=label;cap.append(b,document.createTextNode(row.viewport));
+    const a=link(row[key],''),img=new Image();img.src=row[key];img.alt=row.seed+' · '+row.title+' · '+label;
+    a.append(img);f.append(cap,a);pair.append(f);
+  }
+  $('extra').replaceChildren();
+  if(row.person) $('extra').append(link(row.person,row.input+'点选 · '+row.who),link(row.flat,'同点简图'),link('镜头定稿/hud.json','坐标与输入回执'));
+}
+function choose(){
+  group=data.items.filter(r=>r.kind===kind.value);
+  shot.replaceChildren();
+  group.forEach((r,i)=>shot.add(new Option(r.seed+' · '+r.viewport+' · '+r.title,String(i))));
+  show();
+}
+kind.onchange=choose;shot.onchange=show;
+for(const [button,step] of [['less',-1],['more',1]]) $(button).onclick=()=>{shot.selectedIndex=(shot.selectedIndex+step+group.length)%group.length;show()};
+choose();
+</script>
+</html>

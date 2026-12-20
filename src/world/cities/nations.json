@@ -1,0 +1,346 @@
+[
+  {
+    "id": "polis.alden",
+    "name": "奥尔登自治领",
+    "shortName": "金穗",
+    "summary": "庄园议会与圣座共治。当地使用穗铜，跨城交易按封盏结清。",
+    "capitalCityId": "alden",
+    "cityIds": [
+      "alden"
+    ],
+    "regionIds": [
+      "region.alden"
+    ],
+    "currencyId": "coin.alden",
+    "narrativeStyle": {
+      "id": "style.alden",
+      "name": "金穗口吻",
+      "tonePrompt": "阳光下让账房、猎队和庄园主各有口吻。麦香与昂贵的封盏同桌。",
+      "glossary": [
+        "白石尖顶",
+        "蒸汽风磨"
+      ],
+      "extraLoreUids": [
+        46,
+        47,
+        48
+      ]
+    },
+    "lore": [
+      {
+        "uid": 46
+      },
+      {
+        "uid": 47
+      },
+      {
+        "uid": 48
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.ashport",
+    "name": "阿什港自治领",
+    "shortName": "灰港",
+    "summary": "海商议会与远洋公会。当地使用锚角，跨城交易按封盏结清。",
+    "capitalCityId": "ashport",
+    "cityIds": [
+      "ashport"
+    ],
+    "regionIds": [
+      "region.ashport"
+    ],
+    "currencyId": "coin.ashport",
+    "narrativeStyle": {
+      "id": "style.ashport",
+      "name": "灰港口吻",
+      "tonePrompt": "短句带水手行话，风里有焦油与咸鱼味。议价以航次和船期为据。",
+      "glossary": [
+        "铁骨灯室",
+        "焦油石岸"
+      ],
+      "extraLoreUids": [
+        49,
+        50,
+        51
+      ]
+    },
+    "lore": [
+      {
+        "uid": 49
+      },
+      {
+        "uid": 50
+      },
+      {
+        "uid": 51
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.velk",
+    "name": "维尔克自治领",
+    "shortName": "日井",
+    "summary": "供暖委员会配给自治。当地使用暖票，跨城交易按封盏结清。",
+    "capitalCityId": "velk",
+    "cityIds": [
+      "velk"
+    ],
+    "regionIds": [
+      "region.velk"
+    ],
+    "currencyId": "coin.velk",
+    "narrativeStyle": {
+      "id": "style.velk",
+      "name": "日井口吻",
+      "tonePrompt": "报价先问取暖。铜管水声、站铃和靴底雪屑提示钟点。",
+      "glossary": [
+        "冰壁铜管",
+        "红漆木屋"
+      ],
+      "extraLoreUids": [
+        52,
+        53,
+        54
+      ]
+    },
+    "lore": [
+      {
+        "uid": 52
+      },
+      {
+        "uid": 53
+      },
+      {
+        "uid": 54
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.kalmor",
+    "name": "卡尔莫自治领",
+    "shortName": "烬炉",
+    "summary": "七厂联席会与齿轮行会。当地使用炉铢，跨城交易按封盏结清。",
+    "capitalCityId": "kalmor",
+    "cityIds": [
+      "kalmor"
+    ],
+    "regionIds": [
+      "region.kalmor"
+    ],
+    "currencyId": "coin.kalmor",
+    "narrativeStyle": {
+      "id": "style.kalmor",
+      "name": "烬炉口吻",
+      "tonePrompt": "写清机械运转与高温下的手艺。七厂使用资产用语，逃亡者有自己的姓名。",
+      "glossary": [
+        "玄武岩锻台",
+        "玻璃炉"
+      ],
+      "extraLoreUids": [
+        55,
+        56,
+        57
+      ]
+    },
+    "lore": [
+      {
+        "uid": 55
+      },
+      {
+        "uid": 56
+      },
+      {
+        "uid": 57
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.sylvane",
+    "name": "西尔瓦恩自治领",
+    "shortName": "栖枝",
+    "summary": "精灵长老会与林地商会分治。当地使用松纹片，跨城交易按封盏结清。",
+    "capitalCityId": "sylvane",
+    "cityIds": [
+      "sylvane"
+    ],
+    "regionIds": [
+      "region.sylvane"
+    ],
+    "currencyId": "coin.sylvane",
+    "narrativeStyle": {
+      "id": "style.sylvane",
+      "name": "栖枝口吻",
+      "tonePrompt": "上层用光斑和香气分时，下层用松脂灯与木屑里潮气分时。长老与木商对同一棵树有两种估价。",
+      "glossary": [
+        "链吊货台",
+        "雕花木廊"
+      ],
+      "extraLoreUids": [
+        58,
+        59,
+        60
+      ]
+    },
+    "lore": [
+      {
+        "uid": 58
+      },
+      {
+        "uid": 59
+      },
+      {
+        "uid": 60
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.blackwell",
+    "name": "布莱克韦尔自治领",
+    "shortName": "雾桥",
+    "summary": "法官团、贵族与公证总会相互制衡。当地使用桥盾，跨城交易按封盏结清。",
+    "capitalCityId": "blackwell",
+    "cityIds": [
+      "blackwell"
+    ],
+    "regionIds": [
+      "region.blackwell"
+    ],
+    "currencyId": "coin.blackwell",
+    "narrativeStyle": {
+      "id": "style.blackwell",
+      "name": "雾桥口吻",
+      "tonePrompt": "用湿石、煤气与冷白亚麻写出雾都。法庭说话谨慎，旧书商总留一句。",
+      "glossary": [
+        "层叠黑石拱",
+        "煤气钟楼"
+      ],
+      "extraLoreUids": [
+        61,
+        62,
+        63
+      ]
+    },
+    "lore": [
+      {
+        "uid": 61
+      },
+      {
+        "uid": 62
+      },
+      {
+        "uid": 63
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.mornhall",
+    "name": "莫恩霍尔自治领",
+    "shortName": "沉钟",
+    "summary": "深道行会与警备团共治。当地使用井牌，跨城交易按封盏结清。",
+    "capitalCityId": "mornhall",
+    "cityIds": [
+      "mornhall"
+    ],
+    "regionIds": [
+      "region.mornhall"
+    ],
+    "currencyId": "coin.mornhall",
+    "narrativeStyle": {
+      "id": "style.mornhall",
+      "name": "沉钟口吻",
+      "tonePrompt": "以岩顶亮暗、井笼班次和钟声记时。震动先于列车到来。",
+      "glossary": [
+        "石窗矿台",
+        "蒸汽铁笼"
+      ],
+      "extraLoreUids": [
+        64,
+        65,
+        66
+      ]
+    },
+    "lore": [
+      {
+        "uid": 64
+      },
+      {
+        "uid": 65
+      },
+      {
+        "uid": 66
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  },
+  {
+    "id": "polis.yoimi",
+    "name": "宵见自治领",
+    "shortName": "纸灯坂",
+    "summary": "町政评议会与神官世家分治。当地使用坂钱，跨城交易按封盏结清。",
+    "capitalCityId": "yoimi",
+    "cityIds": [
+      "yoimi"
+    ],
+    "regionIds": [
+      "region.yoimi"
+    ],
+    "currencyId": "coin.yoimi",
+    "narrativeStyle": {
+      "id": "style.yoimi",
+      "name": "纸灯坂口吻",
+      "tonePrompt": "只在本聚落使用大正和洋折衷与日式怪谈语感。礼数下压住异样，以风铃和细雨留白，猎魂手称夜行众或除厄师。",
+      "glossary": [
+        "大正红砖",
+        "黑瓦纸屏"
+      ],
+      "extraLoreUids": [
+        67,
+        68,
+        69
+      ]
+    },
+    "lore": [
+      {
+        "uid": 67
+      },
+      {
+        "uid": 68
+      },
+      {
+        "uid": 69
+      }
+    ],
+    "tags": [
+      "autonomous",
+      "city_state"
+    ]
+  }
+]

@@ -1,0 +1,88 @@
+#routes #chest { color:var(--aqua); border-color:#b8ccfa88 }
+#routes #chest[data-phase=returned], #routes #chest[data-phase=ready] { color:var(--bone); border-color:var(--bone) }
+#chest svg { width:23px; height:23px }
+#chest[data-phase=ready] svg { filter:drop-shadow(0 0 4px var(--aqua)) }
+#modal:has(#chestSheet) {
+  width:min(524px,94vw);
+  max-height:92dvh;
+  background:radial-gradient(ellipse at 22% 21%,#1d2237,transparent 62%),var(--ink);
+}
+#modal:has(#chestSheet)>.line { position:relative; top:auto; background:none; margin-bottom:15px }
+#chestSheet { font-variant-numeric:tabular-nums }
+#chestSheet small { display:block; font-size:13px; color:var(--mist); line-height:1.7 }
+#chestSheet button { min-height:42px; font-size:15px }
+#chestSheet button:enabled:hover, #chestSheet summary:hover { color:white; text-shadow:0 0 9px var(--aqua) }
+.lampChart { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:6% }
+.lampChart>div:first-child { color:var(--aqua); text-align:center }
+.lampChart>div:first-child svg { width:100%; height:auto; display:block; max-height:164px; stroke-width:1.7 }
+#chestPlan { filter:drop-shadow(0 0 6px #b8ccfa20) }
+#chestPlan .roomWall { stroke-width:2.4; stroke:var(--gold) }
+#chestPlan .obstacle { stroke:#9aa7c780; fill:#b8ccfa0d }
+#chestPlan .roll { stroke:var(--mist); stroke-dasharray:3 3 }
+#chestPlan .woodBox, #chestPlan .clasp { fill:#364875; stroke:#fff; stroke-width:2.1 }
+#chestPlan .imprint { stroke:var(--aqua); stroke-width:2.3 }
+#chestPlan .beacon, #chestPlan .porcelain { fill:white; filter:drop-shadow(0 0 5px var(--aqua)) }
+#chestPlan .beacon { stroke-width:3 }
+.lampChart .darkRing { color:var(--bone); filter:drop-shadow(0 0 6px #b8ccfa77) }
+.lampChart>div:last-child>div { display:flex; justify-content:space-between; gap:4px; align-items:baseline; margin:7px 0; border-bottom:1px solid var(--edge); color:var(--mist) }
+.lampChart strong { color:var(--bone); font:20px/1.8 Georgia,var(--serif); white-space:nowrap }
+.lampChart nav { display:flex; justify-content:space-between; gap:6px }
+.lampChart nav button { padding:0; color:var(--aqua) }
+#chestMessage, #dialPreview p { font:17px/1.82 var(--serif); text-wrap:pretty; margin:16px 0 }
+#chestSheet #dialOptions { border-top:1px solid var(--edge) }
+#dialOptions button { display:flex; width:100%; justify-content:space-between; border-bottom:1px solid var(--edge); padding:7px 5px; color:var(--bone) }
+#dialOptions button:enabled:hover { background:linear-gradient(90deg,transparent,#b8ccfa14,transparent) }
+#dialOptions button small { margin-left:auto; color:var(--aqua) }
+#dialOptions button:enabled::after { content:'›'; font:20px Georgia,serif; color:var(--aqua) }
+#chestStore { margin-top:10px }
+#chestStore summary { width:max-content; font:16px/2.6 var(--serif); color:var(--gold); cursor:pointer }
+#chestStore summary:focus-visible { outline:2px solid var(--aqua) }
+.chestTransfer { display:grid; grid-template-columns:1.45fr 1fr 1fr; gap:12px; align-items:center }
+.chestTransfer label { color:var(--mist); display:flex; align-items:center; gap:7px; white-space:nowrap }
+#chestQty { font:19px/1.6 Georgia,serif; text-align:center; min-width:0; width:100%; height:42px; color:var(--bone);
+  border-bottom:1px solid var(--aqua); background:#b8ccfa0a; appearance:textfield }
+#chestQty::-webkit-inner-spin-button,#chestQty::-webkit-outer-spin-button { appearance:none }
+.chestTransfer button { border:1px solid var(--edge); background:#b8ccfa0a }
+#chestDeposit:enabled, #chestWithdraw:enabled { color:var(--aqua); border-color:#b8ccfa80 }
+#chestSheet #chestCost { margin-top:8px; color:var(--aqua) }
+#chestSheet #chestCost.short { color:#f5a98e }
+.burnTime { text-align:center; padding:4px 0 13px; border-bottom:1px solid var(--edge) }
+.burnTime>div { display:flex; align-items:center; justify-content:center; gap:15px; margin-bottom:12px }
+.burnTime i { width:10px; height:10px; transform:rotate(45deg); border:1px solid var(--mist) }
+.burnTime i.on { background:var(--bone); border-color:#fff; box-shadow:0 0 10px var(--aqua) }
+#chestLight { padding:6px 32px; color:var(--bone); background:var(--filigree) center/100% 100% no-repeat }
+#chestLight:disabled { opacity:.83; background:none; color:var(--aqua) }
+.burnTime small { margin-top:6px }
+#dialPreview>strong { display:block; margin-bottom:4px; color:var(--aqua); font-weight:400 }
+#dialPreview footer { display:flex; align-items:center; justify-content:space-between; margin-top:15px }
+#dialConfirm { padding:4px 18px }
+#chestSheet #dialConfirm:hover { color:var(--ink); text-shadow:none }
+#dialPreview label { display:block; color:var(--aqua); margin-top:16px; font-size:14px }
+#dialWords { display:block; width:100%; margin-top:6px; resize:vertical; padding:8px 12px; background:var(--slate);
+  font:16px/1.55 var(--serif); color:var(--bone); border:1px solid var(--edge) }
+#dialWords:focus-visible { outline:2px solid var(--aqua) }
+@media (max-width:520px),(max-height:680px) {
+  #modal:has(#chestSheet) { padding:11px 17px 16px }
+  #modal:has(#chestSheet)>.line { padding-bottom:9px; margin-bottom:10px }
+  #modal:has(#chestSheet) #heading { font-size:17px; letter-spacing:.03em }
+  #chestSheet, #chestSheet button { font-size:14px }
+  #chestSheet small { font-size:12px }
+  .lampChart { grid-template-columns:1fr 1fr; gap:5% }
+  .lampChart strong { font-size:16px }
+  .lampChart>div:first-child svg { max-height:114px }
+  .lampChart>div:last-child>div { margin:3px 0 }
+  #chestSheet .lampChart nav button { min-height:38px; font-size:13px }
+  #chestMessage, #dialPreview p { margin:9px 0; font-size:15px; line-height:1.65 }
+  #chestStore { margin-top:5px }
+  .chestTransfer { gap:8px }
+  #dialPreview label { margin-top:8px }
+  #dialPreview footer { margin-top:10px }
+}
+@media (max-width:360px) {
+  #routes #chest { gap:4px }
+  #chest svg { width:18px; height:18px }
+  .chestTransfer { grid-template-columns:1.55fr 1fr 1fr }
+  .chestTransfer label { gap:4px; font-size:12px }
+  #chestQty { font-size:16px }
+  #chestSheet .lampChart small { font-size:11px }
+}

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="soul-library" content="__SOUL_LIBRARY__">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a10">
+  <title>灰港食堂 · 天亮只到城门</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/encounter.css">
+  <link rel="stylesheet" href="/outfit.css">
+  <link rel="stylesheet" href="/faith.css">
+  <link rel="stylesheet" href="/council.css">
+  <link rel="stylesheet" href="/guide.css">
+  <link rel="stylesheet" href="/mail.css">
+  <link rel="stylesheet" href="/tram.css">
+  <link rel="stylesheet" href="/guests.css">
+  <link rel="stylesheet" href="/party.css">
+  <link rel="stylesheet" href="/bonds.css">
+  <link rel="stylesheet" href="/return-lamp.css">
+  <link rel="stylesheet" href="/night.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arches" viewBox="0 0 282 82">
+    <path d="M2 48H142V52H2M11 47V32h31v15m-36-15 19-13 22 13M17 45v-8h7v8m7 0v-8h5v8M38 21V9h8v17M52 48V38h74v10M64 38v10m16-10v10m16-10v10m16-10v10M2 72h15c2-25 47-25 49 0h9c3-25 47-25 50 0h16M127 47v-12h8v12M124 35l7-6 7 6M131 29V18M124 24h14"/>
+    <path d="M10 77h12m7 0h28m6 0h16m13 0h21m11 0h14M62 28h23m-9-5h16m-53-19h17m-6 6h14" opacity=".58"/>
+    <g stroke="var(--east-line)">
+      <path d="M141 48h139v4H141M149 48V38h70v10M162 38v10m16-10v10m16-10v10m16-10v10M141 72h10c2-25 47-25 49 0h9c3-25 47-25 50 0h21M224 47V34h47v13M218 34l13-9h33l12 9ZM233 46v-8h10v8m10 0v-8h10v8M234 34l5-9m17 0 5 9M152 77h11m8 0h20m6 0h16m15 0h20m4 0h13m-78-51h26m-9-6h17"/>
+      <path d="M143 12v54" stroke-dasharray="2 4" opacity="var(--old-line)"/>
+      <path d="M159 12v14m-4-8h9m99-10v9m-3-5h6M227 7l1 3m-54 15v2" opacity="var(--old-line)"/>
+      <g opacity="var(--first-light)">
+        <circle cx="182" cy="19" r="10"/>
+        <path d="M182 1v5m0 26v3m-17-16h4m26 0h5m-30-12 3 3m19 19 2 2M170 31l3-3m19-18 3-3"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></symbol>
+  <symbol id="journal" viewBox="0 0 24 24"><path d="M5 20.5Q3 20 3 18V5q0-2 2-2h14v15H5a1.4 1.4 0 0 0 0 3h15M7 3v15M11 3v8l2-1.5 2 1.5V3"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12-2 23 12 12 26 1 12Z"/><circle cx="12" cy="12" r="4"/><path d="M12 1v3m-8 0 2 2m12 0 2-2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7m2-13v6h-6"/></symbol>
+  <symbol id="quill" viewBox="0 0 24 24"><path d="M2 22 17 7M7 17C4 7 15 4 22 2l-3 8-5 2h4q-5 6-11 5Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="hoof" viewBox="0 0 32 32">
+    <g fill="currentColor" stroke="none" transform="rotate(22 16 16)">
+      <path d="M9 12C4 17 2 26 6 28Q13 31 9 12ZM12 12Q10 32 17 27C20 24 16 17 12 12Z"/>
+      <path d="M21 1C16 5 14 13 18 15Q24 17 21 1ZM24 1Q22 18 28 14C31 11 28 5 24 1Z"/>
+    </g>
+  </symbol>
+  <symbol id="jug" viewBox="0 0 32 32"><path d="M12 3h9v4h-9zM13 7v5C2 21 7 29 16 29s15-8 4-17V7M13 9C4 5 3 13 8 16M8 20q4-2 8 0t9 0"/><path d="M16 23l-1 2 1 1 1-1z"/></symbol>
+  <symbol id="pot" viewBox="0 0 32 32"><ellipse cx="16" cy="15" rx="11" ry="3"/><path d="M5 15q0 12 11 12t11-12M5 16q-7-3-2 4l3 1m21-5q7-3 2 4l-3 1M12 10c-3-2 3-4 0-7m6 7c-3-2 3-4 0-7m2 12L28 5"/></symbol>
+  <symbol id="lamp" viewBox="0 0 32 32"><path d="M13 7a4 4 0 1 1 6 0M6 12h20l-7-5h-6zM8 12l1 13h14l1-13M6 29h20l-3-4H9zM16 23q-5-2 1-8 4 7-1 8Z"/></symbol>
+  <symbol id="cake" viewBox="0 0 32 32"><path d="M2 22q14 12 28 0l-7-2M2 22l5-2 2-11q7-6 14 0l3 12q-10 5-19-1M9 9q7 4 14 0M14 11l-1 12m6-12 1 12"/></symbol>
+  <symbol id="woodChest" viewBox="0 0 32 32">
+    <path d="M2 15q0-9 7-9h14q7 0 7 9v11H2ZM2 15h10m8 0h10M7 7v19M25 7v19M16 11l4 4-4 5-4-5Z"/>
+    <path d="M14 21a2.2 2.2 0 1 0 4 0M4 28h3m18 0h3"/>
+  </symbol>
+  <symbol id="copperRing" viewBox="0 0 144 116">
+    <g stroke-width="1.2">
+      <path d="M13 35h26l10-10h11m24 0h11l10 10h26M23 40h18l8-8m46 0 8 8h18M34 44h8m60 0h8"/>
+      <path d="M72 2 48 25l24 24 24-24ZM72 8 55 25l17 17 17-17Z"/>
+      <circle cx="72" cy="25" r="10"/><path d="M72 15q0 9 9 10-8 1-9 10-1-9-9-10 9-1 9-10Z"/>
+      <path d="M69 42a30 30 0 1 0 6 0M69 48a24 24 0 1 0 6 0"/>
+      <path d="M69 38v15q3 4 6 0V38M45 71a27 27 0 0 0 19 27m35-26a27 27 0 0 1-10 21M40 71H16m88 0h24M72 104v9"/>
+      <path d="m16 71 6-2 6 2-6 2ZM116 71l6-2 6 2-6 2ZM72 62l4 10-4 10-4-10Z" fill="currentColor"/>
+    </g>
+  </symbol>
+  <symbol id="kit-pack" viewBox="0 0 48 48">
+    <path d="M19 11V7q0-6 5-6t5 6v4M9 13Q25 6 39 13l2 11-17 7-17-7ZM9 25 6 42Q24 48 42 42l-3-17M13 29v14m22-14v14"/>
+    <path d="m24 23 5 7-5 7-5-7zM24 15v8M16 16l8 4 8-4"/>
+  </symbol>
+  <symbol id="kit-wind" viewBox="0 0 72 72">
+    <path d="M38 1C18 7 26 21 36 17S51 3 38 1ZM35 6c-9 2-6 13 2 7s4-10-2-7ZM34 17l-6 6 6 6 7-6-6-6Zm0 3v6m-6-3h13"/>
+    <path class="tint" d="M32 29c-1 14-20 9-21 24 8-7 12-1 21-9-3 7-13 9-12 20 5-5 17-7 19-22 2 9-4 20-2 25 7-8 13-24 0-38Z"/>
+    <path d="M34 31c-1 12-14 13-16 15m17-10c0 15-10 16-12 22m14-24c8 11 3 21 2 24M5 35q9 4 15-1t-2-4m26 3c22 1 18-14 12-10q-4 3 2 4M49 39q18 2 20-6"/>
+  </symbol>
+  <symbol id="kit-wisp" viewBox="0 0 72 72">
+    <path d="M36 0v11m-5-5h10m-5 2-8 8 8 7 8-7-8-8m-5 9-10 9-5 23 20 17 20-17-5-23-10-9"/>
+    <path class="tint" d="m36 22-14 9-1 16 15 14 15-14-1-16Z"/>
+    <path d="m36 22-5 16 5 23 6-23-6-16m-14 9 9 7h11l8-7M21 47l10-9m20 9-9-9M6 44l4-7 3 7-3 6Zm50-25 4-8 4 8-4 6ZM9 19h7m-3-4v8m46 21h8m-4-5v9"/>
+    <path fill="currentColor" d="m36 30 3 11-3 9-3-9Z"/>
+  </symbol>
+  <symbol id="kit-tide" viewBox="0 0 72 72">
+    <path d="M33 1c0 7-9 12-9 20a12 12 0 0 0 24 0c0-8-9-13-9-20M36 6c-3 6-9 10-8 16a8 8 0 0 0 16 0c1-6-5-10-8-16Z"/>
+    <path class="tint" d="M8 36q9-15 24-4l9 9q8 6 15-5-7-10-15-5l-9 10Q16 51 8 36Zm9 1q5 6 11 0-5-7-11 0Zm28 0q6 5 10-1-5-6-10 1Z"/>
+    <path d="M64 36Q53 22 40 32L30 43q-9 10 6 23 16-14 5-24L30 32Q19 22 8 36m56 0q-8 13-21 9M35 45q-8 5 1 14 9-8 0-14ZM17 45q-5 9-11 9m46-9q1 9 14 9M4 60q9-1 15-7m46 7q-7-1-12-7"/>
+  </symbol>
+  <symbol id="kit-bell" viewBox="0 0 72 72">
+    <path d="M36 0v7m-4 9a6 6 0 1 1 8 0M31 16h10l3 5H28l3-5ZM16 43Q5 35 16 23m-5 25Q-4 31 10 18m46 25q11-8 0-20m5 25q15-17 1-30"/>
+    <path class="tint" d="M28 21c-12 5-3 21-14 28v5q22 9 44 0v-5c-11-7-2-23-14-28Z"/>
+    <path d="M15 49q21 9 42 0m-37-6q16 7 32 0M27 27q9 3 18 0M36 31l4 6-4 6-4-6Zm-6 28q6 15 12 0M16 54q20-5 40 0"/>
+  </symbol>
+  <symbol id="knot-eye" viewBox="0 0 72 72">
+    <path d="M27 5c-1 17 43 19 31 40-5 11-33 7-32-6 1-8 18-8 20 0 2 12-29 18-33 5C5 22 46 24 45 5m-23 1C17 27 57 24 54 41c-2 11-20 8-23 2-2-5 8-8 11-3 5 8-22 12-24 2C12 26 56 23 50 6"/>
+    <path class="tint" d="M23 49q13 15 26 0m-21-2q8 9 16 0M27 14l-6 3m20-3 6 4m-35 8 8 5m32-1 8-6M7 39h10m38 0h10M25 52l-7 7m29-7 7 7M36 56v10"/>
+    <path d="M4 12q4 13 14 8m36 0q11 5 14-8M2 53q3 10 14 9m40 0q10 1 14-9M29 62q7 13 14 0M29 14q6 4 14 0"/>
+  </symbol>
+  <symbol id="seven" viewBox="0 0 72 72">
+    <path class="tint" d="M25 67c-1-11-9-12-13-21L5 31q3-6 10 1l6 9-4-27q2-6 7-2l5 20-1-26q4-6 8-1l2 26 4-24q4-5 7 1l-3 25 7-17q5-4 7 2L55 45q-1 11-8 15l-1 7Z"/>
+    <path d="M21 41q16-9 29 0-9 13-25 4m-2-19 4-1m-8-5 6-1m5-3 6-1m-5 9 5-1m6-3 5 1m6 3 4 2M12 40l4-4m8 21 6-4m14 6-5-5M26 63h19M10 55 5 59m7-48L8 6m52 45 6 3M62 9l4-4"/>
+    <path fill="currentColor" d="M36 38q-6 4 0 9 6-4 0-9Z"/>
+    <path d="M27 35l1 5m4-7 1 6m4-6v5m5-5-1 6m6-4-2 6M31 48l-1 4m12-5 1 4"/>
+  </symbol>
+</svg>
+<header>
+  <div class="brand">
+    <svg class="seal" viewBox="0 0 56 56" aria-hidden="true">
+      <path fill="currentColor" stroke="none" d="M11 8C-6 31 13 52 28 52S62 31 45 8C54 30 41 43 28 43S2 30 11 8ZM28 0c0 8 2 10 7 12-5 1-7 4-7 10-1-6-3-9-7-10 4-2 6-4 7-12Z"/>
+      <path d="M10 36h36m-37 3h38M14 35V24l4-5 4 5v11m12 0V24l4-5 4 5v11M18 19v-6m20 6v-6M22 35v-5a6 6 0 0 1 12 0v5m-16-6v2m20-2v2M28 50v5"/>
+      <path stroke-width=".8" d="M13 13q1-6 8-8m22 8q-1-6-8-8M2 30q0 13 15 21m37-21q0 13-15 21"/>
+    </svg>
+    <span>天亮只到城门</span>
+  </div>
+  <button class="sanity" id="mindInfo" aria-haspopup="dialog" title="查看理智收支"><svg><use href="#eye"/></svg>
+    <span>理智 <strong id="mind">—</strong><span class="meter" aria-hidden="true"><i></i><b></b></span></span>
+  </button>
+  <span id="saved" role="status">正在读档</span>
+  <button id="faith" class="trim" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#seven"/></svg><span>祈愿</span></button>
+  <button id="outfit" class="trim" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#kit-pack"/></svg>行装<small></small></button>
+  <button id="records" class="trim" aria-label="旅途记录"><svg><use href="#journal"/></svg><span><span>旅途</span>记录</span></button>
+</header>
+<main>
+  <section class="stage" aria-label="灰港食堂">
+    <div class="landscape">
+      <canvas id="world" aria-label="三维场景" hidden></canvas>
+      <div class="painting">
+        <img src="/kitchen.png" alt="晨光穿过拱窗，铜锅前有只空碗，窗外的东桥隐入蓝黑的雾里。">
+        <canvas id="map" width="1536" height="1024" aria-label="东桥行旅图" hidden></canvas>
+        <div id="field" role="group" aria-label="对峙站位" hidden></div>
+        <img id="phantom" src="/wraith.png" alt="" hidden>
+        <button class="spot jug" data-item="jug" aria-label="选中随身壶"><i></i></button>
+        <button class="spot pot" data-item="pot" aria-label="选中汤锅"><i></i></button>
+        <button class="spot lamp" data-item="lamp" aria-label="选中铜灯"><i></i></button>
+        <button class="spot cake" data-item="cake" aria-label="选中糕点"><i></i></button>
+      </div>
+      <div class="place"><div><svg><use href="#sun"/></svg><span id="day">第一日 · 清晨</span></div><h1>灰港 · 食堂</h1>
+        <p id="postalNote" hidden></p>
+        <p id="portraitNote" role="status" hidden></p>
+        <div id="legend" role="status" hidden><span id="areaKey"></span><span id="lightKey"></span></div>
+        <p id="assetNote" role="status" hidden></p>
+      </div>
+      <div id="layers" hidden>
+        <button id="turnLeft" title="镜头向左转" aria-label="镜头向左转" hidden><svg aria-hidden="true"><use href="#redo"/></svg></button>
+        <button id="turnRight" title="镜头向右转" aria-label="镜头向右转" hidden><svg aria-hidden="true"><use href="#redo"/></svg></button>
+        <button id="zoom" aria-pressed="false" hidden>近看</button>
+        <button id="boundary" aria-pressed="false">城界</button>
+        <button id="lighting" aria-pressed="false">照度</button>
+      </div>
+      <button id="arrange" hidden>布置房间</button>
+      <button id="lookAt" hidden></button>
+      <nav id="postBar" aria-label="雪路往来">
+        <button id="tram" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 9l30-7m-21 8 13-3m-7 2v5L6 18v10h20V18l-10-4ZM6 24h20m-13-7v7m6-7v7"/></svg>
+          <span>缆车</span>
+        </button>
+        <button id="mail" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 10 16 2l14 8v16H2Zm1 1 10 8m16-8-10 8M2 26l10-9m18 9-10-9M9 11l5-4 5 5 2-2 3 4"/><circle cx="16" cy="19" r="3"/></svg>
+          <span>邮件</span>
+        </button>
+      </nav>
+      <div id="bearing" hidden>
+        <svg viewBox="-32 -32 64 64" aria-hidden="true">
+          <circle r="19"/><circle r="16" stroke-dasharray="1 5.28"/>
+          <g><path d="M0 -18 4 0 0 15 -4 0Z"/><path fill="currentColor" d="M0 -18 4 0 0 -2 -4 0Z"/></g>
+          <text text-anchor="middle" y="4">北</text>
+        </svg>
+        <span id="cutaway" role="status"></span>
+      </div>
+      <nav id="routes" aria-label="可前往的地点"></nav>
+      <div id="initiative" hidden></div>
+      <span id="notice" role="status" hidden></span>
+    </div>
+    <nav id="guestPins" aria-label="在场来客" hidden></nav>
+    <section id="workshop" aria-label="布置房间" hidden>
+      <div class="tools">
+        <select id="furniture" aria-label="选择要布置的家具"></select>
+        <button id="lid">开箱</button>
+        <span id="placement" role="status" tabindex="0" aria-describedby="positionHelp" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"></span>
+        <button id="finishDecor">退出布置</button>
+      </div>
+      <div class="tools angle">
+        <button id="rotateBack" aria-label="左转十五度">−15°</button>
+        <input id="angle" type="range" min="0" max="359" step="1" aria-label="摆放角度">
+        <button id="rotate" aria-label="右转十五度">+15°</button>
+        <label class="exact"><input id="degrees" aria-label="输入精确角度" type="number" inputmode="numeric" step="1" min="0" max="359">°</label>
+        <button id="placeItem" class="gold">放好</button>
+      </div>
+      <div class="tools anchors">
+        <button data-wall="north">靠北墙</button><button data-wall="east">靠东墙</button>
+        <button data-wall="south">靠南墙</button><button data-wall="west">靠西墙</button>
+        <span id="positionHelp">点地面移位，或在位置栏按方向键（上北下南）。箭头标出交互面。</span>
+      </div>
+    </section>
+    <section id="encounter" aria-label="灯下遭遇" hidden>
+      <div id="contact">
+        <div><h2 id="foe"></h2><span id="trace"></span></div>
+          <nav aria-label="沿迹行动">
+            <button id="tracks" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#hoof"/></svg>足迹<span></span></button>
+            <button class="trim" id="challenge" aria-haspopup="dialog">遭遇预览</button>
+            <button class="trim" id="claim" hidden></button>
+          </nav>
+      </div>
+      <div id="tactics" hidden>
+        <div class="stateLine">
+          <h2 id="adversary"></h2>
+          <span id="intent"></span>
+          <span id="vitals"></span>
+        </div>
+        <nav id="moves" aria-label="预览行动"></nav>
+        <div id="resolve">
+          <div id="outcome" role="status"></div>
+          <button id="execute" class="gold" hidden></button>
+        </div>
+      </div>
+    </section>
+    <section id="expedition" aria-label="行程与理智">
+      <div id="warning" role="status" hidden>
+        <span id="symptom"></span>
+        <button id="escort" aria-haspopup="dialog" hidden>护送回城</button>
+        <button id="retryLife" class="trim" hidden>从遇险前分支</button>
+      </div>
+      <div class="march">
+        <button id="plan" aria-haspopup="dialog"><svg><use href="#eye"/></svg><span>行程预估</span></button>
+        <div id="activities">
+          <button id="rest">休整<small></small></button>
+          <button id="search" aria-haspopup="dialog">搜寻<small></small></button>
+          <button id="rescue" hidden>求助<small></small></button>
+        </div>
+      </div>
+    </section>
+    <nav class="inventory" aria-label="桌上物件">
+      <button data-item="jug"><svg><use href="#jug"/></svg><span>随身壶<strong id="jugValue">—</strong></span></button>
+      <button data-item="pot"><svg><use href="#pot"/></svg><span>汤锅<strong id="potValue">—</strong></span></button>
+      <button data-item="lamp"><svg><use href="#lamp"/></svg><span>铜灯<strong id="lampValue">—</strong></span></button>
+      <button data-item="cake"><svg><use href="#cake"/></svg><span>糕点<strong>无魂</strong></span></button>
+    </nav>
+    <nav id="gear" aria-label="背包和提灯" hidden>
+      <div><svg><use href="#jug"/></svg><span id="bottle"></span></div>
+      <button id="feed"><svg><use href="#lamp"/></svg>供灯 1 份</button>
+      <button id="switchLight"></button>
+      <button id="eyes"><svg><use href="#eye"/></svg>见闻</button>
+    </nav>
+  </section>
+  <aside id="side">
+    <button id="drawer" aria-expanded="true" aria-controls="side">收起日志与操作</button>
+    <section class="story">
+      <div class="line">
+        <h2><svg><use href="#quill"/></svg>旅行日志</h2>
+        <button id="guests" aria-label="来客名单" aria-haspopup="dialog" disabled>来客</button>
+        <button id="party" aria-haspopup="dialog" disabled>同行</button>
+        <button id="bonds" aria-haspopup="dialog" disabled>结缘</button>
+        <button id="guide" aria-haspopup="dialog" disabled>东桥指南</button>
+        <button id="read" aria-label="展开长文" title="展开长文"><svg><use href="#expand"/></svg></button>
+      </div>
+      <article id="prose" tabindex="0" aria-live="polite">窗外的东桥只亮了一半。灶台上，铜锅正冒着热气。</article>
+      <button id="bondPending" aria-haspopup="dialog" hidden></button>
+      <div class="line pages">
+        <div><button id="prev" aria-label="上一版">‹</button><span id="page">1 / 1</span><button id="next" aria-label="下一版">›</button></div>
+        <button id="retell"><svg><use href="#redo"/></svg><span>重述</span></button>
+      </div>
+    </section>
+    <section id="timing" hidden>
+      <div class="line"><h2>行动顺序</h2><span id="fuel"></span></div>
+      <div id="gauges"></div>
+      <button id="risk" aria-haspopup="dialog">查看本场消耗与退路</button>
+    </section>
+    <section id="travel" hidden>
+      <div class="line"><h2>沿途所见</h2><span id="environment"></span></div>
+      <p id="sight"></p>
+        <button id="hunt" class="trim" aria-haspopup="dialog" hidden>猎队交班记录</button>
+      <button id="listen" class="trim" hidden>向垂听者祷告</button>
+      <button id="moveBowl" class="gold" hidden></button>
+      <div class="line summary"><span id="pack"></span><button id="inspect">察看四周</button></div>
+    </section>
+    <section id="controls" aria-label="物件操作">
+      <div class="line"><h2 id="item">随身壶</h2><span id="stock"></span></div>
+      <p id="hint"></p>
+      <div class="act"><div id="stepper"><button id="less" aria-label="减少一份">−</button><output id="amount">3</output><button id="more" aria-label="增加一份">+</button></div>
+        <button class="gold" id="take" disabled><span>倒入汤锅</span><svg><use href="#arrow"/></svg></button></div>
+      <div class="line summary"><span id="consumed"></span><button id="extra"></button></div>
+    </section>
+    <section class="input">
+      <form id="command">
+        <input id="words" aria-label="输入行动或对白" placeholder="说些什么，或输入行动…" autocomplete="off" maxlength="2000">
+        <button aria-label="发送" id="send"><svg><use href="#arrow"/></svg></button>
+      </form>
+      <div class="line mode">
+        <label><select id="mode" aria-label="叙述方式"><option value="local">本地叙述</option></select></label>
+        <label id="eventSwitch" hidden title="交接、回应和遭遇结果自动演绎一次。关闭后仍可自由对话。"><input id="events" type="checkbox" checked>事件演绎</label>
+        <button id="help">可用指令</button>
+      </div>
+      <button id="stop" hidden>停止生成</button>
+    </section>
+  </aside>
+</main>
+<template id="snowMap">
+  <div class="roadMap snowMap">
+    <svg viewBox="0 0 584 170" preserveAspectRatio="none" aria-hidden="true">
+      <path class="farSnow" d="M0 87 58 63 75 68 110 32 148 53 207 6 268 66 309 49 363 71 416 10 452 34 489 15 517 49 549 16 584 39V170H0Z"/>
+      <path class="closeSnow" d="M0 87 58 80 75 85 127 54 146 62 172 48 191 54 229 28 278 86 330 110 380 80 436 105 480 84 500 41 534 77 556 57 584 76V170H0Z"/>
+      <path class="snowLine" d="M89 76 127 54 140 73 132 68 124 78 121 66 113 73M192 54 229 28 250 54 233 45 226 56 218 50 194 59 205 49ZM476 94 500 41 519 61 507 57 502 68 497 58ZM0 139 126 143 209 118 289 136 417 150 540 113 584 126M0 147 117 150 214 129 286 145 418 159 540 120 584 134"/>
+      <g class="twine"><path d="M73 142 219 85Q291 126 365 142L511 28"/><path d="M219 89Q291 144 365 145M269 112v12h14v-6"/></g>
+      <g class="wellSun"><circle cx="511" cy="39" r="29"/><path d="M511 0v8m0 62v16m-40-47h8m62 0h12m-75-29 11 9m45 43 9 9m1-60-10 9m-48 42-8 9"/></g>
+    </svg>
+  </div>
+</template>
+<template id="guideMap">
+  <nav class="roadMap" aria-label="点选地点查看指南">
+    <svg viewBox="0 0 560 198" preserveAspectRatio="none" aria-hidden="true">
+      <g opacity=".55">
+        <path d="M8 64h96l20-12h21l19 12h33M12 58h69m-42 0 13-11h17l17 11m-68 11h34m44-16 19-8h12"/>
+        <circle cx="72" cy="35" r="13"/>
+        <path d="M72 12v5m0 36v3M50 35h5m35 0h6M57 20l3 3m25 25 3 3M56 50l4-4m25-23 3-3"/>
+      </g>
+      <path d="M70 165V99H210V33M210 99h70"/>
+      <g class="farBank">
+        <path d="M280 99h210M350 33v132"/>
+        <path d="M416 60h10l25-13 11 3 17-10 27 13 17-5 30 12M438 64h56m-7 5h32" opacity=".55"/>
+        <path class="nightInk" d="M461 14v10m-5-5h10m55 11v8m-4-4h8m-94 1v5m-2-2h4m67-28a12 12 0 1 0 11 16q-16 1-11-16Z"/>
+        <g class="dawnInk">
+          <circle cx="490" cy="28" r="12"/>
+          <path d="M490 8v4m0 32v4m-20-20h4m32 0h4m-34-14 3 3m22 22 3 3m-28 0 3-3m22-22 3-3"/>
+        </g>
+      </g>
+      <g opacity=".52">
+        <path d="M120 118h321m-313 0v28h8a25 25 0 0 1 50 0h7a25 25 0 0 1 50 0h8a29 29 0 0 1 58 0h7m68 0h6a21 21 0 0 1 42 0h7v-28"/>
+        <path d="M124 151h51m12 5h47m4-5h25m-132 11h74m20 7h47m-102 9h30m10 5h37m159-33h44m-7 7h54m-85 6h23m4 5h36m-6 9h64"/>
+        <path d="M488 149c-1-13 13-19 13-29 12 10 9 18 9 18l6-7q11 19-10 24c6-7 1-11-2-15q-1 9-9 15l-4-3Z"/>
+      </g>
+    </svg>
+  </nav>
+</template>
+<template id="tramPrint">
+  <svg viewBox="0 0 400 106" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <path id="pineInk" d="M0 0l-6 14 3-1-8 13 6-2-9 16 12-3v10h4V37l12 3-9-16 6 2-8-13 3 1Z"/>
+      <pattern id="tramHatch" width="4" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-37)">
+        <path stroke="#465478" stroke-width="1.2" d="M0 0h4"/>
+      </pattern>
+    </defs>
+    <path fill="#b8ccfa" d="M0 0h400v106H0z"/>
+    <circle fill="#f3f1ed" cx="125" cy="39" r="29"/>
+    <path stroke="#f3f1ed" d="M0 27h113m-45 4h29m63 6h107m-98-4h25m127-21h79M43 11h32" stroke-width="1.8"/>
+    <path fill="#dbe2ef" d="M0 18l42 18 20-11 58 41 36-19 16 7 79-42 28 14 19-13 23 12 37-23 42 23v81H0Z"/>
+    <path fill="#465478" d="m0 19 43 22 19-15 16 31 1-17 38 29 22 2 27-12-14 21 30-19 30-14-8 14 47-49-12 25 22-9 17 4 18-15-13 18 38-8 38-24-32 35 56-24 17 13v79H0Z"/>
+    <path fill="url(#tramHatch)" d="m50 35 64 32 43 5 70-42 42 10 27-11 79 6v62H0Z"/>
+    <path fill="#22283d" d="m0 31 45 22 28 27 47 6 45 17 41-9 72-28 6-10 62-18 54-24v92H0Z"/>
+    <g fill="#22283d">
+      <use href="#pineInk" transform="translate(35 32) scale(.64)"/><use href="#pineInk" x="10" y="5"/>
+      <use href="#pineInk" transform="translate(48 34) scale(.79)"/><use href="#pineInk" x="371" y="4"/>
+      <use href="#pineInk" transform="translate(308 40) scale(.5)"/>
+    </g>
+    <g stroke="#090a10">
+      <path d="M0 62Q220 28 400 -8" stroke-width="2"/>
+      <path d="M0 66Q220 32 400 -4"/>
+      <path d="m72 79 3-31 4 31m-11-31 14-2m221 6 9-43 7 37m-15-36 18-4m-17 24 11-9m-10 2 11 7" stroke-width="3"/>
+    </g>
+    <g fill="#090a10">
+      <use href="#pineInk" x="21" y="54"/><use href="#pineInk" x="394" y="20"/>
+      <path d="M0 72q74 0 165 34H0zm242 34q83-34 158-48v48Z"/>
+      <path d="M283 52V36l16-10 18 8v18Z"/><path stroke="#f3f1ed" stroke-width="3" d="M280 37l18-12 22 9m-32 8h5m4 0h5"/>
+    </g>
+    <g class="basketPrint" transform="translate(192 30)">
+      <path fill="#090a10" d="m-13 1 26-5 1 4L2 3v9l13 6v20h-30V18l13-6V3l-10 2Z"/>
+      <path stroke="#dbe2ef" stroke-width="2" d="m-13 19 13-6 13 6M-13 34h26"/>
+      <path fill="#f3f1ed" d="M-12 21h6v9h-6zm9 0h6v9h-6zm9 0h6v9H6z"/>
+      <path stroke="#090a10" stroke-width="2" d="M-9 0v-3h5v3M4-2v-3h5v3"/>
+    </g>
+  </svg>
+</template>
+<template id="shadePrint">
+  <svg class="shadePrint" viewBox="0 0 92 96" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m17 24-8-7m15 1-3-11m45 10 6-10m2 19 10-5M5 46l9 2m64 0 10-3M3 68l9-5m67 5 8 3"/>
+      <path d="M6 83q21-13 72-4l9 4-14 1 7 3-48 3-24-2 18-4Z" fill="currentColor"/>
+      <g transform="rotate(-10,46,48)">
+        <path d="M31 22Q32 5 46 5t15 17M35 23Q36 9 46 9t11 14" stroke-width="3"/>
+        <path fill="#bf7847" stroke-width="4" d="M31 17h29l5 6 1 11 9 26-1 13-9 8H28L16 70l2-12 10-24-1-10Z"/>
+        <path fill="#ffdfa2" d="M29 25q19 5 35 0l1 8-18 3-19-3Zm-9 34 10-25 17 2 17-2 9 26-26 6Z"/>
+        <path stroke="none" fill="currentColor" d="m30 35 10 1-8 16 10-9-5 12 8-5-4 13-22-4Zm32 1 10 23-12 4 3-10-6 4Zm-43 29 29 7 25-6-9 13-36-1Z"/>
+        <path d="m41 36-3 26m18-26 2 27m-12 4 1 13M28 29l6 1m-5-8 16 2m-20 41 13 4"/>
+        <path stroke="#fff2cd" stroke-width="4" d="m46 41-2 14m17-17 4 11M50 29l7-1"/>
+      </g>
+    </g>
+  </svg>
+</template>
+<dialog id="modal" aria-labelledby="heading">
+  <div class="line"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div id="content"></div>
+</dialog>
+<div id="problem" role="alert" hidden><p></p><button id="retry">重新连接</button></div>
+</body>
+</html>

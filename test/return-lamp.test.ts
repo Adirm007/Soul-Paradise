@@ -1,0 +1,481 @@
+import assert from 'node:assert/strict';
+import { test, type TestContext } from 'node:test';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { checksum, type Journey } from '../src/archive.ts';
+import { packSolo, restoreSolo } from '../src/saves.ts';
+import { Game } from '../src/game.ts';
+import { createWorld, settle, type Action, type World } from '../src/rules.ts';
+import { inspectLayout, placements, planBedding } from '../src/layout.ts';
+import { observe } from '../src/region.ts';
+import { read, solo } from './fixtures/first-light.ts';
+
+const light={type:'power',from:'jug',deviceId:'lamp',amount:1} as const;
+const lid={type:'lid',open:true} as const;
+const dark={type:'lamp',on:false} as const;
+const cellar={type:'chest',at:'cellar'} as const;
+const deposit={...cellar,move:'deposit',amount:2} as const;
+const withdraw={...deposit,move:'withdraw'} as const;
+const trace={...cellar,move:'trace'} as const;
+const room={type:'chest',at:'room'} as const;
+const search={...room,move:'search'} as const;
+const reflect={...room,move:'reflect'} as const;
+const putBowl={type:'bowl',take:false} as const;
+const pull={...room,move:'light'} as const;
+
+function start(t:TestContext, seed='homecoming') {
+  const game=new Game(':memory:',undefined,seed);
+  t.after(()=>game.close());
+  return play(game);
+}
+
+function play(game:Game, ref=solo) {
+  const open=()=>read(game,ref);
+  const submit=async (action:Action,expectedVersion:number)=> {
+    const view=await game.handle({...ref,op:'act',actionId:crypto.randomUUID(),expectedVersion,action});
+    assert.ok('result' in view);
+    return view;
+  };
+  const act=async (action:Action)=>{
+    const view=await submit(action,(await open()).state.version);
+    assert.ok(view.result.ok,JSON.stringify([action,view.result]));
+    return view;
+  };
+  const deny=async (action:Action,reason:string)=>{
+    const before=await open();
+    const {result}=await submit(action,before.state.version);
+    assert.deepEqual(result,{ok:false,version:before.state.version,reason});
+    assert.deepEqual(await open(),before);
+  };
+  const go=(to:string)=>act({type:'travel',to});
+  const rest=()=>act({type:'segment',activity:'rest'});
+  return {game,open,act,deny,go,rest};
+}
+
+test('木箱 · 亮处开盖存取，壶与本屋各有余额。关盖、跨屋、超支与重发不挪魂',async t=>{
+  const {game,act,open,go,deny}=start(t);
+  await go('cellar');
+  await deny(deposit,'need_light');
+  await act(light);
+  await deny(deposit,'closed_chest');
+  await act(lid);
+  const full=await act(deposit);
+  assert.equal(full.state.balances.jug,5);
+  assert.equal(full.state.consumed,1);
+  assert.equal(full.scene.chest?.souls,2);
+  assert.equal(full.scene.clock,'06:00');
+  assert.deepEqual(await game.handle({...full.steps.at(-1)!,op:'act'}),full);
+  await deny({...withdraw,amount:2.001},'insufficient');
+  await deny({...deposit,amount:6},'insufficient');
+  await deny({...deposit,amount:0.0001},'invalid_amount');
+  await act({...lid,open:false});
+  await deny(withdraw,'closed_chest');
+  await go('kitchen');
+  await go('bridge');
+  await go('hall');
+  assert.equal((await act(lid)).scene.chest?.souls,0);
+  await deny(withdraw,'out_of_reach');
+  await deny({...withdraw,at:'hall'},'insufficient');
+  await act({...deposit,at:'hall',amount:0.125});
+  await go('bridge'); await go('kitchen'); await go('cellar');
+  assert.equal((await act(lid)).scene.chest?.souls,2);
+  await act(dark);
+  await deny(withdraw,'need_light');
+  await act({type:'lamp',on:true});
+  await act(withdraw);
+  const after=await open();
+  assert.equal(after.state.balances.jug,6.875);
+  assert.equal(after.scene.chest?.souls,0);
+  assert.equal(after.state.consumed,1);
+});
+
+test('第一次存魂的位置留在地上。预览、转身和补存不换压痕，重进屋、搬开木箱后才读得到',async t=>{
+  const {game,act,open,go,deny}=start(t,'trace');
+  await go('cellar');
+  await act(light);
+  await act(lid);
+  const saved=await act(deposit);
+  const box=saved.scene.layout!.items.find(i=>i.id==='chest')!;
+  assert.equal(saved.scene.chest?.phase,'marked');
+  assert.equal(saved.scene.chest.mark,null);
+  await deny(trace,'revisit');
+  await go('kitchen');
+  const again=await go('cellar');
+  assert.equal(again.scene.chest?.phase,'returned');
+  assert.deepEqual(again.scene.layout,saved.scene.layout);
+  await deny(trace,'covered_mark');
+  const list=await game.handle({...solo,op:'placements',id:'chest',expectedVersion:again.state.version});
+  assert.ok(Array.isArray(list));
+  const {x,y,angle}=list.find(p=>Math.hypot(p.x-box.x,p.y-box.y)>3)!;
+  const rotated=list.find(p=>p.x===box.x && p.y===box.y && p.angle!==box.angle)!;
+  assert.ok(rotated);
+  assert.equal((await open()).state.version,again.state.version);
+  await act({type:'arrange',id:'chest',x:box.x,y:box.y,angle:rotated.angle});
+  await deny(trace,'covered_mark');
+  await act({type:'arrange',id:'chest',x,y,angle});
+  const more=await act({...deposit,amount:0.75});
+  assert.deepEqual(more.scene.chest?.mark,{x:box.x+.5,y:box.y+.5,angle:box.angle,exposed:true});
+  await act({...lid,open:false});
+  const readMark=await act(trace);
+  assert.equal(readMark.scene.chest?.phase,'ready');
+  assert.equal(readMark.scene.chest?.method,'trace');
+  assert.equal(readMark.scene.clock,again.scene.clock);
+  assert.equal((await act(lid)).scene.chest?.souls,2.75);
+  await deny(trace,'unchanged');
+});
+
+async function returnToRoom(run:ReturnType<typeof play>) {
+  const {act,go}=run;
+  await go('bridge');
+  await act({type:'bowl',take:true});
+  await act(light);
+  await go('street');
+  await go('room');
+  await act(lid);
+  await act({...deposit,at:'room'});
+  await go('street');
+  return go('room');
+}
+
+test('空屋三支 · 沿旧位、查夹层、借桌上反光。查看不写入，慢查只结算一次半小时',async t=>{
+  const run=start(t);
+  const {game,act,open,deny}=run;
+  const back=await returnToRoom(run);
+  assert.equal(back.scene.clock,'07:30');
+  assert.equal(back.scene.remaining,1);
+  assert.equal(back.scene.bowl,'pack');
+  const original=back.scene.layout!;
+  const fork=async (branchId:string)=>{
+    await game.handle({...solo,op:'fork',newBranch:branchId,atVersion:back.state.version});
+    const branch=play(game,{...solo,branchId});
+    assert.deepEqual((await branch.open()).scene.layout,original);
+    return branch;
+  };
+  const slow=await fork('slow');
+  const bowl=await fork('bowl');
+  const predicted=back.forecast.chest?.search;
+  assert.ok(predicted && 'after' in predicted);
+  assert.equal(predicted.after.ticks,1);
+  assert.equal(predicted.after.current,40);
+  assert.equal(predicted.after.recoverableMax,72);
+  assert.equal(predicted.after.remaining,0);
+  assert.equal((await slow.open()).state.version,back.state.version);
+  await slow.act({...lid,open:false});
+  await slow.deny(search,'closed_chest');
+  await slow.act(lid);
+  const done=await slow.act(search);
+  assert.equal(done.scene.clock,'08:00');
+  assert.equal(done.scene.remaining,0);
+  assert.equal(done.scene.here.lit,false);
+  assert.equal(done.scene.layout,null);
+  assert.equal(done.scene.chest?.method,'search');
+  assert.deepEqual(done.report,predicted.report);
+  assert.equal(done.state.lives.player?.sanity?.current,40);
+  assert.deepEqual(await game.handle({...done.steps.at(-1)!,op:'act'}),done);
+  await bowl.deny(reflect,'need_bowl');
+  await bowl.act(putBowl);
+  await bowl.act(dark);
+  await bowl.deny(reflect,'need_light');
+  await bowl.act({type:'lamp',on:true});
+  const quick=await bowl.act(reflect);
+  assert.equal(quick.scene.chest?.method,'reflect');
+  assert.deepEqual(quick.scene.layout,original);
+  assert.equal(quick.scene.bowl,'table');
+  assert.equal(quick.scene.clock,'07:30');
+  assert.equal(quick.scene.remaining,1);
+  await bowl.deny(search,'unchanged');
+  await deny({...room,move:'trace'},'covered_mark');
+  const list=await game.handle({...solo,op:'placements',id:'chest',expectedVersion:back.state.version});
+  assert.ok(Array.isArray(list));
+  const box=original.items.find(i=>i.id==='chest')!;
+  const {x,y,angle}=list.find(p=>Math.hypot(p.x-box.x,p.y-box.y)>3)!;
+  await act({type:'arrange',id:'chest',x,y,angle});
+  const moved=await act({...room,move:'trace'});
+  assert.equal(moved.scene.chest?.method,'trace');
+  assert.equal(moved.scene.bowl,'pack');
+  assert.equal(moved.scene.clock,'07:30');
+  assert.equal(moved.scene.remaining,1);
+  assert.deepEqual((await open()).state.lives,quick.state.lives);
+  assert.deepEqual((await bowl.open()).scene,quick.scene);
+  assert.deepEqual((await slow.open()).scene,done.scene);
+});
+
+test('摸黑拉铜环 · 只取本屋一份，合盖也能用。光随箱走，留守者守着灯过四段，屋外始终是永夜',async t=>{
+  const run=start(t);
+  const {game,act,deny,go,rest}=run;
+  await returnToRoom(run);
+  await deny(pull,'locked_lamp');
+  const ready=await act(search);
+  assert.equal(ready.scene.chest?.souls,null);
+  assert.equal(ready.scene.chest?.mark,null);
+  assert.equal(ready.scene.layout,null);
+  const lit=await act(pull);
+  assert.equal(lit.scene.here.source,'returnLamp');
+  assert.equal(lit.scene.here.settled,false);
+  assert.equal(lit.scene.here.sky,'eternal');
+  assert.equal(lit.scene.here.canSpawn,false);
+  assert.equal(lit.scene.remaining,0);
+  assert.equal(lit.scene.lampOn,false);
+  assert.equal(lit.scene.chest?.souls,1);
+  assert.equal(lit.scene.returnLamp?.remaining,4);
+  assert.equal(lit.state.consumed,2);
+  assert.deepEqual(lit.state.devices,ready.state.devices);
+  assert.deepEqual(lit.state.balances,ready.state.balances);
+  assert.deepEqual(await game.handle({...lit.steps.at(-1)!,op:'act'}),lit);
+  await deny(pull,'lamp_burning');
+  const places=await game.handle({...solo,op:'placements',id:'chest',angle:37,expectedVersion:lit.state.version});
+  assert.ok(Array.isArray(places) && places.length);
+  const {x,y,angle}=places[0]!;
+  const moved=await act({type:'arrange',id:'chest',x,y,angle});
+  const lamp=moved.scene.returnLamp!;
+  const slot=moved.scene.layout!.items.find(i=>i.id==='chest')!.slots.find(s=>s.id==='returnLamp')!;
+  assert.notDeepEqual(lamp.origin,lit.scene.returnLamp?.origin);
+  assert.deepEqual(lamp.origin,[slot.x,slot.height,slot.y]);
+  await act({...lid,open:false});
+  await act({type:'party',id:'night',move:'wait'});
+  const street=await go('street');
+  assert.equal(street.scene.here.lit,false);
+  assert.equal(street.scene.returnLamp,null);
+  assert.equal(street.scene.chest,null);
+  const local=await game.handle({...solo,op:'observe',viewer:'night',expectedVersion:street.state.version});
+  assert.ok('here' in local);
+  assert.equal(local.here.id,'room');
+  assert.equal(local.chest,null);
+  assert.equal(local.returnLamp?.remaining,3);
+  await deny(pull,'out_of_reach');
+  const back=await go('room');
+  assert.equal(back.scene.returnLamp?.remaining,2);
+  assert.equal(back.report?.sources.light,4);
+  assert.equal(back.report?.sources.eternal,-6);
+  assert.equal((await rest()).scene.returnLamp?.remaining,1);
+  const off=await rest();
+  assert.equal(off.report?.sources.light,4);
+  assert.equal(off.scene.here.lit,false);
+  assert.equal(off.scene.returnLamp,null);
+  assert.equal(off.scene.here.darkTicks,lit.scene.here.darkTicks);
+  const relit=await act(pull);
+  assert.equal(relit.state.consumed,3);
+  assert.equal(relit.scene.layout!.items.find(i=>i.id==='chest')!.open,false);
+  assert.equal(relit.scene.status,'panic');
+  await deny(lid,'panic');
+  assert.equal((await rest()).state.lives.player?.sanity?.current,30);
+  await rest();
+  assert.equal((await act(lid)).scene.chest?.souls,0);
+  for (let i=0;i<2;i++) await rest();
+  await deny(pull,'insufficient');
+});
+
+test('地窖和登记厅的灯可以同时烧。去另一屋点灯不会延长第一盏，跨日快进后仍认得两处铜环',async t=>{
+  const {act,deny,go,rest}=start(t,'two-lights');
+  await go('cellar'); await act(light); await act(lid); await act({...deposit,amount:1.25});
+  await go('kitchen'); await go('cellar');
+  await act({...search,at:'cellar'});
+  await act({...pull,at:'cellar'});
+  await act(dark);
+  await go('kitchen'); await go('bridge'); await go('hall');
+  await act(lid); await act({...deposit,at:'hall',amount:1.5});
+  await go('bridge'); await go('hall');
+  await act({...search,at:'hall'});
+  const hall=await act({...pull,at:'hall'});
+  assert.equal(hall.scene.here.source,'sun');
+  assert.equal(hall.scene.returnLamp?.remaining,4);
+  assert.equal(hall.scene.chest?.souls,.5);
+  await go('bridge'); await go('kitchen');
+  const downstairs=await go('cellar');
+  assert.equal(downstairs.scene.returnLamp?.remaining,3);
+  assert.equal(downstairs.scene.chest?.souls,.25);
+  for (let i=0;i<3;i++) await rest();
+  await deny({...pull,at:'cellar'},'insufficient');
+  await go('kitchen'); await go('bridge');
+  assert.equal((await go('hall')).scene.returnLamp?.remaining,1);
+  await go('bridge'); await go('kitchen');
+  const dawn=await act({type:'settleDay',day:1});
+  assert.equal(dawn.state.balances.jug,.25);
+  assert.equal(dawn.state.consumed,7);
+  await go('bridge');
+  const morning=await go('hall');
+  assert.equal(morning.scene.returnLamp,null);
+  assert.equal(morning.scene.chest?.souls,.5);
+  assert.equal(morning.scene.chest?.phase,'ready');
+  await go('bridge'); await go('kitchen');
+  const downstairsAgain=await go('cellar');
+  assert.equal(downstairsAgain.scene.chest?.phase,'ready');
+  assert.equal(downstairsAgain.scene.returnLamp,null);
+  assert.equal(downstairsAgain.scene.here.source,'lamp'); // 日程里还有一次提灯供能。
+  assert.equal((await act(dark)).scene.here.lit,false);
+});
+
+test('05:30 慢查 · 日结只看壶。缺一份时不记解法或走时，自己从箱里取回后再试',async t=>{
+  const {act,go,open,deny,rest}=start(t);
+  for (let i=0;i<47;i++) await rest();
+  await go('cellar');
+  await act(light);
+  await act(lid);
+  await act({...deposit,amount:4});
+  await go('kitchen');
+  const before=await go('cellar');
+  assert.equal(before.scene.clock,'05:30');
+  assert.equal(before.state.balances.jug,3);
+  assert.equal(before.scene.chest?.souls,4);
+  assert.equal(before.forecast.chest?.search?.reason,'insufficient');
+  const slow={...cellar,move:'search'} as const;
+  await deny(slow,'insufficient');
+  await deny({...cellar,move:'reflect'},'need_bowl');
+  assert.deepEqual((await open()).scene,before.scene);
+  const enough=await act({...withdraw,amount:1});
+  assert.equal(enough.forecast.chest?.search?.after?.jug,0);
+  const dawn=await act(slow);
+  assert.equal(dawn.state.day,1);
+  assert.equal(dawn.scene.clock,'06:00');
+  assert.equal(dawn.state.balances.jug,0);
+  assert.equal(dawn.state.consumed,5);
+  assert.equal(dawn.scene.chest?.method,'search');
+  assert.equal(dawn.scene.chest?.souls,3);
+  const both=await act({...cellar,move:'light'});
+  assert.equal(both.scene.lampOn,true);
+  assert.equal(both.scene.returnLamp?.remaining,4);
+  assert.equal((await act(dark)).scene.here.source,'returnLamp');
+  const one=await rest();
+  assert.equal(one.scene.remaining,7);
+  assert.equal(one.scene.returnLamp?.remaining,3);
+  assert.equal(one.scene.chest?.souls,2);
+  assert.equal(one.report?.sources.light,4);
+});
+
+test('普通空屋一百种 · 同一布置可选三种解法，四个睡袋放下后仍能到门口、箱口和桌边',t=>{
+  let fallback=0, moved=0, beds=0;
+  const distinct=new Set<string>();
+  for (let i=0;i<100;i++) {
+    const seed='lamp-'+i;
+    const world=createWorld({seed,balances:{jug:8,pot:0},devices:['lamp'],
+      lives:{player:{souls:2,sanity:{current:52,recoverableMax:80,baseMax:100}}}});
+    function act(state:World,action:Action) {
+      assert.equal(settle(state,action),undefined,seed+' '+JSON.stringify(action));
+    }
+    const go=(to:string)=>act(world,{type:'travel',to});
+    go('bridge'); act(world,{type:'bowl',take:true}); act(world,light); go('street'); go('room');
+    act(world,lid); act(world,{...deposit,at:'room'});
+    const before=structuredClone(world.region!.layouts.room!);
+    distinct.add(JSON.stringify(before.items));
+    if (before.fallback) fallback++;
+    go('street'); go('room');
+    const layout=world.region!.layouts.room!;
+    assert.deepEqual(layout,before);
+    assert.deepEqual(inspectLayout(layout.items),[]);
+    const slow=structuredClone(world), fast=structuredClone(world);
+    act(slow,search);
+    act(fast,putBowl); act(fast,reflect);
+    assert.equal(observe(slow).chest?.method,'search');
+    assert.equal(observe(fast).chest?.method,'reflect');
+    const bedding=planBedding(layout,4);
+    assert.equal(bedding?.length,4,seed);
+    assert.deepEqual(inspectLayout(layout.items,bedding),[]);
+    beds++;
+    const original=layout.items.find(item=>item.id==='chest')!;
+    const spot=placements(layout,'chest').find(p=>Math.hypot(p.x-original.x,p.y-original.y)>=2);
+    assert.ok(spot,seed);
+    const {x,y,angle}=spot;
+    act(world,{type:'arrange',id:'chest',x,y,angle});
+    act(world,{...room,move:'trace'});
+    act(world,pull);
+    assert.equal(observe(world).returnLamp?.remaining,4);
+    const after=planBedding(layout,4);
+    assert.equal(after?.length,4,seed+' 搬后');
+    assert.deepEqual(inspectLayout(layout.items,after),[]);
+    moved++;
+  }
+  t.diagnostic('不同房型 '+distinct.size+'，保底 '+fallback+'/100，搬箱读纹 '+moved+'/100，夹层和碗底反光各 100/100，搬前、搬后四床通行 '+beds+'/100');
+  assert.equal(distinct.size,100);
+  assert.equal(fallback,0);
+});
+
+test('木箱迁档 · 亮灯与未拨盘的两支独立重开，改动存量、压痕、解法、灯时和动作记录后拒收',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'return-lamp-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const file=join(root,'original.sqlite'), dest=join(root,'另一台电脑');
+  const game=new Game(file,undefined,'home-base');
+  const ref={...solo,branchId:'spare'};
+  try {
+    const run=play(game);
+    const entry=await returnToRoom(run);
+    await game.handle({...solo,op:'fork',newBranch:ref.branchId,atVersion:entry.state.version});
+    await play(game,ref).act({...withdraw,at:'room',amount:0.5});
+    await run.deny(reflect,'need_bowl');
+    await run.act(search); await run.act(pull);
+    await run.rest();
+  } finally {game.close();}
+  const archive=packSolo(file);
+  const target=join(dest,'game.sqlite');
+  const reject=async (change:(data:Journey)=>void)=>{
+    const data=structuredClone(archive.data);
+    change(data);
+    await assert.rejects(restoreSolo({...archive,data,sha256:checksum(data)},dest),/木箱|回程灯/);
+    assert.ok(!existsSync(target));
+  };
+  const last=(data:Journey)=>data.snapshots.at(-1)!.state.region!.chests!.room!;
+  await reject(d=>last(d).souls++);
+  await reject(d=>last(d).until!++);
+  await reject(d=>last(d).mark.x++);
+  await reject(d=>last(d).method='reflect');
+  await reject(d=>last(d).returned=false);
+  await reject(d=>d.snapshots.at(-1)!.state.consumed--);
+  await reject(d=>Object.assign(d.events.find(e=>e.action.type==='chest')!.action,{until:500}));
+  await reject(d=>Object.assign(d.events.find(e=>!e.result.ok)!.result,{reason:'insufficient'}));
+  await reject(d=>d.snapshots.at(-1)!.state.region!.layouts.room!.items.find(i=>i.id==='chest')!.x++);
+  await reject(d=>{
+    const layout=d.snapshots.at(-1)!.state.region!.layouts.room!;
+    layout.items=layout.items.filter(i=>i.id!=='chest');
+  });
+  await restoreSolo(archive,dest);
+  assert.deepEqual(packSolo(target),archive);
+  const original=new Game(file), moved=new Game(target);
+  try {
+    for (const branch of [solo,ref]) assert.deepEqual(await read(moved,branch),await read(original,branch));
+    assert.equal((await read(moved)).scene.returnLamp?.remaining,3);
+    assert.equal((await read(moved,ref)).scene.chest?.souls,1.5);
+    assert.equal((await read(moved,ref)).scene.chest?.phase,'returned');
+    const replay=archive.data.events.find(e=>e.action.type==='chest' && e.action.move==='light')!;
+    const again=await moved.handle({...replay,op:'act'});
+    assert.ok('result' in again && again.result.ok);
+    assert.equal(again.scene.returnLamp?.remaining,3);
+    const next=play(moved,ref);
+    await next.act(putBowl);
+    await next.act(reflect);
+    assert.equal((await next.act(pull)).scene.chest?.souls,0.5);
+    assert.equal((await read(moved)).scene.chest?.souls,1);
+    assert.deepEqual(packSolo(file),archive);
+  } finally {original.close(); moved.close();}
+});
+
+test('观察与演绎 · 玩家知道本屋存量，离开后只在场者能看灯。自己的话与灯盘解法只进当事人语境',async t=>{
+  const run=start(t);
+  const {game,go,act,open}=run;
+  async function hear(viewer='player',prompt='',local=false) {
+    const result=await game.handle({...solo,op:'tell',mode:local?'local':'tavern',viewer,prompt,
+      expectedVersion:(await open()).state.version,requestId:crypto.randomUUID()});
+    if ('prompt' in result) return result.prompt;
+    assert.ok('page' in result);
+    return result.page.text;
+  }
+  await returnToRoom(run);
+  assert.match(await hear(),/箱里有 2 份魂.*灯纹/);
+  assert.doesNotMatch(await hear('night'),/箱里|灯纹|压痕|壶内/);
+  await act(putBowl);
+  await act(reflect);
+  const words='我用手指描碗底最亮的那一圈。';
+  const cue=await hear('player',words);
+  assert.match(cue,/已发生的事.*白陶碗.*拨正灯盘/);
+  assert.ok(cue.includes(words));
+  await act(dark);
+  assert.match(await hear(),/记得.*铜环/);
+  assert.doesNotMatch(await hear(),/白陶碗|箱里有|旧木桌|灯纹/);
+  await act(pull);
+  assert.match(await hear('player','',true),/回程灯.*4 段/);
+  await act({type:'party',id:'night',move:'wait'});
+  await go('street');
+  const night=await hear('night');
+  assert.match(night,/回程灯.*3 段/);
+  assert.doesNotMatch(night,/灯纹|箱里|壶内|手指描|反光/);
+  for (const role of ['player','witness']) assert.doesNotMatch(await hear(role),/木箱|回程灯|铜环|灯纹/);
+});

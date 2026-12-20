@@ -1,0 +1,2107 @@
+{
+  "id": "blackwell",
+  "name": "布莱克韦尔",
+  "alias": "雾桥",
+  "nationId": "polis.blackwell",
+  "regionId": "region.blackwell",
+  "lore": [
+    {
+      "uid": 61
+    },
+    {
+      "uid": 62
+    },
+    {
+      "uid": 63
+    }
+  ],
+  "clockOffsetMin": -110,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "fog_day",
+    "lightsOnAt": "15:00"
+  },
+  "lightingPreset": "dawn",
+  "architectureStyle": "层叠黑石拱与煤气钟楼",
+  "government": "法官团、贵族与公证总会相互制衡",
+  "narrativeStyle": {
+    "id": "style.blackwell",
+    "name": "雾桥口吻",
+    "tonePrompt": "用湿石、煤气与冷白亚麻写出雾都。法庭说话谨慎，旧书商总留一句。",
+    "glossary": [
+      "层叠黑石拱",
+      "煤气钟楼"
+    ],
+    "extraLoreUids": [
+      61,
+      62,
+      63
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.blackwell",
+    "name": "桥盾",
+    "validIn": [
+      "blackwell",
+      "polis.blackwell"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.58,
+  "climate": "黑河浓雾",
+  "levels": 9,
+  "entry": "blackwell.d.span5_bookstreet",
+  "districts": [
+    {
+      "id": "blackwell.d.clock_spire",
+      "name": "钟楼尖区",
+      "role": "钟尖下的点灯换班哨",
+      "level": 8,
+      "adj": [
+        "blackwell.d.span1_judges"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.clock_spire",
+      "interiorTheme": "钟尖下的点灯换班哨",
+      "center": {
+        "x": 132,
+        "y": 96,
+        "z": -432
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "gorge",
+      "streetLayout": "spire_promontory",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span1_judges",
+      "name": "第一桥·法官桥",
+      "role": "法槌声清楚传到的桥首",
+      "level": 8,
+      "adj": [
+        "blackwell.d.clock_spire",
+        "blackwell.d.span2_nobles"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span2_nobles",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span1_judges",
+      "interiorTheme": "法槌声清楚传到的桥首",
+      "center": {
+        "x": 0,
+        "y": 96,
+        "z": -432
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 1,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_1",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span2_nobles",
+      "name": "第二桥·贵族桥",
+      "role": "贵族马车与牌局入口",
+      "level": 7,
+      "adj": [
+        "blackwell.d.span1_judges",
+        "blackwell.d.span3_whitecurtain"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span1_judges",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.span3_whitecurtain",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span2_nobles",
+      "interiorTheme": "贵族马车与牌局入口",
+      "center": {
+        "x": 0,
+        "y": 84,
+        "z": -324
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 2,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_2",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span3_whitecurtain",
+      "name": "第三桥·白帘桥",
+      "role": "防眩灯病房外的白帘桥",
+      "level": 6,
+      "adj": [
+        "blackwell.d.span2_nobles",
+        "blackwell.d.span4_blackstone"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span2_nobles",
+          "kind": "lift"
+        },
+        {
+          "to": "blackwell.d.span4_blackstone",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span3_whitecurtain",
+      "interiorTheme": "防眩灯病房外的白帘桥",
+      "center": {
+        "x": 0,
+        "y": 72,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 3,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_3",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span4_blackstone",
+      "name": "第四桥·黑石桥",
+      "role": "玻璃契匣与公证石阶",
+      "level": 5,
+      "adj": [
+        "blackwell.d.span3_whitecurtain",
+        "blackwell.d.span5_bookstreet"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span3_whitecurtain",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.span5_bookstreet",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span4_blackstone",
+      "interiorTheme": "玻璃契匣与公证石阶",
+      "center": {
+        "x": 0,
+        "y": 60,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 4,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_4",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span5_bookstreet",
+      "name": "第五桥·旧书桥",
+      "role": "收购旧孤本的长街",
+      "level": 4,
+      "adj": [
+        "blackwell.d.span4_blackstone",
+        "blackwell.d.gorge_gate",
+        "blackwell.d.span6_anatomy"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span4_blackstone",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.span6_anatomy",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span5_bookstreet",
+      "interiorTheme": "收购旧孤本的长街",
+      "center": {
+        "x": 0,
+        "y": 48,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 5,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_5",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.gorge_gate",
+      "name": "峡谷城门（灰轨与篷车进出口）",
+      "role": "篷车与蒸汽列车汇流的峡口",
+      "level": 4,
+      "adj": [
+        "blackwell.d.span5_bookstreet"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.gorge_gate",
+      "interiorTheme": "篷车与蒸汽列车汇流的峡口",
+      "center": {
+        "x": -132,
+        "y": 48,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "gorge",
+      "streetLayout": "gorge_rail_gate",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span6_anatomy",
+      "name": "第六桥·解剖桥",
+      "role": "福尔马林味的学院桥段",
+      "level": 3,
+      "adj": [
+        "blackwell.d.span5_bookstreet",
+        "blackwell.d.cliff_arcades",
+        "blackwell.d.span7_lantern"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span5_bookstreet",
+          "kind": "lift"
+        },
+        {
+          "to": "blackwell.d.span7_lantern",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span6_anatomy",
+      "interiorTheme": "福尔马林味的学院桥段",
+      "center": {
+        "x": 0,
+        "y": 36,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 6,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_6",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.cliff_arcades",
+      "name": "峭壁拱廊（吸血鬼庄园）",
+      "role": "血族庄园的挑空窗廊",
+      "level": 3,
+      "stops": [
+        0,
+        12,
+        24,
+        36,
+        48
+      ],
+      "adj": [
+        "blackwell.d.span6_anatomy"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.cliff_arcades",
+      "interiorTheme": "血族庄园的挑空窗廊",
+      "center": {
+        "x": 132,
+        "y": 36,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "gorge",
+      "streetLayout": "cliff_arcade",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span7_lantern",
+      "name": "第七桥·侦探灯桥",
+      "role": "侦探铜牌与点灯人梯棚",
+      "level": 2,
+      "adj": [
+        "blackwell.d.span6_anatomy",
+        "blackwell.d.span8_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span6_anatomy",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.span8_market",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span7_lantern",
+      "interiorTheme": "侦探铜牌与点灯人梯棚",
+      "center": {
+        "x": 0,
+        "y": 24,
+        "z": 216
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 7,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_7",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span8_market",
+      "name": "第八桥·集市桥",
+      "role": "鉴定铺前的失物市场",
+      "level": 1,
+      "adj": [
+        "blackwell.d.span7_lantern",
+        "blackwell.d.span9_oldspan"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span7_lantern",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.span9_oldspan",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span8_market",
+      "interiorTheme": "鉴定铺前的失物市场",
+      "center": {
+        "x": 0,
+        "y": 12,
+        "z": 324
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 8,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_8",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.span9_oldspan",
+      "name": "第九桥·老九桥",
+      "role": "桥墩不断滴水的冷教区",
+      "level": 0,
+      "adj": [
+        "blackwell.d.span8_market",
+        "blackwell.d.arches_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span8_market",
+          "kind": "lift"
+        },
+        {
+          "to": "blackwell.d.arches_market",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.span9_oldspan",
+      "interiorTheme": "桥墩不断滴水的冷教区",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 432
+      },
+      "width": 96,
+      "depth": 42,
+      "span": 9,
+      "terrainProfile": "gorge",
+      "streetLayout": "bridge_span_9",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.arches_market",
+      "name": "桥洞拱腹",
+      "role": "市集垂下的私货绳篮",
+      "level": -1,
+      "adj": [
+        "blackwell.d.span9_oldspan",
+        "blackwell.d.red_velvet_under",
+        "blackwell.d.riverside_low"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.span9_oldspan",
+          "kind": "stairs"
+        },
+        {
+          "to": "blackwell.d.riverside_low",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.arches_market",
+      "interiorTheme": "市集垂下的私货绳篮",
+      "center": {
+        "x": -132,
+        "y": -12,
+        "z": 432
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "gorge_water",
+      "streetLayout": "undercroft_vault",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.red_velvet_under",
+      "name": "地下红绒",
+      "role": "红天鹅绒剧场的散客席道",
+      "level": -1,
+      "adj": [
+        "blackwell.d.arches_market",
+        "blackwell.d.tenth_arch"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.tenth_arch",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.red_velvet_under",
+      "interiorTheme": "红天鹅绒剧场的散客席道",
+      "center": {
+        "x": -264,
+        "y": -12,
+        "z": 432
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "gorge_water",
+      "streetLayout": "velvet_undercroft",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.riverside_low",
+      "name": "黑水低街",
+      "role": "气灯总阀下的黑河渡阶",
+      "level": -2,
+      "adj": [
+        "blackwell.d.arches_market",
+        "blackwell.d.tenth_arch"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.arches_market",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.riverside_low",
+      "interiorTheme": "气灯总阀下的黑河渡阶",
+      "center": {
+        "x": -132,
+        "y": -24,
+        "z": 540
+      },
+      "width": 100,
+      "depth": 48,
+      "terrainProfile": "gorge_water",
+      "streetLayout": "blackwater_quay",
+      "pavingStyle": "blackwell_wet_slate"
+    },
+    {
+      "id": "blackwell.d.tenth_arch",
+      "name": "第十拱（危机，城界）",
+      "role": "骨肉承拱随水位缓慢起伏",
+      "level": -2,
+      "adj": [
+        "blackwell.d.red_velvet_under",
+        "blackwell.d.riverside_low"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "blackwell.d.red_velvet_under",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.d.tenth_arch",
+      "interiorTheme": "骨肉承拱随水位缓慢起伏",
+      "center": {
+        "x": -264,
+        "y": -24,
+        "z": 540
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "gorge_water",
+      "streetLayout": "living_arch",
+      "pavingStyle": "blackwell_wet_slate"
+    }
+  ],
+  "roads": [
+    {
+      "from": "blackwell.d.clock_spire",
+      "to": "blackwell.d.span1_judges",
+      "kind": "spire",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span1_judges",
+      "to": "blackwell.d.span2_nobles",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span2_nobles",
+      "to": "blackwell.d.span3_whitecurtain",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span3_whitecurtain",
+      "to": "blackwell.d.span4_blackstone",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span4_blackstone",
+      "to": "blackwell.d.span5_bookstreet",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span5_bookstreet",
+      "to": "blackwell.d.gorge_gate",
+      "kind": "stone",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span5_bookstreet",
+      "to": "blackwell.d.span6_anatomy",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span6_anatomy",
+      "to": "blackwell.d.cliff_arcades",
+      "kind": "arcade",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span6_anatomy",
+      "to": "blackwell.d.span7_lantern",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span7_lantern",
+      "to": "blackwell.d.span8_market",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span8_market",
+      "to": "blackwell.d.span9_oldspan",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.span9_oldspan",
+      "to": "blackwell.d.arches_market",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.arches_market",
+      "to": "blackwell.d.red_velvet_under",
+      "kind": "stone",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.arches_market",
+      "to": "blackwell.d.riverside_low",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.red_velvet_under",
+      "to": "blackwell.d.tenth_arch",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "blackwell.d.riverside_low",
+      "to": "blackwell.d.tenth_arch",
+      "kind": "ferry",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "blackwell.b.sanatorium",
+      "name": "白帘静养院",
+      "district": "blackwell.d.span3_whitecurtain",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "问诊簿",
+        "白帘病床",
+        "防眩气灯"
+      ],
+      "rooms": [
+        "blackwell.b.sanatorium.i.main"
+      ],
+      "facilities": [
+        "sanatorium"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.sanatorium",
+      "interiorTheme": "白帘静养院",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.anatomy_college",
+      "name": "黑水解剖学院（大学）",
+      "district": "blackwell.d.span6_anatomy",
+      "kind": "school",
+      "kinds2": [
+        "medical"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "标本柜",
+        "解剖台",
+        "听课席"
+      ],
+      "rooms": [
+        "blackwell.b.anatomy_college.i.main"
+      ],
+      "facilities": [
+        "school",
+        "hospital"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.anatomy_college",
+      "interiorTheme": "黑水解剖学院",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.blackstone_tower",
+      "name": "公证总会黑石总楼",
+      "district": "blackwell.d.span4_blackstone",
+      "kind": "civic",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "双盘秤",
+        "公证卷宗",
+        "黑石裁决席"
+      ],
+      "rooms": [
+        "blackwell.b.blackstone_tower.i.main"
+      ],
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.blackstone_tower",
+      "interiorTheme": "公证总会黑石总楼",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.throat_altar",
+      "name": "喉契暗室",
+      "district": "blackwell.d.span4_blackstone",
+      "kind": "hidden",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "喉契匣",
+        "白舌祭坛",
+        "见证册"
+      ],
+      "rooms": [
+        "blackwell.b.throat_altar.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.throat_altar",
+      "interiorTheme": "喉契暗室",
+      "lore": {
+        "uid": 63
+      }
+    },
+    {
+      "id": "blackwell.b.judges_court",
+      "name": "九桥法官庭",
+      "district": "blackwell.d.span1_judges",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "证人席",
+        "法槌",
+        "卷宗柜"
+      ],
+      "rooms": [
+        "blackwell.b.judges_court.i.main"
+      ],
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.judges_court",
+      "interiorTheme": "九桥法官庭",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.nobles_assembly",
+      "name": "旧贵族议事厅",
+      "district": "blackwell.d.span2_nobles",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.nobles_assembly.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "salon"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.nobles_assembly",
+      "interiorTheme": "旧贵族议事厅",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.book_street",
+      "name": "旧书街（多店铺）",
+      "district": "blackwell.d.span5_bookstreet",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "散本箱",
+        "估价桌",
+        "禁书阁"
+      ],
+      "rooms": [
+        "blackwell.b.book_street.i.main"
+      ],
+      "facilities": [
+        "library"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.book_street",
+      "interiorTheme": "旧书街",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.sealed_archive",
+      "name": "双层玻璃匣档案馆",
+      "district": "blackwell.d.span5_bookstreet",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "索引卡",
+        "双层玻璃匣",
+        "保管位"
+      ],
+      "rooms": [
+        "blackwell.b.sealed_archive.i.main"
+      ],
+      "facilities": [
+        "school",
+        "library"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.sealed_archive",
+      "interiorTheme": "双层玻璃匣档案馆",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.arch_market",
+      "name": "桥洞黑市",
+      "district": "blackwell.d.arches_market",
+      "kind": "blackmarket",
+      "kinds2": [
+        "shop_arms"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "引荐簿",
+        "遗物与枪匠摊",
+        "暗拍台"
+      ],
+      "rooms": [
+        "blackwell.b.arch_market.i.main"
+      ],
+      "facilities": [
+        "blackmarket",
+        "shop_arms"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.arch_market",
+      "interiorTheme": "桥洞黑市",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.red_velvet_theater",
+      "name": "地下红绒大剧院",
+      "district": "blackwell.d.red_velvet_under",
+      "kind": "entertainment",
+      "kinds2": [
+        "hidden"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "戏单",
+        "舞台侧幕",
+        "包厢",
+        "地下牌桌"
+      ],
+      "rooms": [
+        "blackwell.b.red_velvet_theater.i.main"
+      ],
+      "facilities": [
+        "theater",
+        "casino"
+      ],
+      "basements": 1,
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.red_velvet_theater",
+      "interiorTheme": "地下红绒大剧院",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.fogmoor_club",
+      "name": "雾沼俱乐部（牌局与轮盘）",
+      "district": "blackwell.d.span2_nobles",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "筹码柜",
+        "轮盘台",
+        "私局席"
+      ],
+      "rooms": [
+        "blackwell.b.fogmoor_club.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.fogmoor_club",
+      "interiorTheme": "雾沼俱乐部",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.detective_agency",
+      "name": "铜牌私家侦探社",
+      "district": "blackwell.d.span7_lantern",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "委托册",
+        "线索墙",
+        "证物柜"
+      ],
+      "rooms": [
+        "blackwell.b.detective_agency.i.main"
+      ],
+      "facilities": [
+        "detective"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.detective_agency",
+      "interiorTheme": "铜牌私家侦探社",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.vampire_salon",
+      "name": "血族沙龙",
+      "district": "blackwell.d.cliff_arcades",
+      "kind": "hidden",
+      "kinds2": [
+        "entertainment"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "古族名录",
+        "血酒架",
+        "私谈席"
+      ],
+      "rooms": [
+        "blackwell.b.vampire_salon.i.main"
+      ],
+      "facilities": [
+        "salon"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.vampire_salon",
+      "interiorTheme": "血族沙龙",
+      "lore": {
+        "uid": 63
+      }
+    },
+    {
+      "id": "blackwell.b.clocktower",
+      "name": "尖顶钟楼",
+      "district": "blackwell.d.clock_spire",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.clocktower.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.clocktower",
+      "interiorTheme": "尖顶钟楼",
+      "lore": {
+        "uid": 62
+      }
+    },
+    {
+      "id": "blackwell.b.relic_appraisal",
+      "name": "遗物鉴定所",
+      "district": "blackwell.d.span8_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.relic_appraisal.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.relic_appraisal",
+      "interiorTheme": "遗物鉴定所",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.lamplighters",
+      "name": "点灯工站",
+      "district": "blackwell.d.span7_lantern",
+      "kind": "utility",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.lamplighters.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.lamplighters",
+      "interiorTheme": "点灯工站",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.fogmoor_inn",
+      "name": "雾沼旅馆",
+      "district": "blackwell.d.span8_market",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "钥匙柜",
+        "伞架",
+        "客床"
+      ],
+      "rooms": [
+        "blackwell.b.fogmoor_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.fogmoor_inn",
+      "interiorTheme": "雾沼旅馆",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.blackwater_press",
+      "name": "《黑水纪事》",
+      "district": "blackwell.d.span5_bookstreet",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.blackwater_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.blackwater_press",
+      "interiorTheme": "《黑水纪事》",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.post_office",
+      "name": "桥都邮局",
+      "district": "blackwell.d.span8_market",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.post_office.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.post_office",
+      "interiorTheme": "桥都邮局",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.cold_parish",
+      "name": "冷清的白日教堂",
+      "district": "blackwell.d.span9_oldspan",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.cold_parish.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.cold_parish",
+      "interiorTheme": "冷清的白日教堂",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.coroner",
+      "name": "验尸所",
+      "district": "blackwell.d.span6_anatomy",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.coroner.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.coroner",
+      "interiorTheme": "验尸所",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.tea_parlour",
+      "name": "雾中茶室",
+      "district": "blackwell.d.span3_whitecurtain",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.tea_parlour.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.tea_parlour",
+      "interiorTheme": "雾中茶室",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.river_steps",
+      "name": "河阶渡口",
+      "district": "blackwell.d.riverside_low",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [
+        "dock"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.river_steps",
+      "interiorTheme": "河阶渡口",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.rail_station",
+      "name": "灰轨雾桥站",
+      "district": "blackwell.d.gorge_gate",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "车票台",
+        "行李箱",
+        "雾灯候车席"
+      ],
+      "rooms": [
+        "blackwell.b.rail_station.i.main"
+      ],
+      "facilities": [
+        "station"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.rail_station",
+      "interiorTheme": "灰轨雾桥站",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.tenth_arch_maw",
+      "name": "第十拱（会呼吸的骨肉拱）",
+      "district": "blackwell.d.tenth_arch",
+      "kind": "hidden",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.tenth_arch_maw.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "darkroom"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.tenth_arch_maw",
+      "interiorTheme": "第十拱",
+      "lore": {
+        "uid": 63
+      }
+    },
+    {
+      "id": "blackwell.b.nine_bridges",
+      "name": "九桥桥体",
+      "district": "blackwell.d.span5_bookstreet",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "subHooks": [
+        "mdl.blackwell.nine_bridges.span1",
+        "mdl.blackwell.nine_bridges.span2",
+        "mdl.blackwell.nine_bridges.span3",
+        "mdl.blackwell.nine_bridges.span4",
+        "mdl.blackwell.nine_bridges.span5",
+        "mdl.blackwell.nine_bridges.span6",
+        "mdl.blackwell.nine_bridges.span7",
+        "mdl.blackwell.nine_bridges.span8",
+        "mdl.blackwell.nine_bridges.span9"
+      ],
+      "facilities": [],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.nine_bridges",
+      "interiorTheme": "九桥桥体",
+      "lore": {
+        "uid": 62
+      },
+      "structure": true
+    },
+    {
+      "id": "blackwell.b.gaslamp_mains",
+      "name": "魂油集中供气总阀",
+      "district": "blackwell.d.riverside_low",
+      "kind": "utility",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.gaslamp_mains.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.gaslamp_mains",
+      "interiorTheme": "魂油集中供气总阀",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.spire_lamp_depot",
+      "name": "钟尖点灯人换班室",
+      "district": "blackwell.d.clock_spire",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.spire_lamp_depot.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "shop_lamps",
+        "jobboard"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.spire_lamp_depot",
+      "interiorTheme": "钟尖点灯人换班室",
+      "lore": {
+        "uid": 62
+      }
+    },
+    {
+      "id": "blackwell.b.belfry_coffee_house",
+      "name": "钟下雾夜咖啡屋",
+      "district": "blackwell.d.clock_spire",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.belfry_coffee_house.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.belfry_coffee_house",
+      "interiorTheme": "钟下雾夜咖啡屋",
+      "lore": {
+        "uid": 62
+      }
+    },
+    {
+      "id": "blackwell.b.barrister_chambers",
+      "name": "法官桥诉状代书楼",
+      "district": "blackwell.d.span1_judges",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.barrister_chambers.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.barrister_chambers",
+      "interiorTheme": "法官桥诉状代书楼",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.gavel_tea_room",
+      "name": "法槌雾茶馆",
+      "district": "blackwell.d.span1_judges",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.gavel_tea_room.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.gavel_tea_room",
+      "interiorTheme": "法槌雾茶馆",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.silk_milliner",
+      "name": "贵族桥礼帽手套行",
+      "district": "blackwell.d.span2_nobles",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.silk_milliner.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.silk_milliner",
+      "interiorTheme": "贵族桥礼帽手套行",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.linen_apothecary",
+      "name": "白帘安神药房",
+      "district": "blackwell.d.span3_whitecurtain",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.linen_apothecary.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital",
+        "shop_herbs"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.linen_apothecary",
+      "interiorTheme": "白帘安神药房",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.seal_engraver",
+      "name": "黑石火漆印章铺",
+      "district": "blackwell.d.span4_blackstone",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.seal_engraver.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.seal_engraver",
+      "interiorTheme": "黑石火漆印章铺",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.gorge_coach_inn",
+      "name": "峡口篷车驿舍",
+      "district": "blackwell.d.gorge_gate",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.gorge_coach_inn.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn",
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.gorge_coach_inn",
+      "interiorTheme": "峡口篷车驿舍",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.gate_oil_store",
+      "name": "峡谷城门灯油行",
+      "district": "blackwell.d.gorge_gate",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.gate_oil_store.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "shop_arms"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.gate_oil_store",
+      "interiorTheme": "峡谷城门灯油行",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.surgical_cutler",
+      "name": "解剖刀与器皿铺",
+      "district": "blackwell.d.span6_anatomy",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.surgical_cutler.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "hospital"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.surgical_cutler",
+      "interiorTheme": "解剖刀与器皿铺",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.fog_tobacco_pub",
+      "name": "雾灯烟斗酒馆",
+      "district": "blackwell.d.span7_lantern",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.fog_tobacco_pub.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.fog_tobacco_pub",
+      "interiorTheme": "雾灯烟斗酒馆",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.oldspan_chandler",
+      "name": "老九桥防潮灯铺",
+      "district": "blackwell.d.span9_oldspan",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.oldspan_chandler.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.oldspan_chandler",
+      "interiorTheme": "老九桥防潮灯铺",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.bridge_soup_stall",
+      "name": "桥墩热汤粥棚",
+      "district": "blackwell.d.span9_oldspan",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.bridge_soup_stall.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.bridge_soup_stall",
+      "interiorTheme": "桥墩热汤粥棚",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.pawn_vault_arch",
+      "name": "拱腹匿名当铺",
+      "district": "blackwell.d.arches_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.pawn_vault_arch.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "bank",
+        "appraisal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.pawn_vault_arch",
+      "interiorTheme": "拱腹匿名当铺",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.velvet_wine_bar",
+      "name": "红绒幕间酒廊",
+      "district": "blackwell.d.red_velvet_under",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.velvet_wine_bar.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.velvet_wine_bar",
+      "interiorTheme": "红绒幕间酒廊",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.mask_costume_shop",
+      "name": "剧场假面戏服坊",
+      "district": "blackwell.d.red_velvet_under",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.mask_costume_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.mask_costume_shop",
+      "interiorTheme": "剧场假面戏服坊",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.ferryman_boathouse",
+      "name": "黑水渡船屋",
+      "district": "blackwell.d.riverside_low",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.ferryman_boathouse.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "dock",
+        "jobboard"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.ferryman_boathouse",
+      "interiorTheme": "黑水渡船屋",
+      "lore": {
+        "uid": 61
+      }
+    },
+    {
+      "id": "blackwell.b.arch_watch_shack",
+      "name": "第十拱水位观测亭",
+      "district": "blackwell.d.tenth_arch",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.arch_watch_shack.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.arch_watch_shack",
+      "interiorTheme": "第十拱水位观测亭",
+      "lore": {
+        "uid": 63
+      }
+    },
+    {
+      "id": "blackwell.b.deep_oil_shelter",
+      "name": "拱底应急提灯站",
+      "district": "blackwell.d.tenth_arch",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "blackwell.b.deep_oil_shelter.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.deep_oil_shelter",
+      "interiorTheme": "拱底应急提灯站",
+      "lore": {
+        "uid": 63
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "blackwell.p.arch_garret",
+      "name": "拱下阁楼",
+      "city": "blackwell",
+      "district": "blackwell.d.arches_market",
+      "tier": 1,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "price": [
+        30000,
+        90000
+      ],
+      "maintenancePerSeason": 300,
+      "taxPerSeason": 450,
+      "rooms": [
+        "blackwell.p.arch_garret.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.p.arch_garret",
+      "interiorTheme": "拱下阁楼"
+    },
+    {
+      "id": "blackwell.p.cliff_apartment",
+      "name": "峭壁公寓",
+      "city": "blackwell",
+      "district": "blackwell.d.cliff_arcades",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "blackwell.p.cliff_apartment.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.p.cliff_apartment",
+      "interiorTheme": "峭壁公寓"
+    },
+    {
+      "id": "blackwell.p.bridge_rowhouse",
+      "name": "桥面联排",
+      "city": "blackwell",
+      "district": "blackwell.d.span5_bookstreet",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "blackwell.p.bridge_rowhouse.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.p.bridge_rowhouse",
+      "interiorTheme": "桥面联排"
+    },
+    {
+      "id": "blackwell.p.manor_lease",
+      "name": "古族庄园（长租或买断）",
+      "city": "blackwell",
+      "district": "blackwell.d.cliff_arcades",
+      "tier": 5,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          150000,
+          320000
+        ]
+      },
+      "price": [
+        1200000,
+        3000000
+      ],
+      "maintenancePerSeason": 12000,
+      "taxPerSeason": 18000,
+      "rooms": [
+        "blackwell.p.manor_lease.i.main"
+      ],
+      "modSlots": 12,
+      "model": true,
+      "riskTags": [],
+      "cityId": "blackwell",
+      "architectureStyle": "层叠黑石拱与煤气钟楼",
+      "landmarkModel": "mdl.blackwell.p.manor_lease",
+      "interiorTheme": "古族庄园（长租或买断）"
+    }
+  ],
+  "gates": [
+    {
+      "id": "blackwell.gate.0",
+      "to": "wild",
+      "side": "west",
+      "district": "blackwell.d.gorge_gate",
+      "building": "blackwell.b.rail_station"
+    },
+    {
+      "id": "blackwell.gate.1",
+      "to": "wild",
+      "side": "west",
+      "district": "blackwell.d.tenth_arch",
+      "building": "blackwell.b.tenth_arch_maw"
+    },
+    {
+      "id": "blackwell.gate.2",
+      "to": "line",
+      "side": "line",
+      "district": "blackwell.d.gorge_gate",
+      "building": "blackwell.b.rail_station"
+    },
+    {
+      "id": "blackwell.gate.3",
+      "to": "line",
+      "side": "line",
+      "district": "blackwell.d.riverside_low",
+      "building": "blackwell.b.river_steps"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 52,
+      "race.elf": 13,
+      "race.dwarf": 5,
+      "race.beastfolk": 6,
+      "race.vampire": 17,
+      "race.demon": 5,
+      "race.soul_doll": 2
+    },
+    "lineages": [
+      "owl",
+      "cat"
+    ],
+    "deities": [
+      "deity.hanging_throat",
+      "deity.curtain"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "blackwell.rule.lighting_schedule",
+      "name": "气灯工换班",
+      "kind": "lighting_schedule",
+      "trigger": "gas",
+      "params": {
+        "window": [
+          900,
+          360
+        ],
+        "preset": "gaslampFog"
+      },
+      "effect": "本地十五点开总阀，沿桥的气灯一直亮到清晨。",
+      "lore": {
+        "uid": 62
+      }
+    },
+    {
+      "id": "blackwell.rule.bridge_tiers",
+      "name": "九桥分层",
+      "kind": "bridge_tiers",
+      "trigger": "span",
+      "params": {
+        "spans": 9
+      },
+      "effect": "桥首上至法庭下至老九桥，拱腹暗街另有河阶入口。",
+      "lore": {
+        "uid": 62
+      }
+    },
+    {
+      "id": "blackwell.rule.throat_chamber",
+      "name": "喉契暗室",
+      "kind": "throat_chamber",
+      "trigger": "witness",
+      "params": {
+        "deity": "deity.hanging_throat",
+        "district": "blackwell.d.span4_blackstone",
+        "building": "blackwell.b.throat_altar"
+      },
+      "effect": "暗室把可听见的应诺存为契约证词。",
+      "lore": {
+        "uid": 62
+      }
+    }
+  ],
+  "assetManifestPath": "cities/blackwell/hooks.json",
+  "greeting": "九座层叠黑石巨桥骑跨在浓雾不散的黑水大峡谷上，午后三点煤气灯便次第亮起，旧书街、公证总楼与桥洞黑市在雾中各守规矩。",
+  "terrainProfile": "gorge",
+  "pavingStyle": "blackwell_wet_slate"
+}

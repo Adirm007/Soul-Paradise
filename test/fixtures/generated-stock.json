@@ -1,0 +1,284 @@
+{
+  "items": [
+    {
+      "id": "amber",
+      "name": "暖石",
+      "tags": [
+        "热量"
+      ],
+      "charges": 4,
+      "effects": [
+        {
+          "op": "heal",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "空心铜片",
+      "tags": [
+        "回声"
+      ],
+      "charges": 4,
+      "effects": [
+        {
+          "op": "delay",
+          "value": 45
+        }
+      ]
+    },
+    {
+      "id": "prism",
+      "name": "碎光晶",
+      "tags": [
+        "闪光"
+      ],
+      "charges": 3,
+      "effects": [
+        {
+          "op": "shine",
+          "value": 5
+        },
+        {
+          "op": "guard",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "resin",
+      "name": "发光树脂",
+      "tags": [
+        "热量",
+        "闪光"
+      ],
+      "charges": 2,
+      "effects": [
+        {
+          "op": "shine",
+          "value": 2
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "lamps",
+      "name": "引路灯",
+      "need": "闪光",
+      "benefit": "light",
+      "clue": "灯芯会在亮光下一点点舒展开。",
+      "done": "灯沿的小孔在路面上投下一圈白点。"
+    },
+    {
+      "id": "tubing",
+      "name": "暖气管",
+      "need": "热量",
+      "benefit": "shelter",
+      "clue": "阀门结了冰，下面还积着一小摊水。",
+      "done": "热气涌进休息棚，可以在这里多歇一会儿。"
+    },
+    {
+      "id": "chimes",
+      "name": "测距管",
+      "need": "回声",
+      "benefit": "signal",
+      "clue": "管口的薄膜随着脚步声轻轻颤动。",
+      "done": "回声勾勒出周围的通路，也提前暴露了附近的动静。"
+    }
+  ],
+  "errands": [
+    {
+      "id": "inventory",
+      "name": "核对货物记号",
+      "role": "理货员",
+      "intent": "有批货的记号对不上。帮我看一眼吧。要是能留点照明的东西，我也可以自己找。",
+      "need": "闪光",
+      "reward": 2
+    },
+    {
+      "id": "seal",
+      "name": "查找旧封条",
+      "role": "保管员",
+      "intent": "上次封箱的人留了个记号。你能去查查吗？给我点能暖手的东西也行，我自己去翻。",
+      "need": "热量",
+      "reward": 2
+    }
+  ],
+  "motives": [
+    {
+      "id": "open",
+      "name": "恢复通行",
+      "role": "领队",
+      "intent": "下一班有人要从这里经过。我想让他们能顺利回来。",
+      "goals": [
+        [
+          "active",
+          "safe"
+        ]
+      ],
+      "reward": 4
+    },
+    {
+      "id": "survey",
+      "name": "核对路况",
+      "role": "测绘员",
+      "intent": "昨晚的记录对不上。带回一份现场记录也行，我再找人去处理。",
+      "goals": [
+        [
+          "traced"
+        ],
+        [
+          "active",
+          "safe"
+        ]
+      ],
+      "reward": 2
+    },
+    {
+      "id": "fix",
+      "name": "恢复设备",
+      "role": "维修工",
+      "intent": "机器停了几天了。我得知道它还能不能用。",
+      "goals": [
+        [
+          "active"
+        ]
+      ],
+      "reward": 3
+    }
+  ],
+  "opening": {
+    "souls": 10,
+    "sanity": 78,
+    "hp": 10,
+    "stamina": 6,
+    "dayCost": 3,
+    "lampLife": 4,
+    "guard": 4,
+    "pulse": 3
+  },
+  "creatures": [
+    {
+      "id": "hoof",
+      "name": "石角兽",
+      "art": "herd",
+      "speed": 8,
+      "hp": 7,
+      "souls": 2,
+      "calm": [
+        "回声",
+        "热量"
+      ],
+      "moves": [
+        {
+          "shape": "column",
+          "tell": "它把角抵向前方，刨开一条直沟。",
+          "power": 3
+        },
+        {
+          "shape": "near",
+          "tell": "它在原地打转，脚下的石屑纷纷浮起。",
+          "power": 4
+        }
+      ]
+    },
+    {
+      "id": "moth",
+      "name": "纸翼兽",
+      "art": "wing",
+      "speed": 10,
+      "hp": 6,
+      "souls": 2,
+      "calm": [
+        "闪光",
+        "回声"
+      ],
+      "moves": [
+        {
+          "shape": "row",
+          "tell": "双翼低垂，风从一侧横扫过来。",
+          "power": 2
+        },
+        {
+          "shape": "diagonal",
+          "tell": "两片影子在脚下交叉。",
+          "power": 4
+        },
+        {
+          "shape": "column",
+          "tell": "它收拢翅膀，对准你所在的这一列。",
+          "power": 3
+        }
+      ]
+    }
+  ],
+  "postage": {
+    "letter": 1,
+    "parcel": 1,
+    "record": 1,
+    "greeting": "报个平安。抵达后请留一封回信。"
+  },
+  "courier": {
+    "fee": 1,
+    "seal": 1,
+    "lit": "我在约好的地方收到了信。这里看得清。",
+    "dark": "我摸到了信封上压出的记号。这里没有光。",
+    "used": "我把寄来的东西放在地上了。现在能看清这间屋。",
+    "kept": "原来的灯还在亮。我把这一份原样寄回去。",
+    "missing": "未能在约好的地方交给本人，原件封还。",
+    "blocked": "去收信处的路不通，原件封还。"
+  },
+  "shipments": [
+    {
+      "id": "single",
+      "name": "捎一只餐壶",
+      "amount": 3,
+      "fee": 1,
+      "count": 1
+    },
+    {
+      "id": "relay",
+      "name": "连送三班补给",
+      "amount": 6,
+      "fee": 1,
+      "count": 3
+    }
+  ],
+  "journeys": [
+    {
+      "id": "coach",
+      "name": "篷车队",
+      "detail": "沿途逐站换马，车内有灯。",
+      "ticks": 4,
+      "fare": 2,
+      "lit": true,
+      "post": 3,
+      "offset": 8,
+      "daylight": 8
+    },
+    {
+      "id": "ferry",
+      "name": "夜渡船",
+      "detail": "驶过地下暗河，甲板上要自己照明。",
+      "ticks": 3,
+      "fare": 1,
+      "lit": false,
+      "post": 4,
+      "offset": -6,
+      "daylight": 6
+    },
+    {
+      "id": "tram",
+      "name": "矿区缆车",
+      "detail": "跨过几道峡谷，车厢里挂着铜灯。",
+      "ticks": 2,
+      "fare": 3,
+      "lit": true,
+      "post": 2,
+      "offset": 4,
+      "daylight": 10
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {TICKS_PER_DAY as DAY} from '../src/world/contracts.ts';
+import {type Resident} from '../src/world/economy.ts';
+import {projectEstate,projectEconomy,projectLifeSim,projectVenues,resolveS3,s3View} from '../src/world/life-sim.ts';
+import {resolveS2,advanceS2} from '../src/world/newspaper.ts';
+import {resolveDevotion} from '../src/world/devotion.ts';
+import {reg,turn} from './fixtures/v2-world.ts';
+import {lives,place,counter,getHouse,later,operate,refused,settled} from './fixtures/v2-life.ts';
+
+const address='alden.p.bread_rowhouse';
+const mod=(s:Resident,name:string)=>operate(s,{op:'renovate',mod:'mod.'+name,deity:'deity.white_day'});
+const home=(s:Resident,action:string,args:Record<string,unknown>={})=>operate(s,{op:'home',action,...args});
+const count=(s:Resident,id:string)=>s.pack.items.find(x=>x.id==='itm.'+id)?.n??0;
+
+test('过户需议价与公证。按揭到期前可还贷，逾期失房，余物实领且不能重复。短租续约与转卖分开',()=>{
+  const s=place(lives(),address);
+  const seen=home(s,'view',{tenure:'buy'}),offer=home(seen,'offer',{amount:1});
+  assert.equal(offer.housing.offers[address]!.accepted,false);
+  const sign={op:'buy_home',home:address,plan:'loan'};
+  assert.match(refused(counter(offer,'notary'),sign),/议定/);
+  const ok=home(offer,'offer',{amount:seen.housing.offers[address]!.quote});
+  assert.match(refused(ok,sign),/设施/);
+  const notary=counter(ok,'notary');
+  assert.ok(resolveS3(notary,reg,sign).pending?.say.includes('收房'));
+  const mortgaged=getHouse(s,address,true);
+  const debt=mortgaged.economy.debts[0]!;
+  assert.equal(debt.security,address);
+  assert.equal(debt.zhan,Math.ceil(Math.floor(mortgaged.housing.homes[address]!.paid*.7)*1.09));
+  mortgaged.pack.items.push({id:'itm.oil',n:2});
+  const stored=home(mortgaged,'deposit',{item:'itm.oil',n:2});
+  const last=later(stored,debt.due-1);
+  assert.ok(projectEstate(last,reg).assets!.homes.some(h=>h.id===address));
+  const cleared=operate(counter(last,'notary'),{op:'repay',debt:debt.id});
+  assert.ok(cleared.housing.homes[address] && !cleared.economy.debts.length);
+  const seized=later(last,debt.due);
+  assert.ok(!seized.housing.homes[address] && !seized.economy.debts.length);
+  assert.equal(seized.housing.escrow['itm.oil'],2);
+  const returned=home(counter(seized,'notary'),'reclaim');
+  assert.equal(count(home(returned,'reclaim'),'oil'),2);
+  const sold=operate(cleared,{op:'sell_home',home:address});
+  assert.ok(!sold.housing.homes[address] && sold.pack.zhan>cleared.pack.zhan);
+  const bed='alden.p.dorm_bunk',rent=getHouse(lives(),bed,false,'rent');
+  const renew=home(rent,'renew');
+  const expiry=rent.housing.homes[bed]!.until!;
+  assert.equal(renew.housing.homes[bed]!.until,expiry+DAY);
+  assert.ok(!later(rent,expiry).housing.homes[bed]);
+});
+
+test('报社刊租，次日真租客入户，房东不能装修，周满收租后不能重复领款',()=>{
+  const landlord=getHouse(lives(),address);
+  const ad=turn(resolveS2,counter(landlord,'press'),{op:'advertise',kind:'rent',property:address,
+    words:'面包街让出向阳的房间，周付。',amount:600},landlord.needs.tick).state;
+  const dawn=later(settled(advanceS2(ad,reg,DAY)),DAY);
+  const lease=dawn.housing.homes[address]!.tenant!;
+  assert.equal(lease.rent,600);
+  const meet=later(place(dawn,address),DAY+1);
+  assert.ok(projectEstate(meet,reg).present?.some(p=>p.id===lease.id && p.name===lease.name && p.talkable));
+  assert.match(refused(meet,{op:'renovate',mod:'mod.bath'}),/出租/);
+  const free=later(meet,lease.until);
+  assert.ok(!free.present.some(p=>p.id===lease.id));
+  const paid=home(free,'collect');
+  assert.equal(paid.pack.zhan,free.pack.zhan+600);
+  refused(paid,{op:'home',action:'collect'});
+});
+
+test('装修要连续空位、工期与价款。暗室、神龛、四工台、书桌、浴缸、厨房、唱机与客房改变实际行为',()=>{
+  const s=getHouse(lives(),address);
+  s.pack.items.push({id:'itm.herb',n:1},{id:'itm.bread',n:1});
+  s.pack.weapons.push({id:'wpn.double',loaded:0,ammo:{},damp:true});
+  s.facilities.gearWear=12;s.pc.sanity.cur=20;
+  const room=mod(s,'darkroom');
+  assert.equal(room.pack.zhan,s.pack.zhan-reg.homeMods.get('mod.darkroom')!.cost);
+  assert.equal(room.needs.tick,s.needs.tick+6);
+  assert.match(refused(room,{op:'renovate',mod:'mod.bed',slot:2}),/连续/);
+  for(const slot of [6,12]) // 门两侧和门厅到夹层都不能拼出连续两格
+    assert.match(refused(room,{op:'home',action:'move',mod:'mod.darkroom',slot}),/同一层.*连续/);
+  const moved=home(room,'move',{mod:'mod.darkroom',slot:5});
+  assert.equal(moved.housing.homes[address]!.slots['mod.darkroom'],5);
+  const dark=home(moved,'darkroom');
+  assert.equal(dark.where.lit,'dark');assert.equal(dark.where.observed,false);
+  assert.ok(!later(dark,dark.needs.tick+8).facilities.dark);
+  const altar=mod(s,'altar');
+  const pray=(v:Resident)=>turn(resolveDevotion,v,{op:'pray',deity:'deity.white_day'}).state.faith!.costs as {pray:number};
+  assert.ok(pray(altar).pray<pray(s).pray);
+  const gun=home(mod(s,'workshop'),'arms');
+  assert.ok(!gun.pack.weapons[0]!.damp && gun.facilities.tuned['wpn.double']!>gun.needs.tick);
+  assert.equal(count(home(mod(s,'alchemy'),'medicine'),'sleep_salts'),1);
+  assert.equal(home(mod(s,'clockwork'),'gear').facilities.gearWear,0);
+  assert.equal(count(home(mod(s,'tailor'),'cloth'),'bandage'),2);
+  assert.equal(home(mod(s,'study'),'study').schools.review,2);
+  assert.ok(home(mod(s,'bath'),'bath').pc.sanity.cur>s.pc.sanity.cur);
+  assert.equal(count(home(mod(s,'kitchen'),'kitchen'),'cake'),1);
+  assert.equal(home(mod(s,'phonograph'),'music').pc.sanity.cur,s.pc.sanity.cur+3);
+  s.present.push({id:'npc.ella',name:'艾拉',race:'race.elf',role:'住客',expression:'neutral',attitude:1,talkable:true,secretTag:null});
+  const guest=home(mod(s,'guest'),'invite',{who:'npc.ella'});
+  guest.present=[];
+  const returned=later(guest,guest.needs.tick+1);
+  assert.ok(returned.present.some(p=>p.id==='npc.ella'));
+  assert.ok(!home(returned,'dismiss',{who:'npc.ella'}).present.some(p=>p.id==='npc.ella'));
+});
+
+test('储藏柜、门锁、保险箱、白炉、酒窖、暖房、定时留灯、风铃、夹墙与鹅绒床逐一发挥作用',()=>{
+  const s=getHouse(lives('alden','宅12'),address);
+  s.pack.items.push({id:'itm.oil',n:60},{id:'itm.ale',n:1});
+  const stash=(v:Resident,n=12)=>home(v,'deposit',{item:'itm.oil',n});
+  const large=stash(mod(s,'storage'),50);
+  assert.match(refused(large,{op:'home',action:'remove',mod:'mod.storage'}),/搬空/);
+  const unattended=(v:Resident)=>later(place(stash(v),null),DAY);
+  assert.equal(unattended(s).housing.breakIns[0]!.count,4);
+  assert.equal(unattended(mod(s,'lock')).housing.breakIns.length,0);
+  const vault=mod(s,'vault');
+  assert.equal(stash(vault,60).housing.homes[address]!.storage['itm.oil'],60);
+  assert.ok(!unattended(vault).housing.breakIns.some(x=>x.count>0));
+  const wine=home(mod(s,'cellar'),'cellar');
+  const ready=wine.housing.homes[address]!.wine!;
+  assert.equal(count(wine,'ale'),0);
+  assert.match(refused(wine,{op:'home',action:'cellar'}),/尚未/);
+  assert.equal(count(home(later(wine,ready),'cellar'),'wine'),1);
+  const garden=home(mod(s,'greenhouse'),'garden');
+  assert.equal(count(home(later(garden,garden.housing.homes[address]!.plant!),'garden'),'herb'),3);
+  s.where.lit='dim';
+  assert.equal(mod(s,'lamp').where.lit,'bright');
+  const cold=getHouse(lives('velk'),'velk.p.ring_flat');
+  cold.pc.sanity.cur=15;cold.pc.sanity.cap=60;
+  const warm=mod(cold,'hearth');
+  assert.ok(home(warm,'rest').pc.sanity.cur>home(later(cold,warm.needs.tick),'rest').pc.sanity.cur);
+  assert.ok(home(mod(cold,'bed'),'rest').pc.sanity.cap>home(cold,'rest').pc.sanity.cap);
+  const rain=getHouse(lives('yoimi','宅6'),'yoimi.p.machiya');
+  rain.pc.sanity.cur=25;
+  const chime=mod(rain,'chime');
+  assert.equal(home(chime,'rest').pc.sanity.cur,home(later(rain,chime.needs.tick),'rest').pc.sanity.cur+10);
+  const damp=getHouse(lives('ashport'),'ashport.p.houseboat');
+  damp.pack.weapons.push({id:'wpn.flint',loaded:0,ammo:{},damp:false});
+  assert.ok(home(damp,'rest').pack.weapons[0]!.damp);
+  assert.equal(home(mod(damp,'seal'),'rest').pack.weapons[0]!.damp,false);
+});
+
+test('本币在异地停用，汇票只在指定城公证所兑现一次，未还喉契与普通贷款分别结算',()=>{
+  const desk=counter(lives(),'notary');
+  const change={op:'exchange',currency:'coin.alden',n:700};
+  const local=operate(desk,change);
+  assert.equal(local.pack.coins['coin.alden'],700);
+  const issue=operate(local,{op:'bill',action:'issue',to:'ashport',amount:10000});
+  assert.equal(issue.pack.zhan,local.pack.zhan-10150);
+  const cash={op:'bill',action:'cash',bill:projectEconomy(issue,reg).assets!.bills[0]!.id};
+  refused(issue,cash);
+  issue.where.city='ashport';
+  const abroad=counter(issue,'notary');
+  assert.match(refused(abroad,{...change,side:'sell'}),/不流通/);
+  const received=operate(abroad,cash);
+  assert.equal(received.pack.zhan,issue.pack.zhan+10000);
+  refused(received,cash);
+  for(const kind of ['throat','loan']){
+    const start=operate(abroad,{op:'sign',kind,days:1,amount:700});
+    const due=start.economy.debts[0]!;
+    const overdue=later(start,due.due);
+    const repaid=operate(start,{op:'repay',debt:due.id});
+    assert.ok(later(repaid,due.due).pc.hp.cur>0);
+    if(kind==='throat')assert.equal(overdue.pc.hp.cur,0);
+    else {
+      assert.ok(overdue.pc.hp.cur>0 && overdue.economy.debts[0]!.zhan>due.zhan);
+      refused(overdue,{op:'sign',kind:'loan',amount:1000});
+    }
+  }
+});
+
+test('三餐与疲劳按绝对段累计。旅店恢复，专职准入、轮班晋升与远征公证分成均有账',()=>{
+  const s=lives();
+  const hungry=later(s,14+DAY);
+  assert.equal(hungry.pc.hunger.debt,300);
+  const fed=operate(operate(operate(hungry,{op:'eat'}),{op:'eat'}),{op:'eat'});
+  assert.equal(fed.pack.jug.stored,s.pack.jug.stored-300);
+  assert.equal(fed.pc.hunger.debt,0);
+  const sleep=operate(counter(fed,'inn'),{op:'rest'});
+  assert.ok(sleep.needs.fatigue<fed.needs.fatigue);
+  assert.ok(projectLifeSim(sleep,reg).pc!.stamina.cur>hungry.pc.stamina.cur);
+  const jobs=counter(s,'jobboard');
+  const hired=operate(jobs,{op:'work',job:'job.porter',shifts:4,pace:'safe'});
+  assert.ok(hired.jobs.history['job.porter']!.rank>0 && hired.pack.zhan>jobs.pack.zhan);
+  const trip={op:'work',job:'job.hunter'};
+  assert.match(refused(jobs,trip),/契约/);
+  const share=turn(resolveS2,counter(s,'notary'),{op:'advance_s2'}).state;
+  const pro=resolveS2(share,reg,{op:'sign',kind:'share',beneficiary:'伊娜',share:25,oil:30},{tick:14,rev:1,confirmed:true});
+  assert.ok(pro.verdict.ok);
+  const worked=operate(counter(settled(pro.state),'jobboard'),trip);
+  assert.ok((worked.orgs?.transfers as Record<string,number>)['伊娜']!>0);
+  assert.ok(worked.pc.sanity.cap<s.pc.sanity.cap);
+});
+
+test('温泉、静养院、戏帷余悸、义肢和黑市暗标均按现场、伤情与时限结账',()=>{
+  const spring=counter(lives('yoimi'),'onsen');
+  spring.pc.hp.cur=10;spring.pc.sanity.cur=20;spring.pc.sanity.cap=60;
+  spring.pc.wounds.push({part:'left_leg',grade:2,kind:'cut',bleeding:true,treated:false});
+  const bathed=operate(spring,{op:'venue',service:'fac.onsen'});
+  assert.ok(bathed.pc.hp.cur>10&&bathed.pc.wounds[0]!.treated&&bathed.pc.sanity.cap>60);
+  const theater=counter(lives('blackwell'),'theater');
+  theater.pc.sanity.cur=20;theater.pc.sanity.cap=60;
+  const mask={op:'venue',service:'fac.mask'};
+  refused(theater,mask);
+  const moved=operate(operate(theater,{op:'venue',service:'fac.play'}),mask);
+  const after=moved.facilities.after[0]!;
+  const regret=later(moved,after.due);
+  assert.ok(regret.pc.sanity.cur<=moved.pc.sanity.cur-after.amount);
+  const cured=operate(counter(regret,'sanatorium'),{op:'venue',service:'fac.clinic',plan:'counsel',nights:2});
+  assert.ok(cured.pc.sanity.cap>regret.pc.sanity.cap);
+  const mill=counter(lives('kalmor'),'prosthetics');
+  const part='left_arm',surgery={op:'surgery',service:'fac.gear',part};
+  refused(mill,surgery);
+  mill.pc.wounds.push({part,grade:4,kind:'amputation',bleeding:false,treated:true});
+  const limb=operate(mill,surgery);
+  assert.ok(limb.facilities.prostheses.includes(part)&&!limb.pc.wounds.length);
+  const worn=later(limb,limb.needs.tick+DAY);
+  assert.ok(worn.facilities.gearWear>0);
+  const under=counter(lives('blackwell'),'blackmarket');
+  const relic='relic.crack_whistle',auction={op:'venue',service:'fac.auction'};
+  const listed=operate(under,{...auction,action:'list',relic});
+  const item=listed.facilities.lots[0]!;
+  assert.ok(!Object.hasOwn(s3View(listed,reg).facilities.lots[0]!,'fake'));
+  const bid={...auction,action:'bid',lot:item.id,amount:item.reserve*2};
+  const offered=operate(listed,bid);
+  assert.equal(offered.pack.zhan,listed.pack.zhan-bid.amount);
+  assert.equal(later(offered,item.closes-1).pack.relics.length,0);
+  const won=later(offered,item.closes);
+  assert.equal(won.pack.relics[0]!.id,relic);
+  assert.ok(!Object.hasOwn(projectVenues(won,reg).pack!.relics[0]!,'fake'));
+  refused(won,bid);
+});

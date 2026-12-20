@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天亮只到城门 · 环境部件核对</title>
+<style>
+:root{color-scheme:dark;font:15px/1.65 "Microsoft YaHei",sans-serif;background:#10161e;color:#e3e2dc;--soft:#b2c1c9;--gold:#f3ca84;--edge:#33404a}
+*{box-sizing:border-box}body{max-width:1550px;margin:auto;padding:2.6vw 4vw;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Noto Serif SC",SimSun,serif;letter-spacing:.04em;line-height:1.3;margin:8px 0 16px}
+h1{font-size:clamp(26px,3vw,46px);font-weight:600}h2{font-size:23px}h3{font-size:17px}
+p{margin:7px 0 14px}a,strong,.overline{color:var(--gold)}a{text-decoration-thickness:1px;text-underline-offset:4px}
+.overline{font-size:.87rem;letter-spacing:.18em}small,.muted{color:var(--soft);font-size:.91rem}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px}nav{display:flex;gap:1rem;flex-wrap:wrap}
+#stats{margin:12px 0 4px;border-block:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px 2.2rem;padding:13px 0}
+#stats strong{font:23px Georgia,serif;padding-right:6px}
+#controls{display:flex;flex-wrap:wrap;gap:.65rem;margin:22px 0 15px}
+input,select,button{font:inherit;color:inherit;background:#18232c;border:1px solid #41505d;border-radius:3px;padding:.58em .83em;min-width:0;max-width:100%}
+input{flex:1 1 300px}select{flex:1 0 120px}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#2c3842;color:var(--gold)}:focus-visible{outline:2px solid #efc888;outline-offset:-2px}
+#layout{display:grid;grid-template-columns:minmax(250px,28%) minmax(0,1fr);align-items:start;gap:clamp(16px,2.9vw,40px)}
+aside,article{min-width:0}#pager{display:flex;align-items:center;gap:.5em;justify-content:space-between;margin-bottom:.6em}
+#pager button{padding:.22em .63em}#rows{max-height:68vh;overflow:auto;border-block:1px solid var(--edge)}
+#rows button{display:block;border:0;border-bottom:1px solid var(--edge);background:transparent;width:100%;text-align:left;padding:10px 8px}
+#rows button[aria-pressed=true],#rows button:hover{background:#25313a}#rows button[aria-pressed=true]{box-shadow:inset 3px 0 var(--gold)}
+#rows small{display:block;font-size:.8rem}#detail{padding:5px 0}#images{display:grid;grid-template-columns:minmax(0,216px) minmax(0,1fr);gap:16px;align-items:start;margin:16px 0}
+#images:has(>:only-child){grid-template-columns:1fr}figure{margin:0}figcaption{margin:7px 0;color:var(--soft);font-size:.86rem}
+img{width:100%;display:block;border-radius:2px}.cell{width:min(100%,var(--w));aspect-ratio:var(--ratio);overflow:hidden;position:relative}
+.cell img{position:absolute;max-width:none;border-radius:0}
+.label{color:var(--soft);font-size:13px;letter-spacing:.12em;margin:14px 0 3px}
+footer{margin:2em 0;border-top:1px solid var(--edge);padding-top:13px}
+@media(max-width:760px){body{padding:18px 14px}#layout{grid-template-columns:1fr}#rows{max-height:185px}#images{grid-template-columns:1fr}#stats{gap:6px 14px}#controls{gap:5px}#stats strong{font-size:20px}input,select{font-size:16px}select{flex:1 1 130px}header{align-items:start}#pager small{font-size:12px}}
+</style>
+<header>
+<div><div class="overline">天亮只到城门　／　M10.14h</div><h1>环境部件核对</h1></div>
+<nav><a href="单件核图/审阅说明.md">审阅方法</a><a href="单件核图/逐页审阅.tsv">逐页观察</a><a href="逐件核对.json">数据与摘要</a></nav>
+</header>
+<div id="stats"></div>
+<p class="muted">每格独立取景，实际尺寸看下方包围盒。整景只证明这一帧有对应节点或合批输入，视角、剖面和遮挡可能让它无法单独辨认。拍到一个变体不能代表同单其他变体。</p>
+<div id="controls">
+<input id="search" type="search" placeholder="件号、票号、名称、挂点或序号" aria-label="查找部件">
+<select id="state" aria-label="证据类别"><option value="">全部证据</option></select>
+<select id="status" aria-label="装配决定"><option value="">全部去向</option></select>
+<select id="batch" aria-label="来源批次"><option value="">全部来源</option></select>
+</div>
+<main id="layout">
+<aside><div id="pager"><button id="back" aria-label="上一页">←</button><small id="count" role="status"></small><button id="next" aria-label="下一页">→</button></div><div id="rows"></div></aside>
+<article id="detail"></article>
+</main>
+<footer class="muted">独立检视包含退役、同单未选和整单备用件。6 份组合验图不计入游戏几何。现存审阅图、取景和本页均留在工程，未编入发行物。</footer>
+<script>
+'use strict';
+const book=__PIECES__;
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls) {
+  const el=document.createElement(tag);
+  if(cls) el.className=cls;
+  if(text!=null) el.textContent=text;
+  parent.append(el);return el;
+}
+const all=book.native.map(c=>({...c,key:c.id,id:c.id,batch:'原创装配',kind:'自制装配',status:'正式装配',slot:c.site,v:c.version})).concat(book.rows);
+for(const [n,label] of [[book.rows.length,'件登记'],[Object.keys(book.sheets).length,'张检视页'],[book.native.length,'类自制装配'],[book.totals['有具名节点'],'件有节点'],[book.totals['有合批输入'],'件有合批输入'],[book.missing.length,'件待补分件画面']]){
+ const line=add($('stats'),'div');add(line,'strong',n.toLocaleString('zh-CN'));add(line,'small',label);
+}
+for(const [id,k] of [['state','kind'],['status','status'],['batch','batch']]){
+  for(const v of new Set(all.map(r=>r[k])))add($(id),'option',v);
+  $(id).onchange=filter;
+}
+const search=r=>[r.key,r.id,r.name,r.slot,r.group,r.batch,r.n,r.receipt].join(' ').toLowerCase();
+const per=40;
+let list=all,start=0,chosen;
+function label(el,k,v){if(v){add(el,'div',k,'label');add(el,'p',v);}}
+function picture(parent,path,desc,cell) {
+  const fig=add(parent,'figure'),a=add(fig,'a');a.href=path;a.target='_blank';a.rel='noopener';
+  const box=add(a,'div'),img=add(box,'img');img.alt=desc;
+  if(cell){
+    const [x,y,w,h]=cell,b=book.sheets[path.split('/').pop()];
+    box.className='cell';box.style.setProperty('--w',w+'px');box.style.setProperty('--ratio',w+'/'+h);
+    img.style.cssText='width:'+b.w/w*100+'%;left:'+(-x/w*100)+'%;top:'+(-y/h*100)+'%;';
+  }
+  img.src=path;add(fig,'figcaption',desc);
+}
+function show(r){
+  chosen=r;
+  const d=$('detail');d.replaceChildren();
+  if(!r){add(d,'p','没有相符的部件，请更换关键词或筛选项。');return;}
+  add(d,'div',[r.batch,r.key,'v'+r.v,r.status,r.kind].join('　·　'),'overline');
+  add(d,'h2',r.name);
+  if(r.receipt) add(d,'p','#'+r.n+'　'+r.id+'　原票 '+r.receipt+'　'+r.group,'muted');
+  const pics=add(d,'div',null);pics.id='images';
+  if(r.sheet)picture(pics,'单件核图/'+r.sheet,'独立检视 · '+r.sheet+'　打开整页',r.cell);
+  if(r.proof)picture(pics,r.proof.file,'组合验图原件取景 · '+r.name);
+  const shot=r.shot||r.instance?.shot;
+  if(shot) {
+    const s=book.frames[shot];
+    picture(pics,s.file,[s.title||shot,s.seed,r.instance?.site||r.site].filter(Boolean).join('　·　'));
+  }
+  if(r.size) add(d,'p','初态宽、高、深　'+r.size.join(' × ')+' 格　／　'+r.faces.toLocaleString('zh-CN')+' 三角面　／　'+r.materials+' 个材质','muted');
+  if(r.controls)label(d,'检视开关',JSON.stringify(r.controls));
+  if(r.original)label(d,'登记修订',r.original.status+' → '+r.status+'。原始检视页和工厂源码留存。');
+  if(r.limit)label(d,'本批证据限制',r.limit);
+  if(r.anchor)label(d,'承托和回退',r.anchor+'。'+r.fallback+'。');
+  if(r.slot)label(d,'装配挂点',r.slot);
+  if(r.spec)label(d,'逐件规格与用途',r.spec);
+  if(r.sheet)label(d,'所在检视页的观察与组合限制',book.sheets[r.sheet].note);
+  if(r.ref||r.assembly)label(d,'工厂或装配文件',r.ref||r.assembly.path);
+  if(r.proof)label(d,'原始验图',r.proof.source);
+  const raw=add(d,'a','原始逐件去向');raw.href='../组件交件/逐件去向.html';
+}
+function page(n) {
+  start=Math.max(0,Math.min(n,Math.max(0,Math.floor((list.length-1)/per)*per)));
+  $('rows').replaceChildren();$('rows').scrollTop=0;
+  $('count').textContent=(list.length?start+1:0)+'–'+Math.min(list.length,start+per)+' / '+list.length;
+  $('back').disabled=start===0;$('next').disabled=start+per>=list.length;
+  const items=list.slice(start,start+per);
+  show(items[0]);
+  items.forEach(r=>{
+    const b=add($('rows'),'button',r.name);
+    add(b,'small',r.key+'　'+r.kind);b.setAttribute('aria-pressed',r===chosen);
+    b.onclick=()=>{show(r);for(const a of $('rows').children)a.setAttribute('aria-pressed',a===b);};
+  });
+}
+function filter(){
+ const needle=$('search').value.trim().toLowerCase();
+ list=all.filter(r=>(!needle||search(r).includes(needle))&&['state','status','batch'].every(id=>!$(id).value||$(id).value===r[id==='state'?'kind':id]));
+ page(0);
+}
+$('search').oninput=filter;$('back').onclick=()=>page(start-per);$('next').onclick=()=>page(start+per);
+page(0);
+</script>
+</html>

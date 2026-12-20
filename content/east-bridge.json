@@ -1,0 +1,82 @@
+{
+  "id": "east-bridge",
+  "version": 2,
+  "name": "灰港",
+  "start": "kitchen",
+  "requires": {},
+  "offset": 0,
+  "sunHours": [
+    6,
+    18
+  ],
+  "returnLamp": {
+    "name": "给回程留盏灯",
+    "rooms": { "cellar": "chest", "hall": "chest", "room": "chest" },
+    "reflect": "room",
+    "cost": 1,
+    "duration": 4
+  },
+  "sites": {
+    "kitchen": {
+      "name": "灰港食堂",
+      "settled": true,
+      "covered": false,
+      "exits": ["bridge", "cellar"],
+      "detail": "铜锅里的汤正小声冒泡。窗外，东桥只亮了一半。"
+    },
+    "cellar": {
+      "name": "食堂地窖",
+      "settled": true,
+      "covered": true,
+      "exits": ["kitchen"],
+      "detail": "一排空餐壶靠墙放着，塞子用细绳拴在壶把上。"
+    },
+    "bridge": {
+      "name": "东桥内街",
+      "settled": true,
+      "covered": false,
+      "exits": ["kitchen", "street", "hall"],
+      "detail": "早餐摊旁的被子刚晒开。过了最后一根石柱，桥面就没了日色。"
+    },
+    "hall": {
+      "name": "登记厅空房",
+      "settled": true,
+      "covered": false,
+      "exits": ["bridge"],
+      "detail": "登记厅背后有一间空房。旧册已经装箱，窗台上还留着四枚铜钥匙。"
+    },
+    "street": {
+      "name": "桥外旧街",
+      "settled": false,
+      "covered": false,
+      "exits": ["bridge", "arch", "camp", "room"],
+      "detail": "石栏上刻着送货人的记号。一道木梯通到桥底，泥路尽头有火。"
+    },
+    "arch": {
+      "name": "桥下拱洞",
+      "settled": false,
+      "covered": true,
+      "exits": ["street"],
+      "detail": "石壁上有成排的铁环。绳子已经磨断，地上还剩一道新鲜的拖痕。"
+    },
+    "camp": {
+      "name": "野地营火",
+      "settled": false,
+      "covered": false,
+      "exits": ["street"],
+      "detail": "干柴在铁架下噼啪作响。走出这圈火光，便又是夜里了。"
+    },
+    "room": {
+      "name": "旧街空屋",
+      "settled": false,
+      "covered": true,
+      "exits": ["street"],
+      "detail": "门轴刚上过油。屋里没有住客，门后却挂着一串晾干的艾草。"
+    }
+  },
+  "patrons": {
+    "redbell": {
+      "name": "红钟"
+    }
+  }
+}

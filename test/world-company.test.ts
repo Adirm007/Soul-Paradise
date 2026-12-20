@@ -1,0 +1,232 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { previewGuest } from '../src/guest-files.ts';
+import { prepareGuest } from '../src/guest-store.ts';
+import { WorldGame } from './fixtures/generated.ts';
+import { create, light, observe, resolve, type State } from '../src/world/simulation.ts';
+import { follow, helper, makeMember, memberLabel, rescueLeft, witnessed, worldLight } from '../src/world/company.ts';
+import { knownRemains } from '../src/world/expedition.ts';
+import { atDeck, navigation, position } from '../src/world/space.ts';
+import { validAction } from '../src/world/commands.ts';
+import { library, type Library } from './fixtures/generated.ts';
+import { story } from '../src/world/story.ts';
+import { journey, solo } from './fixtures/world-journey.ts';
+import { swappedWatch, take } from './fixtures/world-watch.ts';
+
+function roomTrip(seed:string) {
+  const kit=swappedWatch(seed),s=create(seed,kit),actions=take(s,kit);
+  const p=Object.values(s.company.members).find(q=>q.mind)!;
+  const space=s.map.sites[s.at]!.space;
+  const down=observe(s,kit).space.connections.find(v=>v.way==='down')!;
+  actions.choose('people/join/'+p.id);
+  actions.play({type:'lamp'});
+  return {kit,s,p,space,down,...actions};
+}
+
+function interaction(s:State,kit:Library,id:string,delta:number,words:string) {
+  const target=observe(s,kit).targets.find(p=>p.id===id)!;
+  return {type:'bond',id,delta,words,moment:target.moment} as const;
+}
+
+test('留守者只借到本层的光。离开后倒下仍显示约定地点，重逢与发现残魂是两条不同的分支',()=>{
+  for(const seed of ['扶手','转角']) {
+    const {kit,s,p,space,down,choose,play,rest}=roomTrip(seed);
+    play({type:'walk',to:down.to});
+    choose('people/stay/'+p.id);
+    p.mind!.current=12;
+    const entry=observe(s,kit).space.connections.find(c=>c.toDeck==='entry')!;
+    play({type:'walk',to:entry.to});
+    assert.equal(witnessed(s,p.id),undefined);
+    assert.ok(!worldLight(s,p,s.ticks,kit));
+    s.expedition.light[s.at+'/entry']=s.ticks+9;
+    rest(1);
+    assert.deepEqual([p.mind!.current,rescueLeft(p)],[9,1]);
+    const other=structuredClone(s),rescue=take(other,kit);
+    const late=other.company.members[p.id]!;
+    rescue.play({type:'walk',to:down.to});
+    assert.ok(witnessed(other,p.id)!.observations.some(m=>m.line.includes('又见到了旅人')));
+    rescue.choose('people/comfort/'+p.id);
+    assert.deepEqual([late.mind!.current,rescueLeft(late)],[17,null]);
+    rescue.choose('people/join/'+p.id);
+    assert.ok(late.joined && !late.stay);
+    rest(2);
+    assert.equal(p.alive,false);
+    assert.equal(p.fallAt,2);
+    assert.equal(p.fallSeen,undefined);
+    assert.equal(knownRemains(s).length,0);
+    const hidden=observe(s,kit),person=hidden.party.find(q=>q.id===p.id)!;
+    assert.deepEqual([person.alive,person.sight,person.distress],[null,false,false]);
+    assert.ok(person.guide?.label.includes('留守地'));
+    assert.equal(hidden.remains.length,0);
+    assert.ok(!story(s,kit,undefined,'去找'+p.name).prompt([]).includes(memberLabel(p,s)+'倒下了'));
+    const drop=s.expedition.remains.find(d=>d.owner===p.id)!;
+    assert.ok(drop.point);
+    const tile=navigation(space)!.get(position(drop.point))!;
+    assert.equal(tile.deck,p.zone);
+    const deck=space.decks.find(d=>d.id===p.zone)!;
+    assert.equal(deck.claims![drop.id],tile.key);
+    play({type:'lamp'});
+    play({type:'walk',to:down.to});
+    assert.equal(light(s,kit).lit,false);
+    assert.equal(knownRemains(s).length,0);
+    play({type:'lamp'});
+    assert.ok(p.fallSeen);
+    assert.deepEqual(observe(s,kit).remains[0]!.point,drop.point);
+    assert.equal(witnessed(s,p.id),undefined);
+    assert.equal(resolve(s,{type:'choose',id:'people/join/'+p.id},kit).reason,'unavailable');
+    const amount=s.jug;
+    choose('field/recover/'+drop.id);
+    assert.equal(s.jug,amount+1);
+    assert.equal(position(space.foot),tile.key);
+    assert.equal(deck.claims?.[drop.id],undefined);
+    assert.equal(knownRemains(s).length,0);
+    assert.equal(observe(s,kit).party.find(q=>q.id===p.id)!.alive,false);
+    play(interaction(s,kit,p.id,1,'在这里留下一束花。'));
+    assert.equal(witnessed(s,p.id),undefined);
+    assert.equal(other.company.bonds[p.id],undefined);
+    assert.ok(late.alive && !other.expedition.remains.length);
+  }
+});
+
+test('跨层半途的相处与残魂回到同一踏步。取回后只有相处记录继续指路',()=>{
+  const {s,p,kit,space,down,play,choose,rest}=roomTrip('楼梯的中段');
+  const path=space.links.find(l=>l.from==='entry' && l.to===down.toDeck)!.path;
+  const step=path.find(foot=>!atDeck({...space,foot}))!;
+  const key=position(step);
+  play({type:'walk',to:key});
+  assert.ok(observe(s,kit).space.transit);
+  play(interaction(s,kit,p.id,40,'在半路认了方向。'));
+  const bond=s.company.bonds[p.id]!;
+  assert.equal(bond.crossing,key);
+  p.mind!.current=14;p.pursuit=2;
+  rest(1);
+  const drop=knownRemains(s)[0]!;
+  assert.ok(drop.point);
+  assert.equal(position(drop.point),key);
+  play({type:'walk',to:down.to});
+  const scene=observe(s,kit);
+  for(const target of [scene.bonds[0]!,scene.remains[0]!])
+    assert.deepEqual(target.guide?.step?.action,{type:'walk',to:key});
+  play(scene.remains[0]!.guide!.step!.action);
+  choose('field/recover/'+drop.id);
+  assert.equal(observe(s,kit).remains.length,0);
+  assert.ok(observe(s,kit).bonds[0]!.guide?.here);
+});
+
+test('同名且尾码重合也按完整身份邀请、援护和结缘。跨过两个阈值只解锁一次，离队保留旧记录',()=>{
+  const s=create('两份签名',library),{play,choose,panel,rest}=take(s,library);
+  const pair=['guest-1abcd','guest-2abcd'].map(id=>makeMember(id,'阿诺',s.map.area.id,s.at));
+  for(const p of pair) s.company.members[p.id]=p;
+  follow(s,true);
+  const [one,two]=[pair[0]!,pair[1]!] as const;
+  assert.notEqual(memberLabel(one,s),memberLabel(two,s));
+  const invites=panel().filter(o=>pair.some(p=>o.action.id==='people/join/'+p.id));
+  assert.equal(new Set(invites.map(o=>o.label)).size,2);
+  for(const p of pair) choose('people/join/'+p.id);
+  choose('people/aid/'+two.id);
+  assert.equal(helper(s)?.id,two.id);
+  choose('people/stay/'+two.id);
+  assert.equal(s.company.leader,'');
+  assert.equal(helper(s)?.id,one.id);
+  const words='把两张手绘的地图合到一块。';
+  const first=interaction(s,library,one.id,80,words);
+  assert.ok(!validAction({...first,score:100},library));
+  assert.equal(resolve(s,{...first,id:two.id},library).reason,'invalid_target');
+  play(first);
+  assert.equal(resolve(s,first,library).reason,'invalid_target');
+  const old=interaction(s,library,one.id,1,'一段尚未确认的话。');
+  rest(1);
+  assert.equal(resolve(s,old,library).reason,'invalid_target');
+  play(interaction(s,library,one.id,-70,'为方向争论。'));
+  play(interaction(s,library,one.id,70,'重新对照了路标。'));
+  assert.equal(resolve(s,interaction(s,library,one.id,21,'超范围。'),library).reason,'bond_range');
+  const b=s.company.bonds[one.id]!;
+  assert.deepEqual(b.skills,[40,80]);
+  assert.deepEqual(b.moments.map(m=>m.unlocked),[[40,80],[],[]]);
+  assert.deepEqual(b.moments.map(m=>[m.before,m.after]),[[0,80],[80,10],[10,80]]);
+  assert.ok(witnessed(s,one.id)!.memories.some(v=>v.includes(words)));
+  assert.ok(!witnessed(s,two.id)!.memories.some(v=>v.includes(words)));
+  assert.equal(s.company.bonds[two.id],undefined);
+  s.sanity.current=45;
+  choose('people/recall/'+one.id);
+  assert.equal(s.sanity.current,57);
+});
+
+test('时差只改变当地照明。留守者不继承车灯，不获得异地乘车记录或一次额外的每日信仰支出',()=>{
+  const kit=swappedWatch('两套钟面');
+  for(const line of kit.campaign.journeys) Object.assign(line,{lit:true,ticks:3,offset:24,daylight:3});
+  const s=create('远处的车灯',kit),{choose,travel,rest}=take(s,kit);
+  const home=s.map.area.id,to=kit.regions.find(r=>r.id!==home)!.id;
+  const p=Object.values(s.company.members).find(v=>v.mind)!;
+  choose('people/join/'+p.id);choose('people/stay/'+p.id);
+  s.ticks=24;p.mind!.current=70;p.depth=2;p.faith=kit.campaign.faiths[0]!.id;
+  travel(to);
+  assert.ok(light(s,kit).lit);
+  assert.equal(worldLight(s,p,s.ticks,kit),false);
+  assert.equal(p.mind!.current,67);
+  assert.equal(witnessed(s,p.id),undefined);
+  assert.ok(!p.known.includes(s.at));
+  assert.ok(!p.history.some(line=>line.includes(s.travel.tickets[0]!.vehicle)));
+  assert.equal(s.travel.tickets[0]!.crewIds.length,0);
+  rest(21);
+  assert.equal(s.ticks,48);
+  assert.equal(p.mind!.current,44);
+  assert.equal(s.society.areas[home]!.days.length,1);
+});
+
+test('更新来客资料保留相处与追杀，改回原生命来源不重抽。移除后同名者不会接手私有记录',()=>{
+  const s=create('重逢',library),{play}=take(s,library);
+  const {source,profile}=previewGuest({draft:{name:'莉塔'}});
+  const identity=(name:string,nightborn=false)=>prepareGuest(source,{...profile,name,nightborn}).identity;
+  const id='guest-old',other='guest-new';
+  for(const key of [id,other]) play({type:'guest',move:'create',identity:identity('莉塔'),id:key});
+  const p=s.company.members[id]!;
+  p.mind!.current=14;p.mind!.recoverableMax=35;p.pursuit=1;
+  const original=witnessed(s,id)!;
+  const words='我把一小片蓝色玻璃还给了她。';
+  play(interaction(s,library,id,40,words));
+  const update=(nightborn:boolean)=>play({type:'guest',move:'update',id,identity:identity('米娅',nightborn)});
+  update(false);
+  assert.equal(witnessed(s,id)!.private,original.private);
+  update(true);
+  assert.equal(witnessed(s,id)!.condition,'immune');
+  update(false);
+  assert.deepEqual(witnessed(s,id)!.mind,original.mind);
+  assert.equal(rescueLeft(p),1);
+  const b=s.company.bonds[id]!;
+  assert.equal(b.name,'米娅');
+  assert.equal(b.moments[0]!.name,'莉塔');
+  play({type:'guest',move:'remove',id});
+  assert.equal(witnessed(s,id),undefined);
+  assert.equal(observe(s,library).bonds[0]!.history[0]!.words,words);
+  assert.ok(!JSON.stringify(witnessed(s,other)).includes(words));
+  assert.ok(!story(s,library,undefined,'看看这里').prompt([]).includes(words));
+});
+
+test('公开接口按版本读取见闻，反复读取不走时。分支送别只影响本支，旧提案不能跨版本重放',async t=>{
+  const game=new WorldGame(':memory:',{seed:'车站重逢'});
+  t.after(()=>game.close());
+  const {read,send}=journey(game);
+  const {source,profile}=previewGuest({draft:{name:'莉娜'}});
+  const before=read();
+  const result=await game.handle({...solo,op:'guestSave',mode:'create',expectedVersion:before.state.version,
+    actionId:'guest-here',source,profile});
+  assert.partialDeepStrictEqual(result,{result:{ok:true}});
+  const guest=read().scene.party.find(p=>p.guest)!;
+  const here=send({type:'choose',id:'people/join/'+guest.id});
+  const request={...solo,op:'witness',expectedVersion:here.state.version,id:guest.id};
+  const sight=await game.handle(request);
+  assert.ok('sight' in sight && sight.sight.id===guest.id);
+  assert.deepEqual(await game.handle(request),sight);
+  await assert.rejects(game.handle({...request,viewer:'player'}),/invalid_action/);
+  assert.deepEqual(read().state,here.state);
+  game.branch(solo,here.state.version,'left');
+  const left=journey(game,'left').send({type:'guest',move:'remove',id:guest.id});
+  await assert.rejects(game.handle({...request,branchId:'left',expectedVersion:left.state.version}),/invalid_viewer/);
+  assert.deepEqual(await game.handle(request),sight);
+  const offer=here.scene.targets.find(q=>q.id===guest.id)!;
+  send({type:'rest'});
+  await assert.rejects(game.handle(request),/stale_version/);
+  send({type:'bond',id:guest.id,words:'来迟的提案。',moment:offer.moment,delta:10},false);
+  assert.equal(read().scene.bonds.length,0);
+});

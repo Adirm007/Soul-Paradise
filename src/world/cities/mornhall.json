@@ -1,0 +1,2153 @@
+{
+  "id": "mornhall",
+  "name": "莫恩霍尔",
+  "alias": "沉钟",
+  "nationId": "polis.mornhall",
+  "regionId": "region.mornhall",
+  "lore": [
+    {
+      "uid": 64
+    },
+    {
+      "uid": 65
+    },
+    {
+      "uid": 66
+    }
+  ],
+  "clockOffsetMin": 20,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "sourceless"
+  },
+  "lightingPreset": "mornhallSourceless",
+  "architectureStyle": "石窗矿台与蒸汽铁笼",
+  "government": "深道行会与警备团共治",
+  "narrativeStyle": {
+    "id": "style.mornhall",
+    "name": "沉钟口吻",
+    "tonePrompt": "以岩顶亮暗、井笼班次和钟声记时。震动先于列车到来。",
+    "glossary": [
+      "石窗矿台",
+      "蒸汽铁笼"
+    ],
+    "extraLoreUids": [
+      64,
+      65,
+      66
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.mornhall",
+    "name": "井牌",
+    "validIn": [
+      "mornhall",
+      "polis.mornhall"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.16,
+  "climate": "深岩冷凝",
+  "levels": 14,
+  "entry": "mornhall.d.bell_square",
+  "districts": [
+    {
+      "id": "mornhall.d.surface_fort",
+      "name": "地表碉堡站（地表荒原）",
+      "role": "风沙拍打升降井顶的堡门",
+      "level": 1,
+      "adj": [
+        "mornhall.d.lift_plaza",
+        "mornhall.d.iron_galleries"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.lift_plaza",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.iron_galleries",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.surface_fort",
+      "interiorTheme": "风沙拍打升降井顶的堡门",
+      "center": {
+        "x": 0,
+        "y": 300,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "surface_quarry",
+      "streetLayout": "quarry_fort",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.lift_plaza",
+      "name": "升降井广场（贯通 L0–L13）",
+      "role": "双层铁笼与三道税关",
+      "level": 0,
+      "adj": [
+        "mornhall.d.surface_fort",
+        "mornhall.d.bell_square",
+        "mornhall.d.guard_barracks",
+        "mornhall.d.stone_tiers"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.surface_fort",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.stone_tiers",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.lift_plaza",
+      "interiorTheme": "双层铁笼与三道税关",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": -108
+      },
+      "width": 100,
+      "depth": 56,
+      "stops": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54,
+        60,
+        66,
+        72,
+        78
+      ],
+      "terrainProfile": "cavern",
+      "streetLayout": "lift_nexus",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.bell_square",
+      "name": "城心钟场",
+      "role": "裂纹铜钟下的集结圆场",
+      "level": 0,
+      "adj": [
+        "mornhall.d.lift_plaza",
+        "mornhall.d.dome_floor",
+        "mornhall.d.ore_market",
+        "mornhall.d.central_station"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.central_station",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.bell_square",
+      "interiorTheme": "裂纹铜钟下的集结圆场",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "cavern",
+      "streetLayout": "bell_rotunda",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.dome_floor",
+      "name": "穹底",
+      "role": "没有灯具的百米白穹",
+      "level": 0,
+      "adj": [
+        "mornhall.d.bell_square",
+        "mornhall.d.guard_barracks",
+        "mornhall.d.rail_bridge"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.rail_bridge",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.dome_floor",
+      "interiorTheme": "没有灯具的百米白穹",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "cavern",
+      "streetLayout": "dome_vault",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.guard_barracks",
+      "name": "警备团营",
+      "role": "重霰弹值勤哨所",
+      "level": 0,
+      "adj": [
+        "mornhall.d.lift_plaza",
+        "mornhall.d.dome_floor"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.guard_barracks",
+      "interiorTheme": "重霰弹值勤哨所",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": -108
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "cavern",
+      "streetLayout": "barracks_hall",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.ore_market",
+      "name": "深矿集市",
+      "role": "矿样交易和提灯佣工招募",
+      "level": 0,
+      "adj": [
+        "mornhall.d.bell_square",
+        "mornhall.d.miners_quarter",
+        "mornhall.d.stone_tiers",
+        "mornhall.d.dark_river"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.miners_quarter",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.stone_tiers",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.dark_river",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.ore_market",
+      "interiorTheme": "矿样交易和提灯佣工招募",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "cavern",
+      "streetLayout": "ore_exchange",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.miners_quarter",
+      "name": "矿工行会区",
+      "role": "凿岩班交接的煤斗平台",
+      "level": 1,
+      "adj": [
+        "mornhall.d.ore_market",
+        "mornhall.d.axis_chapter"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.ore_market",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.axis_chapter",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.miners_quarter",
+      "interiorTheme": "凿岩班交接的煤斗平台",
+      "center": {
+        "x": 264,
+        "y": 6,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 56,
+      "terrainProfile": "cavern",
+      "streetLayout": "miner_gallery",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.axis_chapter",
+      "name": "行会地底分会",
+      "role": "掘进机拆装学堂",
+      "level": 2,
+      "adj": [
+        "mornhall.d.miners_quarter",
+        "mornhall.d.stone_tiers",
+        "mornhall.d.upper_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.miners_quarter",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.stone_tiers",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.upper_tier",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.axis_chapter",
+      "interiorTheme": "掘进机拆装学堂",
+      "center": {
+        "x": 264,
+        "y": 12,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "cavern",
+      "streetLayout": "axis_vault",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.stone_tiers",
+      "name": "石窗层",
+      "role": "层叠十层的采光石窗",
+      "level": 1,
+      "stops": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54
+      ],
+      "adj": [
+        "mornhall.d.lift_plaza",
+        "mornhall.d.ore_market",
+        "mornhall.d.axis_chapter",
+        "mornhall.d.iron_galleries"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.lift_plaza",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.ore_market",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.axis_chapter",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.iron_galleries",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.stone_tiers",
+      "interiorTheme": "层叠十层的采光石窗",
+      "center": {
+        "x": 132,
+        "y": 6,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "cavern",
+      "streetLayout": "tiered_mine",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.iron_galleries",
+      "name": "铁栈层",
+      "role": "沿壁检修的铁栈回廊",
+      "level": 4,
+      "stops": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42
+      ],
+      "adj": [
+        "mornhall.d.surface_fort",
+        "mornhall.d.stone_tiers",
+        "mornhall.d.upper_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.surface_fort",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.stone_tiers",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.upper_tier",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.iron_galleries",
+      "interiorTheme": "沿壁检修的铁栈回廊",
+      "center": {
+        "x": 132,
+        "y": 24,
+        "z": -216
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "cavern",
+      "streetLayout": "iron_catwalk",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.upper_tier",
+      "name": "穹下上层",
+      "role": "顶光龛与洞顶测量台",
+      "level": 12,
+      "stops": [
+        0,
+        6
+      ],
+      "adj": [
+        "mornhall.d.axis_chapter",
+        "mornhall.d.iron_galleries"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.axis_chapter",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.iron_galleries",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.upper_tier",
+      "interiorTheme": "顶光龛与洞顶测量台",
+      "center": {
+        "x": 264,
+        "y": 72,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "cavern",
+      "streetLayout": "upper_gallery",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.central_station",
+      "name": "地下站台",
+      "role": "挂满南段告警牌的站台",
+      "level": -1,
+      "adj": [
+        "mornhall.d.bell_square",
+        "mornhall.d.rail_bridge",
+        "mornhall.d.dark_river"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.bell_square",
+          "kind": "stairs"
+        },
+        {
+          "to": "mornhall.d.dark_river",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.central_station",
+      "interiorTheme": "挂满南段告警牌的站台",
+      "center": {
+        "x": 0,
+        "y": -6,
+        "z": 108
+      },
+      "width": 100,
+      "depth": 56,
+      "terrainProfile": "cavern",
+      "streetLayout": "subterranean_station",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.rail_bridge",
+      "name": "暗河铁桥",
+      "role": "暗河上方的黑铁桁架",
+      "level": -1,
+      "adj": [
+        "mornhall.d.dome_floor",
+        "mornhall.d.central_station",
+        "mornhall.d.black_road_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.dome_floor",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.rail_bridge",
+      "interiorTheme": "暗河上方的黑铁桁架",
+      "center": {
+        "x": -132,
+        "y": -6,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "cavern",
+      "streetLayout": "cavern_rail_bridge",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.black_road_gate",
+      "name": "黑色古道口（城界）",
+      "role": "落着黑雨的无钟长廊",
+      "level": -1,
+      "adj": [
+        "mornhall.d.rail_bridge"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "dark",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.black_road_gate",
+      "interiorTheme": "落着黑雨的无钟长廊",
+      "center": {
+        "x": -264,
+        "y": -6,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "cavern",
+      "streetLayout": "black_tunnel_gate",
+      "pavingStyle": "mornhall_shale_rail"
+    },
+    {
+      "id": "mornhall.d.dark_river",
+      "name": "暗河码头",
+      "role": "矿车竞速与汤池渡埠",
+      "level": -2,
+      "adj": [
+        "mornhall.d.ore_market",
+        "mornhall.d.central_station"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "mornhall.d.ore_market",
+          "kind": "lift"
+        },
+        {
+          "to": "mornhall.d.central_station",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.d.dark_river",
+      "interiorTheme": "矿车竞速与汤池渡埠",
+      "center": {
+        "x": 132,
+        "y": -12,
+        "z": 108
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "cavern",
+      "streetLayout": "dark_river_bank",
+      "pavingStyle": "mornhall_shale_rail"
+    }
+  ],
+  "roads": [
+    {
+      "from": "mornhall.d.surface_fort",
+      "to": "mornhall.d.lift_plaza",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.lift_plaza",
+      "to": "mornhall.d.bell_square",
+      "kind": "tunnel",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.bell_square",
+      "to": "mornhall.d.dome_floor",
+      "kind": "tunnel",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.lift_plaza",
+      "to": "mornhall.d.guard_barracks",
+      "kind": "guard",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.dome_floor",
+      "to": "mornhall.d.guard_barracks",
+      "kind": "tunnel",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.bell_square",
+      "to": "mornhall.d.ore_market",
+      "kind": "tunnel",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.ore_market",
+      "to": "mornhall.d.miners_quarter",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.miners_quarter",
+      "to": "mornhall.d.axis_chapter",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.lift_plaza",
+      "to": "mornhall.d.stone_tiers",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.ore_market",
+      "to": "mornhall.d.stone_tiers",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.axis_chapter",
+      "to": "mornhall.d.stone_tiers",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.surface_fort",
+      "to": "mornhall.d.iron_galleries",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.stone_tiers",
+      "to": "mornhall.d.iron_galleries",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.axis_chapter",
+      "to": "mornhall.d.upper_tier",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.iron_galleries",
+      "to": "mornhall.d.upper_tier",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.bell_square",
+      "to": "mornhall.d.central_station",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.dome_floor",
+      "to": "mornhall.d.rail_bridge",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.central_station",
+      "to": "mornhall.d.rail_bridge",
+      "kind": "rail",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.rail_bridge",
+      "to": "mornhall.d.black_road_gate",
+      "kind": "arch",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.ore_market",
+      "to": "mornhall.d.dark_river",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "mornhall.d.central_station",
+      "to": "mornhall.d.dark_river",
+      "kind": "ramp",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "mornhall.b.cracked_bell",
+      "name": "两层楼高的裂纹青铜警钟",
+      "district": "mornhall.d.bell_square",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.cracked_bell",
+      "interiorTheme": "两层楼高的裂纹青铜警钟",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.sourceless_dome",
+      "name": "无源穹顶（天空挂点）",
+      "district": "mornhall.d.dome_floor",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.sourceless_dome",
+      "interiorTheme": "无源穹顶",
+      "lore": {
+        "uid": 65
+      },
+      "structure": true
+    },
+    {
+      "id": "mornhall.b.lift_one",
+      "name": "一号升降井",
+      "district": "mornhall.d.lift_plaza",
+      "kind": "landmark",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "井牌",
+        "换层杆",
+        "曳引压力表"
+      ],
+      "rooms": [
+        "mornhall.b.lift_one.i.main"
+      ],
+      "facilities": [
+        "lift"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.lift_one",
+      "interiorTheme": "一号升降井",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.lift_two",
+      "name": "二号升降井",
+      "district": "mornhall.d.lift_plaza",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.lift_two.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "lift"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.lift_two",
+      "interiorTheme": "二号升降井",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.lift_three",
+      "name": "三号升降井（货运）",
+      "district": "mornhall.d.lift_plaza",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.lift_three.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "lift"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.lift_three",
+      "interiorTheme": "三号升降井",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.surface_blockhouse",
+      "name": "地表碉堡站",
+      "district": "mornhall.d.surface_fort",
+      "kind": "transport",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "行李台",
+        "换哨板",
+        "地表线路图"
+      ],
+      "rooms": [
+        "mornhall.b.surface_blockhouse.i.main"
+      ],
+      "facilities": [
+        "station"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.surface_blockhouse",
+      "interiorTheme": "地表碉堡站",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.central_station",
+      "name": "地下中央站台",
+      "district": "mornhall.d.central_station",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "剪票口",
+        "轨道图",
+        "调度台"
+      ],
+      "rooms": [
+        "mornhall.b.central_station.i.main"
+      ],
+      "facilities": [
+        "station"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.central_station",
+      "interiorTheme": "地下中央站台",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.rail_bridge",
+      "name": "暗河铁轨桥",
+      "district": "mornhall.d.rail_bridge",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.rail_bridge",
+      "interiorTheme": "暗河铁轨桥",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.miners_guildhall",
+      "name": "深道矿工行会",
+      "district": "mornhall.d.miners_quarter",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "矿班表",
+        "工具栏",
+        "矿权簿"
+      ],
+      "rooms": [
+        "mornhall.b.miners_guildhall.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.miners_guildhall",
+      "interiorTheme": "深道矿工行会",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.toll_house",
+      "name": "井口税关",
+      "district": "mornhall.d.lift_plaza",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.toll_house.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "bank"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.toll_house",
+      "interiorTheme": "井口税关",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.guard_armory",
+      "name": "警备团军械库",
+      "district": "mornhall.d.guard_barracks",
+      "kind": "commerce",
+      "kinds2": [
+        "civic"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.guard_armory.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.guard_armory",
+      "interiorTheme": "警备团军械库",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.nightwatch_post",
+      "name": "裂钟巡夜人站",
+      "district": "mornhall.d.black_road_gate",
+      "kind": "guild",
+      "kinds2": [
+        "hidden"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "铜片盒",
+        "警戒员席",
+        "古道图"
+      ],
+      "rooms": [
+        "mornhall.b.nightwatch_post.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.nightwatch_post",
+      "interiorTheme": "裂钟巡夜人站",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.axis_shrine",
+      "name": "铁母矿祠",
+      "district": "mornhall.d.axis_chapter",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.axis_shrine.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.axis_shrine",
+      "interiorTheme": "铁母矿祠",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.toplight_niche",
+      "name": "顶光暗龛",
+      "district": "mornhall.d.upper_tier",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.toplight_niche.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.toplight_niche",
+      "interiorTheme": "顶光暗龛",
+      "lore": {
+        "uid": 66
+      }
+    },
+    {
+      "id": "mornhall.b.deep_school",
+      "name": "深道学院（地质、爆破、掘进）",
+      "district": "mornhall.d.axis_chapter",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "样本架",
+        "掘进台",
+        "爆破图"
+      ],
+      "rooms": [
+        "mornhall.b.deep_school.i.main"
+      ],
+      "facilities": [
+        "school"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.deep_school",
+      "interiorTheme": "深道学院",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.ore_exchange",
+      "name": "深矿交易所",
+      "district": "mornhall.d.ore_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "矿石秤",
+        "议价台",
+        "库存账"
+      ],
+      "rooms": [
+        "mornhall.b.ore_exchange.i.main"
+      ],
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.ore_exchange",
+      "interiorTheme": "深矿交易所",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.cart_derby",
+      "name": "矿车竞速场",
+      "district": "mornhall.d.dark_river",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "车号板",
+        "赛道沙盘",
+        "赔率表"
+      ],
+      "rooms": [
+        "mornhall.b.cart_derby.i.main"
+      ],
+      "facilities": [
+        "arena",
+        "casino"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.cart_derby",
+      "interiorTheme": "矿车竞速场",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.steam_grotto",
+      "name": "地热浴窟",
+      "district": "mornhall.d.dark_river",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "更衣柜",
+        "蒸汽池",
+        "洞壁卧榻"
+      ],
+      "rooms": [
+        "mornhall.b.steam_grotto.i.main"
+      ],
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.steam_grotto",
+      "interiorTheme": "地热浴窟",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.stonewindow_inn",
+      "name": "石窗旅馆",
+      "district": "mornhall.d.stone_tiers",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "钥匙架",
+        "前台",
+        "石窗床"
+      ],
+      "rooms": [
+        "mornhall.b.stonewindow_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.stonewindow_inn",
+      "interiorTheme": "石窗旅馆",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.bell_press",
+      "name": "《钟下快报》",
+      "district": "mornhall.d.bell_square",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.bell_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.bell_press",
+      "interiorTheme": "《钟下快报》",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.shaft_post",
+      "name": "竖井邮局",
+      "district": "mornhall.d.lift_plaza",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.shaft_post.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.shaft_post",
+      "interiorTheme": "竖井邮局",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.long_table",
+      "name": "矿工长桌食堂",
+      "district": "mornhall.d.miners_quarter",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.long_table.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.long_table",
+      "interiorTheme": "矿工长桌食堂",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.doll_repair",
+      "name": "魂偶与义肢修理铺",
+      "district": "mornhall.d.axis_chapter",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "铜件柜",
+        "修理台",
+        "魂偶档案"
+      ],
+      "rooms": [
+        "mornhall.b.doll_repair.i.main"
+      ],
+      "facilities": [
+        "prosthetics",
+        "hospital"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.doll_repair",
+      "interiorTheme": "魂偶与义肢修理铺",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.black_road_arch",
+      "name": "黑色古道口拱",
+      "district": "mornhall.d.black_road_gate",
+      "kind": "boundary",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.black_road_arch",
+      "interiorTheme": "黑色古道口拱",
+      "lore": {
+        "uid": 66
+      }
+    },
+    {
+      "id": "mornhall.b.lamp_tavern",
+      "name": "矿灯酒馆（接单板）",
+      "district": "mornhall.d.ore_market",
+      "kind": "food",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "委托板",
+        "矿灯架",
+        "领队席"
+      ],
+      "rooms": [
+        "mornhall.b.lamp_tavern.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "jobboard"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.lamp_tavern",
+      "interiorTheme": "矿灯酒馆",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.notary_desk",
+      "name": "公证代办处",
+      "district": "mornhall.d.bell_square",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.notary_desk.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.notary_desk",
+      "interiorTheme": "公证代办处",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.fort_quartermaster",
+      "name": "地表堡垒军需补给站",
+      "district": "mornhall.d.surface_fort",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.fort_quartermaster.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms",
+        "shop_lamps"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.fort_quartermaster",
+      "interiorTheme": "地表堡垒军需补给站",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.surface_wayfarer_inn",
+      "name": "井口风雪驿舍",
+      "district": "mornhall.d.surface_fort",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.surface_wayfarer_inn.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn",
+        "meal"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.surface_wayfarer_inn",
+      "interiorTheme": "井口风雪驿舍",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.bell_tea_counter",
+      "name": "警钟广场热茶亭",
+      "district": "mornhall.d.bell_square",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.bell_tea_counter.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.bell_tea_counter",
+      "interiorTheme": "警钟广场热茶亭",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.vein_survey_hall",
+      "name": "穹底地质测绘屋",
+      "district": "mornhall.d.dome_floor",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.vein_survey_hall.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.vein_survey_hall",
+      "interiorTheme": "穹底地质测绘屋",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.quartz_lamp_shop",
+      "name": "矿辉提灯修配铺",
+      "district": "mornhall.d.dome_floor",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.quartz_lamp_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.quartz_lamp_shop",
+      "interiorTheme": "矿辉提灯修配铺",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.dome_canteen",
+      "name": "穹底矿工饭堂",
+      "district": "mornhall.d.dome_floor",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.dome_canteen.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.dome_canteen",
+      "interiorTheme": "穹底矿工饭堂",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.rail_armory_booth",
+      "name": "警备团枪械维护室",
+      "district": "mornhall.d.guard_barracks",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.rail_armory_booth.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "shop_arms",
+        "workshop"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.rail_armory_booth",
+      "interiorTheme": "警备团枪械维护室",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.patrol_infirmary",
+      "name": "巡逻队伤员诊室",
+      "district": "mornhall.d.guard_barracks",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.patrol_infirmary.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.patrol_infirmary",
+      "interiorTheme": "巡逻队伤员诊室",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.ore_weigh_station",
+      "name": "深矿过秤估价房",
+      "district": "mornhall.d.ore_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.ore_weigh_station.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "appraisal",
+        "bank"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.ore_weigh_station",
+      "interiorTheme": "深矿过秤估价房",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.pickaxe_smithy",
+      "name": "矿镐风钻铁匠铺",
+      "district": "mornhall.d.miners_quarter",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.pickaxe_smithy.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.pickaxe_smithy",
+      "interiorTheme": "矿镐风钻铁匠铺",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.cable_grease_shop",
+      "name": "铁栈钢缆油料铺",
+      "district": "mornhall.d.iron_galleries",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.cable_grease_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "workshop",
+        "shop_lamps"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.cable_grease_shop",
+      "interiorTheme": "铁栈钢缆油料铺",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.catwalk_noodle_bar",
+      "name": "栈道热汤棚",
+      "district": "mornhall.d.iron_galleries",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.catwalk_noodle_bar.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.catwalk_noodle_bar",
+      "interiorTheme": "栈道热汤棚",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.upper_drygoods",
+      "name": "上层岩廊干货行",
+      "district": "mornhall.d.upper_tier",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.upper_drygoods.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.upper_drygoods",
+      "interiorTheme": "上层岩廊干货行",
+      "lore": {
+        "uid": 64
+      }
+    },
+    {
+      "id": "mornhall.b.station_ticket_inn",
+      "name": "地下站台候车旅舍",
+      "district": "mornhall.d.central_station",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.station_ticket_inn.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.station_ticket_inn",
+      "interiorTheme": "地下站台候车旅舍",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.steam_bento_stall",
+      "name": "站台热餐食摊",
+      "district": "mornhall.d.central_station",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.steam_bento_stall.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "meal",
+        "shop_food"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.steam_bento_stall",
+      "interiorTheme": "站台热餐食摊",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.bridge_signal_box",
+      "name": "暗河铁桥信号房",
+      "district": "mornhall.d.rail_bridge",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.bridge_signal_box.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.bridge_signal_box",
+      "interiorTheme": "暗河铁桥信号房",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.bridge_lamp_post",
+      "name": "铁桥检修灯具铺",
+      "district": "mornhall.d.rail_bridge",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.bridge_lamp_post.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.bridge_lamp_post",
+      "interiorTheme": "铁桥检修灯具铺",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.bridge_tea_hut",
+      "name": "桥头司炉茶亭",
+      "district": "mornhall.d.rail_bridge",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.bridge_tea_hut.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.bridge_tea_hut",
+      "interiorTheme": "桥头司炉茶亭",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.b.tunnel_scout_hall",
+      "name": "黑道探路人联络站",
+      "district": "mornhall.d.black_road_gate",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.tunnel_scout_hall.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.tunnel_scout_hall",
+      "interiorTheme": "黑道探路人联络站",
+      "lore": {
+        "uid": 66
+      }
+    },
+    {
+      "id": "mornhall.b.blackroad_oil_store",
+      "name": "黑道门界灯补给行",
+      "district": "mornhall.d.black_road_gate",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.blackroad_oil_store.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "shop_arms"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.blackroad_oil_store",
+      "interiorTheme": "黑道门界灯补给行",
+      "lore": {
+        "uid": 66
+      }
+    },
+    {
+      "id": "mornhall.b.river_ferry_shed",
+      "name": "暗河渡工棚",
+      "district": "mornhall.d.dark_river",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "mornhall.b.river_ferry_shed.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "dock"
+      ],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.river_ferry_shed",
+      "interiorTheme": "暗河渡工棚",
+      "lore": {
+        "uid": 66
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "mornhall.p.bunk_niche",
+      "name": "岩壁铺龛",
+      "city": "mornhall",
+      "district": "mornhall.d.stone_tiers",
+      "tier": 1,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "price": [
+        30000,
+        90000
+      ],
+      "maintenancePerSeason": 300,
+      "taxPerSeason": 450,
+      "rooms": [
+        "mornhall.p.bunk_niche.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.p.bunk_niche",
+      "interiorTheme": "岩壁铺龛"
+    },
+    {
+      "id": "mornhall.p.window_flat",
+      "name": "石窗公寓",
+      "city": "mornhall",
+      "district": "mornhall.d.stone_tiers",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "mornhall.p.window_flat.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.p.window_flat",
+      "interiorTheme": "石窗公寓"
+    },
+    {
+      "id": "mornhall.p.gallery_house",
+      "name": "栈道宅",
+      "city": "mornhall",
+      "district": "mornhall.d.iron_galleries",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "mornhall.p.gallery_house.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.p.gallery_house",
+      "interiorTheme": "栈道宅"
+    },
+    {
+      "id": "mornhall.p.dome_suite",
+      "name": "穹下套宅",
+      "city": "mornhall",
+      "district": "mornhall.d.upper_tier",
+      "tier": 4,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          80000,
+          140000
+        ]
+      },
+      "price": [
+        500000,
+        900000
+      ],
+      "maintenancePerSeason": 5000,
+      "taxPerSeason": 7500,
+      "rooms": [
+        "mornhall.p.dome_suite.i.main"
+      ],
+      "modSlots": 10,
+      "model": true,
+      "riskTags": [],
+      "cityId": "mornhall",
+      "architectureStyle": "石窗矿台与蒸汽铁笼",
+      "landmarkModel": "mdl.mornhall.p.dome_suite",
+      "interiorTheme": "穹下套宅"
+    }
+  ],
+  "gates": [
+    {
+      "id": "mornhall.gate.0",
+      "to": "wild",
+      "side": "north",
+      "district": "mornhall.d.surface_fort",
+      "building": "mornhall.b.surface_blockhouse"
+    },
+    {
+      "id": "mornhall.gate.1",
+      "to": "wild",
+      "side": "west",
+      "district": "mornhall.d.black_road_gate",
+      "building": "mornhall.b.black_road_arch"
+    },
+    {
+      "id": "mornhall.gate.2",
+      "to": "line",
+      "side": "line",
+      "district": "mornhall.d.central_station",
+      "building": "mornhall.b.central_station"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 24,
+      "race.elf": 1,
+      "race.dwarf": 34,
+      "race.beastfolk": 3,
+      "race.vampire": 0,
+      "race.demon": 20,
+      "race.soul_doll": 18
+    },
+    "lineages": [
+      "bear"
+    ],
+    "deities": [
+      "deity.ouroboros_axis",
+      "deity.white_day",
+      "deity.cracked_bell"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "mornhall.rule.sourceless",
+      "name": "百米无源穹顶",
+      "kind": "sourceless",
+      "trigger": "day",
+      "params": {
+        "window": [
+          360,
+          1080
+        ],
+        "preset": "mornhallSourceless",
+        "building": "mornhall.b.sourceless_dome"
+      },
+      "effect": "岩顶六时泛白，十八时熄灭，不依赖灯油。",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.rule.toll",
+      "name": "三井货税",
+      "kind": "toll",
+      "trigger": "customs",
+      "params": {
+        "fee": 60,
+        "rise": 300,
+        "shafts": 3,
+        "district": "mornhall.d.lift_plaza",
+        "building": "mornhall.b.toll_house"
+      },
+      "effect": "三井向过关货车收税，铁笼直送地表。",
+      "lore": {
+        "uid": 65
+      }
+    },
+    {
+      "id": "mornhall.rule.alarm",
+      "name": "裂钟警报",
+      "kind": "alarm",
+      "trigger": "ring",
+      "params": {
+        "duration": 6,
+        "crisis": "black_road",
+        "district": "mornhall.d.bell_square",
+        "building": "mornhall.b.cracked_bell"
+      },
+      "effect": "敲响裂钟后巡夜人向古道集结，附近居民退回住处。",
+      "lore": {
+        "uid": 66
+      }
+    }
+  ],
+  "assetManifestPath": "cities/mornhall/hooks.json",
+  "greeting": "深埋花岗岩下三百米的天然溶洞里，每天清晨岩顶凭空泛起柔和的“无源白昼”，蒸汽升降井与地下铁轨在裂纹巨钟下穿梭不息。",
+  "terrainProfile": "cavern",
+  "pavingStyle": "mornhall_shale_rail"
+}

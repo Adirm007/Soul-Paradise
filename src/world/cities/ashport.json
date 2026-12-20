@@ -1,0 +1,2017 @@
+{
+  "id": "ashport",
+  "name": "阿什港",
+  "alias": "灰港",
+  "nationId": "polis.ashport",
+  "regionId": "region.ashport",
+  "lore": [
+    {
+      "uid": 49
+    },
+    {
+      "uid": 50
+    },
+    {
+      "uid": 51
+    }
+  ],
+  "clockOffsetMin": -150,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "day"
+  },
+  "lightingPreset": "noon",
+  "architectureStyle": "铁骨灯室与焦油石岸",
+  "government": "海商议会与远洋公会",
+  "narrativeStyle": {
+    "id": "style.ashport",
+    "name": "灰港口吻",
+    "tonePrompt": "短句带水手行话，风里有焦油与咸鱼味。议价以航次和船期为据。",
+    "glossary": [
+      "铁骨灯室",
+      "焦油石岸"
+    ],
+    "extraLoreUids": [
+      49,
+      50,
+      51
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.ashport",
+    "name": "锚角",
+    "validIn": [
+      "ashport",
+      "polis.ashport"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.12,
+  "climate": "咸湿海雾",
+  "levels": 3,
+  "entry": "ashport.d.bridge_west",
+  "districts": [
+    {
+      "id": "ashport.d.east_bridge",
+      "name": "东桥（明暗界，桥中央就是城界）",
+      "role": "晒被的石栏向东切进漆黑河口",
+      "level": 1,
+      "adj": [
+        "ashport.d.bridge_west"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.east_bridge",
+      "interiorTheme": "晒被的石栏向东切进漆黑河口",
+      "center": {
+        "x": 264,
+        "y": 10,
+        "z": 0
+      },
+      "width": 108,
+      "depth": 48,
+      "neck": {
+        "halfLength": 16,
+        "halfWidth": 3
+      },
+      "terrainProfile": "harbor",
+      "streetLayout": "estuary_bridge",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.bridge_west",
+      "name": "桥西头",
+      "role": "鱼粥铺前的拴缆石",
+      "level": 1,
+      "adj": [
+        "ashport.d.east_bridge",
+        "ashport.d.customs_row",
+        "ashport.d.sailors_row",
+        "ashport.d.parish_slope"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.sailors_row",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.bridge_west",
+      "interiorTheme": "鱼粥铺前的拴缆石",
+      "center": {
+        "x": 132,
+        "y": 10,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 56,
+      "terrainProfile": "harbor",
+      "streetLayout": "harbor_quay",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.lighthouse_cliff",
+      "name": "崖顶灯塔",
+      "role": "冷白透镜下的崖顶风口",
+      "level": 2,
+      "adj": [
+        "ashport.d.cliff_stairs",
+        "ashport.d.merchant_terrace"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.cliff_stairs",
+          "kind": "stairs"
+        },
+        {
+          "to": "ashport.d.merchant_terrace",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.lighthouse_cliff",
+      "interiorTheme": "冷白透镜下的崖顶风口",
+      "center": {
+        "x": -132,
+        "y": 24,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "harbor_cliff",
+      "streetLayout": "cliff_beacon",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.cliff_stairs",
+      "name": "崖阶",
+      "role": "沿岩盘旋的湿石阶",
+      "level": 1,
+      "stops": [
+        0,
+        14
+      ],
+      "adj": [
+        "ashport.d.lighthouse_cliff",
+        "ashport.d.customs_row",
+        "ashport.d.parish_slope"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.lighthouse_cliff",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.cliff_stairs",
+      "interiorTheme": "沿岩盘旋的湿石阶",
+      "center": {
+        "x": 0,
+        "y": 10,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "harbor_cliff",
+      "streetLayout": "cliff_steps",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.customs_row",
+      "name": "关税街",
+      "role": "报关秤盘和赌约告示墙",
+      "level": 1,
+      "adj": [
+        "ashport.d.bridge_west",
+        "ashport.d.cliff_stairs",
+        "ashport.d.merchant_terrace",
+        "ashport.d.fish_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.fish_market",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.customs_row",
+      "interiorTheme": "报关秤盘和赌约告示墙",
+      "center": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "harbor",
+      "streetLayout": "customs_wharf",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.merchant_terrace",
+      "name": "海商坡",
+      "role": "海图长桌与别墅台阶",
+      "level": 1,
+      "stops": [
+        0,
+        14
+      ],
+      "adj": [
+        "ashport.d.lighthouse_cliff",
+        "ashport.d.customs_row",
+        "ashport.d.dry_docks"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.lighthouse_cliff",
+          "kind": "lift"
+        },
+        {
+          "to": "ashport.d.dry_docks",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.merchant_terrace",
+      "interiorTheme": "海图长桌与别墅台阶",
+      "center": {
+        "x": -132,
+        "y": 10,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "harbor_cliff",
+      "streetLayout": "merchant_slope",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.dry_docks",
+      "name": "干船坞",
+      "role": "退潮闸门与铁壳船滑道",
+      "level": 0,
+      "adj": [
+        "ashport.d.merchant_terrace",
+        "ashport.d.shipyard",
+        "ashport.d.fish_market",
+        "ashport.d.breakwater"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.merchant_terrace",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.dry_docks",
+      "interiorTheme": "退潮闸门与铁壳船滑道",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 100,
+      "depth": 56,
+      "terrainProfile": "harbor",
+      "streetLayout": "drydock_basin",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.shipyard",
+      "name": "蒸汽造船厂",
+      "role": "露天铆接台与船龙骨",
+      "level": 0,
+      "adj": [
+        "ashport.d.dry_docks",
+        "ashport.d.salvage_beach"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.shipyard",
+      "interiorTheme": "露天铆接台与船龙骨",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "harbor",
+      "streetLayout": "shipyard_slip",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.fish_market",
+      "name": "海鲜集市",
+      "role": "鲜鱼称重栈道",
+      "level": 0,
+      "adj": [
+        "ashport.d.customs_row",
+        "ashport.d.dry_docks",
+        "ashport.d.sailors_row",
+        "ashport.d.bilge_slums"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.customs_row",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.fish_market",
+      "interiorTheme": "鲜鱼称重栈道",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "harbor",
+      "streetLayout": "fish_wharf",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.sailors_row",
+      "name": "水手街",
+      "role": "船员领薪后聚饮的酒棚",
+      "level": 0,
+      "adj": [
+        "ashport.d.bridge_west",
+        "ashport.d.fish_market",
+        "ashport.d.warehouses"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "ashport.d.bridge_west",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.sailors_row",
+      "interiorTheme": "船员领薪后聚饮的酒棚",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "harbor",
+      "streetLayout": "sailor_quay",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.warehouses",
+      "name": "货仓区",
+      "role": "积水货巷与吊臂仓楼",
+      "level": 0,
+      "adj": [
+        "ashport.d.sailors_row",
+        "ashport.d.bilge_slums"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.warehouses",
+      "interiorTheme": "积水货巷与吊臂仓楼",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 216
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "harbor",
+      "streetLayout": "warehouse_dock",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.breakwater",
+      "name": "防波堤（城界与海）",
+      "role": "黑堤尽头的私运暗礁",
+      "level": 0,
+      "adj": [
+        "ashport.d.dry_docks",
+        "ashport.d.bilge_slums",
+        "ashport.d.salvage_beach"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.breakwater",
+      "interiorTheme": "黑堤尽头的私运暗礁",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 216
+      },
+      "width": 100,
+      "depth": 56,
+      "terrainProfile": "harbor",
+      "streetLayout": "breakwater_jetty",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.bilge_slums",
+      "name": "底舱贫民区",
+      "role": "船舱夹缝里的湿木窄街",
+      "level": 0,
+      "adj": [
+        "ashport.d.fish_market",
+        "ashport.d.warehouses",
+        "ashport.d.breakwater"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "dark",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.bilge_slums",
+      "interiorTheme": "船舱夹缝里的湿木窄街",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 216
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "harbor",
+      "streetLayout": "bilge_alley",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.parish_slope",
+      "name": "教区坡",
+      "role": "向海的教区钟坪",
+      "level": 1,
+      "adj": [
+        "ashport.d.bridge_west",
+        "ashport.d.cliff_stairs"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.parish_slope",
+      "interiorTheme": "向海的教区钟坪",
+      "center": {
+        "x": 132,
+        "y": 10,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "harbor_cliff",
+      "streetLayout": "parish_cliff",
+      "pavingStyle": "ashport_wharf_plank"
+    },
+    {
+      "id": "ashport.d.salvage_beach",
+      "name": "漂流物浅滩",
+      "role": "无岸残片搁浅的退潮滩",
+      "level": 0,
+      "adj": [
+        "ashport.d.shipyard",
+        "ashport.d.breakwater"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.d.salvage_beach",
+      "interiorTheme": "无岸残片搁浅的退潮滩",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 216
+      },
+      "width": 104,
+      "depth": 52,
+      "terrainProfile": "harbor",
+      "streetLayout": "salvage_shore",
+      "pavingStyle": "ashport_wharf_plank"
+    }
+  ],
+  "roads": [
+    {
+      "from": "ashport.d.east_bridge",
+      "to": "ashport.d.bridge_west",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.lighthouse_cliff",
+      "to": "ashport.d.cliff_stairs",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.bridge_west",
+      "to": "ashport.d.customs_row",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.cliff_stairs",
+      "to": "ashport.d.customs_row",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.lighthouse_cliff",
+      "to": "ashport.d.merchant_terrace",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.customs_row",
+      "to": "ashport.d.merchant_terrace",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.merchant_terrace",
+      "to": "ashport.d.dry_docks",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.dry_docks",
+      "to": "ashport.d.shipyard",
+      "kind": "slipway",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.customs_row",
+      "to": "ashport.d.fish_market",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.dry_docks",
+      "to": "ashport.d.fish_market",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.bridge_west",
+      "to": "ashport.d.sailors_row",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.fish_market",
+      "to": "ashport.d.sailors_row",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.sailors_row",
+      "to": "ashport.d.warehouses",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.dry_docks",
+      "to": "ashport.d.breakwater",
+      "kind": "pier",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.fish_market",
+      "to": "ashport.d.bilge_slums",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.warehouses",
+      "to": "ashport.d.bilge_slums",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.breakwater",
+      "to": "ashport.d.bilge_slums",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.bridge_west",
+      "to": "ashport.d.parish_slope",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.cliff_stairs",
+      "to": "ashport.d.parish_slope",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.shipyard",
+      "to": "ashport.d.salvage_beach",
+      "kind": "quay",
+      "width": 6
+    },
+    {
+      "from": "ashport.d.breakwater",
+      "to": "ashport.d.salvage_beach",
+      "kind": "jetty",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "ashport.b.great_lighthouse",
+      "name": "七十米铁骨大灯塔",
+      "district": "ashport.d.lighthouse_cliff",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "值守日志",
+        "透镜转台",
+        "远望台"
+      ],
+      "rooms": [
+        "ashport.b.great_lighthouse.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.great_lighthouse",
+      "interiorTheme": "七十米铁骨大灯塔",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.lighthouse_furnace",
+      "name": "灯塔底舱白炉与油仓",
+      "district": "ashport.d.lighthouse_cliff",
+      "kind": "industry",
+      "kinds2": [
+        "hidden"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "封盏计量表",
+        "白炉闸轮",
+        "失踪者的油账"
+      ],
+      "rooms": [
+        "ashport.b.lighthouse_furnace.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.lighthouse_furnace",
+      "interiorTheme": "灯塔底舱白炉与油仓",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.east_bridge",
+      "name": "东桥（桥体）",
+      "district": "ashport.d.east_bridge",
+      "kind": "landmark",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.east_bridge",
+      "interiorTheme": "东桥",
+      "lore": {
+        "uid": 50
+      },
+      "structure": true
+    },
+    {
+      "id": "ashport.b.bridge_canteen",
+      "name": "桥头食堂",
+      "district": "ashport.d.bridge_west",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "盛粥台",
+        "早饭桌",
+        "晒被石栏"
+      ],
+      "rooms": [
+        "ashport.b.bridge_canteen.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.bridge_canteen",
+      "interiorTheme": "桥头食堂",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.customs_tower",
+      "name": "关税大楼（远洋公会总部）",
+      "district": "ashport.d.customs_row",
+      "kind": "guild",
+      "kinds2": [
+        "civic"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "登记簿",
+        "货税盘",
+        "海商席"
+      ],
+      "rooms": [
+        "ashport.b.customs_tower.i.main"
+      ],
+      "facilities": [
+        "dock",
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.customs_tower",
+      "interiorTheme": "关税大楼",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.chart_vault",
+      "name": "海图铁库",
+      "district": "ashport.d.customs_row",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "航线针盘",
+        "海图匣",
+        "铁库总账"
+      ],
+      "rooms": [
+        "ashport.b.chart_vault.i.main"
+      ],
+      "facilities": [
+        "library"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.chart_vault",
+      "interiorTheme": "海图铁库",
+      "lore": {
+        "uid": 51
+      }
+    },
+    {
+      "id": "ashport.b.merchant_council",
+      "name": "海商议会",
+      "district": "ashport.d.merchant_terrace",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.merchant_council.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.merchant_council",
+      "interiorTheme": "海商议会",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.drydock_one",
+      "name": "一号干船坞",
+      "district": "ashport.d.dry_docks",
+      "kind": "landmark",
+      "kinds2": [
+        "industry"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.drydock_one.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "dock"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.drydock_one",
+      "interiorTheme": "一号干船坞",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.gear_shipworks",
+      "name": "齿轮行会船坞分会",
+      "district": "ashport.d.shipyard",
+      "kind": "industry",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.gear_shipworks.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.gear_shipworks",
+      "interiorTheme": "齿轮行会船坞分会",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.fish_hall",
+      "name": "海鲜集市大棚",
+      "district": "ashport.d.fish_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.fish_hall.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.fish_hall",
+      "interiorTheme": "海鲜集市大棚",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.anchor_tavern",
+      "name": "锚链酒馆（接单板）",
+      "district": "ashport.d.sailors_row",
+      "kind": "food",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "招募板",
+        "海员酒桌",
+        "吊床"
+      ],
+      "rooms": [
+        "ashport.b.anchor_tavern.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.anchor_tavern",
+      "interiorTheme": "锚链酒馆",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.voyage_exchange",
+      "name": "航运赌约交易所",
+      "district": "ashport.d.customs_row",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "航次板",
+        "押注柜",
+        "结算处"
+      ],
+      "rooms": [
+        "ashport.b.voyage_exchange.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.voyage_exchange",
+      "interiorTheme": "航运赌约交易所",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.bilge_dice",
+      "name": "底舱骰屋",
+      "district": "ashport.d.bilge_slums",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.bilge_dice.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.bilge_dice",
+      "interiorTheme": "底舱骰屋",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.notary_quay",
+      "name": "码头公证所",
+      "district": "ashport.d.customs_row",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "签章台",
+        "双盘秤",
+        "留档柜"
+      ],
+      "rooms": [
+        "ashport.b.notary_quay.i.main"
+      ],
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.notary_quay",
+      "interiorTheme": "码头公证所",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.quay_appraiser",
+      "name": "码头遗物鉴定行",
+      "district": "ashport.d.warehouses",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "残片柜",
+        "放大镜",
+        "估价册"
+      ],
+      "rooms": [
+        "ashport.b.quay_appraiser.i.main"
+      ],
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.quay_appraiser",
+      "interiorTheme": "码头遗物鉴定行",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.smugglers_cove",
+      "name": "走私湾",
+      "district": "ashport.d.breakwater",
+      "kind": "blackmarket",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.smugglers_cove.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "blackmarket"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.smugglers_cove",
+      "interiorTheme": "走私湾",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.blind_tide_hold",
+      "name": "盲潮底舱（死结密室）",
+      "district": "ashport.d.bilge_slums",
+      "kind": "hidden",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "死结绳",
+        "壁龛",
+        "焦油窗"
+      ],
+      "rooms": [
+        "ashport.b.blind_tide_hold.i.main"
+      ],
+      "facilities": [
+        "temple",
+        "darkroom"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.blind_tide_hold",
+      "interiorTheme": "盲潮底舱",
+      "lore": {
+        "uid": 51
+      }
+    },
+    {
+      "id": "ashport.b.salvage_divers",
+      "name": "海栖打捞行",
+      "district": "ashport.d.salvage_beach",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.salvage_divers.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.salvage_divers",
+      "interiorTheme": "海栖打捞行",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.navigation_school",
+      "name": "航海学堂",
+      "district": "ashport.d.merchant_terrace",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "航海仪",
+        "海图桌",
+        "观星台"
+      ],
+      "rooms": [
+        "ashport.b.navigation_school.i.main"
+      ],
+      "facilities": [
+        "school"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.navigation_school",
+      "interiorTheme": "航海学堂",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.tidewatch_inn",
+      "name": "望潮旅馆",
+      "district": "ashport.d.sailors_row",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "寄包栏",
+        "房匙架",
+        "临海床"
+      ],
+      "rooms": [
+        "ashport.b.tidewatch_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.tidewatch_inn",
+      "interiorTheme": "望潮旅馆",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.tide_press",
+      "name": "《潮汐航讯》报社",
+      "district": "ashport.d.customs_row",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.tide_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.tide_press",
+      "interiorTheme": "《潮汐航讯》报社",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.post_office",
+      "name": "港口邮局",
+      "district": "ashport.d.warehouses",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.post_office.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.post_office",
+      "interiorTheme": "港口邮局",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.parish_church",
+      "name": "白日教区教堂",
+      "district": "ashport.d.parish_slope",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.parish_church.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.parish_church",
+      "interiorTheme": "白日教区教堂",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.watch_house",
+      "name": "港口警备队",
+      "district": "ashport.d.bridge_west",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.watch_house.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.watch_house",
+      "interiorTheme": "港口警备队",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.harbor_arms",
+      "name": "港口枪铺",
+      "district": "ashport.d.sailors_row",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.harbor_arms.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.harbor_arms",
+      "interiorTheme": "港口枪铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.brine_bath",
+      "name": "热盐汤屋",
+      "district": "ashport.d.fish_market",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.brine_bath.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.brine_bath",
+      "interiorTheme": "热盐汤屋",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.shanty_hall",
+      "name": "水手歌舞厅",
+      "district": "ashport.d.sailors_row",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "点唱簿",
+        "船歌舞台",
+        "舷灯包厢"
+      ],
+      "rooms": [
+        "ashport.b.shanty_hall.i.main"
+      ],
+      "facilities": [
+        "theater"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.shanty_hall",
+      "interiorTheme": "水手歌舞厅",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.pier_ironship",
+      "name": "铁壳船栈桥（宵见航线）",
+      "district": "ashport.d.dry_docks",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [
+        "dock"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.pier_ironship",
+      "interiorTheme": "铁壳船栈桥",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.east_bridge_toll",
+      "name": "东桥税检值房",
+      "district": "ashport.d.east_bridge",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.east_bridge_toll.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.east_bridge_toll",
+      "interiorTheme": "东桥税检值房",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.east_bridge_oil",
+      "name": "桥头封盏灯油铺",
+      "district": "ashport.d.east_bridge",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.east_bridge_oil.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.east_bridge_oil",
+      "interiorTheme": "桥头封盏灯油铺",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.east_bridge_shelter",
+      "name": "明暗界候潮茶棚",
+      "district": "ashport.d.east_bridge",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.east_bridge_shelter.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.east_bridge_shelter",
+      "interiorTheme": "明暗界候潮茶棚",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.quayside_chandler",
+      "name": "西头船具油布铺",
+      "district": "ashport.d.bridge_west",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.quayside_chandler.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "shop_food"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.quayside_chandler",
+      "interiorTheme": "西头船具油布铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.lens_workshop",
+      "name": "崖顶透镜修配室",
+      "district": "ashport.d.lighthouse_cliff",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.lens_workshop.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.lens_workshop",
+      "interiorTheme": "崖顶透镜修配室",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.b.stair_tea_stall",
+      "name": "湿阶热鱼汤摊",
+      "district": "ashport.d.cliff_stairs",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.stair_tea_stall.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.stair_tea_stall",
+      "interiorTheme": "湿阶热鱼汤摊",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.rope_mender",
+      "name": "崖壁缆绳织补铺",
+      "district": "ashport.d.cliff_stairs",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.rope_mender.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.rope_mender",
+      "interiorTheme": "崖壁缆绳织补铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.rivet_smithy",
+      "name": "船体铆钉铁匠铺",
+      "district": "ashport.d.shipyard",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.rivet_smithy.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "shop_arms"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.rivet_smithy",
+      "interiorTheme": "船体铆钉铁匠铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.keel_canteen",
+      "name": "船坞夜班饭棚",
+      "district": "ashport.d.shipyard",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.keel_canteen.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.keel_canteen",
+      "interiorTheme": "船坞夜班饭棚",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.jetty_watch",
+      "name": "黑堤守潮哨所",
+      "district": "ashport.d.breakwater",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.jetty_watch.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.jetty_watch",
+      "interiorTheme": "黑堤守潮哨所",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.tide_shrine",
+      "name": "沉锚小石龛",
+      "district": "ashport.d.breakwater",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.tide_shrine.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.tide_shrine",
+      "interiorTheme": "沉锚小石龛",
+      "lore": {
+        "uid": 51
+      }
+    },
+    {
+      "id": "ashport.b.tar_apothecary",
+      "name": "焦油草药杂货铺",
+      "district": "ashport.d.bilge_slums",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.tar_apothecary.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.tar_apothecary",
+      "interiorTheme": "焦油草药杂货铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.seaman_hospice",
+      "name": "海员伤病救护所",
+      "district": "ashport.d.parish_slope",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.seaman_hospice.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.seaman_hospice",
+      "interiorTheme": "海员伤病救护所",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.bell_bookshop",
+      "name": "钟坪航海旧书铺",
+      "district": "ashport.d.parish_slope",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.bell_bookshop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.bell_bookshop",
+      "interiorTheme": "钟坪航海旧书铺",
+      "lore": {
+        "uid": 49
+      }
+    },
+    {
+      "id": "ashport.b.driftwood_yard",
+      "name": "漂流物分拣仓",
+      "district": "ashport.d.salvage_beach",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.driftwood_yard.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.driftwood_yard",
+      "interiorTheme": "漂流物分拣仓",
+      "lore": {
+        "uid": 51
+      }
+    },
+    {
+      "id": "ashport.b.beach_lamp_hut",
+      "name": "浅滩引灯茶寮",
+      "district": "ashport.d.salvage_beach",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "ashport.b.beach_lamp_hut.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "shop_lamps"
+      ],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.beach_lamp_hut",
+      "interiorTheme": "浅滩引灯茶寮",
+      "lore": {
+        "uid": 51
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "ashport.p.net_loft",
+      "name": "网棚阁楼（只租）",
+      "city": "ashport",
+      "district": "ashport.d.fish_market",
+      "tier": 1,
+      "tenure": [
+        "rent"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "rooms": [
+        "ashport.p.net_loft.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.p.net_loft",
+      "interiorTheme": "网棚阁楼（只租）"
+    },
+    {
+      "id": "ashport.p.houseboat",
+      "name": "船屋",
+      "city": "ashport",
+      "district": "ashport.d.dry_docks",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "ashport.p.houseboat.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.p.houseboat",
+      "interiorTheme": "船屋"
+    },
+    {
+      "id": "ashport.p.cliff_cottage",
+      "name": "崖边小屋",
+      "city": "ashport",
+      "district": "ashport.d.cliff_stairs",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "ashport.p.cliff_cottage.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.p.cliff_cottage",
+      "interiorTheme": "崖边小屋"
+    },
+    {
+      "id": "ashport.p.quay_rowhouse",
+      "name": "码头联排",
+      "city": "ashport",
+      "district": "ashport.d.warehouses",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "ashport.p.quay_rowhouse.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.p.quay_rowhouse",
+      "interiorTheme": "码头联排"
+    },
+    {
+      "id": "ashport.p.merchant_villa",
+      "name": "海商别墅",
+      "city": "ashport",
+      "district": "ashport.d.merchant_terrace",
+      "tier": 5,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          150000,
+          320000
+        ]
+      },
+      "price": [
+        1200000,
+        3000000
+      ],
+      "maintenancePerSeason": 12000,
+      "taxPerSeason": 18000,
+      "rooms": [
+        "ashport.p.merchant_villa.i.main"
+      ],
+      "modSlots": 12,
+      "model": true,
+      "riskTags": [],
+      "cityId": "ashport",
+      "architectureStyle": "铁骨灯室与焦油石岸",
+      "landmarkModel": "mdl.ashport.p.merchant_villa",
+      "interiorTheme": "海商别墅"
+    }
+  ],
+  "gates": [
+    {
+      "id": "ashport.gate.0",
+      "to": "wild",
+      "side": "east",
+      "district": "ashport.d.east_bridge",
+      "building": "ashport.b.east_bridge"
+    },
+    {
+      "id": "ashport.gate.1",
+      "to": "sea",
+      "side": "sea",
+      "district": "ashport.d.breakwater",
+      "offshoreMeters": 926
+    },
+    {
+      "id": "ashport.gate.2",
+      "to": "line",
+      "side": "line",
+      "district": "ashport.d.dry_docks",
+      "building": "ashport.b.pier_ironship"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 53,
+      "race.elf": 3,
+      "race.dwarf": 13,
+      "race.beastfolk": 24,
+      "race.vampire": 2,
+      "race.demon": 3,
+      "race.soul_doll": 2
+    },
+    "lineages": [
+      "aquatic"
+    ],
+    "deities": [
+      "deity.hanging_throat",
+      "deity.white_day",
+      "deity.blind_tide"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "ashport.rule.boundary_contrast",
+      "name": "石柱明暗界",
+      "kind": "boundary_contrast",
+      "trigger": "cross",
+      "params": {
+        "axis": "x",
+        "limit": 0,
+        "district": "ashport.d.east_bridge",
+        "building": "ashport.b.east_bridge"
+      },
+      "effect": "桥正中以东即永夜，石栏西侧照常日出。",
+      "lore": {
+        "uid": 50
+      }
+    },
+    {
+      "id": "ashport.rule.lighthouse",
+      "name": "黑海归航光柱",
+      "kind": "lighthouse",
+      "trigger": "focus",
+      "params": {
+        "height": 70,
+        "crisis": "lamp_ledger",
+        "district": "ashport.d.lighthouse_cliff",
+        "building": "ashport.b.great_lighthouse"
+      },
+      "effect": "透镜扫过海面，船只获得回航方位而海上仍是永夜。",
+      "lore": {
+        "uid": 51
+      }
+    },
+    {
+      "id": "ashport.rule.voyage_exchange",
+      "name": "航运赌约牌价",
+      "kind": "voyage_exchange",
+      "trigger": "board",
+      "params": {
+        "crisis": "drift_voyage",
+        "district": "ashport.d.customs_row",
+        "building": "ashport.b.voyage_exchange"
+      },
+      "effect": "对照港务记录查阅尚可押注的真船期。",
+      "lore": {
+        "uid": 51
+      }
+    }
+  ],
+  "assetManifestPath": "cities/ashport/hooks.json",
+  "greeting": "深水石湾里终年弥漫着海雾、焦油与咸鱼味，干船坞的铆钉声与大灯塔的冷光守望着面朝永夜黑海的铁壳远洋船队。",
+  "terrainProfile": "harbor",
+  "pavingStyle": "ashport_wharf_plank"
+}

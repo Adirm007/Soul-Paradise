@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cities": [
+    {"id":"alden","file":"alden.json","module":"cities/alden/index.js"},
+    {"id":"ashport","file":"ashport.json","module":"cities/ashport/index.js"},
+    {"id":"velk","file":"velk.json","module":"cities/velk/index.js"},
+    {"id":"kalmor","file":"kalmor.json","module":"cities/kalmor/index.js"},
+    {"id":"sylvane","file":"sylvane.json","module":"cities/sylvane/index.js"},
+    {"id":"blackwell","file":"blackwell.json","module":"cities/blackwell/index.js"},
+    {"id":"mornhall","file":"mornhall.json","module":"cities/mornhall/index.js"},
+    {"id":"yoimi","file":"yoimi.json","module":"cities/yoimi/index.js"}
+  ]
+}

@@ -1,0 +1,12 @@
+// B349 · 独立 Three.js 部件入口。仅 prepare 需要读取已验材质。
+export {prepare,workshop,setState,cutaway,instanceStatic,chips} from './source/kit.mjs'
+export * from './source/gallery.mjs'
+export * from './source/portals.mjs'
+export * from './source/court.mjs'
+export * from './source/foundation.mjs'
+export * from './source/lamplight.mjs'
+export * from './source/instruments.mjs'
+export * from './source/tokens.mjs'
+export * from './source/street.mjs'
+export {packStatic,releasePack} from './source/pack.mjs'
+export {spanFromPath,portalOnSide,rise} from './source/placement.mjs'

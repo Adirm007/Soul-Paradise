@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅人 · 靴底与比例 | 天亮只到城门</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#11151b;color:#e8e2d8;font:16px/1.68 system-ui,"Microsoft YaHei",sans-serif}
+body{max-width:1570px;margin:auto;padding:clamp(12px,3vw,50px)}a{color:#e9bb78;text-underline-offset:.25em}
+header{border-bottom:1px solid #575040}small,.dim,figcaption{font-size:.87rem;color:#b3bfcd}h1,h2{font-family:serif;letter-spacing:.035em;line-height:1.24;margin:.43em 0}h1{font-size:clamp(27px,4vw,52px)}h2{margin-top:1.45em}
+p{max-width:69em}em{font-style:normal;color:#ffc678}select{border:1px solid #86745d;border-radius:4px;background:#191e25;font:inherit;color:#efdfc4;padding:.22em .6em;max-width:100%}
+.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}figure{margin:0;min-width:0}img{display:block;width:100%;height:auto;max-width:100%}figcaption{margin:6px 0 14px}b{color:#efd5a8}
+.stills{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:clamp(14px,2vw,35px);margin-top:1.2rem}
+.facing{display:flex;flex-wrap:wrap;gap:14px}.cel{background-repeat:no-repeat;image-rendering:pixelated;display:block;background-color:#293140;margin:auto;position:relative}
+.enlarge{display:grid;grid-template-columns:minmax(0,288px) minmax(0,1fr);align-items:center;gap:15px;margin:14px auto}
+.enlarge .cel:after{content:"";position:absolute;left:0;right:0;top:93.75%;height:1px;background:#8ac9f5}
+.flips{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+button{border:1px solid #3f4e62;background:#202936;color:#e2edf4;font:inherit;font-variant-numeric:tabular-nums;font-size:.82rem;padding:.2em .08em;border-radius:2px;min-width:0;cursor:pointer;line-height:1.25}
+button span{display:block;font-size:.72rem;color:#94a8be}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border-color:#ffd59c;background:#57351d}button:hover:not(:disabled){border-color:#ffc375}button.blink{color:#ffc375}summary{cursor:pointer;margin:.5rem 0}
+.shelf{padding-top:18px;border-top:1px solid #413f3f;margin-top:20px}#detail{min-height:4em;overflow-wrap:anywhere}#base{max-width:650px}footer{margin-top:2.2em}
+@media(max-width:930px){.stills{grid-template-columns:100%}.overview{grid-template-columns:100%}.stills figure{order:-1}.enlarge{grid-template-columns:minmax(0,1fr)}.enlarge .cel{margin-left:0}}
+@media(max-width:515px){.flips{grid-template-columns:repeat(8,minmax(0,1fr))}body{padding:11px}.enlarge .cel{margin:auto}}
+</style>
+<header>
+<small>天亮只到城门　/　M10.14h　/　路线 ⑥</small>
+<h1>旅人 · 靴底与比例</h1>
+<p>在同一场雨里由街口近看，再退回原位。点图查看未裁切地图。下方时钟能定位每个待机时位附近的一帧，保留原画、现场和录像之间的区别。</p>
+</header>
+<main>
+<h2>从广场到近景</h2>
+<p id="street"></p><div id="shots" class="overview"></div>
+<h2>连续两轮待机</h2>
+<label>查看实录　<select></select></label>
+<p id="summary"></p>
+<div class="stills">
+<div>
+<div id="cycles"></div>
+<p class="dim">每轮 48 位，每位 100 毫秒。小字是从零起算的播放时位，大字是画册姿势号。金色标出半闭眼、闭眼、半闭眼，缺少读取的格子留空。按本人起始相位排先后。</p>
+<div class="enlarge"><span class="cel" id="big"></span><div><div class="facing" id="faces"></div>
+<p class="dim">上面四向各一格，原格 48 × 48 像素。放大格取同一图集，蓝线位于靴底下缘。装备和灯火另行合成。</p></div></div>
+</div>
+<figure><a id="original"><img id="movie" alt="实际录屏中的时间近邻"></a><figcaption id="detail"></figcaption><p id="links"></p></figure>
+</div>
+<section class="shelf">
+<h2>怎样复核</h2>
+<p>按实际显示时钟读取姿势。每个周期保留各时位中点附近的一次有效读取，再以浏览器时间找最近的一张合成帧，最多相隔 50 毫秒。两种时钟存在偏差，截图只用来定位。空档不补画，无录像帧时仍列出已读时位。</p>
+<p>站高按原画透明度不低于 32 的首末行求出，乘该帧的实际投影倍率。合成格中的透明留白不计入。门洞用现场门轴中心的地面、净高上沿和同一台正交相机求投影。瓶颈在通行净高时，画面高度不能代替碰撞检查。</p>
+<div id="older" class="dim"></div>
+<details open><summary>前版市场取景</summary><a id="prior"><img id="base" alt="M10.13 市场的原倍率地图"></a></details>
+<footer><a href="靴底与比例.json">原始测量索引</a>　<a id="atlas">旅人图集</a></footer>
+</section>
+</main>
+<script>
+const report=__STATURE__;
+const $=s=>document.querySelector(s);
+function tag(node,name,text=''){const el=document.createElement(name);el.textContent=text;node.append(el);return el}
+function ref(node,path,text){const a=tag(node,'a',text);a.href=path;return a}
+const street=report.sheets.find(s=>s.shots.length===3),idle=street.shots[0],door=idle.doors[0];
+$('#street').textContent=street.seed+' · '+idle.viewport.join(' × ')+' 地图。广场横纵 '+idle.platform.width+' × '+idle.platform.depth+' 格，普通视宽 '+idle.viewWidth+' 格。相邻门洞净高 '+door.height+' 格，投影 '+door.pixels+' 像素。';
+for(const [i,shot] of street.shots.entries()){
+  const fig=tag($('#shots'),'figure'),a=ref(fig,shot.image,''),im=tag(a,'img');
+  im.src=shot.image; im.alt=['正常倍率','同地近看','回到原位'][i];
+  const note=tag(fig,'figcaption');tag(note,'b',im.alt+'　');
+  note.append(shot.px+' 像素 · 图高 '+shot.ratio+'%　');
+  ref(note,shot.image.replace('.map.','.'),'完整界面');
+}
+$('#base').src=$('#prior').href=report.market;$('#atlas').href=report.traveler;
+const sel=$('select');
+for(const s of report.sheets){
+  if(s.full)tag(sel,'option',s.name+' · '+s.width+' 宽').value=s.name;
+  else{
+    const p=tag($('#older'),'p');ref(p,s.source,s.name);
+    p.append(' 在 '+s.elapsed+' 毫秒内采到 '+s.poses.length+' 个姿势，着墨高占图高 '+s.min+'% 至 '+s.max+'%。这次没有记录播放时钟，不做逐位对齐。');
+  }
+}
+function tile(el,index,pose,zoom){
+  const q=report.poses[index][pose];
+  Object.assign(el.style,{width:q.w*zoom+'px',height:q.h*zoom+'px',backgroundImage:'url("'+report.traveler+'")',
+    backgroundPosition:(-q.x*zoom)+'px '+(-q.y*zoom)+'px',backgroundSize:(22*q.w*zoom)+'px auto'});
+}
+function load(){
+  const s=report.sheets.find(n=>n.name===sel.value);
+  $('#summary').textContent=s.seed+' · 实采 '+s.elapsed+' 毫秒，共 '+s.samples+' 次有效读取，姿势 '+s.poses.length+
+    ' 种。足点为（'+s.foot+'），屏幕坐标（'+s.screen.map(a=>a.toFixed(2)).join('，')+'）。两轮共 '+(96-s.missing.length)+
+    ' 位有实际读取，'+s.noCapture.length+' 位缺时间近邻。';
+  const links=$('#links');links.replaceChildren();ref(links,s.source,'时钟和回执');links.append('　');ref(links,s.name+'/route.mp4','完整录像');
+  const root=$('#cycles');root.replaceChildren();
+  const face=['front','right','back','left'].indexOf(s.poses[0].split('/')[0]);
+  for(const round of [1,2]){
+    tag(root,'p','第 '+round+' 轮');const grid=tag(root,'div');grid.className='flips';
+    for(const c of s.cycles.filter(c=>c.cycle===round)){
+      const btn=tag(grid,'button');btn.dataset.slot=c.slot;
+      tag(btn,'span',String(c.slot).padStart(2,'0'));btn.append(c.readings?c.pose:'—');
+      btn.disabled=!c.frame;if([41,42,43].includes(c.slot))btn.className='blink';
+      btn.setAttribute('aria-pressed','false');
+      btn.onclick=()=>{
+        document.querySelectorAll('[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'));
+        btn.setAttribute('aria-pressed','true');
+        $('#movie').src=$('#original').href=s.name+'/'+c.frame;
+        $('#detail').textContent='第 '+c.cycle+' 轮 · 时位 '+c.slot+' · 姿势 '+c.pose+'。自观察起 '+c.ms+
+          ' 毫秒，显示时钟 '+c.displayMs+' 毫秒。合成帧 '+c.frame.split('/')[1]+'，与读取相差 '+c.delta+' 毫秒。';
+        tile($('#big'),face,c.pose,Math.min(6,Math.floor(root.clientWidth/48)));
+        $('#faces').replaceChildren();
+        for(let k=0;k<4;k++){
+          const label=tag($('#faces'),'div'),sprite=tag(label,'span');sprite.className='cel';
+          tile(sprite,k,c.pose,1);tag(label,'small',['正面','右侧','背面','左侧'][k]);
+        }
+      };
+    }
+  }
+  (root.querySelector('[data-slot="42"]:enabled')||root.querySelector('button:enabled')).click();
+}
+sel.onchange=load;load();
+window.addEventListener('resize',()=>document.querySelector('[aria-pressed=true]')?.click());
+</script>
+</html>

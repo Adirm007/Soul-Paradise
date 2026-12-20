@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天亮只到城门 · 八条实走路线</title>
+<style>
+:root{color-scheme:dark;--ink:#eee7d6;--muted:#b7bec8;--h:#ebc482;--line:#394154;--pool:#202432}
+*{box-sizing:border-box}body{width:min(1530px,100%);margin:0 auto;padding:1.6rem 3.2vw 4rem;background:#12141e;color:var(--ink);font:15px/1.68 "Microsoft YaHei",sans-serif}
+a{color:var(--h);text-underline-offset:4px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #85daff;outline-offset:2px}
+h1,h2{font-family:SimSun,serif;font-weight:bold;line-height:1.38;letter-spacing:.025em;margin:.42em 0}h1{font-size:clamp(26px,3vw,44px)}h2{font-size:clamp(19px,1.55vw,25px)}
+p{margin:.36em 0 1em}header{display:flex;justify-content:space-between;gap:.8rem;align-items:end;flex-wrap:wrap;padding-bottom:1rem}
+small,.muted,footer{color:var(--muted)}small{display:block;font-size:.83rem}strong{color:var(--h)}.cap{font-size:.89rem;letter-spacing:.13em;color:var(--h)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:.6rem 0 1.7rem}
+button{background:#191e2b;font:inherit;cursor:pointer;color:var(--ink);border:0;text-align:left;padding:.72em .92em;overflow-wrap:anywhere}button:hover{background:#2a3444}
+button[aria-current=true]{box-shadow:inset 3px 0 var(--h);background:#372e28;color:#ffdc9d}nav em{font:1.2em Georgia;display:inline-block;color:var(--h);min-width:1.8em}
+main{display:grid;grid-template-columns:minmax(220px,27%) minmax(0,1fr);gap:1.75rem}article,aside,section,.links{min-width:0;overflow-wrap:anywhere}
+aside h2{margin-top:0}#clips{max-height:79vh;overflow:auto;scrollbar-color:#7d6e60 transparent}#clips button,#marks button{width:100%;border-bottom:1px solid var(--line)}
+#clips small{margin-bottom:.2em}video,#still{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#070910}
+video{aspect-ratio:16/9}video.portrait{aspect-ratio:9/15;max-height:72vh}video::cue{font-size:1rem}#still[hidden],section[hidden]{display:none}
+.links{display:flex;gap:.2rem 1.2rem;flex-wrap:wrap;margin-top:.6rem}header .links{max-width:650px;font-size:.92rem;justify-content:flex-start}
+#meta{color:var(--muted);font-size:.91rem}details{border-top:1px solid var(--line);margin:1rem 0}summary{cursor:pointer;color:var(--h);padding:.65rem 0}
+code{overflow-wrap:anywhere;font-size:.85rem;font-family:Consolas,monospace}#marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;max-height:23rem;overflow:auto}
+#marks b{font:1rem Consolas,monospace;color:var(--h);margin-right:.62em}
+#caption{margin-top:.8rem}#frame-links{margin-bottom:.9rem}footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1.1rem;max-width:100%;font-size:.9rem}
+@media(max-width:820px){body{padding:1rem 4vw 3rem}nav{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.85rem}main{grid-template-columns:minmax(0,1fr);gap:1rem}#clips{max-height:11rem}button{padding:.58rem}#player{scroll-margin:1rem}#marks{max-height:14rem}header{gap:0}.links{gap:.25rem 1rem}}
+@media(max-width:365px){nav em{min-width:1.4em}nav button{padding:.46rem .4rem}}
+</style>
+<header><div><span class="cap">天亮只到城门　／　M10.14h</span><h1>八条实走路线</h1><div id="count" class="muted"></div></div><div id="refs" class="links"></div></header>
+<nav id="tabs" aria-label="选择路线"></nav>
+<main>
+  <aside><h2 id="line"></h2><div id="clips" aria-label="本条路线的录像"></div></aside>
+  <article id="player">
+    <h2 id="title"></h2><p id="meta"></p>
+    <video id="movie" controls preload="metadata" playsinline></video>
+    <div id="files" class="links"></div>
+    <p id="idle"></p>
+    <details><summary>环境、回执和文件摘要</summary><div id="proof"></div></details>
+    <section id="timeline">
+      <h2>停在这一帧</h2><p class="muted">选择取景点或请求回执，可查看附近的浏览器原帧。视频按编码清单的累计时差定位，精确画面以原帧为准。回执先于界面更新时，可继续播放查看结果。</p>
+      <div id="marks"></div>
+      <p id="caption" aria-live="polite"></p><div id="frame-links" class="links"></div>
+      <img hidden id="still" alt="当前原始浏览器帧">
+    </section>
+  </article>
+</main>
+<footer>独立端和隔离酒馆使用临时资料。模拟补全由本机固定回复提供，触控宽度来自浏览器仿真。标签表示录像关联的路线，逐项结论以实测报告为准。同一条录像可归入多条路线，统计时只计一次。录制有额外开销，性能数据另采。<br><a href="route-index.json">录像及原件摘要</a></footer>
+<script>
+'use strict';
+const set=__RUN_DATA__;
+const $=id=>document.getElementById(id);
+function add(to,tag,content,href){
+  const el=document.createElement(tag);
+  if(content!==undefined)el.textContent=content;
+  if(href!==undefined)el.href=href;
+  to.append(el);return el;
+}
+const link=(id,text,path)=>add($(id),'a',text,path);
+const two=x=>String(x).padStart(2,'0');
+const time=t=>two(Math.floor(t/60))+':'+two(Math.floor(t%60));
+const hosts={'standalone':'独立端','standalone-mock-model':'独立端 · 模拟补全','standalone-no-webgl':'独立端 · 禁用 WebGL',
+  'standalone-replacement':'独立端 · 替换资料','snapshot':'现场快照','mock':'模拟宿主',
+  'isolated-bare-mock-model':'隔离酒馆 · 裸卡 · 本机模拟补全','isolated-helper-mock-model':'隔离酒馆 · 助手 · 本机模拟补全',
+  'unpacked-mock-model':'Windows 解压版 · 本机模拟补全','test-weather':'独立端 · 指定天气资料'};
+const host=r=>hosts[r.host]??r.host;
+const title=(r)=>[r.role,r.title].filter(Boolean).join(' · ');
+const mark=(btn,peers)=>{for(const b of peers.children)b.setAttribute('aria-current',String(btn===b));};
+$('count').textContent=set.worldVersion+'　'+set.clips.length+' 段录像　'+set.frames.toLocaleString('zh-CN')+' 张原帧';
+for(const r of set.refs)link('refs',r.label,r.path);
+const clipId=c=>set.clips.indexOf(c)+1;
+const movie=$('movie');
+function select(c,b,n){
+  mark(b,$('clips'));
+  history.replaceState(null,'','#'+n+'-'+clipId(c));
+  $('title').textContent=title(c);
+  $('meta').textContent=[host(c),c.seed,c.width+' × '+c.height,c.frames+' 帧',time(c.seconds)].filter(Boolean).join('　·　');
+  movie.pause();movie.classList.toggle('portrait',c.width<c.height);movie.poster=c.poster;movie.src=c.movie;
+  $('files').replaceChildren();link('files','打开录像',c.movie);link('files','时间表与回执',c.file);link('files','原帧目录',c.dir+'/frames/');
+  link('files','编码清单',c.plan);
+  const id=c.idle;
+  $('idle').textContent=id?'持续观察 '+(id.duration/1000).toFixed(2)+' 秒，脚点 '+id.foot+'，采得 '+id.poses+
+    ' 个待机姿势。去掉透明边后，身体投影高 '+Math.min(...id.heights).toFixed(1)+' 至 '+Math.max(...id.heights).toFixed(1)+' 像素。':'';
+  $('proof').replaceChildren();
+  if(c.aligned){
+    link('files','跨区履约原始记录',c.aligned.witness);
+    add($('proof'),'p',c.aligned.steps+' 个动作逐一核对编号、版本、布局、收支和完整路径，'+c.aligned.photos.length+' 张界面图另按楼面、脚点、天气与钟点配对。录像跳到收到回执时的相邻帧。');
+  }
+  if(c.inversions)add($('proof'),'p',c.inversions+' 处相邻帧时间戳倒序，按浏览器送达次序保留。编码时每帧至少 1 毫秒。');
+  if(c.tail)add($('proof'),'p','另有 '+c.tail+' 张原帧在时间表关闭后到达，计入影片和原帧数。该段只可在编码清单核对时差。');
+  add($('proof'),'p','Chrome '+c.browser+'。记录 '+c.requests+' 个请求或动作，其中 '+c.accepted+
+    ' 条动作带有本步回执。未收到完整响应 '+c.lost+' 条，原因见时间表。');
+  add($('proof'),'small','MP4 · SHA-256');add($('proof'),'code',c.video.sha256);
+  add($('proof'),'small','时间表 · SHA-256');add($('proof'),'code',c.timeline.sha256);
+  $('marks').replaceChildren();$('caption').replaceChildren();$('frame-links').replaceChildren();$('still').hidden=true;
+  $('timeline').hidden=!c.points.length;
+  for(const p of c.points){
+    const button=add($('marks'),'button');button.dataset.mark=p.index;
+    add(button,'b',time(p.t));add(button,'span',p.label);
+    add(button,'small',(p.scope==='photo'?'原图':p.scope==='receipt-photo'?'回执与实拍':'回执')+' · 第 '+(p.version??'—')+' 步 · '+(p.end?'末帧 ':'帧 ')+p.index);
+    button.onclick=()=>{
+      mark(button,$('marks'));movie.pause();movie.currentTime=Math.max(0,p.t);
+      const frame=c.dir+'/frames/'+String(p.index).padStart(6,'0')+'.jpg';
+      $('still').src=frame;$('still').hidden=false;
+      $('caption').textContent=[p.label,p.layout,p.deck,p.foot&&[p.foot.x,p.foot.y,p.foot.z].join(','),p.sky,p.source,p.mode,p.landmark,
+        p.ticks!==undefined?'经过 '+p.ticks+' 段':null,p.souls!==undefined?'魂变化 '+p.souls:null,p.action].filter(Boolean).join('　·　');
+      $('frame-links').replaceChildren();link('frame-links','第 '+p.index+' 帧',frame);
+      if(p.image)link('frame-links','完整界面 PNG',p.image);
+      if(p.map)link('frame-links','原幅地图 PNG',p.map);
+    };
+  }
+}
+function show(n,id){
+  const data=set.coverage[n-1]??set.coverage[0];n=data.n;
+  mark($('tabs').children[n-1],$('tabs'));
+  $('line').textContent=data.title+'　'+data.count;
+  $('clips').replaceChildren();
+  const list=set.clips.filter(c=>c.lines.includes(n));
+  for(const c of list){
+    const b=add($('clips'),'button');b.dataset.clip=clipId(c);
+    add(b,'small',host(c)+'　'+c.width+' px　'+time(c.seconds));
+    add(b,'span',title(c));
+    b.onclick=()=>select(c,b,n);
+  }
+  const chosen=list.find(c=>clipId(c)===id)??list[0];
+  select(chosen,$('clips').children[list.indexOf(chosen)],n);
+  $('clips').scrollTop=0;$('marks').scrollTop=0;
+}
+for(const {n,title} of set.coverage){
+  const b=add($('tabs'),'button');b.dataset.line=n;
+  add(b,'em',two(n));add(b,'span',title);b.onclick=()=>show(n);
+}
+show(...location.hash.slice(1).split('-').map(Number));
+</script>
+</html>

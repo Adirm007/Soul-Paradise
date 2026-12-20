@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "updates": ["after"],
+  "name": "M02 对照试算 · 食堂",
+  "schema": {
+    "type": "object", "additionalProperties": false, "required": ["jug", "pot"],
+    "properties": {
+      "jug": { "type": "number", "title": "壶", "minimum": 0 },
+      "pot": { "type": "number", "title": "锅", "minimum": 0 }
+    }
+  },
+  "initial": { "jug": 8, "pot": 0 },
+  "access": [
+    { "path": ["jug"], "direct": false, "description": "壶内余量" },
+    { "path": ["pot"], "direct": false, "description": "锅内余量" }
+  ],
+  "rules": [],
+  "actions": [
+    {
+      "id": "pour", "title": "倒魂", "description": "从壶倒入锅中",
+      "parameters": {
+        "type": "object", "additionalProperties": false, "required": ["amount"],
+        "properties": { "amount": { "type": "number", "exclusiveMinimum": 0 } }
+      },
+      "conversions": [],
+      "requires": { "op": "gte", "args": [{ "get": ["jug"] }, { "param": ["amount"] }] },
+      "effects": [
+        { "path": ["jug"], "value": { "op": "subtract", "args": [{ "get": ["jug"] }, { "param": ["amount"] }] } },
+        { "path": ["pot"], "value": { "op": "add", "args": [{ "get": ["pot"] }, { "param": ["amount"] }] } }
+      ]
+    }
+  ],
+  "constraints": [],
+  "functions": {},
+  "views": {}
+}

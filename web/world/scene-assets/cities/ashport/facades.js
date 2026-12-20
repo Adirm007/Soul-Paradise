@@ -1,0 +1,494 @@
+import {studio,sides,tau,motion,slug} from './materials.js'
+import {swell} from './landmarks.js'
+import {prop} from './props.js'
+
+const {PI,sin,cos,hypot,atan2}=Math
+// 面宽、进深、檐高、墙面、跨数、招牌、首层窗、楼上窗、屋顶。
+export const profiles={
+  lighthouse_furnace:[13,11,7,'rivet',2,'gauge',portholeBrassBay,portholeBrassBay,dockVault],
+  bridge_canteen:[9,8,5,'reef',1,'chowder',stormShutterBay,stormShutterBay,hullRoof],
+  customs_tower:[17,14,13,'salt',3,'anchor',warehouseClerestoryBay,portholeBrassBay,gambrelRoof],
+  chart_vault:[9,8,4,'cliff',1,'chart',portholeBrassBay,portholeBrassBay,dockVault],
+  merchant_council:[15,11,9,'reef',2,'compass',stormShutterBay,sternGalleryBay,lookoutRoof],
+  gear_shipworks:[17,13,8,'rusted',4,'valve',stormShutterBay,portholeBrassBay,shipworksRoof],
+  fish_hall:[16,10,5,'deck',3,'fish',stormShutterBay,warehouseClerestoryBay,gambrelRoof],
+  anchor_tavern:[11,8,7,'pitch',1,'anchor',stormShutterBay,sternGalleryBay,hullRoof],
+  voyage_exchange:[14,12,9,'salt',2,'modelBoat',stormShutterBay,sternGalleryBay,lookoutRoof],
+  bilge_dice:[7,7,4,'tar',1,'dice',stormShutterBay,stormShutterBay,hullRoof],
+  notary_quay:[11,10,7,'reef',2,'customsPress',stormShutterBay,sternGalleryBay,lookoutRoof],
+  quay_appraiser:[9,11,6,'deck',1,'pearl',stormShutterBay,warehouseClerestoryBay,hullRoof],
+  smugglers_cove:[9,7,4,'night',1,'seachest',stormShutterBay,stormShutterBay,hullRoof],
+  blind_tide_hold:[10,8,4,'pitch',1,'deadKnot',warehouseClerestoryBay,warehouseClerestoryBay,dockVault],
+  salvage_divers:[11,10,6,'jade',2,'divingBell',portholeBrassBay,portholeBrassBay,gambrelRoof],
+  navigation_school:[14,13,8,'reef',3,'scope',portholeBrassBay,portholeBrassBay,lookoutRoof],
+  tidewatch_inn:[11,9,10,'deck',1,'bell',stormShutterBay,sternGalleryBay,lookoutRoof],
+  tide_press:[9,10,8,'rusted',2,'ledger',stormShutterBay,warehouseClerestoryBay,gambrelRoof],
+  post_office:[12,8,5,'salt',2,'flag',stormShutterBay,stormShutterBay,gambrelRoof],
+  parish_church:[11,14,9,'reef',1,'shrine',portholeBrassBay,portholeBrassBay,lookoutRoof],
+  watch_house:[8,9,8,'cliff',1,'harpoon',portholeBrassBay,portholeBrassBay,hullRoof],
+  harbor_arms:[9,8,6,'rivet',1,'gauge',warehouseClerestoryBay,warehouseClerestoryBay,dockVault],
+  brine_bath:[13,11,5,'salt',2,'salt',warehouseClerestoryBay,warehouseClerestoryBay,dockVault],
+  shanty_hall:[13,9,7,'deck',2,'concertina',warehouseClerestoryBay,warehouseClerestoryBay,hullRoof],
+  east_bridge_toll:[11,9,7,'salt',2,'customsPress',warehouseClerestoryBay,warehouseClerestoryBay,gambrelRoof],
+  east_bridge_oil:[10,8,6,'reef',2,'oiler',stormShutterBay,warehouseClerestoryBay,gambrelRoof],
+  east_bridge_shelter:[11,8,5,'deck',2,'kettle',stormShutterBay,stormShutterBay,hullRoof],
+  quayside_chandler:[12,9,7,'deck',2,'coil',stormShutterBay,warehouseClerestoryBay,gambrelRoof],
+  lens_workshop:[12,10,7,'rivet',2,'lens',portholeBrassBay,portholeBrassBay,dockVault],
+  stair_tea_stall:[10,8,5,'reef',2,'chowder',stormShutterBay,stormShutterBay,hullRoof],
+  rope_mender:[11,9,6,'deck',2,'net',stormShutterBay,warehouseClerestoryBay,gambrelRoof],
+  rivet_smithy:[13,10,7,'rusted',2,'valve',warehouseClerestoryBay,portholeBrassBay,dockVault],
+  keel_canteen:[12,9,5,'pitch',2,'kettle',stormShutterBay,stormShutterBay,hullRoof],
+  jetty_watch:[10,9,8,'cliff',1,'flag',warehouseClerestoryBay,warehouseClerestoryBay,lookoutRoof],
+  tide_shrine:[9,8,6,'salt',1,'anchor',portholeBrassBay,portholeBrassBay,hullRoof],
+  tar_apothecary:[10,8,6,'pitch',2,'tarJar',stormShutterBay,stormShutterBay,gambrelRoof],
+  seaman_hospice:[13,10,8,'reef',2,'hourglass',stormShutterBay,portholeBrassBay,lookoutRoof],
+  bell_bookshop:[10,9,7,'salt',2,'chart',stormShutterBay,sternGalleryBay,hullRoof],
+  driftwood_yard:[13,10,6,'deck',2,'relic',warehouseClerestoryBay,warehouseClerestoryBay,gambrelRoof],
+  beach_lamp_hut:[10,8,5,'reef',2,'lamp',portholeBrassBay,portholeBrassBay,hullRoof],
+  'p.net_loft':[8,10,7,'pitch',1,'net',stormShutterBay,warehouseClerestoryBay,hullRoof],
+  'p.houseboat':[11,7,4,'deck',1,'buoy',portholeBrassBay,portholeBrassBay,hullRoof],
+  'p.cliff_cottage':[9,8,5,'reef',1,'conch',stormShutterBay,stormShutterBay,hullRoof],
+  'p.quay_rowhouse':[13,11,8,'salt',3,'helm',stormShutterBay,sternGalleryBay,lookoutRoof],
+  'p.merchant_villa':[17,13,10,'reef',2,'modelBoat',sternGalleryBay,sternGalleryBay,lookoutRoof]
+}
+
+// 以窗中心为原点，海事楼高层改为双眼。活动铁盖向外翻起，压扣留在下缘。
+function portholeBrassBay({b,s,o,lod},glass,twin=false) {
+  const radius=twin ? .346:.645
+  for(const x of twin?[-.395,.395]:[0]){
+    s('jade',x,0,.12,radius*1.15,radius*1.15,.157)
+    s('tar',x,0,.214,radius*.95,radius*.95,.114)
+    s(glass,x,0,.28,radius*.755,radius*.755,.076)
+    o('brasswork',x,0,.347,radius*.916,radius*.14)
+    if(!lod)continue
+    b('rivet',x,radius,.37,radius*1.38,.115,.16)
+    b('brasswork',x,-radius*.89,.444,.118,.23,.106)
+    b('rivet',x,radius*.86,.57,radius*1.61,.092,.46,.47)
+    if(lod>1) {
+      for(let j=0;j<8;j++){
+        const a=(j+.5)*PI/4
+        s('rusted',x+radius*.928*cos(a),radius*.928*sin(a),.35+radius*.13,twin ? .035:.052)
+      }
+      b('pitch',x,radius*.85,.598,.088,.134,.44,.47)
+    }
+  }
+}
+
+function stormShutterBay({b,lod},glass) {
+  b('cliff',0,0,.111,1.32,1.94,.31)
+  b(glass,0,0,.269,1.047,1.59,.091)
+  b('salt',0,-.945,.21,1.61,.175,.51)
+  b('tar',0,0,.343,.08,1.64,.083)
+  for(const u of sides) {
+    b('pitch',u*.687,0,.35,.31,1.74,.159,0,-u*.56)
+    if(lod>1)for(const t of sides)b('rivet',u*.68,t*.576,.445,.33,.096,.085,0,-u*.56)
+    if(lod>1)for(let i=-2;i<=2;i++)b('deck',u*.687,i*.201,.45,.262,.109,.068,.29,-u*.56)
+  }
+  if(!lod)return
+  b('tar',0,.23,.338,1.06,.083,.078)
+  if(lod<2)return
+  b('rivet',0,-.62,.389,.54,.074,.091)
+  b('rusted',.165,-.56,.436,.068,.18,.069)
+}
+
+function cargoHoist({b,r,o,lod},y,reach) {
+  b('pitch',0,y,reach/2-.19,.22,.23,reach+.54)
+  b('rivet',0,y-.35,reach*.38,.13,.15,hypot(reach*.76,.67),-atan2(.67,reach*.76))
+  b('rusted',0,y,reach,.28,.29,.19)
+  if(!lod)return
+  o('rivet',0,y-.25,reach,.174,.051,0,PI/2)
+  r('hemp',[0,y-.29,reach+.15],[0,y-1.34,reach+.15],.034)
+  if(lod>1)o('rusted',0,y-1.42,reach+.15,.116,.032)
+}
+
+function warehouseClerestoryBay(p,glass,twin,hoist) {
+  const {b,s,lod}=p
+  s('rivet',0,.302,.133,.79,.79,.206)
+  s(glass,0,.302,.258,.644,.644,.105)
+  b('rivet',0,-.32,.113,1.58,1.35,.32)
+  b(glass,0,-.311,.281,1.297,1.21,.103)
+  b('rusted',0,-.97,.235,1.66,.155,.395)
+  b('rivet',0,.3,.371,1.43,.079,.081)
+  if(lod) {
+    for(let j=-1;j<=1;j++)b('rivet',j*.332,-.032,.385,.061,1.87-.16*Math.abs(j),.081)
+    b('rivet',0,-.31,.376,1.36,.071,.077)
+    if(lod>1)for(const u of sides)b('rivet',u*.231,.548,.388,.059,.688,.069,0,0,-u*.756)
+  }
+  if(hoist)cargoHoist(p,1.19,1.05)
+}
+
+// 船尾楼的窗廊上缘较下缘前挑，挑檐与斜撑跟随两端收口。
+function sternGalleryBay({b,lod},glass) {
+  b('pitch',0,0,.14,1.55,1.78,.254)
+  b('deck',0,0,.405,1.67,1.76,.203,.21)
+  b(glass,0,0,.509,1.48,1.54,.07,.21)
+  b('pitch',0,.902,.394,1.75,.155,.879)
+  b('deck',0,-.889,.216,1.69,.16,.542)
+  for(const u of sides) {
+    b('pitch',u*.247,0,.565,.072,1.616,.075,.21)
+    if(lod>1)b('pitch',u*.567,-1.069,.226,.113,.512,.127,.793)
+  }
+  if(lod){
+    b('pitch',0,.192,.616,1.546,.069,.07,.21)
+    b('brasswork',0,.86,.839,1.72,.065,.069)
+    if(lod>1)for(const u of sides)b('brasswork',u*.76,0,.573,.058,1.692,.066,.21)
+  }
+}
+
+// 檐口为局部零高。每一段坡面由相邻两点决定，前后封板随折点收窄。
+function roofBand({b,lod},mat,frame,d,x,y,end,top) {
+  const len=hypot(x-end,top-y), angle=atan2(top-y,x-end)
+  for(const u of sides) {
+    const cx=u*(x+end)/2,cy=(y+top)/2
+    b(mat,cx,cy,-d/2,len+.105,.199,d+1.05,0,0,-u*angle)
+    b(frame,cx,cy,.55,len+.114,.237,.163,0,0,-u*angle)
+    if(lod)b(frame,u*x,y+.031,-d/2,.138,.19,d+1.14)
+  }
+}
+
+function loadingLoft(p,base) {
+  const {b,lod}=p
+  b('pitch',0,base+.71,.325,1.96,1.67,1.15)
+  for(const u of sides) {
+    b('deck',u*.413,base+.693,.941,.786,1.36,.134)
+    b('shingle',u*.56,base+1.77,.299,1.35,.178,1.645,0,0,-u*.392)
+    if(lod){
+      b('rivet',u*.418,base+.69,1.026,.087,1.406,.078,0,0,u*.488)
+      for(const t of sides)b('rivet',u*.605,base+.694+t*.507,1.044,.437,.094,.087)
+    }
+  }
+  cargoHoist(p,base+1.579,1.946)
+}
+
+// 每个坡段在山墙上投影成一个梯形。两侧用菱形的上半部填角，底部藏进下一段。
+// 封板依次内退，避免相接处前后两面共面闪烁。
+function closeGable({b,at},wall,d,x,y,end,top) {
+  const run=x-end, height=top-y, depth=d-.08*y
+  if(end>0)b(wall,0,(y+top)/2,-d/2,end*2,height+.01,depth)
+  for(const u of end?[1,-1]:[0]){
+    at(u*end,y,-d/2,()=>b(wall,0,0,0,Math.SQRT2,Math.SQRT2,depth-.03,0,0,PI/4),0,[run,height,1])
+  }
+}
+
+function gambrelRoof(p,w,d,wall) {
+  const {b}=p,h=Math.min(3.86,1.28+w*.169),x=w*.5,knee=w*.346
+  roofBand(p,'shingle','pitch',d,x,0,knee,h*.696)
+  roofBand(p,'shingle','pitch',d,knee,h*.696,0,h)
+  closeGable(p,wall,d,x,0,knee,h*.696)
+  closeGable(p,wall,d,knee,h*.696,0,h)
+  b('rivet',0,h,-d/2,.26,.23,d+1.25)
+  loadingLoft(p,h*.196)
+  if(p.lod)for(const u of sides)b('deck',u*knee,h*.337,.124,.163,h*.654,.234)
+}
+
+function dockVault(p,w,d,wall,n) {
+  const {b,s,lod}=p, span=w/n,rx=span*.5,ry=Math.min(rx*.756,3)
+  for(let j=0;j<n;j++) {
+    const cx=(j+.5)*span-w/2, segments=lod>1?12:8
+    // 两端铁封板的下半藏进墙身，拱下的开敞装卸区不添立柱。
+    for(const z of [-.147,-d+.147])s(wall,cx,0,z,rx,ry,.139)
+    for(let i=0;i<segments;i++) {
+      const a=i*PI/segments,v=(i+1)*PI/segments
+      const x=rx*cos(a),y=ry*sin(a),ex=rx*cos(v),ey=ry*sin(v)
+      const mx=cx+(x+ex)/2,my=(y+ey)/2,len=hypot(x-ex,y-ey),angle=atan2(y-ey,x-ex)
+      b('rivet',mx,my,-d/2,len+.072,.198,d+1.06,0,0,angle)
+      b('rusted',mx,my,.565,len+.102,.266,.18,0,0,angle)
+      if(lod>1)b('rivet',cx+x,y+.082,-d/2,.09,.129,d+1.11)
+      if(lod>1)s('brasswork',mx,my,.669,.054)
+    }
+    b('tar',cx,ry+.192,-d*.54,span*.236,.787,d*.56)
+    b('rivet',cx,ry+.631,-d*.54,span*.31,.16,d*.61)
+    if(lod)for(let i=0;i<3;i++)
+      b('rusted',cx,ry+.006+i*.195,-d*.54,span*.262,.079,d*.574)
+  }
+}
+
+// 船坞在中跨保留货栈折坡与双扇吊货阁，两侧是独立排烟的铆铁筒拱。
+function shipworksRoof(p,w,d,wall,n) {
+  const mid=w*.347, flank=(w-mid)/2
+  gambrelRoof(p,mid,d,wall)
+  for(const u of sides)p.at(u*(mid+flank)/2,0,0,()=>dockVault(p,flank,d,wall,n/2))
+}
+
+function windVane({b,s,lod},x,y,z) {
+  b('rivet',x,y+.57,z,.081,1.175,.081)
+  b('brasswork',x,y+.84,z,1.47,.065,.078)
+  b('signal',x-.52,y+.84,z,.39,.336,.071)
+  b('brasswork',x+.652,y+.84,z,.241,.241,.083,0,0,PI/4)
+  if(lod)s('brasswork',x,y+1.16,z,.108)
+}
+
+function lookoutRoof(p,w,d,wall,n,id) {
+  const {b,c,at,lod}=p, h=Math.min(3.2,w*.226)
+  // 四坡石板顶截平。避开别墅中央玻璃穹顶、学校右塔与旅馆钟楼。
+  at(0,h/2,-d/2,()=>at(0,0,0,()=>c('shingle',0,0,0,.58,1,h,4),PI/4),0,
+    [(w+.72)/Math.SQRT2,1,(d+.89)/Math.SQRT2])
+  const villa=id==='p.merchant_villa',inn=id==='tidewatch_inn'
+  const z=villa?-2.27:inn?-1.25:-d/2, hw=.284*w,hd=villa||inn ? .78:.281*d
+  const level=h+.04
+  b('deck',0,level,z,2*hw+.31,.26,2*hd+.28)
+  for(const u of sides){
+    if(villa||inn)b('pitch',u*hw,level/2,z+hd,.18,level,.18)
+    b('rivet',0,level+.942,z+u*hd,2*hw+.09,.096,.091)
+    b('rivet',u*hw,level+.942,z,.09,.096,2*hd)
+    for(let j=0;j<=4;j++)b('rivet',hw*(j/2-1),level+.49,z+u*hd,.086,.94,.092)
+    if(lod)for(let j=1;j<4;j++)b('rivet',u*hw,level+.49,z+hd*(j/2-1),.086,.94,.092)
+  }
+  const x=id==='navigation_school'||villa||inn?-hw*.62:0
+  c('rivet',x,level+.34,z,.69,.816,.627,8)
+  c('surf',x,level+1.083,z,.637,.637,.904,8)
+  c('jade',x,level+1.875,z,.115,.992,.817,8)
+  if(lod)for(const u of sides)for(const v of sides)b('rivet',x+u*.46,level+1.09,z+v*.46,.093,.985,.093)
+  windVane(p,x,level+2.25,z)
+  const chimneyX=hw*.87
+  b('cliff',chimneyX,level+.628,z-.41,.444,1.574,.446)
+  b('rusted',chimneyX,level+1.419,z-.41,.64,.204,.647)
+}
+
+function hullRoof(p,w,d,wall) {
+  const {b,lod}=p,h=Math.min(3.1,w*.251)
+  // 像倒扣的船底，舷缘两道外翻滴水檐，逐层收至龙骨。
+  const stations=[[.5,0],[.413,.176],[.326,.58],[.179,.882],[0,1]]
+  for(let i=1;i<stations.length;i++){
+    const [x,y]=stations[i-1],[end,top]=stations[i]
+    roofBand(p,i===1?'jade':'shingle','pitch',d,x*w,y*h,end*w,top*h)
+    closeGable(p,wall,d,x*w,y*h,end*w,top*h)
+  }
+  b('deck',0,h,-d/2,.356,.35,d+1.26)
+  if(lod)for(const u of sides)b('pitch',0,h+.19,-d/2+u*(d/2+.458),.293,.864,.241,u*.37)
+  b('rivet',w*.216,h-.033,-d*.665,.513,1.78,.527)
+  b('rusted',w*.216,h+.875,-d*.665,.689,.236,.687)
+}
+
+export function vapour(k,ctx,pivot) {
+  motion(k,ctx,'vapour',pivot,(q,t)=>{
+    const {s}=studio(q,ctx)
+    for(let j=0;j<5;j++)s('fog',.31*sin(j),j*.41+.23*sin(t),.23*cos(j),.27+j*.058,.46,.36)
+  },(g,t)=>{
+    g.position.y=pivot[1]+.68+.66*sin(.65*t)
+    g.rotation.z=-.23+.13*cos(.61*t)
+    g.scale.setScalar(.83+.21*sin(.65*t))
+  })
+}
+
+export function build(k,ctx) {
+  const id=slug(ctx),[w,d,h,wall,n,sign,streetBay,upperBay,roofForm]=profiles[id]
+  const p=studio(k,ctx),{b,c,o,r,s,at,lod,light}=p
+  const place=(m,x,y,z,q=1,yaw=0)=>prop(k,ctx,m,x,y,z,q,yaw)
+  const iron=wall==='tar'||wall==='pitch'||wall==='rivet'||wall==='night'
+  const frame=iron?'rusted':'rivet', glass=wall==='tar'||wall==='night'?'tar':'surf'
+  const shell=id==='fish_hall'||id==='gear_shipworks'
+  k.contact(0,0,-d/2,w+1.8,d+1.37)
+  b(wall,0,h/2,-d/2-(shell?1:0),w,h,d-(shell?2:0))
+  b('cliff',0,.34,-d/2,w+.32,.68,d+.28)
+  at(0,h,0,()=>roofForm(p,w,d,wall,n,id))
+  // 门柱外缘 1.22，角柱内缘 .49w−.155。保留原开间数，连最宽的船尾窗廊也留出缝隙。
+  const floors=Math.max(1,Math.floor(h/3)),bays=Math.ceil((w/2-.49-1.89)/2.08)
+  const pitch=(w*.49-.19-1.26)/bays,scale=Math.min(1,pitch/1.83)
+  for(let j=0;j<floors;j++){
+    const y=h*(j+.5)/floors
+    b(frame,0,(j+1)*h/floors,-d/2,w+.39,.22,d+.43)
+    for(const u of sides){
+      for(let i=0;i<bays;i++){
+        const x=1.26+(i+.5)*pitch
+        // 鱼厅只有一层，最外档高窗与底层百叶并列。吊绳只放在边跨。
+        const outer=i===bays-1
+        const bay=(j>0||shell&&outer)?upperBay:streetBay
+        const hoist=outer&&j===floors-1&&roofForm!==gambrelRoof
+        const size=bay===portholeBrassBay?scale:[scale,1,1]
+        at(u*x,y,shell?-2:0,()=>bay(p,glass,j>0||id==='chart_vault',hoist),0,size)
+        if(lod)b(glass,u*x,y,-d-.08,1.22,1.6,.2)
+      }
+      for(let z=shell?-3.06:-1.66;z>-d+.6;z-=2.6) {
+        s(glass,u*w/2,y,z,.13,.71,.71)
+        if(lod)o('brasswork',u*(w/2+.09),y,z,.76,.074,0,PI/2)
+      }
+    }
+  }
+  for(const u of sides){
+    for(const z of [.18,-d]) {
+      b(frame,u*w*.49,h/2,z,.31,h,.41)
+      if(lod>1)for(let j=1;j<h;j+=.62)s('brasswork',u*w*.49,j,z+.21,.057)
+    }
+    b(frame,u*1.09,1.53,.19,.26,3.06,.44)
+    b('pitch',u*.49,1.42,.06,.93,2.84,.19)
+    o('brasswork',u*.49,1.97,.21,.27,.051)
+    s('surf',u*.49,1.97,.209,.22,.22,.041)
+    b('rusted',u*.48,.52,.17,.93,.15,.084)
+    if(shell) b('deck',u*.49,1.41,-.97,.97,2.82,2)
+  }
+  b(frame,0,3.1,.31,2.68,.31,.69)
+  const deck=(y,width,depth=1.79)=>{
+    b('deck',0,y,depth/2,width,.21,depth)
+    for(const u of sides) {
+      b('pitch',u*(width/2-.22),y*.5,depth-.16,.29,y,.31)
+      r(frame,[u*width*.27,y-.21,depth-.16],[u*(width/2-.22),y-1.71,depth-.16],.12)
+    }
+    for(let x=-width/2;x<=width/2;x+=1.21)b('rivet',x,y+.51,depth,.113,1.06,.112)
+    b('hemp',0,y+.96,depth,width,.11,.11)
+  }
+  const hut=(x,y,z,width,height)=>{
+    c('salt',x,y+height/2,z,width*.43,width/2,height,8)
+    c('shingle',x,y+height+.91,z,.13,width*.59,1.82,8)
+    for(let i=0;i<8;i++)b('indigo',x+width*.43*cos(i*PI/4),y+height*.71,z+width*.43*sin(i*PI/4),.19,.94,width*.25,0,-i*PI/4)
+  }
+  const canopy=(color,y)=>{
+    for(let i=0;i<16;i++){
+      const x=(i+.5)*w/16-w/2
+      b(i%4===1?'sail':color,x,y,1.23,w/16+.018,.089,2.6,.33)
+      b(i%4===1?'sail':color,x,y-.57,2.42,w/16+.018,.39,.083)
+    }
+    for(const u of sides)c('pitch',u*(w/2-.22),(y-.41)/2,2.39,.11,.14,y-.41)
+  }
+  const spool=(x,y,size)=>{
+    o('rusted',x,y,.61,size,.18)
+    for(let j=0;j<8;j++) b('rivet',x+size*cos(j*PI/4),y+size*sin(j*PI/4),.61,.66,.36,.26,0,0,j*PI/4)
+    for(let j=0;j<4;j++) b('rivet',x,y,.61,size*2,.14,.22,0,0,j*PI/4)
+  }
+  const bars=(x,z)=>{for(let j=-4;j<=4;j++)b('rivet',x+j*.22,1.42,z,.12,2.84,.126)}
+  const features={
+    lighthouse_furnace(){
+      for(const u of sides){c('tar',u*4.4,5,-5,1.26,1.46,10);for(let i=0;i<4;i++)o('jade',u*4.4,4+i,-5,1.33,.153,PI/2)}
+      spool(0,5.11,1.5);vapour(k,ctx,[4.4,10,-5])
+    },
+    bridge_canteen(){deck(3.22,8.94);place('quilt',-2.37,3.31,1.48,1.1);place('kettle',2.76,0,.94);vapour(k,ctx,[3.42,.91,.94])},
+    customs_tower(){
+      hut(0,10,-6,8,12);deck(4.2,16.95,2.24)
+      for(const u of sides){hut(u*6.66,0,-1.16,4.14,15.3);b('indigo',u*3.49,8.95,.64,2.12,6.21,.19);place('anchor',u*3.49,7.22,.96,1.21)}
+      place('flag',0,23.54,-6,1.63)
+    },
+    chart_vault(){spool(0,1.56,1.52);for(const u of sides)bars(2.29*u,.47)},
+    merchant_council(){deck(4.63,14.71);for(const u of sides){hut(u*5.4,7,-4,4.81,5.46);place('flag',u*5,4.79,1.29,1.14)}},
+    gear_shipworks(){for(const u of sides){spool(u*4.21,5.67,1.94);c('rivet',u*6.56,7,-8,1.01,1.16,14);c('rusted',u*6.56,13.74,-8,1.16,1.13,1.16)}vapour(k,ctx,[-6.56,14.15,-8])},
+    fish_hall(){canopy('indigo',3.92);for(const u of sides)for(let i=0;i<3;i++){const x=u*(2.68+i*1.94);b('deck',x,.45,1,1.89,.9,1.31);place(['fish','crab','salt'][i],x,.91,1)}},
+    anchor_tavern(){deck(3.54,10.92);place('anchor',0,4.59,.65,1.52);for(const u of sides){place('chain',u*4,.68,1.39,1.28);place('cask',u*3.01,0,.86)}},
+    voyage_exchange(){deck(3.97,13.72);place('modelBoat',0,4.09,1.06,2.66);for(const u of sides)place('odds',u*4.6,0,1.16,1.32)},
+    bilge_dice(){canopy('signal',3.44);place('dice',0,4.26,.48,1.98);place('rum',2.4,0,.61)},
+    notary_quay(){deck(3.66,7.57);for(const u of sides){b('indigo',u*4.43,4.63,.56,1.37,4.19,.13);place('scale',u*4.43,4,.81,.81)}},
+    quay_appraiser(){canopy('jade',3.42);place('divingBell',2.69,0,1.11,1.26);place('conch',-2.56,0,1.21,1.34)},
+    smugglers_cove(){for(const u of sides){c('cliff',u*3.18,2.44,-1,1.19,2.13,4.88,6);place('net',u*2.73,.56,1.12)}place('seachest',-2.68,0,1.64)},
+    blind_tide_hold(){bars(1.93,.51);bars(-1.93,.51);for(const u of sides){b('tar',u*3.76,1.96,.53,1.96,2.46,.14);place('tarJar',u*3,0,.98)}place('deadKnot',0,3.44,.61,1.08)},
+    salvage_divers(){deck(3.34,10.7);place('divingBell',0,3.53,.9,1.84);place('capstan',-2.36,0,1);place('buoyRack',2.56,0,.67)},
+    navigation_school(){deck(4.12,13.41);hut(3.92,6,-6,6,6.46);place('scope',-3.1,4.31,1.33,1.57);place('sextant',0,7.1,.81,2.08)},
+    tidewatch_inn(){for(const y of [3.34,6.69])deck(y,10.97);hut(0,9,-4,5,5.21);place('bell',0,10.41,.81,1.77)},
+    tide_press(){deck(4,6.89);for(const u of sides)place('odds',u*3.66,.21,.63,.92)},
+    post_office(){canopy('signal',3.52);for(const u of sides)place('flag',u*5.42,h+.91,-.43,1.6)},
+    parish_church(){hut(-3.97,0,-1.36,3.51,13);place('bell',-3.91,10,.48);for(let i=0;i<10;i++)r('brasswork',[0,6,.59],[1.91*cos(i*tau/10),6+1.91*sin(i*tau/10),.59],.096)},
+    watch_house(){hut(1.49,5,-3,5.61,7);deck(4,7.97);for(const u of sides)place('harpoon',u*2.44,4.14,1,1.33)},
+    harbor_arms(){spool(0,4.94,1.15);for(const u of sides){bars(u*2.82,.44);place('cask',u*2.82,0,1.28)}},
+    brine_bath(){canopy('jade',3.53);for(const u of sides)c('jade',u*3.69,5,-6,.72,1.13,10);vapour(k,ctx,[3.69,10,-6])},
+    shanty_hall(){canopy('signal',3.8);for(const u of sides){place('drum',u*3.14,.04,1.13,1.61);place('concertina',u*3.41,5,.65,1.28)}},
+    east_bridge_toll(){deck(3.6,10.6);place('scale',-2.6,0,1.05,1.1);place('bell',2.6,3.7,1.2,.92);place('flag',3.8,h+1.4,-1.2,1.25)},
+    east_bridge_oil(){canopy('signal',3.5);for(const u of sides){place('oiler',u*2.8,0,1.05,1.05);place('lamp',u*2.4,2.4,1.5,.72)}place('cask',-3.8,0,1.1,.92)},
+    east_bridge_shelter(){canopy('indigo',3.4);b('deck',-2.7,.45,1.05,2.4,.9,.95);place('chowder',-2.7,.92,1.05,.88);place('kettle',2.8,0,1.05,1.05);for(const u of sides)place('lamp',u*3.8,2.45,1.6,.82)},
+    quayside_chandler(){canopy('indigo',3.6);deck(3.8,11.4);place('coil',-3.2,0,1.1,1.15);place('buoyRack',3.2,0,1.05,.92);place('anchor',4.6,0,.78,.95);place('oiler',-4.4,3.95,1.35,.88)},
+    lens_workshop(){k.vault('glass',0,h+1.6,-5,3.2,2.3);place('lens',-2.8,0,1.12,.92);place('scope',2.8,0,1.05,1.1);place('gauge',0,3.6,.55,1.08)},
+    stair_tea_stall(){canopy('signal',3.4);b('deck',2.4,.45,1.05,2.2,.9,.95);place('chowder',2.4,.92,1.05,.85);place('kettle',-2.5,0,1.05,.96);place('quilt',-3.4,3.6,.82,.92)},
+    rope_mender(){deck(3.5,10.6);spool(0,4.5,1.28);place('net',-3.1,3.65,1.45,1.05);place('coil',2.8,0,1.05,1.12);place('capstan',-2.8,0,1.1,.84)},
+    rivet_smithy(){for(const u of sides)c('tar',u*4.2,5.5,-6.5,.72,.92,11,8);spool(0,5,1.42);place('furnace',-3.2,0,1.1,.78);place('harpoon',3.1,0,1.05,1.1);place('chain',4.2,1.2,.85,1.08)},
+    keel_canteen(){canopy('jade',3.45);b('deck',-2.8,.45,1.05,2.6,.9,1);place('chowder',-2.8,.92,1.05,.86);place('kettle',2.9,0,1.05,1.02);for(const u of sides)place('cask',u*4.5,0,1.05,.92)},
+    jetty_watch(){hut(3.1,5,-2.6,4.2,6.2);deck(4.1,9.6);place('scope',-2.6,4.25,1.3,1.1);place('bell',2.4,4.25,1.3,.85);place('harpoon',-2.8,0,1,.96);place('flag',3.1,12.4,-2.6,1.35)},
+    tide_shrine(){b('salt',0,h+1.3,.2,2.4,2.6,.55);place('anchor',0,h+.7,.65,1.1);for(const u of sides){place('shrine',u*2.7,0,1.02,.96);place('deadKnot',u*2.4,3.5,.55,.88)}place('bell',0,3.8,.62,.84)},
+    tar_apothecary(){canopy('jade',3.4);for(const u of sides){place('tarJar',u*2.8,0,1.02,1.05);place('rum',u*3.9,.55,.85,.88)}b('pitch',-3.9,.28,.85,1.1,.56,.8);b('pitch',3.9,.28,.85,1.1,.56,.8)},
+    seaman_hospice(){deck(4,12.6);b('sail',0,6.2,.42,2.4,1.6,.12);b('signal',0,6.2,.5,1.3,.36,.08);b('signal',0,6.2,.5,.36,1.2,.08);place('quilt',-3.4,4.15,1.45,1.05);place('bell',3.6,4.15,1.35,.88)},
+    bell_bookshop(){canopy('indigo',3.55);deck(3.8,9.6);b('deck',-2.5,.45,1.05,2.2,.9,.95);place('chart',-2.5,.92,1.05,.72);place('compass',2.5,.92,1.05,.82);b('deck',2.5,.45,1.05,1.4,.9,.95);place('bell',0,3.95,1.3,.82)},
+    driftwood_yard(){canopy('jade',3.5);for(const u of sides)b('pitch',u*4.2,.35,1.15,2.6,.32,.42,0,u*.24);place('seachest',-2.8,0,1.05,1.05);place('relic',2.8,0,1.05,1.02);place('buoyRack',4.4,0,.95,.88)},
+    beach_lamp_hut(){canopy('signal',3.4);c('rivet',0,h+2.2,-1.2,.14,.22,4.4,8);place('lamp',0,h+3.8,-1.2,1.15);b('deck',2.4,.45,1.05,2.2,.9,.95);place('chowder',2.4,.92,1.05,.85);place('kettle',-2.5,0,1.05,.96);place('coil',-3.8,0,1.1,.85)},
+    'p.net_loft'(){deck(3.58,7.9);for(const u of sides){place('net',u*2.21,3.71,1.71,1.34);place('coil',u*2.8,0,.83)}},
+    'p.houseboat'(){swell(k,ctx,'houseWake',0,-.71,-4,16,11);for(const u of sides){s('pitch',u*4.83,.57,-3.5,2.72,1.14,3.58);place('buoy',u*3.62,0,.69)}place('helm',0,4.04,.59)},
+    'p.cliff_cottage'(){hut(-3.29,0,-1.84,3.44,6.42);place('scope',2.91,0,.91,1.34);place('flag',-3.31,7.94,-1.8)},
+    'p.quay_rowhouse'(){deck(4.05,12.84);for(const u of sides){place('quilt',u*4.39,4.21,1.54);place('buoyRack',u*3.42,0,.91)}},
+    'p.merchant_villa'(){deck(4.13,16.7,2.4);for(const u of sides){hut(u*6.33,0,-1.51,4.93,11.77);place('scope',u*3.18,4.26,1.63)}k.vault('glass',0,10,-7,4.6,4.9);place('compass',0,4.33,1.34,2.11)}
+  }
+  features[id]()
+  if(lod && glass!=='tar'){
+    b(frame,-1.36,2.22,.76,1,.134,1.37)
+    place(sign,-1.36,2.31,1.09,.39)
+    place('lamp',1.16,1.89,.71,.58)
+    light('door',[1.16,2.31,.93],0xffbf78,.82,4)
+  }
+}
+
+// 连续非可进海港街屋：双联焦油木构仓楼、帆布阁、船具铺与海商石屋，带山墙吊货臂与阶前货桶缆绳。
+export function buildInfill(k,lot,ctx={}) {
+  const p=studio(k,ctx),{b,c,o,r,at,lod}=p
+  const w=Math.min(16.8,(lot.solid?.width??18)-.8)
+  const d=Math.min(12,(lot.solid?.depth??13)-1)
+  let hcode=lot.variant??0
+  for(const ch of String(lot.id??'')) hcode=(Math.imul(hcode^ch.charCodeAt(0),16777619))>>>0
+  const eastDark=String(ctx.district??'').includes('east_bridge') && (lot.at?.x??0)>0
+  const wallPool=eastDark?['night','tar','pitch','night']:['salt','pitch','deck','reef']
+  const clothPool=eastDark?['indigo','tar']:['signal','indigo','jade','signal']
+  const split=w>=11.5?2:1
+  const ratio=.48+((hcode%5)*.015)
+  const units=split===2
+    ? [{x:-w/2+w*ratio/2,uw:w*ratio-.12,ud:d,seed:hcode},{x:w/2-w*(1-ratio)/2,uw:w*(1-ratio)-.12,ud:d-.6,seed:(hcode>>>5)^29}]
+    : [{x:0,uw:w,ud:d,seed:hcode}]
+  k.contact(0,0,-d/2,w+1.1,d+1.1)
+  for(let idx=0;idx<units.length;idx++) {
+    const {x:cx,uw,ud,seed}=units[idx]
+    const floors=lot.lowFront?1:2+((seed+(idx?1:0)+(lot.stories??2))%2)
+    const fh=3.2,th=floors*fh,rise=lot.lowFront?1.15:2.1+((seed>>>2)%4)*.28
+    const wall=wallPool[(seed+idx)%wallPool.length]
+    const cloth=clothPool[((seed>>>6)+idx)%clothPool.length]
+    const trim=wall==='pitch'||wall==='night'||wall==='tar'?'rusted':'rivet'
+    const roofForm=[gambrelRoof,hullRoof,dockVault][(seed+idx)%3]
+    const upperBay=roofForm===gambrelRoof?warehouseClerestoryBay:roofForm===dockVault?portholeBrassBay:sternGalleryBay
+    // 海盐石基、立面主体与铁骨角柱
+    b(wall,cx,th/2,-ud/2,uw,th,ud)
+    b('cliff',cx,.36,-ud/2,uw+.2,.72,ud+.2)
+    for(let f=1;f<=floors;f++) b(trim,cx,f*fh,-ud/2,uw+.24,.2,ud+.24)
+    for(const u of sides) {
+      b(trim,cx+u*(uw/2-.09),th/2,.05,.28,th,.32)
+    }
+    // 夹街小宅缩短屋脊，低前排的檐口高度保持不变。
+    const scaleY=rise/Math.min(3.86,1.28+uw*.169)
+    at(cx,th,0,()=>roofForm(p,uw,ud,wall,1),0,[uw/(uw+.55),scaleY,1])
+    // 门窗与暖琥珀港灯窗格
+    const bays=Math.max(2,Math.min(4,Math.round(uw/2.4)))
+    for(let i=0;i<bays;i++) {
+      const wx=cx+(i-(bays-1)/2)*(uw/(bays+.2))
+      if(i===0) {
+        b(trim,wx,1.38,.05,1.52,2.74,.16)
+        b('pitch',wx,1.34,.13,1.28,2.52,.08)
+        o('brasswork',wx,1.88,.2,.22,.04)
+      } else {
+        at(wx,1.55,0,()=>stormShutterBay(p,eastDark?'tar':'amber'),0,.89)
+      }
+      for(let f=1;f<floors;f++) {
+        const pane=eastDark?'tar':((seed+i+f)%3?'amber':'surf')
+        at(wx,f*fh+1.66,0,()=>upperBay(p,pane,f>1,false),0,.89)
+      }
+    }
+    // 条纹帆布商铺雨棚
+    const stripes=Math.max(4,Math.round(uw/.88))
+    const sw=(uw-.4)/stripes
+    for(let i=0;i<stripes;i++) {
+      const sx=cx-(uw-.4)/2+(i+.5)*sw,m=i%2?'sail':cloth
+      b(m,sx,3.04,.74,sw+.01,.1,1.62,.28)
+      if(lod) b(m,sx,2.7,1.52,sw+.01,.26,.09)
+    }
+    // 铁艺锚牌/提灯与门前货桶缆绳
+    if(lod) {
+      const sgx=cx+(idx?-uw*.34:uw*.34)
+      b('rivet',sgx,2.62,.54,.08,.08,1.12)
+      b(eastDark?'tar':'signal',sgx,2.14,.96,.09,.54,.76)
+      o('brasswork',sgx,2.14,.96,.18,.035,0,PI/2)
+      const lx=cx-(idx?-uw*.34:uw*.34)
+      r('rivet',[lx,2.68,.08],[lx,2.68,.56],.035)
+      b('amber',lx,2.42,.56,.24,.36,.24)
+      c('jade',lx,2.65,.56,.06,.22,.16,6)
+      // 阶前焦油木桶与缆绳卷
+      if(!eastDark) {
+        const bx=cx+(idx?uw*.32:-uw*.32)
+        c('deck',bx,.44,.62,.32,.34,.88,8)
+        o('rivet',bx,.24,.62,.35,.035,PI/2)
+        o('rivet',bx,.66,.62,.35,.035,PI/2)
+        if(lod>1) {
+          o('hemp',bx+(idx?-.62:.62),.1,.66,.34,.07,PI/2)
+          o('hemp',bx+(idx?-.62:.62),.22,.66,.3,.07,PI/2)
+        }
+      }
+    }
+  }
+}

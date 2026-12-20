@@ -1,0 +1,2912 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "pack.s2",
+  "name": "夜历四百年 · 城邦、誓约与远行",
+  "version": 1,
+  "deities": [
+    {
+      "id": "deity.white_day",
+      "name": "白日",
+      "tier": "true",
+      "truth": "true_god",
+      "lore": {"uid":35},
+      "reveal": "窗玻璃化成泪滴，熔金复眼把影子焊进石板",
+      "jealous": true,
+      "imprintMode": "none",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.white_day.0","city":"alden","name":"金轮"},
+        {"id":"alias.white_day.1","city":"velk","name":"白火"},
+        {"id":"alias.white_day.2","city":"mornhall","name":"顶光"},
+        {"id":"alias.white_day.3","city":"yoimi","name":"大日尊"}
+      ],
+      "imprint": [
+        {
+          "depth": 1,
+          "text": "畏暗，永夜耗损增加20%",
+          "mechanicId": "darkness",
+          "mechanic": "畏暗，永夜耗损增加20%。darkness × 0.2",
+          "mods": {"darkness":0.2}
+        },
+        {
+          "depth": 2,
+          "text": "畏暗，永夜耗损增加40%",
+          "mechanicId": "darkness",
+          "mechanic": "畏暗，永夜耗损增加40%。darkness × 0.4",
+          "mods": {"darkness":0.4}
+        },
+        {
+          "depth": 3,
+          "text": "畏暗，永夜耗损增加60%",
+          "mechanicId": "darkness",
+          "mechanic": "畏暗，永夜耗损增加60%。darkness × 0.6000000000000001",
+          "mods": {"darkness":0.6000000000000001}
+        },
+        {
+          "depth": 4,
+          "text": "畏暗，永夜耗损增加80%",
+          "mechanicId": "darkness",
+          "mechanic": "畏暗，永夜耗损增加80%。darkness × 0.8",
+          "mods": {"darkness":0.8}
+        },
+        {
+          "depth": 5,
+          "text": "畏暗，永夜耗损增加100%",
+          "mechanicId": "darkness",
+          "mechanic": "畏暗，永夜耗损增加100%。darkness × 1",
+          "mods": {"darkness":1}
+        }
+      ],
+      "arts": [
+        {
+          "id": "art.drive_dark",
+          "effectId": "drive_dark",
+          "name": "日隙",
+          "effect": "驱散眼前黑暗，照见潜伏的轮廓",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "窗玻璃化成泪滴，熔金复眼把影子焊进石板。驱散眼前黑暗，照见潜伏的轮廓"
+        },
+        {
+          "id": "art.sear",
+          "effectId": "sear",
+          "name": "烙印",
+          "effect": "灼伤交战目标，留下持续发光的焦痕",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "窗玻璃化成泪滴，熔金复眼把影子焊进石板。灼伤交战目标，留下持续发光的焦痕"
+        },
+        {
+          "id": "art.purify",
+          "effectId": "purify",
+          "name": "洗灰",
+          "effect": "烧去伤口的秽物和侵染",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "窗玻璃化成泪滴，熔金复眼把影子焊进石板。烧去伤口的秽物和侵染"
+        },
+        {
+          "id": "art.steady_light",
+          "effectId": "steady_light",
+          "name": "封窗",
+          "effect": "稳住室内光照六小时",
+          "sanity": 7,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "窗玻璃化成泪滴，熔金复眼把影子焊进石板。稳住室内光照六小时"
+        },
+        {
+          "id": "art.morale",
+          "effectId": "morale",
+          "name": "破晓唱和",
+          "effect": "振奋同行者，恢复体力并稳定队伍",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "窗玻璃化成泪滴，熔金复眼把影子焊进石板。振奋同行者，恢复体力并稳定队伍"
+        }
+      ],
+      "darknessPenaltyPerDepth": 0.2,
+      "forbiddenRaces": ["race.vampire"],
+      "truthGroupId": "secret.ash"
+    },
+    {
+      "id": "deity.long_table",
+      "name": "长席",
+      "tier": "true",
+      "truth": "true_god",
+      "lore": {"uid":36},
+      "reveal": "桌底悬满苍白的脚掌，每只碗底都伸出同一条舌头",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.long_table.0","city":"alden","name":"麦母"},
+        {"id":"alias.long_table.1","city":"kalmor","name":"大锅"},
+        {"id":"alias.long_table.2","city":"yoimi","name":"满膳明神"},
+        {"id":"alias.long_table.3","city":"sylvane","name":"留碗婆婆"}
+      ],
+      "imprint": [
+        {"depth":1,"text":"独食如嚼蜡","mechanicId":"alone","mechanic":"独食如嚼蜡。alone × 1","mods":{"alone":1}},
+        {"depth":2,"text":"独处时总想添碗","mechanicId":"alone","mechanic":"独处时总想添碗。alone × 2","mods":{"alone":2}},
+        {"depth":3,"text":"闭门便听见咀嚼","mechanicId":"closed","mechanic":"闭门便听见咀嚼。closed × 3","mods":{"closed":3}},
+        {"depth":4,"text":"病饥逼你夜里找人围坐","mechanicId":"alone","mechanic":"病饥逼你夜里找人围坐。alone × 5","mods":{"alone":5}},
+        {"depth":5,"text":"再分不清亲友与炖肉","mechanicId":"closed","mechanic":"再分不清亲友与炖肉。closed × 7","mods":{"closed":7}}
+      ],
+      "arts": [
+        {
+          "id": "art.share_soul",
+          "effectId": "share_soul",
+          "name": "分盏",
+          "effect": "把已有的一盏魂送给远方同席者",
+          "sanity": 3,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "桌底悬满苍白的脚掌，每只碗底都伸出同一条舌头。把已有的一盏魂送给远方同席者"
+        },
+        {
+          "id": "art.clot",
+          "effectId": "clot",
+          "name": "拢肉",
+          "effect": "止住一处流血并收拢创口",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "桌底悬满苍白的脚掌，每只碗底都伸出同一条舌头。止住一处流血并收拢创口"
+        },
+        {
+          "id": "art.feast",
+          "effectId": "feast",
+          "name": "百味",
+          "effect": "放大食材的滋味，舒展紧绷的神经",
+          "sanity": 3,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "桌底悬满苍白的脚掌，每只碗底都伸出同一条舌头。放大食材的滋味，舒展紧绷的神经"
+        },
+        {
+          "id": "art.hunger_pause",
+          "effectId": "hunger_pause",
+          "name": "留席",
+          "effect": "推迟半日饥饿衰竭，饥债仍在",
+          "sanity": 7,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "桌底悬满苍白的脚掌，每只碗底都伸出同一条舌头。推迟半日饥饿衰竭，饥债仍在"
+        }
+      ],
+      "truthGroupId": "secret.feast"
+    },
+    {
+      "id": "deity.ouroboros_axis",
+      "name": "衔尾之轴",
+      "tier": "true",
+      "truth": "true_god",
+      "lore": {"uid":37},
+      "reveal": "矿层里一圈沾满血油的骨轴转过，黄铜筋络穿透指甲",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.ouroboros_axis.0","city":"mornhall","name":"铁母"},
+        {"id":"alias.ouroboros_axis.1","city":"kalmor","name":"主轴"},
+        {"id":"alias.ouroboros_axis.2","city":"kalmor","name":"第一发条"},
+        {"id":"alias.ouroboros_axis.3","city":"velk","name":"炉心父"}
+      ],
+      "imprint": [
+        {"depth":1,"text":"迷恋精度","mechanicId":"repair","mechanic":"迷恋精度。repair × 1","mods":{"repair":1}},
+        {"depth":2,"text":"见不得歪螺丝","mechanicId":"repair","mechanic":"见不得歪螺丝。repair × 2","mods":{"repair":2}},
+        {"depth":3,"text":"走慢的钟令你彻夜难眠","mechanicId":"wear","mechanic":"走慢的钟令你彻夜难眠。wear × 2","mods":{"wear":2}},
+        {"depth":4,"text":"视痛苦为磨损","mechanicId":"wear","mechanic":"视痛苦为磨损。wear × 4","mods":{"wear":4}},
+        {"depth":5,"text":"只想逐件拆换身体","mechanicId":"wear","mechanic":"只想逐件拆换身体。wear × 8","mods":{"wear":8}}
+      ],
+      "arts": [
+        {
+          "id": "art.mend",
+          "effectId": "mend",
+          "name": "咬齿",
+          "effect": "复原损坏的武器，排出药室水汽",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "矿层里一圈沾满血油的骨轴转过，黄铜筋络穿透指甲。复原损坏的武器，排出药室水汽"
+        },
+        {
+          "id": "art.unbreakable",
+          "effectId": "unbreakable",
+          "name": "固刃",
+          "effect": "三小时内兵刃不会折断",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "矿层里一圈沾满血油的骨轴转过，黄铜筋络穿透指甲。三小时内兵刃不会折断"
+        },
+        {
+          "id": "art.pressure",
+          "effectId": "pressure",
+          "name": "炉脉",
+          "effect": "白炉增压，向停暖区补给热量",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "矿层里一圈沾满血油的骨轴转过，黄铜筋络穿透指甲。白炉增压，向停暖区补给热量"
+        },
+        {
+          "id": "art.graft",
+          "effectId": "graft",
+          "name": "入骨",
+          "effect": "在残肢接上钢骨，让伤手重新抓握",
+          "sanity": 9,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "矿层里一圈沾满血油的骨轴转过，黄铜筋络穿透指甲。在残肢接上钢骨，让伤手重新抓握"
+        }
+      ]
+    },
+    {
+      "id": "deity.hanging_throat",
+      "name": "悬秤之喉",
+      "tier": "true",
+      "truth": "true_god",
+      "lore": {"uid":38},
+      "reveal": "无皮巨喉的薄鳃同时张开，细手从舌根递出字据",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.hanging_throat.0","city":"blackwell","name":"白舌"},
+        {"id":"alias.hanging_throat.1","city":"alden","name":"界石"},
+        {"id":"alias.hanging_throat.2","city":"ashport","name":"沉锚"},
+        {"id":"alias.hanging_throat.3","city":"sylvane","name":"空心树"},
+        {"id":"alias.hanging_throat.4","city":"yoimi","name":"秤面判官"}
+      ],
+      "imprint": [
+        {"depth":1,"text":"连碎屑也记账","mechanicId":"debt","mechanic":"连碎屑也记账。debt × 1","mods":{"debt":1}},
+        {"depth":2,"text":"一听私语就侧耳","mechanicId":"silence","mechanic":"一听私语就侧耳。silence × 1","mods":{"silence":1}},
+        {"depth":3,"text":"欠账便睡不着","mechanicId":"debt","mechanic":"欠账便睡不着。debt × 3","mods":{"debt":3}},
+        {"depth":4,"text":"房里不能有沉默","mechanicId":"silence","mechanic":"房里不能有沉默。silence × 4","mods":{"silence":4}},
+        {"depth":5,"text":"把亲情和岁月折成价码","mechanicId":"debt","mechanic":"把亲情和岁月折成价码。debt × 8","mods":{"debt":8}}
+      ],
+      "arts": [
+        {
+          "id": "art.echo",
+          "effectId": "echo",
+          "name": "重听",
+          "effect": "重听现场最后一次得到回应的话",
+          "sanity": 3,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "无皮巨喉的薄鳃同时张开，细手从舌根递出字据。重听现场最后一次得到回应的话"
+        },
+        {
+          "id": "art.trace",
+          "effectId": "trace",
+          "name": "物归",
+          "effect": "沿最后一处保管记录找回失物去向",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "无皮巨喉的薄鳃同时张开，细手从舌根递出字据。沿最后一处保管记录找回失物去向"
+        },
+        {
+          "id": "art.soul_trace",
+          "effectId": "soul_trace",
+          "name": "追魂",
+          "effect": "循遗产账追索残魂接收人",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "无皮巨喉的薄鳃同时张开，细手从舌根递出字据。循遗产账追索残魂接收人"
+        },
+        {
+          "id": "art.choke",
+          "effectId": "choke",
+          "name": "封喉",
+          "effect": "执行到期未履行的喉契",
+          "sanity": 9,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "无皮巨喉的薄鳃同时张开，细手从舌根递出字据。执行到期未履行的喉契"
+        }
+      ],
+      "truthGroupId": "secret.ears"
+    },
+    {
+      "id": "deity.reader",
+      "name": "读者",
+      "tier": "secret",
+      "truth": "unknown",
+      "lore": {"uid":39},
+      "reveal": "无人执笔的批注从瞳孔内侧一行行倒着浮现",
+      "jealous": false,
+      "imprintMode": "passive",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":4,"art":0},
+      "aliases": [],
+      "imprint": [],
+      "arts": [
+        {
+          "id": "art.clarity",
+          "effectId": "clarity",
+          "name": "澄明",
+          "effect": "永夜不再压低理智上限",
+          "sanity": 0,
+          "passive": true,
+          "minDepth": 1,
+          "manifest": "无人执笔的批注从瞳孔内侧一行行倒着浮现。永夜不再压低理智上限"
+        },
+        {
+          "id": "art.vortex",
+          "effectId": "vortex",
+          "name": "漩涡",
+          "effect": "消息与隐秘会主动找上门",
+          "sanity": 0,
+          "passive": true,
+          "minDepth": 1,
+          "manifest": "无人执笔的批注从瞳孔内侧一行行倒着浮现。消息与隐秘会主动找上门"
+        },
+        {
+          "id": "art.marginalia",
+          "effectId": "marginalia",
+          "name": "批注",
+          "effect": "偶尔在页边读到下一段事态",
+          "sanity": 0,
+          "passive": true,
+          "minDepth": 1,
+          "manifest": "无人执笔的批注从瞳孔内侧一行行倒着浮现。偶尔在页边读到下一段事态"
+        },
+        {
+          "id": "art.bookmark",
+          "effectId": "bookmark",
+          "name": "书签",
+          "effect": "崩溃时借回一页理智，日后重新积攒",
+          "sanity": 0,
+          "passive": true,
+          "minDepth": 1,
+          "manifest": "无人执笔的批注从瞳孔内侧一行行倒着浮现。崩溃时借回一页理智，日后重新积攒"
+        }
+      ],
+      "requiresMark": "readerMark"
+    },
+    {
+      "id": "deity.blind_tide",
+      "name": "盲潮",
+      "tier": "secret",
+      "truth": "night_king",
+      "lore": {"uid":40},
+      "reveal": "一扇苍白眼睑贴住船底，纤毛扫过灯塔穹顶",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [{"id":"alias.blind_tide.0","city":"ashport","name":"闭港圣母"},{"id":"alias.blind_tide.1","city":"yoimi","name":"盐结姬"}],
+      "imprint": [
+        {"depth":1,"text":"不敢直视","mechanicId":"gaze","mechanic":"不敢直视。gaze × 1","mods":{"gaze":1}},
+        {"depth":2,"text":"涂黑画像双眼","mechanicId":"gaze","mechanic":"涂黑画像双眼。gaze × 2","mods":{"gaze":2}},
+        {"depth":3,"text":"回避人群","mechanicId":"gaze","mechanic":"回避人群。gaze × 3","mods":{"gaze":3}},
+        {"depth":4,"text":"备好缝眼的针线","mechanicId":"gaze","mechanic":"备好缝眼的针线。gaze × 5","mods":{"gaze":5}},
+        {"depth":5,"text":"涨潮时听见熄灯的催促","mechanicId":"blackout","mechanic":"涨潮时听见熄灯的催促。blackout × 8","mods":{"blackout":8}}
+      ],
+      "arts": [
+        {
+          "id": "art.veil_ship",
+          "effectId": "veil_ship",
+          "name": "避目",
+          "effect": "藏住船影，降低海怪发现概率",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "一扇苍白眼睑贴住船底，纤毛扫过灯塔穹顶。藏住船影，降低海怪发现概率"
+        },
+        {
+          "id": "art.hide",
+          "effectId": "hide",
+          "name": "藏迹",
+          "effect": "掩去脚印，避开路检",
+          "sanity": 3,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "一扇苍白眼睑贴住船底，纤毛扫过灯塔穹顶。掩去脚印，避开路检"
+        },
+        {
+          "id": "art.dodge",
+          "effectId": "dodge",
+          "name": "错身",
+          "effect": "致命一击时错开半步",
+          "sanity": 7,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "一扇苍白眼睑贴住船底，纤毛扫过灯塔穹顶。致命一击时错开半步"
+        },
+        {
+          "id": "art.tide_pass",
+          "effectId": "tide_pass",
+          "name": "暗渡",
+          "effect": "让一趟海上邮递避开封港搜查",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "一扇苍白眼睑贴住船底，纤毛扫过灯塔穹顶。让一趟海上邮递避开封港搜查"
+        }
+      ],
+      "truthGroupId": "secret.eyelid"
+    },
+    {
+      "id": "deity.cracked_bell",
+      "name": "裂钟",
+      "tier": "secret",
+      "truth": "ascended_human",
+      "lore": {"uid":41},
+      "reveal": "地缝里倒垂生着臼齿的铜钟，数里声带同时痉挛",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.cracked_bell.0","city":"mornhall","name":"敲钟人高尔文"},
+        {"id":"alias.cracked_bell.1","city":"velk","name":"断声守夜人"}
+      ],
+      "imprint": [
+        {"depth":1,"text":"耳畔催铃","mechanicId":"delay","mechanic":"耳畔催铃。delay × 1","mods":{"delay":1}},
+        {"depth":2,"text":"厌恶停顿","mechanicId":"delay","mechanic":"厌恶停顿。delay × 2","mods":{"delay":2}},
+        {"depth":3,"text":"听见迟疑就发怒","mechanicId":"delay","mechanic":"听见迟疑就发怒。delay × 4","mods":{"delay":4}},
+        {"depth":4,"text":"把沉默当背叛","mechanicId":"delay","mechanic":"把沉默当背叛。delay × 6","mods":{"delay":6}},
+        {"depth":5,"text":"恨不得向迟疑者拔刀","mechanicId":"delay","mechanic":"恨不得向迟疑者拔刀。delay × 9","mods":{"delay":9}}
+      ],
+      "arts": [
+        {
+          "id": "art.bell_warning",
+          "effectId": "bell_warning",
+          "name": "裂声急告",
+          "effect": "把一句警告送进熟人的耳膜",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "地缝里倒垂生着臼齿的铜钟，数里声带同时痉挛。把一句警告送进熟人的耳膜"
+        },
+        {
+          "id": "art.foresee",
+          "effectId": "foresee",
+          "name": "死兆",
+          "effect": "听清下一次杀招，提前回避",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "地缝里倒垂生着臼齿的铜钟，数里声带同时痉挛。听清下一次杀招，提前回避"
+        },
+        {
+          "id": "art.recall",
+          "effectId": "recall",
+          "name": "归钟",
+          "effect": "穿透塌方联络失散居民，追回退件",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "地缝里倒垂生着臼齿的铜钟，数里声带同时痉挛。穿透塌方联络失散居民，追回退件"
+        },
+        {
+          "id": "art.alarm",
+          "effectId": "alarm",
+          "name": "百钟",
+          "effect": "向整队发出警讯，提前避开沿途伏击",
+          "sanity": 8,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "地缝里倒垂生着臼齿的铜钟，数里声带同时痉挛。向整队发出警讯，提前避开沿途伏击"
+        }
+      ]
+    },
+    {
+      "id": "deity.molting_moth",
+      "name": "褪皮之蛾",
+      "tier": "secret",
+      "truth": "unknown",
+      "lore": {"uid":42},
+      "reveal": "无头巨蛾以干枯人皮振翅，鳞粉拼出陌生人的名字",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [
+        {"id":"alias.molting_moth.0","city":"yoimi","name":"白蛾大人"},
+        {"id":"alias.molting_moth.1","city":"sylvane","name":"灰衣师"}
+      ],
+      "imprint": [
+        {"depth":1,"text":"厌日","mechanicId":"day","mechanic":"厌日。day × 1","mods":{"day":1}},
+        {"depth":2,"text":"反复搓皮","mechanicId":"day","mechanic":"反复搓皮。day × 2","mods":{"day":2}},
+        {"depth":3,"text":"皮肤干裂","mechanicId":"peel","mechanic":"皮肤干裂。peel × 1","mods":{"peel":1}},
+        {"depth":4,"text":"痛恨人形","mechanicId":"day","mechanic":"痛恨人形。day × 6","mods":{"day":6}},
+        {"depth":5,"text":"想把最后的皮也剥下","mechanicId":"peel","mechanic":"想把最后的皮也剥下。peel × 5","mods":{"peel":5}}
+      ],
+      "arts": [
+        {
+          "id": "art.dim_corner",
+          "effectId": "dim_corner",
+          "name": "灰翅",
+          "effect": "遮蔽局部光线，抠出一处暗角",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "无头巨蛾以干枯人皮振翅，鳞粉拼出陌生人的名字。遮蔽局部光线，抠出一处暗角"
+        },
+        {
+          "id": "art.no_observer",
+          "effectId": "no_observer",
+          "name": "遮瞳",
+          "effect": "短暂避开现场观察，仍需黑暗",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "无头巨蛾以干枯人皮振翅，鳞粉拼出陌生人的名字。短暂避开现场观察，仍需黑暗"
+        },
+        {
+          "id": "art.backfire_guard",
+          "effectId": "backfire_guard",
+          "name": "鳞粉",
+          "effect": "减轻施法反噬",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "无头巨蛾以干枯人皮振翅，鳞粉拼出陌生人的名字。减轻施法反噬"
+        },
+        {
+          "id": "art.shed",
+          "effectId": "shed",
+          "name": "脱壳",
+          "effect": "留下空皮逃过一次死劫",
+          "sanity": 10,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "无头巨蛾以干枯人皮振翅，鳞粉拼出陌生人的名字。留下空皮逃过一次死劫"
+        }
+      ],
+      "truthGroupId": "secret.ash"
+    },
+    {
+      "id": "deity.curtain",
+      "name": "戏帷",
+      "tier": "secret",
+      "truth": "unknown",
+      "lore": {"uid":43},
+      "reveal": "红绒背面连着温热搏动的皮膜，褶里浊眼轮转",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "costs": {"pray":2,"maintainPerDay":1,"receive":3,"art":1},
+      "aliases": [{"id":"alias.curtain.0","city":"yoimi","name":"赤幕座"},{"id":"alias.curtain.1","city":"blackwell","name":"后场夫人"}],
+      "imprint": [
+        {"depth":1,"text":"沉溺余韵","mechanicId":"revel","mechanic":"沉溺余韵。revel × 1","mods":{"revel":1}},
+        {"depth":2,"text":"礼法失色","mechanicId":"revel","mechanic":"礼法失色。revel × 2","mods":{"revel":2}},
+        {"depth":3,"text":"渴求更大的痛快","mechanicId":"revel","mechanic":"渴求更大的痛快。revel × 4","mods":{"revel":4}},
+        {"depth":4,"text":"把哭喊听成喝彩","mechanicId":"revel","mechanic":"把哭喊听成喝彩。revel × 6","mods":{"revel":6}},
+        {"depth":5,"text":"再也分不清戏台和屠场","mechanicId":"revel","mechanic":"再也分不清戏台和屠场。revel × 9","mods":{"revel":9}}
+      ],
+      "arts": [
+        {
+          "id": "art.senses",
+          "effectId": "senses",
+          "name": "万籁",
+          "effect": "放大听觉，捕获现场耳语",
+          "sanity": 4,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "红绒背面连着温热搏动的皮膜，褶里浊眼轮转。放大听觉，捕获现场耳语"
+        },
+        {
+          "id": "art.numb",
+          "effectId": "numb",
+          "name": "醉夜",
+          "effect": "暂时麻痹绝望，散场后加倍索回",
+          "sanity": 5,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "红绒背面连着温热搏动的皮膜，褶里浊眼轮转。暂时麻痹绝望，散场后加倍索回"
+        },
+        {
+          "id": "art.encore",
+          "effectId": "encore",
+          "name": "返场",
+          "effect": "将痛觉化为一阵强烈体力",
+          "sanity": 6,
+          "passive": false,
+          "minDepth": 2,
+          "manifest": "红绒背面连着温热搏动的皮膜，褶里浊眼轮转。将痛觉化为一阵强烈体力"
+        },
+        {
+          "id": "art.masque",
+          "effectId": "masque",
+          "name": "换面",
+          "effect": "短暂借走宾客面孔避开敌对盘查",
+          "sanity": 7,
+          "passive": false,
+          "minDepth": 3,
+          "manifest": "红绒背面连着温热搏动的皮膜，褶里浊眼轮转。短暂借走宾客面孔避开敌对盘查"
+        }
+      ],
+      "truthGroupId": "secret.feast"
+    }
+  ],
+  "secrets": [
+    {
+      "id": "secret.ash",
+      "title": "光与灰壳",
+      "kind": "deity_identity",
+      "revelation": "两篇祷文合为古招降仪式。蛾是白日撕开昼夜时剥落的背壳。",
+      "clues": [
+        {
+          "id": "secret.ash.0",
+          "buildingId": "alden.b.forbidden_vault",
+          "cityId": "alden",
+          "summary": "赞歌每行少了末字，残存灰粉压着反写的韵脚。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ash.1",
+          "buildingId": "sylvane.b.moth_lodge",
+          "cityId": "sylvane",
+          "summary": "蜕壳祷文只存那些韵脚。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ash.2",
+          "buildingId": "yoimi.b.moth_hermitage",
+          "cityId": "yoimi",
+          "summary": "两页对光合印，烈阳背后展开翅脉。",
+          "lore": {"uid":44}
+        }
+      ]
+    },
+    {
+      "id": "secret.feast",
+      "title": "食与色",
+      "kind": "deity_identity",
+      "revelation": "戏帷是长席吞咽感官刺激的另一张嘴。桌布与幕布下是同一副上颚。",
+      "clues": [
+        {
+          "id": "secret.feast.0",
+          "buildingId": "kalmor.b.bigpot_canteen",
+          "cityId": "kalmor",
+          "summary": "空碗底印着三枚腭齿。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.feast.1",
+          "buildingId": "blackwell.b.red_velvet_theater",
+          "cityId": "blackwell",
+          "summary": "幕布背面的齿印能咬合碗沿。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.feast.2",
+          "buildingId": "yoimi.b.kitchen_shrine",
+          "cityId": "yoimi",
+          "summary": "封灶时台上的惨叫从锅里冒出。",
+          "lore": {"uid":44}
+        }
+      ]
+    },
+    {
+      "id": "secret.ears",
+      "title": "万耳归喉",
+      "kind": "deity_identity",
+      "revelation": "各城互不相识的誓神，都是悬秤之喉的耳朵。每一笔债都汇入一处。",
+      "clues": [
+        {
+          "id": "secret.ears.0",
+          "buildingId": "alden.b.notary_house",
+          "cityId": "alden",
+          "summary": "界石上誓词的尾字被盐蚀掉。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ears.1",
+          "buildingId": "ashport.b.notary_quay",
+          "cityId": "ashport",
+          "summary": "沉锚印上留下那个尾字。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ears.2",
+          "buildingId": "sylvane.b.hollow_oak",
+          "cityId": "sylvane",
+          "summary": "空心树念出前两笔债。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ears.3",
+          "buildingId": "yoimi.b.curio_blackmarket",
+          "cityId": "yoimi",
+          "summary": "秤面判官把债据盖成白舌。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.ears.4",
+          "buildingId": "blackwell.b.throat_altar",
+          "cityId": "blackwell",
+          "summary": "五笔印泥合成一只听声的鳃。",
+          "lore": {"uid":44}
+        }
+      ]
+    },
+    {
+      "id": "secret.eyelid",
+      "title": "盲潮无岸",
+      "kind": "deity_identity",
+      "revelation": "船结与海尽陆的雾总会一起出现。无法证实是分身还是眷属。",
+      "clues": [
+        {
+          "id": "secret.eyelid.0",
+          "buildingId": "ashport.b.blind_tide_hold",
+          "cityId": "ashport",
+          "summary": "盐绳死结里凝着一滴黑雾。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.eyelid.1",
+          "buildingId": "yoimi.b.ocean_office",
+          "cityId": "yoimi",
+          "summary": "靠近远岸时值班者同时闻到结绳的腥气。",
+          "lore": {"uid":44}
+        },
+        {
+          "id": "secret.eyelid.2",
+          "buildingId": "ashport.b.chart_vault",
+          "cityId": "ashport",
+          "summary": "四份互相矛盾的水线图在雾气标记处吻合。",
+          "lore": {"uid":44}
+        }
+      ]
+    },
+    {
+      "id": "hypo.sun",
+      "title": "白日圈昼说",
+      "kind": "eternal_night_hypothesis",
+      "revelation": "学者怀疑白日收拢整颗星球的日照，只给聚居者分碎片。尚无定论。",
+      "clues": [
+        {"id":"hypo.sun.0","buildingId":"velk.b.sunbench_ring","cityId":"velk","summary":"日晷上有一道被削去的光带。","lore":{"uid":45}},
+        {
+          "id": "hypo.sun.1",
+          "buildingId": "mornhall.b.sourceless_dome",
+          "cityId": "mornhall",
+          "summary": "穹顶缺口的亮弧恰好等宽。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.sun.2",
+          "buildingId": "alden.b.forbidden_vault",
+          "cityId": "alden",
+          "summary": "旧天文历的日轮被剪成碎片。",
+          "lore": {"uid":45}
+        }
+      ]
+    },
+    {
+      "id": "hypo.taste",
+      "title": "滋味饲养说",
+      "kind": "eternal_night_hypothesis",
+      "revelation": "也许改世夺走食物能量，是为借亿万活人的味蕾品尝人间。",
+      "clues": [
+        {
+          "id": "hypo.taste.0",
+          "buildingId": "alden.b.oldrecipe_patisserie",
+          "cityId": "alden",
+          "summary": "同一配方在改世后失去饱腹记录。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.taste.1",
+          "buildingId": "sylvane.b.great_greenhouse",
+          "cityId": "sylvane",
+          "summary": "不曾入口的果子没有舌状斑。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.taste.2",
+          "buildingId": "blackwell.b.anatomy_college",
+          "cityId": "blackwell",
+          "summary": "舌乳头切片内有极小的宴席。",
+          "lore": {"uid":45}
+        }
+      ]
+    },
+    {
+      "id": "hypo.herd",
+      "title": "牧场筛选说",
+      "kind": "eternal_night_hypothesis",
+      "revelation": "有人推断，吃魂强化和夜王猎杀都在筛选可供降临的躯壳。",
+      "clues": [
+        {"id":"hypo.herd.0","buildingId":"kalmor.b.doll_lab","cityId":"kalmor","summary":"钢骨试样按吸魂能力分级。","lore":{"uid":45}},
+        {
+          "id": "hypo.herd.1",
+          "buildingId": "velk.b.hunters_cache",
+          "cityId": "velk",
+          "summary": "猎队遗体册也按相同尺度装订。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.herd.2",
+          "buildingId": "blackwell.b.book_street",
+          "cityId": "blackwell",
+          "summary": "缺页牧谱把最终一级标成可供降临。",
+          "lore": {"uid":45}
+        }
+      ]
+    },
+    {
+      "id": "hypo.debt",
+      "title": "初祷未完说",
+      "kind": "eternal_night_hypothesis",
+      "revelation": "或许濒死者的祷告从未结束，四百年只是分期偿付的开头。",
+      "clues": [
+        {
+          "id": "hypo.debt.0",
+          "buildingId": "mornhall.b.cracked_bell",
+          "cityId": "mornhall",
+          "summary": "钟壁记着没有句尾的初祷。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.debt.1",
+          "buildingId": "blackwell.b.sealed_archive",
+          "cityId": "blackwell",
+          "summary": "未销账的契纸逐年加长。",
+          "lore": {"uid":45}
+        },
+        {
+          "id": "hypo.debt.2",
+          "buildingId": "alden.b.forbidden_vault",
+          "cityId": "alden",
+          "summary": "欠款栏正渗出今夜的墨水。",
+          "lore": {"uid":45}
+        }
+      ]
+    }
+  ],
+  "faith": {
+    "effectTicks": {
+      "steady_light": 12,
+      "hunger_pause": 24,
+      "dim_corner": 2,
+      "no_observer": 2,
+      "veil_ship": 72,
+      "alarm": 48,
+      "tide_pass": 96,
+      "hide": 24
+    },
+    "defaultEffectTicks": 6,
+    "veilReminder": "避目还没有用掉。",
+    "depthLabels": ["未信","浅信","虔信","深信"],
+    "responses": {"silent":"沉默","ask":"追问","bless":"赐福","bargain":"交换","curse":"降灾"},
+    "witness": {"deeds":3,"souls":300,"pray":2,"receive":3,"bargain":5}
+  },
+  "orgs": [
+    {
+      "id": "org.white_see",
+      "name": "白日圣座",
+      "lore": {"uid":13},
+      "ranks": [
+        {"id":"rank.white_see.0","name":"领汤人","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.white_see.1","name":"司礼生","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.white_see.2","name":"日晷执事","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.white_see.3","name":"主教","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.white_see.4","name":"光柱枢机","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "alden": ["alden.b.cathedral","alden.b.church_canteen"],
+        "ashport": ["ashport.b.parish_church"],
+        "velk": ["velk.b.whitefire_parish"],
+        "blackwell": ["blackwell.b.cold_parish"],
+        "kalmor": ["kalmor.b.whiteday_chapel"],
+        "sylvane": ["sylvane.b.light_shrine"]
+      },
+      "orders": [
+        {
+          "id": "order.white_see.0",
+          "title": "校准广场日晷",
+          "kind": "repair",
+          "place": "alden/cathedral",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.white_see"
+        },
+        {
+          "id": "order.white_see.1",
+          "title": "护送孤儿配给",
+          "kind": "food",
+          "place": "ashport/parish_church",
+          "rank": 0,
+          "pay": 455,
+          "job": "job.white_see"
+        },
+        {
+          "id": "order.white_see.2",
+          "title": "找回雪井油封",
+          "kind": "salvage",
+          "place": "velk/whitefire_parish",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.white_see.3",
+          "title": "替冷清教堂送讣闻",
+          "kind": "post",
+          "place": "blackwell/cold_parish",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.white_see.4",
+          "title": "为夜班工人补办婚誓",
+          "kind": "witness",
+          "place": "kalmor/whiteday_chapel",
+          "rank": 2,
+          "pay": 740,
+          "job": "job.white_see"
+        },
+        {
+          "id": "order.white_see.5",
+          "title": "标出林冠教区界线",
+          "kind": "survey",
+          "place": "sylvane/light_shrine",
+          "rank": 2,
+          "pay": 1375,
+          "job": "job.pathfinder"
+        }
+      ],
+      "services": {"soup":0,"literacy":8,"rite":90},
+      "stories": [
+        {
+          "id": "q.white_see.shadow",
+          "title": "消失的晷影",
+          "steps": ["order.white_see.0","order.white_see.2","order.white_see.5"],
+          "grant": "lic.white_see.shadow",
+          "consequence": "接管日晷校准簿，教区免收礼金。"
+        },
+        {
+          "id": "q.white_see.orphan",
+          "title": "遗失的洗名册",
+          "steps": ["order.white_see.1","order.white_see.3","order.white_see.4"],
+          "grant": "lic.white_see.orphan",
+          "consequence": "获得食堂钥匙，粥锅和宿舍对你开放。"
+        }
+      ],
+      "rivals": {"org.night_societies":-0.7,"org.black_sea":-0.2},
+      "jobs": [
+        "order.white_see.0",
+        "order.white_see.1",
+        "order.white_see.2",
+        "order.white_see.3",
+        "order.white_see.4",
+        "order.white_see.5"
+      ],
+      "chains": ["q.white_see.shadow","q.white_see.orphan"],
+      "cityStyles": {"alden":"礼仪与慈善优先，接济抵见习。","velk":"浪费灯油按渎神追责。","ashport":"与海商争夺码头，重视担保人。","blackwell":"教堂冷清，送信人常代行礼仪。"},
+      "dioceses": {"alden":{"charity":5},"velk":{"oilOffense":8},"ashport":{"dockRival":"org.black_sea"},"blackwell":{"petition":6}}
+    },
+    {
+      "id": "org.inquisition",
+      "name": "圣座监察局",
+      "lore": {"uid":14},
+      "ranks": [
+        {"id":"rank.inquisition.0","name":"线人","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.inquisition.1","name":"灰衣执事","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.inquisition.2","name":"审问官","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.inquisition.3","name":"银徽官","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.inquisition.4","name":"首席裁判","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "alden": ["alden.b.inquisition_office"],
+        "ashport": ["ashport.b.watch_house"],
+        "velk": ["velk.b.whitefire_parish"],
+        "blackwell": ["blackwell.b.cold_parish"]
+      },
+      "orders": [
+        {
+          "id": "order.inquisition.0",
+          "title": "核验暗室租契",
+          "kind": "witness",
+          "place": "alden/inquisition_office",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.inquisition"
+        },
+        {
+          "id": "order.inquisition.1",
+          "title": "收缴私印剧目",
+          "kind": "salvage",
+          "place": "ashport/watch_house",
+          "rank": 0,
+          "pay": 995,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.inquisition.2",
+          "title": "押送黑屋供词",
+          "kind": "post",
+          "place": "velk/whitefire_parish",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.inquisition.3",
+          "title": "监听钟楼暗号",
+          "kind": "survey",
+          "place": "blackwell/cold_parish",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.pathfinder"
+        },
+        {
+          "id": "order.inquisition.4",
+          "title": "夜查城外火刑场",
+          "kind": "hunt",
+          "place": "alden/inquisition_office",
+          "rank": 2,
+          "pay": 1280,
+          "job": "job.hunter"
+        },
+        {
+          "id": "order.inquisition.5",
+          "title": "截取改世手稿",
+          "kind": "archive",
+          "place": "ashport/watch_house",
+          "rank": 2,
+          "pay": 835,
+          "job": "job.inquisition"
+        }
+      ],
+      "services": {"inquiry":0,"clearance":450,"archive":1200},
+      "stories": [
+        {
+          "id": "q.inquisition.ink",
+          "title": "缺了名字的供词",
+          "steps": ["order.inquisition.0","order.inquisition.2","order.inquisition.5"],
+          "grant": "lic.inquisition.ink",
+          "consequence": "取得禁书地库阅览印，个人通缉撤销。"
+        },
+        {
+          "id": "q.inquisition.silver",
+          "title": "银徽背面",
+          "steps": ["order.inquisition.1","order.inquisition.3","order.inquisition.4"],
+          "grant": "lic.inquisition.silver",
+          "consequence": "持有巡夜通行牌，可免一般盘查。"
+        }
+      ],
+      "rivals": {"org.night_societies":-1,"org.long_table_order":-0.2},
+      "jobs": [
+        "order.inquisition.0",
+        "order.inquisition.1",
+        "order.inquisition.2",
+        "order.inquisition.3",
+        "order.inquisition.4",
+        "order.inquisition.5"
+      ],
+      "chains": ["q.inquisition.ink","q.inquisition.silver"],
+      "watch": true
+    },
+    {
+      "id": "org.long_table_order",
+      "name": "长席修会",
+      "lore": {"uid":15},
+      "ranks": [
+        {"id":"rank.long_table_order.0","name":"添碗者","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.long_table_order.1","name":"分汤人","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.long_table_order.2","name":"守桌修士","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.long_table_order.3","name":"施医者","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.long_table_order.4","name":"持匙长","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "alden": ["alden.b.long_table","alden.b.mercy_hospital"],
+        "velk": ["velk.b.long_table"],
+        "kalmor": ["kalmor.b.bigpot_canteen"],
+        "mornhall": ["mornhall.b.long_table"],
+        "ashport": ["ashport.b.bridge_canteen"]
+      },
+      "orders": [
+        {
+          "id": "order.long_table_order.0",
+          "title": "给空席添汤",
+          "kind": "food",
+          "place": "alden/long_table",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.long_table_order"
+        },
+        {
+          "id": "order.long_table_order.1",
+          "title": "运送冻伤药包",
+          "kind": "medical",
+          "place": "velk/long_table",
+          "rank": 0,
+          "pay": 455,
+          "job": "job.long_table_order"
+        },
+        {
+          "id": "order.long_table_order.2",
+          "title": "收回失踪者的铜勺",
+          "kind": "salvage",
+          "place": "kalmor/bigpot_canteen",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.long_table_order.3",
+          "title": "给矿区医院送药单",
+          "kind": "post",
+          "place": "mornhall/long_table",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.long_table_order.4",
+          "title": "查验旅舍的门锁",
+          "kind": "repair",
+          "place": "ashport/bridge_canteen",
+          "rank": 2,
+          "pay": 740,
+          "job": "job.long_table_order"
+        },
+        {
+          "id": "order.long_table_order.5",
+          "title": "协助失血者清创",
+          "kind": "medical",
+          "place": "alden/mercy_hospital",
+          "rank": 2,
+          "pay": 835,
+          "job": "job.long_table_order"
+        }
+      ],
+      "services": {"soup":10,"treat":160,"shelter":50},
+      "stories": [
+        {
+          "id": "q.long_table_order.empty",
+          "title": "多出的一套餐具",
+          "steps": ["order.long_table_order.0","order.long_table_order.2","order.long_table_order.4"],
+          "grant": "lic.long_table_order.empty",
+          "consequence": "开放留宿席，受伤时可以在长桌旁安歇。"
+        },
+        {
+          "id": "q.long_table_order.red",
+          "title": "红汤疑案",
+          "steps": ["order.long_table_order.1","order.long_table_order.3","order.long_table_order.5"],
+          "grant": "lic.long_table_order.red",
+          "consequence": "见证慈悲医院立案，免除包扎费。"
+        }
+      ],
+      "rivals": {"org.inquisition":-0.25},
+      "jobs": [
+        "order.long_table_order.0",
+        "order.long_table_order.1",
+        "order.long_table_order.2",
+        "order.long_table_order.3",
+        "order.long_table_order.4",
+        "order.long_table_order.5"
+      ],
+      "chains": ["q.long_table_order.empty","q.long_table_order.red"]
+    },
+    {
+      "id": "org.gear_guild",
+      "name": "齿轮行会",
+      "lore": {"uid":16},
+      "ranks": [
+        {"id":"rank.gear_guild.0","name":"学徒","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.gear_guild.1","name":"校规工","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.gear_guild.2","name":"执业技师","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.gear_guild.3","name":"轴心匠","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.gear_guild.4","name":"拆换大师","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "kalmor": ["kalmor.b.axis_cathedral","kalmor.b.prosthetic_atelier"],
+        "mornhall": ["mornhall.b.axis_shrine"],
+        "ashport": ["ashport.b.gear_shipworks"],
+        "velk": ["velk.b.central_furnace"]
+      },
+      "orders": [
+        {
+          "id": "order.gear_guild.0",
+          "title": "研磨封盏量规",
+          "kind": "repair",
+          "place": "kalmor/axis_cathedral",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.gear_guild"
+        },
+        {
+          "id": "order.gear_guild.1",
+          "title": "校验灰轨轨距",
+          "kind": "survey",
+          "place": "mornhall/axis_shrine",
+          "rank": 0,
+          "pay": 995,
+          "job": "job.pathfinder"
+        },
+        {
+          "id": "order.gear_guild.2",
+          "title": "拆取旧船传动齿",
+          "kind": "salvage",
+          "place": "ashport/gear_shipworks",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.gear_guild.3",
+          "title": "校正白炉泄压阀",
+          "kind": "repair",
+          "place": "velk/central_furnace",
+          "rank": 1,
+          "pay": 645,
+          "job": "job.gear_guild"
+        },
+        {
+          "id": "order.gear_guild.4",
+          "title": "复测钢指触压",
+          "kind": "medical",
+          "place": "kalmor/prosthetic_atelier",
+          "rank": 2,
+          "pay": 740,
+          "job": "job.gear_guild"
+        },
+        {
+          "id": "order.gear_guild.5",
+          "title": "核对器官换件号",
+          "kind": "archive",
+          "place": "kalmor/axis_cathedral",
+          "rank": 2,
+          "pay": 835,
+          "job": "job.gear_guild"
+        }
+      ],
+      "services": {"apprentice":0,"qualify":0,"limb":6200,"spine":13000,"remove":800},
+      "stories": [
+        {
+          "id": "q.gear_guild.gauge",
+          "title": "多出一厘的公差",
+          "steps": ["order.gear_guild.0","order.gear_guild.1","order.gear_guild.3"],
+          "grant": "lic.gear_guild.gauge",
+          "consequence": "配发铜规，检修时可节省备件。"
+        },
+        {
+          "id": "q.gear_guild.spine",
+          "title": "拆换名单",
+          "steps": ["order.gear_guild.2","order.gear_guild.4","order.gear_guild.5"],
+          "grant": "lic.gear_guild.spine",
+          "consequence": "进入自愿拆换名单，解锁脊轴与胸泵。"
+        }
+      ],
+      "rivals": {"org.night_societies":-0.45,"org.long_road":-0.1},
+      "jobs": [
+        "order.gear_guild.0",
+        "order.gear_guild.1",
+        "order.gear_guild.2",
+        "order.gear_guild.3",
+        "order.gear_guild.4",
+        "order.gear_guild.5"
+      ],
+      "chains": ["q.gear_guild.gauge","q.gear_guild.spine"]
+    },
+    {
+      "id": "org.notary",
+      "name": "公证总会",
+      "lore": {"uid":17},
+      "ranks": [
+        {"id":"rank.notary.0","name":"印泥童","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.notary.1","name":"誊契员","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.notary.2","name":"见证人","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.notary.3","name":"黑手公证员","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.notary.4","name":"衡秤官","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "blackwell": ["blackwell.b.blackstone_tower"],
+        "alden": ["alden.b.notary_house"],
+        "ashport": ["ashport.b.notary_quay"],
+        "kalmor": ["kalmor.b.notary_ember"],
+        "sylvane": ["sylvane.b.notary_branch"],
+        "velk": ["velk.b.notary_cell"],
+        "mornhall": ["mornhall.b.notary_desk"],
+        "yoimi": ["yoimi.b.town_council"]
+      },
+      "orders": [
+        {
+          "id": "order.notary.0",
+          "title": "誊抄免责条款",
+          "kind": "witness",
+          "place": "blackwell/blackstone_tower",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.notary"
+        },
+        {
+          "id": "order.notary.1",
+          "title": "追索旅人遗嘱",
+          "kind": "post",
+          "place": "alden/notary_house",
+          "rank": 0,
+          "pay": 995,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.notary.2",
+          "title": "验看打捞物铅印",
+          "kind": "salvage",
+          "place": "ashport/notary_quay",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.notary.3",
+          "title": "丈量争议地界",
+          "kind": "survey",
+          "place": "kalmor/notary_ember",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.pathfinder"
+        },
+        {
+          "id": "order.notary.4",
+          "title": "封存匿名继承案",
+          "kind": "archive",
+          "place": "sylvane/notary_branch",
+          "rank": 2,
+          "pay": 740,
+          "job": "job.notary"
+        },
+        {
+          "id": "order.notary.5",
+          "title": "旁证祭坛血誓",
+          "kind": "witness",
+          "place": "velk/notary_cell",
+          "rank": 2,
+          "pay": 835,
+          "job": "job.notary"
+        }
+      ],
+      "services": {"trace":4800,"settle":0,"will":100,"throat":500,"share":50},
+      "stories": [
+        {
+          "id": "q.notary.heir",
+          "title": "无人认领的残魂",
+          "steps": ["order.notary.0","order.notary.1","order.notary.4"],
+          "grant": "lic.notary.heir",
+          "consequence": "得到遗产卷调阅权，追索费减半。"
+        },
+        {
+          "id": "q.notary.weight",
+          "title": "不等重的天平",
+          "steps": ["order.notary.2","order.notary.3","order.notary.5"],
+          "grant": "lic.notary.weight",
+          "consequence": "成为祭坛见证人，获得偿还代理权。"
+        }
+      ],
+      "rivals": {"org.night_societies":-0.65},
+      "jobs": ["order.notary.0","order.notary.1","order.notary.2","order.notary.3","order.notary.4","order.notary.5"],
+      "chains": ["q.notary.heir","q.notary.weight"],
+      "facilities": ["notary"]
+    },
+    {
+      "id": "org.long_road",
+      "name": "长路商盟",
+      "lore": {"uid":18},
+      "ranks": [
+        {"id":"rank.long_road.0","name":"随车手","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.long_road.1","name":"摇铃人","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.long_road.2","name":"探路师","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.long_road.3","name":"分部经理","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.long_road.4","name":"总领队","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "alden": ["alden.b.post_office"],
+        "velk": ["velk.b.post_relay"],
+        "ashport": ["ashport.b.post_office"],
+        "kalmor": ["kalmor.b.freight_post"],
+        "blackwell": ["blackwell.b.post_office"],
+        "sylvane": ["sylvane.b.caravan_post"],
+        "mornhall": ["mornhall.b.shaft_post"]
+      },
+      "orders": [
+        {
+          "id": "order.long_road.0",
+          "title": "核对铜铃节拍",
+          "kind": "witness",
+          "place": "alden/post_office",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.long_road"
+        },
+        {
+          "id": "order.long_road.1",
+          "title": "护送封印邮袋",
+          "kind": "post",
+          "place": "velk/post_relay",
+          "rank": 0,
+          "pay": 995,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.long_road.2",
+          "title": "猎杀尾随篷车的纸翼兽",
+          "kind": "hunt",
+          "place": "ashport/post_office",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.hunter"
+        },
+        {
+          "id": "order.long_road.3",
+          "title": "补绘断灯路段",
+          "kind": "survey",
+          "place": "kalmor/freight_post",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.pathfinder"
+        },
+        {
+          "id": "order.long_road.4",
+          "title": "回收失联车轴",
+          "kind": "salvage",
+          "place": "blackwell/post_office",
+          "rank": 2,
+          "pay": 1280,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.long_road.5",
+          "title": "重定伏击地带界灯",
+          "kind": "survey",
+          "place": "sylvane/caravan_post",
+          "rank": 2,
+          "pay": 1375,
+          "job": "job.pathfinder"
+        }
+      ],
+      "services": {"map":160,"repair_route":350},
+      "stories": [
+        {
+          "id": "q.long_road.map",
+          "title": "路图上被挖去的孔",
+          "steps": ["order.long_road.0","order.long_road.3","order.long_road.5"],
+          "grant": "lic.long_road.map",
+          "consequence": "得到活路图更新权，免付抄图费。"
+        },
+        {
+          "id": "q.long_road.bag",
+          "title": "迟到的第七袋信",
+          "steps": ["order.long_road.1","order.long_road.2","order.long_road.4"],
+          "grant": "lic.long_road.bag",
+          "consequence": "领到商盟夜邮证，可查失联车底单。"
+        }
+      ],
+      "rivals": {"org.gear_guild":-0.15,"org.night_societies":-0.35},
+      "jobs": [
+        "order.long_road.0",
+        "order.long_road.1",
+        "order.long_road.2",
+        "order.long_road.3",
+        "order.long_road.4",
+        "order.long_road.5"
+      ],
+      "chains": ["q.long_road.map","q.long_road.bag"],
+      "facilities": ["post","jobboard"]
+    },
+    {
+      "id": "org.black_sea",
+      "name": "黑海远洋公会",
+      "lore": {"uid":19},
+      "ranks": [
+        {"id":"rank.black_sea.0","name":"绞缆工","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.black_sea.1","name":"甲板长","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.black_sea.2","name":"值更官","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.black_sea.3","name":"远洋船长","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.black_sea.4","name":"铁库守图人","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "ashport": ["ashport.b.customs_tower","ashport.b.chart_vault","ashport.b.salvage_divers","ashport.b.pier_ironship"],
+        "yoimi": ["yoimi.b.ocean_office"]
+      },
+      "orders": [
+        {
+          "id": "order.black_sea.0",
+          "title": "补盐蚀锚链",
+          "kind": "repair",
+          "place": "ashport/customs_tower",
+          "rank": 0,
+          "pay": 360,
+          "job": "job.black_sea"
+        },
+        {
+          "id": "order.black_sea.1",
+          "title": "护送返航底单",
+          "kind": "post",
+          "place": "yoimi/ocean_office",
+          "rank": 0,
+          "pay": 995,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.black_sea.2",
+          "title": "校对相斥海图",
+          "kind": "archive",
+          "place": "ashport/chart_vault",
+          "rank": 1,
+          "pay": 550,
+          "job": "job.black_sea"
+        },
+        {
+          "id": "order.black_sea.3",
+          "title": "打捞搁浅船腹",
+          "kind": "salvage",
+          "place": "ashport/salvage_divers",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.black_sea.4",
+          "title": "捕杀甲板伏兽",
+          "kind": "hunt",
+          "place": "ashport/pier_ironship",
+          "rank": 2,
+          "pay": 1280,
+          "job": "job.hunter"
+        },
+        {
+          "id": "order.black_sea.5",
+          "title": "测绘禁靠浮标",
+          "kind": "survey",
+          "place": "ashport/customs_tower",
+          "rank": 2,
+          "pay": 1375,
+          "job": "job.pathfinder"
+        }
+      ],
+      "services": {"chart":420,"buyback":0,"oil":100,"repair_route":450},
+      "stories": [
+        {
+          "id": "q.black_sea.hold",
+          "title": "海图铁库的空白弯口",
+          "steps": ["order.black_sea.0","order.black_sea.2","order.black_sea.5"],
+          "grant": "lic.black_sea.hold",
+          "consequence": "授予校图副本，可免费查验船队日志。"
+        },
+        {
+          "id": "q.black_sea.hull",
+          "title": "漏水的保险柜",
+          "steps": ["order.black_sea.1","order.black_sea.3","order.black_sea.4"],
+          "grant": "lic.black_sea.hull",
+          "consequence": "升格为打捞承包人，高价收购外海残魂。"
+        }
+      ],
+      "rivals": {"org.white_see":-0.3,"org.night_societies":-0.8},
+      "jobs": [
+        "order.black_sea.0",
+        "order.black_sea.1",
+        "order.black_sea.2",
+        "order.black_sea.3",
+        "order.black_sea.4",
+        "order.black_sea.5"
+      ],
+      "chains": ["q.black_sea.hold","q.black_sea.hull"],
+      "purchases": {"itm.monster_soul":700,"itm.salvage":650}
+    },
+    {
+      "id": "org.night_societies",
+      "name": "暗夜结社",
+      "lore": {"uid":21},
+      "ranks": [
+        {"id":"rank.night_societies.0","name":"生客","rep":0,"perks":["委托簿","见习服务"],"priceDiscount":0},
+        {"id":"rank.night_societies.1","name":"熟保人","rep":12,"perks":["专业差事","分会担保"],"priceDiscount":0.04},
+        {"id":"rank.night_societies.2","name":"引路人","rep":32,"perks":["专案卷","内柜"],"priceDiscount":0.08},
+        {"id":"rank.night_societies.3","name":"暗席管事","rep":60,"perks":["危险委托","外勤支援"],"priceDiscount":0.12},
+        {"id":"rank.night_societies.4","name":"无面主宾","rep":100,"perks":["终身引荐","最高折扣"],"priceDiscount":0.16}
+      ],
+      "seats": {
+        "blackwell": ["blackwell.b.arch_market","blackwell.b.red_velvet_theater"],
+        "kalmor": ["kalmor.b.darkroom_lets"],
+        "sylvane": ["sylvane.b.root_blackmarket"],
+        "ashport": ["ashport.b.smugglers_cove"],
+        "yoimi": ["yoimi.b.akamaku_theater"]
+      },
+      "orders": [
+        {
+          "id": "order.night_societies.0",
+          "title": "替掮客收旧货",
+          "kind": "salvage",
+          "place": "blackwell/arch_market",
+          "rank": 0,
+          "pay": 900,
+          "job": "job.salvager"
+        },
+        {
+          "id": "order.night_societies.1",
+          "title": "封紧黑屋门缝",
+          "kind": "repair",
+          "place": "kalmor/darkroom_lets",
+          "rank": 0,
+          "pay": 455,
+          "job": "job.night_societies"
+        },
+        {
+          "id": "order.night_societies.2",
+          "title": "递送夹页手抄本",
+          "kind": "post",
+          "place": "sylvane/root_blackmarket",
+          "rank": 1,
+          "pay": 1090,
+          "job": "job.courier"
+        },
+        {
+          "id": "order.night_societies.3",
+          "title": "勘探避税小湾",
+          "kind": "survey",
+          "place": "ashport/smugglers_cove",
+          "rank": 1,
+          "pay": 1185,
+          "job": "job.pathfinder"
+        },
+        {
+          "id": "order.night_societies.4",
+          "title": "检验剧团面具",
+          "kind": "archive",
+          "place": "blackwell/red_velvet_theater",
+          "rank": 2,
+          "pay": 740,
+          "job": "job.night_societies"
+        },
+        {
+          "id": "order.night_societies.5",
+          "title": "护送红幕夜场",
+          "kind": "hunt",
+          "place": "yoimi/akamaku_theater",
+          "rank": 2,
+          "pay": 1375,
+          "job": "job.hunter"
+        }
+      ],
+      "services": {"market":280,"darkroom":90,"revel":180,"smuggle":420},
+      "stories": [
+        {
+          "id": "q.night_societies.cloak",
+          "title": "没有窗的旅馆",
+          "steps": ["order.night_societies.0","order.night_societies.1","order.night_societies.3"],
+          "grant": "lic.night_societies.cloak",
+          "consequence": "取得走私船担保，黑市免验熟人。"
+        },
+        {
+          "id": "q.night_societies.velvet",
+          "title": "最后一排包厢",
+          "steps": ["order.night_societies.2","order.night_societies.4","order.night_societies.5"],
+          "grant": "lic.night_societies.velvet",
+          "consequence": "取得红幕后场牌，能安置受追查的宾客。"
+        }
+      ],
+      "rivals": {"org.white_see":-0.6,"org.inquisition":-1,"org.notary":-0.4,"org.black_sea":-0.5},
+      "jobs": [
+        "order.night_societies.0",
+        "order.night_societies.1",
+        "order.night_societies.2",
+        "order.night_societies.3",
+        "order.night_societies.4",
+        "order.night_societies.5"
+      ],
+      "chains": ["q.night_societies.cloak","q.night_societies.velvet"],
+      "subfactions": [
+        {"id":"branch.market","name":"桥洞黑市","summary":"验熟保与现金，买卖未登记货物。"},
+        {"id":"branch.darkroom","name":"黑屋法师圈","summary":"租借遮光房，监察风险随之提高。"},
+        {"id":"branch.revel","name":"巡演红绒剧团","summary":"白昼登台，深夜凭面具进入幕后。"},
+        {"id":"branch.smuggle","name":"黑海走私船帮","summary":"避开关税，将逃亡者藏入底舱。"}
+      ]
+    }
+  ],
+  "occupations": {
+    "hunt": "job.hunter",
+    "survey": "job.pathfinder",
+    "post": "job.courier",
+    "salvage": "job.salvager"
+  },
+  "serviceLabels": {
+    "soup": "食堂领汤",
+    "literacy": "识字",
+    "rite": "礼仪登记",
+    "inquiry": "出席问询",
+    "clearance": "申领通行牌",
+    "archive": "查阅卷宗",
+    "treat": "慈善包扎",
+    "shelter": "长桌留宿",
+    "apprentice": "拜师学艺",
+    "qualify": "申领执业牌照",
+    "limb": "安装发条义肢",
+    "spine": "脊轴拆换",
+    "remove": "拆除义肢",
+    "trace": "追踪遗物",
+    "settle": "履行喉契",
+    "will": "订立遗嘱",
+    "throat": "立喉契",
+    "share": "公证远征分账",
+    "map": "抄活路图",
+    "repair_route": "恢复交通",
+    "chart": "海图铁库",
+    "buyback": "远洋收购",
+    "oil": "领取船油",
+    "market": "黑市担保",
+    "darkroom": "租黑屋",
+    "revel": "红绒剧团夜场",
+    "smuggle": "走私船掩护"
+  },
+  "serviceTargets": {
+    "limb": ["left_arm","right_arm","left_leg","right_leg"],
+    "remove": "植入位置",
+    "settle": "喉契编号",
+    "trace": "底单编号",
+    "rite": "当事人",
+    "smuggle": "被护送人"
+  },
+  "serviceTicks": {
+    "literacy": 1,
+    "soup": 1,
+    "shelter": 16,
+    "revel": 1,
+    "darkroom": 1
+  },
+  "lines": [
+    {
+      "id": "line.greyrail.main",
+      "name": "灰轨干线",
+      "kind": "rail",
+      "operator": "org.long_road",
+      "hours": 12,
+      "fare": [1200,2500],
+      "risk": 0.23,
+      "lit": true,
+      "disrupt": ["lost_light","warped","collision","断灯","轨道变形","撞车"],
+      "encounterPool": ["mon.abyss_borer","mon.paperwing"],
+      "stops": [
+        {"place":"alden","at":"alden.b.rail_station"},
+        {"place":"mornhall","at":"mornhall.b.central_station"},
+        {"place":"kalmor","at":"kalmor.b.rail_station"},
+        {"place":"blackwell","at":"blackwell.b.rail_station"}
+      ],
+      "schedule": [{"departLocal":"06:00","everyDays":1},{"departLocal":"14:00","everyDays":1},{"departLocal":"22:00","everyDays":1}],
+      "notice": "车头探灯扫过枕木，轨震传向地底。"
+    },
+    {
+      "id": "line.caravan.grain",
+      "name": "谷地铜铃车",
+      "kind": "caravan",
+      "operator": "org.long_road",
+      "hours": 36,
+      "fare": [600,1750],
+      "risk": 0.28,
+      "lit": true,
+      "disrupt": ["lost_light","mimic","storm","断灯"],
+      "encounterPool": ["mon.mimic","mon.verge_deer","mon.stonehorn"],
+      "stops": [
+        {"place":"ashport","at":"ashport.b.post_office"},
+        {"place":"alden","at":"alden.b.post_office"},
+        {"place":"velk","at":"velk.b.post_relay"}
+      ],
+      "schedule": [{"departLocal":"05:00","everyDays":1},{"departLocal":"17:00","everyDays":1}],
+      "notice": "领马摇两短一长，换马员核铃后换马补油。",
+      "feeders": true
+    },
+    {
+      "id": "line.caravan.south",
+      "name": "树脂专车",
+      "kind": "caravan",
+      "operator": "org.long_road",
+      "hours": 30,
+      "fare": [600,1750],
+      "risk": 0.28,
+      "lit": true,
+      "disrupt": ["lost_light","mimic","storm","断灯"],
+      "encounterPool": ["mon.mimic","mon.verge_deer","mon.stonehorn"],
+      "stops": [
+        {"place":"alden","at":"alden.b.post_office"},
+        {"place":"sylvane","at":"sylvane.b.caravan_post"},
+        {"place":"kalmor","at":"kalmor.b.freight_post"}
+      ],
+      "schedule": [{"departLocal":"05:00","everyDays":1},{"departLocal":"17:00","everyDays":1}],
+      "notice": "领马摇两短一长，换马员核铃后换马补油。"
+    },
+    {
+      "id": "line.caravan.deep",
+      "name": "深井邮车",
+      "kind": "caravan",
+      "operator": "org.long_road",
+      "hours": 48,
+      "fare": [600,1750],
+      "risk": 0.28,
+      "lit": true,
+      "disrupt": ["lost_light","mimic","storm","断灯"],
+      "encounterPool": ["mon.mimic","mon.verge_deer","mon.stonehorn"],
+      "stops": [
+        {"place":"mornhall","at":"mornhall.b.shaft_post"},
+        {"place":"blackwell","at":"blackwell.b.post_office"},
+        {"place":"ashport","at":"ashport.b.post_office"}
+      ],
+      "schedule": [{"departLocal":"05:00","everyDays":1},{"departLocal":"17:00","everyDays":1}],
+      "notice": "领马摇两短一长，换马员核铃后换马补油。"
+    },
+    {
+      "id": "line.cable.velk_white_cliff",
+      "name": "白崖缆道",
+      "kind": "cable",
+      "operator": "org.gear_guild",
+      "hours": 1,
+      "fare": [600,900],
+      "risk": 0.25,
+      "lit": true,
+      "disrupt": ["storm","wind","blizzard","bell_ray","mon.bell_ray","听铃鳐","暴雪","强风"],
+      "encounterPool": ["mon.bell_ray"],
+      "stops": [
+        {"place":"velk","at":"velk.b.cable_station"},
+        {"place":"velk","at":"velk.b.iron_gallery_bridge"},
+        {"place":"velk","at":"velk.b.rim_lookout"}
+      ],
+      "schedule": [
+        {"departLocal":"10:00","everyDays":1},
+        {"departLocal":"12:00","everyDays":1},
+        {"departLocal":"14:00","everyDays":1},
+        {"departLocal":"16:00","everyDays":1},
+        {"departLocal":"18:00","everyDays":1},
+        {"departLocal":"20:00","everyDays":1}
+      ],
+      "clock": "velk",
+      "closedHours": [22,10],
+      "notice": "吊篮依次经过井口、索桥平台与山下营火。"
+    },
+    {
+      "id": "line.ship.ashport_yoimi",
+      "name": "黑海装甲邮轮",
+      "kind": "ship",
+      "operator": "org.black_sea",
+      "hours": 66,
+      "fare": [1900,2500],
+      "risk": 0.36,
+      "lit": true,
+      "disrupt": ["storm","leviathan","mon.sea_leviathan","blackout","海怪","风暴"],
+      "encounterPool": ["mon.sea_leviathan"],
+      "stops": [{"place":"ashport","at":"ashport.b.pier_ironship"},{"place":"yoimi","at":"yoimi.b.ocean_office"}],
+      "schedule": [{"departLocal":"08:00","everyDays":1},{"departLocal":"20:00","everyDays":1}],
+      "fleet": [
+        {
+          "id": "chime",
+          "name": "报时船队",
+          "log": "从第一声钟到第七声钟，岸上的凹口一直跟着船头。掌舵的人把手离开了舵。",
+          "object": "漂来的半只钟罩",
+          "mark": "铜面有两道浅槽，一端深，一端几乎摸不到。",
+          "finding": "两道浅槽在纸上能接出一个转角。两张图的比例不同，转角却朝着同一面。"
+        },
+        {
+          "id": "rope",
+          "name": "牵缆船队",
+          "log": "我们垂下过同一根测深绳。第二夜水深少了四十寻，绳上还是昨日系的死结。",
+          "object": "冲上岸的测深坠",
+          "mark": "背面的尺寸线被海水磨成一排短齿。",
+          "finding": "把短齿一道道套在图上，最浅的地方恰好是另一艘船记录的深沟。"
+        },
+        {
+          "id": "sail",
+          "name": "补帆船队",
+          "log": "透过帆上的小孔看，那条水线连成了一圈。船绕回去的时候，小孔已经补好了。",
+          "object": "回流里捞到的帆角",
+          "mark": "两排针脚隔着一小段空白，沾了盐的线头全朝内弯。",
+          "finding": "用针脚的间距校过比例，两张图只在空白处错开。那里的海岸形状一直在变。"
+        },
+        {
+          "id": "slow_fire",
+          "name": "慢火船队",
+          "log": "船停了，吊锅里的汤连道波纹都没有。连着三顿煎肉，都只糊了左半边锅底。大副拿木尺量过，灶台很平。雾里露出一道漆黑的岸影，没听见浪声。我们掉头回来了。",
+          "object": "挂着绳网的粗陶油罐",
+          "mark": "拔开木塞，凝住的油一层叠着一层。底下几层跟罐底平行，最上面三层却都斜向一边，几乎碰到了罐口。",
+          "finding": "照着油层的斜度转动海图，两份图上的暗礁连成一线。两支船队都绕过了同一个空白的弯口。"
+        }
+      ],
+      "interval": 3,
+      "notice": "船炮上膛，探照灯划开黑水。"
+    },
+    {
+      "id": "line.tram.yoimi",
+      "name": "纸灯电车",
+      "kind": "tram",
+      "operator": "org.gear_guild",
+      "hours": 0.5,
+      "fare": [12,35],
+      "risk": 0,
+      "lit": true,
+      "disrupt": ["blackout"],
+      "encounterPool": [],
+      "stops": [
+        {"place":"yoimi","at":"yoimi.b.tram_line"},
+        {"place":"yoimi","at":"yoimi.b.rickshaw_stand"},
+        {"place":"yoimi","at":"yoimi.b.grand_shrine"}
+      ],
+      "schedule": [
+        {"departLocal":"06:00","everyDays":1},
+        {"departLocal":"07:00","everyDays":1},
+        {"departLocal":"08:00","everyDays":1},
+        {"departLocal":"09:00","everyDays":1},
+        {"departLocal":"10:00","everyDays":1},
+        {"departLocal":"11:00","everyDays":1},
+        {"departLocal":"12:00","everyDays":1},
+        {"departLocal":"13:00","everyDays":1},
+        {"departLocal":"14:00","everyDays":1},
+        {"departLocal":"15:00","everyDays":1},
+        {"departLocal":"16:00","everyDays":1},
+        {"departLocal":"17:00","everyDays":1},
+        {"departLocal":"18:00","everyDays":1},
+        {"departLocal":"19:00","everyDays":1},
+        {"departLocal":"20:00","everyDays":1},
+        {"departLocal":"21:00","everyDays":1},
+        {"departLocal":"22:00","everyDays":1},
+        {"departLocal":"23:00","everyDays":1}
+      ],
+      "local": true,
+      "omen": "空车停在荒村站牌前，窗内只有一排黄纸灯。",
+      "closedHours": [0,6]
+    },
+    {
+      "id": "line.lift.mornhall.one",
+      "name": "升降客井",
+      "kind": "lift",
+      "operator": "org.gear_guild",
+      "hours": 0.5,
+      "fare": [30,60],
+      "risk": 0,
+      "lit": true,
+      "disrupt": ["power","collapse"],
+      "encounterPool": [],
+      "stops": [
+        {"place":"mornhall","at":"mornhall.b.surface_blockhouse"},
+        {"place":"mornhall","at":"mornhall.b.lift_one"},
+        {"place":"mornhall","at":"mornhall.b.central_station"}
+      ],
+      "schedule": [
+        {"departLocal":"00:00","everyDays":1},
+        {"departLocal":"01:00","everyDays":1},
+        {"departLocal":"02:00","everyDays":1},
+        {"departLocal":"03:00","everyDays":1},
+        {"departLocal":"04:00","everyDays":1},
+        {"departLocal":"05:00","everyDays":1},
+        {"departLocal":"06:00","everyDays":1},
+        {"departLocal":"07:00","everyDays":1},
+        {"departLocal":"08:00","everyDays":1},
+        {"departLocal":"09:00","everyDays":1},
+        {"departLocal":"10:00","everyDays":1},
+        {"departLocal":"11:00","everyDays":1},
+        {"departLocal":"12:00","everyDays":1},
+        {"departLocal":"13:00","everyDays":1},
+        {"departLocal":"14:00","everyDays":1},
+        {"departLocal":"15:00","everyDays":1},
+        {"departLocal":"16:00","everyDays":1},
+        {"departLocal":"17:00","everyDays":1},
+        {"departLocal":"18:00","everyDays":1},
+        {"departLocal":"19:00","everyDays":1},
+        {"departLocal":"20:00","everyDays":1},
+        {"departLocal":"21:00","everyDays":1},
+        {"departLocal":"22:00","everyDays":1},
+        {"departLocal":"23:00","everyDays":1}
+      ],
+      "tax": 20,
+      "local": true,
+      "notice": "税关核对通行铜牌，防坠爪依次收回。"
+    },
+    {
+      "id": "line.lift.mornhall.two",
+      "name": "邮袋副井",
+      "kind": "lift",
+      "operator": "org.gear_guild",
+      "hours": 0.5,
+      "fare": [30,60],
+      "risk": 0,
+      "lit": true,
+      "disrupt": ["power","collapse"],
+      "encounterPool": [],
+      "stops": [
+        {"place":"mornhall","at":"mornhall.b.surface_blockhouse"},
+        {"place":"mornhall","at":"mornhall.b.lift_two"},
+        {"place":"mornhall","at":"mornhall.b.central_station"}
+      ],
+      "schedule": [
+        {"departLocal":"00:00","everyDays":1},
+        {"departLocal":"01:00","everyDays":1},
+        {"departLocal":"02:00","everyDays":1},
+        {"departLocal":"03:00","everyDays":1},
+        {"departLocal":"04:00","everyDays":1},
+        {"departLocal":"05:00","everyDays":1},
+        {"departLocal":"06:00","everyDays":1},
+        {"departLocal":"07:00","everyDays":1},
+        {"departLocal":"08:00","everyDays":1},
+        {"departLocal":"09:00","everyDays":1},
+        {"departLocal":"10:00","everyDays":1},
+        {"departLocal":"11:00","everyDays":1},
+        {"departLocal":"12:00","everyDays":1},
+        {"departLocal":"13:00","everyDays":1},
+        {"departLocal":"14:00","everyDays":1},
+        {"departLocal":"15:00","everyDays":1},
+        {"departLocal":"16:00","everyDays":1},
+        {"departLocal":"17:00","everyDays":1},
+        {"departLocal":"18:00","everyDays":1},
+        {"departLocal":"19:00","everyDays":1},
+        {"departLocal":"20:00","everyDays":1},
+        {"departLocal":"21:00","everyDays":1},
+        {"departLocal":"22:00","everyDays":1},
+        {"departLocal":"23:00","everyDays":1}
+      ],
+      "tax": 25,
+      "local": true,
+      "notice": "税关核对通行铜牌，防坠爪依次收回。"
+    },
+    {
+      "id": "line.lift.mornhall.three",
+      "name": "矿车大井",
+      "kind": "lift",
+      "operator": "org.gear_guild",
+      "hours": 0.5,
+      "fare": [30,60],
+      "risk": 0,
+      "lit": true,
+      "disrupt": ["power","collapse"],
+      "encounterPool": [],
+      "stops": [
+        {"place":"mornhall","at":"mornhall.b.surface_blockhouse"},
+        {"place":"mornhall","at":"mornhall.b.lift_three"},
+        {"place":"mornhall","at":"mornhall.b.central_station"}
+      ],
+      "schedule": [
+        {"departLocal":"00:00","everyDays":1},
+        {"departLocal":"01:00","everyDays":1},
+        {"departLocal":"02:00","everyDays":1},
+        {"departLocal":"03:00","everyDays":1},
+        {"departLocal":"04:00","everyDays":1},
+        {"departLocal":"05:00","everyDays":1},
+        {"departLocal":"06:00","everyDays":1},
+        {"departLocal":"07:00","everyDays":1},
+        {"departLocal":"08:00","everyDays":1},
+        {"departLocal":"09:00","everyDays":1},
+        {"departLocal":"10:00","everyDays":1},
+        {"departLocal":"11:00","everyDays":1},
+        {"departLocal":"12:00","everyDays":1},
+        {"departLocal":"13:00","everyDays":1},
+        {"departLocal":"14:00","everyDays":1},
+        {"departLocal":"15:00","everyDays":1},
+        {"departLocal":"16:00","everyDays":1},
+        {"departLocal":"17:00","everyDays":1},
+        {"departLocal":"18:00","everyDays":1},
+        {"departLocal":"19:00","everyDays":1},
+        {"departLocal":"20:00","everyDays":1},
+        {"departLocal":"21:00","everyDays":1},
+        {"departLocal":"22:00","everyDays":1},
+        {"departLocal":"23:00","everyDays":1}
+      ],
+      "tax": 30,
+      "local": true,
+      "notice": "税关核对通行铜牌，防坠爪依次收回。"
+    }
+  ],
+  "transport": {
+    "feederFacilities": ["post","jobboard","inn"],
+    "mail": {"transferDays":5,"base":100,"perTransfer":50,"receipt":100,"ceiling":300},
+    "voyage": {
+      "intervalDays": 3,
+      "riskCap": 0.95,
+      "missions": [{"name":"海尽陆外围测绘，见岸即返","legs":4,"extraRisk":0.22},{"name":"黑海外海捕怪","legs":2,"extraRisk":0}],
+      "cargoBase": 9000,
+      "cargoRange": 21000,
+      "payoutRate": 0.94,
+      "shareDivisor": 10,
+      "chartedFloor": 0.1,
+      "chartedDiscount": 0.12
+    }
+  },
+  "presses": [
+    {
+      "id": "press.wheat_morning",
+      "name": "麦穗晨报",
+      "city": "alden",
+      "canon": true,
+      "building": "alden.b.wheat_morning_press",
+      "voice": "日晷影到第一根麦芒，面包铺开门。",
+      "templates": [
+        {"id":"press.wheat_morning.market","section":"谷仓折价","pattern":"〔谷仓折价〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.wheat_morning.job","section":"磨坊招手","pattern":"〔磨坊招手〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.wheat_morning.casualty","section":"东门灯牌","pattern":"〔东门灯牌〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.wheat_morning.rumor","section":"风车闲话","pattern":"〔风车闲话〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.wheat_morning.crisis","section":"庄园表决","pattern":"〔庄园表决〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.wheat_morning.deed","section":"晷下人影","pattern":"〔晷下人影〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.wheat_morning.traffic","section":"灰轨换票","pattern":"〔灰轨换票〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.wheat_morning.rent","section":"红砖空房","pattern":"〔红砖空房〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.wheat_morning.auction","section":"农具槌声","pattern":"〔农具槌声〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.wheat_morning.voyage","section":"港信","pattern":"〔港信〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.wheat_morning.frontier","section":"迁居户","pattern":"〔迁居户〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.wheat_morning.bounty","section":"追偿","pattern":"〔追偿〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.wheat_morning.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.wheat_morning.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.wheat_morning.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["谷仓折价","磨坊招手","东门灯牌","风车闲话","庄园表决","晷下人影","灰轨换票","红砖空房","农具槌声","港信","迁居户","追偿","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.tide_bulletin",
+      "name": "潮汐航讯",
+      "city": "ashport",
+      "canon": true,
+      "building": "ashport.b.tide_press",
+      "voice": "看塔光辨潮，等汽笛收缆。",
+      "templates": [
+        {"id":"press.tide_bulletin.market","section":"油舱结算","pattern":"〔油舱结算〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.tide_bulletin.job","section":"招水手","pattern":"〔招水手〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.tide_bulletin.casualty","section":"迟归船","pattern":"〔迟归船〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.tide_bulletin.rumor","section":"灯下耳语","pattern":"〔灯下耳语〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.tide_bulletin.crisis","section":"海商席","pattern":"〔海商席〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.tide_bulletin.deed","section":"甲板人物","pattern":"〔甲板人物〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.tide_bulletin.traffic","section":"湾口放行","pattern":"〔湾口放行〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.tide_bulletin.rent","section":"崖上租阁","pattern":"〔崖上租阁〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.tide_bulletin.auction","section":"漂物价","pattern":"〔漂物价〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.tide_bulletin.voyage","section":"开航簿","pattern":"〔开航簿〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.tide_bulletin.frontier","section":"新灯","pattern":"〔新灯〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.tide_bulletin.bounty","section":"浮赏","pattern":"〔浮赏〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.tide_bulletin.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.tide_bulletin.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.tide_bulletin.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["油舱结算","招水手","迟归船","灯下耳语","海商席","甲板人物","湾口放行","崖上租阁","漂物价","开航簿","新灯","浮赏","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.blackwater",
+      "name": "黑水纪事",
+      "city": "blackwell",
+      "canon": true,
+      "building": "blackwell.b.blackwater_press",
+      "voice": "黑水涨到哪一级，稿纸便移高一级。",
+      "templates": [
+        {"id":"press.blackwater.market","section":"金库水位","pattern":"〔金库水位〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.blackwater.job","section":"夜班缺额","pattern":"〔夜班缺额〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.blackwater.casualty","section":"验尸台","pattern":"〔验尸台〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.blackwater.rumor","section":"桥雾小道","pattern":"〔桥雾小道〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.blackwater.crisis","section":"黑石记名","pattern":"〔黑石记名〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.blackwater.deed","section":"帘后访谈","pattern":"〔帘后访谈〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.blackwater.traffic","section":"桥隧开闭","pattern":"〔桥隧开闭〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.blackwater.rent","section":"拱下住所","pattern":"〔拱下住所〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.blackwater.auction","section":"古本竞价","pattern":"〔古本竞价〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.blackwater.voyage","section":"来船","pattern":"〔来船〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.blackwater.frontier","section":"旧街","pattern":"〔旧街〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.blackwater.bounty","section":"重案赏单","pattern":"〔重案赏单〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.blackwater.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.blackwater.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.blackwater.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["金库水位","夜班缺额","验尸台","桥雾小道","黑石记名","帘后访谈","桥隧开闭","拱下住所","古本竞价","来船","旧街","重案赏单","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.furnace_gazette",
+      "name": "炉声公报",
+      "city": "kalmor",
+      "canon": true,
+      "building": "kalmor.b.furnace_press",
+      "voice": "听见三次放汽，交班工人开始读报。",
+      "templates": [
+        {"id":"press.furnace_gazette.market","section":"炉料比价","pattern":"〔炉料比价〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.furnace_gazette.job","section":"入厂","pattern":"〔入厂〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.furnace_gazette.casualty","section":"矿灯清点","pattern":"〔矿灯清点〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.furnace_gazette.rumor","section":"烟街杂谈","pattern":"〔烟街杂谈〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.furnace_gazette.crisis","section":"七厂决议","pattern":"〔七厂决议〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.furnace_gazette.deed","section":"手艺人","pattern":"〔手艺人〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.furnace_gazette.traffic","section":"货场通行","pattern":"〔货场通行〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.furnace_gazette.rent","section":"工棚闲置","pattern":"〔工棚闲置〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.furnace_gazette.auction","section":"铸件挂牌","pattern":"〔铸件挂牌〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.furnace_gazette.voyage","section":"远埠","pattern":"〔远埠〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.furnace_gazette.frontier","section":"矿外建屋","pattern":"〔矿外建屋〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.furnace_gazette.bounty","section":"厂卫悬赏","pattern":"〔厂卫悬赏〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.furnace_gazette.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.furnace_gazette.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.furnace_gazette.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["炉料比价","入厂","矿灯清点","烟街杂谈","七厂决议","手艺人","货场通行","工棚闲置","铸件挂牌","远埠","矿外建屋","厂卫悬赏","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.heatpipe",
+      "name": "暖管通报",
+      "city": "velk",
+      "canon": false,
+      "building": "velk.b.heatpipe_press",
+      "voice": "印墨在炉侧化开，管道发出第一声轻响。",
+      "templates": [
+        {"id":"press.heatpipe.market","section":"取暖支出","pattern":"〔取暖支出〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.heatpipe.job","section":"矿班","pattern":"〔矿班〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.heatpipe.casualty","section":"雪脊回音","pattern":"〔雪脊回音〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.heatpipe.rumor","section":"井沿夜话","pattern":"〔井沿夜话〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.heatpipe.crisis","section":"暖委会","pattern":"〔暖委会〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.heatpipe.deed","section":"值炉人","pattern":"〔值炉人〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.heatpipe.traffic","section":"索桥消息","pattern":"〔索桥消息〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.heatpipe.rent","section":"暖屋","pattern":"〔暖屋〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.heatpipe.auction","section":"燃料拍卖","pattern":"〔燃料拍卖〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.heatpipe.voyage","section":"海风","pattern":"〔海风〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.heatpipe.frontier","section":"雪营","pattern":"〔雪营〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.heatpipe.bounty","section":"失物","pattern":"〔失物〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.heatpipe.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.heatpipe.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.heatpipe.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["取暖支出","矿班","雪脊回音","井沿夜话","暖委会","值炉人","索桥消息","暖屋","燃料拍卖","海风","雪营","失物","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.canopy_letters",
+      "name": "树冠信笺",
+      "city": "sylvane",
+      "canon": false,
+      "building": "sylvane.b.canopy_letters",
+      "voice": "请把读完的信折回枝杈，留给上行的人。",
+      "templates": [
+        {"id":"press.canopy_letters.market","section":"松脂市","pattern":"〔松脂市〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.canopy_letters.job","section":"梯口雇工","pattern":"〔梯口雇工〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.canopy_letters.casualty","section":"失足者","pattern":"〔失足者〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.canopy_letters.rumor","section":"林叶私语","pattern":"〔林叶私语〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.canopy_letters.crisis","section":"长老席","pattern":"〔长老席〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.canopy_letters.deed","section":"攀树人","pattern":"〔攀树人〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.canopy_letters.traffic","section":"索车","pattern":"〔索车〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.canopy_letters.rent","section":"树屋转租","pattern":"〔树屋转租〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.canopy_letters.auction","section":"香料槌讯","pattern":"〔香料槌讯〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.canopy_letters.voyage","section":"远帆","pattern":"〔远帆〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.canopy_letters.frontier","section":"迁枝","pattern":"〔迁枝〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.canopy_letters.bounty","section":"寻踪","pattern":"〔寻踪〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.canopy_letters.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.canopy_letters.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.canopy_letters.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["松脂市","梯口雇工","失足者","林叶私语","长老席","攀树人","索车","树屋转租","香料槌讯","远帆","迁枝","寻踪","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.bell_express",
+      "name": "钟下快报",
+      "city": "mornhall",
+      "canon": false,
+      "building": "mornhall.b.bell_press",
+      "voice": "井笼抵底，送报员换下防坠绳。",
+      "templates": [
+        {"id":"press.bell_express.market","section":"轨税","pattern":"〔轨税〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.bell_express.job","section":"矿班缺工","pattern":"〔矿班缺工〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.bell_express.casualty","section":"未归牌","pattern":"〔未归牌〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.bell_express.rumor","section":"长廊回声","pattern":"〔长廊回声〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.bell_express.crisis","section":"井口决议","pattern":"〔井口决议〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.bell_express.deed","section":"巡夜人","pattern":"〔巡夜人〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.bell_express.traffic","section":"道岔换向","pattern":"〔道岔换向〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.bell_express.rent","section":"穹下房","pattern":"〔穹下房〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.bell_express.auction","section":"锐矿竞拍","pattern":"〔锐矿竞拍〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.bell_express.voyage","section":"海上钟","pattern":"〔海上钟〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.bell_express.frontier","section":"南线","pattern":"〔南线〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.bell_express.bounty","section":"地下赏金","pattern":"〔地下赏金〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.bell_express.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.bell_express.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.bell_express.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["轨税","矿班缺工","未归牌","长廊回声","井口决议","巡夜人","道岔换向","穹下房","锐矿竞拍","海上钟","南线","地下赏金","启事","货栈","寻人"]
+    },
+    {
+      "id": "press.slope_evening",
+      "name": "坂上夕刊",
+      "city": "yoimi",
+      "canon": false,
+      "building": "yoimi.b.slope_evening_press",
+      "voice": "朝刊沿用昨夜的版头，墨上还有伞尖滴落的水。",
+      "templates": [
+        {"id":"press.slope_evening.market","section":"米店市价","pattern":"〔米店市价〕今市每百厘折算 {event}。","triggers":["market"]},
+        {"id":"press.slope_evening.job","section":"旅宿求工","pattern":"〔旅宿求工〕凭实名底单到场。{event}","triggers":["job"]},
+        {"id":"press.slope_evening.casualty","section":"夜半未返","pattern":"〔夜半未返〕家属请对照灯牌。{event}","triggers":["casualty"]},
+        {"id":"press.slope_evening.rumor","section":"坂道百谈","pattern":"〔坂道百谈〕来信尚待查证。{event}","triggers":["rumor"]},
+        {"id":"press.slope_evening.crisis","section":"町内通告","pattern":"〔町内通告〕今晨抄出的议程有了变动。{event}","triggers":["crisis"]},
+        {"id":"press.slope_evening.deed","section":"灯下客","pattern":"〔灯下客〕见证人已签名。{event}","triggers":["deed"]},
+        {"id":"press.slope_evening.traffic","section":"电车站牌","pattern":"〔电车站牌〕旅客请保留原票。{event}","triggers":["traffic"]},
+        {"id":"press.slope_evening.rent","section":"榻间","pattern":"〔榻间〕看房前先核验业主。{event}","triggers":["rent"]},
+        {"id":"press.slope_evening.auction","section":"旧货","pattern":"〔旧货〕验印后交割。{event}","triggers":["auction"]},
+        {"id":"press.slope_evening.voyage","section":"归帆","pattern":"〔归帆〕公会封存的当班记录已开。{event}","triggers":["voyage"]},
+        {"id":"press.slope_evening.frontier","section":"新里","pattern":"〔新里〕定居簿更新。{event}","triggers":["frontier"]},
+        {"id":"press.slope_evening.bounty","section":"寻人符","pattern":"〔寻人符〕交验原件后领赏。{event}","triggers":["bounty"]},
+        {"id":"press.slope_evening.notice","section":"启事","pattern":"〔启事〕回信请投本社信箱。{event}","triggers":["notice"]},
+        {"id":"press.slope_evening.trade","section":"货栈","pattern":"〔货栈〕各庄头核齐了入库数。{event}","triggers":["trade"]},
+        {"id":"press.slope_evening.rescue","section":"寻人","pattern":"〔寻人〕失联册已更正。{event}","triggers":["rescue"]}
+      ],
+      "sections": ["米店市价","旅宿求工","夜半未返","坂道百谈","町内通告","灯下客","电车站牌","榻间","旧货","归帆","新里","寻人符","启事","货栈","寻人"]
+    }
+  ],
+  "newspaper": {
+    "reportKinds": [
+      "market",
+      "job",
+      "casualty",
+      "rumor",
+      "crisis",
+      "deed",
+      "traffic",
+      "rent",
+      "auction",
+      "voyage",
+      "frontier",
+      "bounty",
+      "notice",
+      "trade",
+      "rescue"
+    ],
+    "featured": ["crisis","casualty","traffic","voyage","deed"],
+    "maxStories": 8,
+    "maxAds": 3,
+    "archiveDays": 30,
+    "price": 5,
+    "priceLabel": "五厘",
+    "adFee": 20,
+    "feeLabel": "刊费二十厘",
+    "copy": {
+      "market": "{price} 厘，库余 {reserve} 厘",
+      "trade": "猎队与工棚日结 {income} 厘，在册 {population} 人。",
+      "traffic": "{line}，首发 {depart}。",
+      "noTraffic": "今日无已开通班次。",
+      "casualty": "失联册尚有 {missing} 张灯牌无人领回。",
+      "job": "招聘{job}，日薪约 {wage} 厘。",
+      "reply": "{name} 凭报上「{words}」留下回信，可到报社查验。",
+      "receipt": "收刊费二十厘。{id} 进入晨版排印队列。",
+      "acquired": "本期报纸已入手。",
+      "lead": "线人看见抄书人出入 {site}，请去现场核实。"
+    },
+    "applicants": ["缇芙","格伦","妮娅","里希","乔安","埃德","米拉"],
+    "ads": [
+      {
+        "kind": "bounty",
+        "label": "悬赏",
+        "section": "bounty",
+        "amount": 500,
+        "minimum": 1,
+        "skill": "investigation",
+        "pattern": "{words} · {amount} 厘"
+      },
+      {
+        "kind": "notice",
+        "label": "启事",
+        "section": "notice",
+        "amount": 0,
+        "minimum": 0,
+        "skill": "literacy",
+        "pattern": "{words} · {amount} 厘"
+      },
+      {
+        "kind": "hire",
+        "label": "招人",
+        "section": "job",
+        "amount": 400,
+        "minimum": 1,
+        "skill": "cartography",
+        "pattern": "{words} · {amount} 厘"
+      },
+      {"kind":"rent","label":"招租","section":"rent","amount":500,"minimum":1,"skill":null,"pattern":"{words} · {amount} 厘"}
+    ]
+  },
+  "crises": [
+    {
+      "id": "alden.crisis.east_station",
+      "city": "alden",
+      "title": "旧车站的床位",
+      "lore": {"uid":48},
+      "news": ["食堂把最后一张桌子也腾作了床板。","测量员在旧站排水拱标出新居地界。","猎手把当天往返的魂账钉上议会大门。","迁居户的锅碗和猎队的捕网堵在同一扇门前。"],
+      "sites": ["alden.b.church_canteen","alden.b.old_station","alden.b.hunters_guild","alden.b.manor_council"],
+      "stages": [
+        {"id":"alden.crisis.east_station.0","text":"食堂把最后一张桌子也腾作了床板。","trigger":"local_clock","ticksToAdvance":172},
+        {"id":"alden.crisis.east_station.1","text":"测量员在旧站排水拱标出新居地界。","trigger":"local_clock","ticksToAdvance":243},
+        {"id":"alden.crisis.east_station.2","text":"猎手把当天往返的魂账钉上议会大门。","trigger":"local_clock","ticksToAdvance":284},
+        {"id":"alden.crisis.east_station.3","text":"迁居户的锅碗和猎队的捕网堵在同一扇门前。","trigger":"local_clock","ticksToAdvance":300}
+      ],
+      "branches": [
+        {
+          "id": "alden.crisis.east_station.end.0",
+          "when": "扶持迁居",
+          "outcome": "居民搬入，旧站停生怪，排水拱猎场每日少收三十盏。",
+          "effects": ["population:40","hunt:alden.b.old_station","income:-3000","price:10","flag:east_homes"]
+        },
+        {
+          "id": "alden.crisis.east_station.end.1",
+          "when": "保留猎场",
+          "outcome": "议会租下谷仓收容住户，猎队保住近郊魂源。",
+          "effects": ["price:-5","population:-6","rep:org.long_road:5"]
+        }
+      ]
+    },
+    {
+      "id": "alden.crisis.ghost_train",
+      "city": "alden",
+      "title": "锈轨汽笛",
+      "lore": {"uid":48},
+      "news": ["无风夜旧线响了三声汽笛。","枕木上浮起百年前的查票孔。","邮务员收到印有明日戳记的空袋。","没有车头的灯光逼近正线道岔。"],
+      "sites": ["alden.b.rail_station","alden.b.old_station","alden.b.post_office","alden.b.rail_station"],
+      "stages": [
+        {"id":"alden.crisis.ghost_train.0","text":"无风夜旧线响了三声汽笛。","trigger":"local_clock","ticksToAdvance":238},
+        {"id":"alden.crisis.ghost_train.1","text":"枕木上浮起百年前的查票孔。","trigger":"local_clock","ticksToAdvance":296},
+        {"id":"alden.crisis.ghost_train.2","text":"邮务员收到印有明日戳记的空袋。","trigger":"local_clock","ticksToAdvance":371},
+        {"id":"alden.crisis.ghost_train.3","text":"没有车头的灯光逼近正线道岔。","trigger":"local_clock","ticksToAdvance":334}
+      ],
+      "branches": [
+        {
+          "id": "alden.crisis.ghost_train.end.0",
+          "when": "拆岔隔线",
+          "outcome": "空车滑进填沙的死轨，邮车恢复运行。",
+          "effects": ["price:-4","rep:org.long_road:7"]
+        },
+        {
+          "id": "alden.crisis.ghost_train.end.1",
+          "when": "留岔追查",
+          "outcome": "调查组封锁灰轨，目击者失踪。",
+          "effects": ["close:rail","population:-3","spawn:15"]
+        }
+      ]
+    },
+    {
+      "id": "ashport.crisis.lamp_ledger",
+      "city": "ashport",
+      "title": "涨潮夜的灯油",
+      "lore": {"uid":51},
+      "news": ["仓单与燃烧时数差了七夜。","值班室玻璃从里面涂满焦油。","维修工袖里落出浸盐的闭眼船结。","大潮提前，炉前只剩一名陌生看守。"],
+      "sites": ["ashport.b.great_lighthouse","ashport.b.lighthouse_furnace","ashport.b.blind_tide_hold","ashport.b.watch_house"],
+      "stages": [
+        {"id":"ashport.crisis.lamp_ledger.0","text":"仓单与燃烧时数差了七夜。","trigger":"local_clock","ticksToAdvance":151},
+        {"id":"ashport.crisis.lamp_ledger.1","text":"值班室玻璃从里面涂满焦油。","trigger":"local_clock","ticksToAdvance":269},
+        {"id":"ashport.crisis.lamp_ledger.2","text":"维修工袖里落出浸盐的闭眼船结。","trigger":"local_clock","ticksToAdvance":364},
+        {"id":"ashport.crisis.lamp_ledger.3","text":"大潮提前，炉前只剩一名陌生看守。","trigger":"local_clock","ticksToAdvance":311}
+      ],
+      "branches": [
+        {
+          "id": "ashport.crisis.lamp_ledger.end.0",
+          "when": "轮换守炉",
+          "outcome": "核过的油封接上白炉，海面重现光带。",
+          "effects": ["price:-7","spawn:-15","rep:org.black_sea:8"]
+        },
+        {
+          "id": "ashport.crisis.lamp_ledger.end.1",
+          "when": "放任闭眼仪式",
+          "outcome": "探照灯在潮头熄灭，外港沉船堵住航路。",
+          "effects": ["close:ship","spawn:50","population:-32","price:18"]
+        }
+      ]
+    },
+    {
+      "id": "ashport.crisis.drift_voyage",
+      "city": "ashport",
+      "title": "无岸的招募书",
+      "lore": {"uid":51},
+      "news": ["浅滩漂流物暴增三倍。","四支幸存船队的海图没有一条水线重合。","财团加价招满敢死船员。","船长要在靠岸令和回航令间盖章。"],
+      "sites": ["ashport.b.salvage_divers","ashport.b.chart_vault","ashport.b.voyage_exchange","ashport.b.pier_ironship"],
+      "stages": [
+        {"id":"ashport.crisis.drift_voyage.0","text":"浅滩漂流物暴增三倍。","trigger":"local_clock","ticksToAdvance":175},
+        {"id":"ashport.crisis.drift_voyage.1","text":"四支幸存船队的海图没有一条水线重合。","trigger":"local_clock","ticksToAdvance":208},
+        {"id":"ashport.crisis.drift_voyage.2","text":"财团加价招满敢死船员。","trigger":"local_clock","ticksToAdvance":314},
+        {"id":"ashport.crisis.drift_voyage.3","text":"船长要在靠岸令和回航令间盖章。","trigger":"local_clock","ticksToAdvance":406}
+      ],
+      "branches": [
+        {
+          "id": "ashport.crisis.drift_voyage.end.0",
+          "when": "校图即返",
+          "outcome": "远岸移动，船长立即返航，公会收回测深底稿。",
+          "effects": ["income:500","rep:org.black_sea:12"]
+        },
+        {
+          "id": "ashport.crisis.drift_voyage.end.1",
+          "when": "执行靠岸令",
+          "outcome": "最后一次靠岸信号之后全船覆没，连一发炮响都没有。",
+          "effects": ["population:-24","price:13","income:-600"]
+        }
+      ],
+      "appeal": "charts"
+    },
+    {
+      "id": "velk.crisis.heat_cut",
+      "city": "velk",
+      "title": "下层的冷管",
+      "lore": {"uid":54},
+      "news": ["冻层压死老矿，矿车只拉回一团冰。","白炉封盏跌破警戒线。","示威者把冻裂的暖管横在锅炉房前。","暖气和缆车绞盘只能先保一处。"],
+      "sites": ["velk.b.mine_office","velk.b.central_furnace","velk.b.boiler_union","velk.b.heat_committee"],
+      "stages": [
+        {"id":"velk.crisis.heat_cut.0","text":"冻层压死老矿，矿车只拉回一团冰。","trigger":"local_clock","ticksToAdvance":158},
+        {"id":"velk.crisis.heat_cut.1","text":"白炉封盏跌破警戒线。","trigger":"local_clock","ticksToAdvance":242},
+        {"id":"velk.crisis.heat_cut.2","text":"示威者把冻裂的暖管横在锅炉房前。","trigger":"local_clock","ticksToAdvance":310},
+        {"id":"velk.crisis.heat_cut.3","text":"暖气和缆车绞盘只能先保一处。","trigger":"local_clock","ticksToAdvance":336}
+      ],
+      "branches": [
+        {
+          "id": "velk.crisis.heat_cut.end.0",
+          "when": "保住木屋供暖",
+          "outcome": "木屋重新冒出水汽，绞盘卸压停运。",
+          "effects": ["close:cable","price:8","population:9","flag:warm"]
+        },
+        {
+          "id": "velk.crisis.heat_cut.end.1",
+          "when": "保住矿队补给",
+          "outcome": "下层断暖，工人带家当离开雪井。",
+          "effects": ["population:-23","income:450","flag:cold"]
+        }
+      ],
+      "appeal": "heat"
+    },
+    {
+      "id": "velk.crisis.reversed_signs",
+      "city": "velk",
+      "title": "背向路标",
+      "lore": {"uid":54},
+      "news": ["返程队报告路标只有背面有字。","探路人回头读字时听见空中铃声。","雪花倒飞，铁索下有数道游影。","吊篮卡在听铃鳐的腹影中。"],
+      "sites": ["velk.b.hunters_cache","velk.b.rim_lookout","velk.b.bell_niche","velk.b.cable_station"],
+      "stages": [
+        {"id":"velk.crisis.reversed_signs.0","text":"返程队报告路标只有背面有字。","trigger":"local_clock","ticksToAdvance":213},
+        {"id":"velk.crisis.reversed_signs.1","text":"探路人回头读字时听见空中铃声。","trigger":"local_clock","ticksToAdvance":223},
+        {"id":"velk.crisis.reversed_signs.2","text":"雪花倒飞，铁索下有数道游影。","trigger":"local_clock","ticksToAdvance":339},
+        {"id":"velk.crisis.reversed_signs.3","text":"吊篮卡在听铃鳐的腹影中。","trigger":"local_clock","ticksToAdvance":425}
+      ],
+      "branches": [
+        {
+          "id": "velk.crisis.reversed_signs.end.0",
+          "when": "以远铃诱离",
+          "outcome": "弃用随身铃，山下营火接回最后一篮矿工。",
+          "effects": ["spawn:-17","rep:org.long_road:8"]
+        },
+        {
+          "id": "velk.crisis.reversed_signs.end.1",
+          "when": "封闭雪脊",
+          "outcome": "缆索空悬，守铃人未归。",
+          "effects": ["close:cable","spawn:25","price:15"]
+        }
+      ]
+    },
+    {
+      "id": "kalmor.crisis.doll_exodus",
+      "city": "kalmor",
+      "title": "货车里的心跳",
+      "lore": {"uid":57},
+      "news": ["七厂贴出昂贵失窃财产的画像。","实验室里有一具钢骨说它怕黑。","矿工在货厢下焊了一层夹板。","厂卫逐车核验胸腔的封印。"],
+      "sites": ["kalmor.b.seven_hall","kalmor.b.doll_lab","kalmor.b.doll_underground","kalmor.b.rail_station"],
+      "stages": [
+        {"id":"kalmor.crisis.doll_exodus.0","text":"七厂贴出昂贵失窃财产的画像。","trigger":"local_clock","ticksToAdvance":158},
+        {"id":"kalmor.crisis.doll_exodus.1","text":"实验室里有一具钢骨说它怕黑。","trigger":"local_clock","ticksToAdvance":310},
+        {"id":"kalmor.crisis.doll_exodus.2","text":"矿工在货厢下焊了一层夹板。","trigger":"local_clock","ticksToAdvance":377},
+        {"id":"kalmor.crisis.doll_exodus.3","text":"厂卫逐车核验胸腔的封印。","trigger":"local_clock","ticksToAdvance":410}
+      ],
+      "branches": [
+        {
+          "id": "kalmor.crisis.doll_exodus.end.0",
+          "when": "掩护出逃",
+          "outcome": "货车载着觉醒者离开，地下工匠烧掉追捕册。",
+          "effects": ["population:-7","flag:asylum","rep:org.night_societies:12"]
+        },
+        {
+          "id": "kalmor.crisis.doll_exodus.end.1",
+          "when": "交回七厂",
+          "outcome": "拆解名单加长，悬赏翻倍。",
+          "effects": ["flag:bounty","price:-4","rep:org.gear_guild:9"]
+        }
+      ]
+    },
+    {
+      "id": "kalmor.crisis.bone_ore",
+      "city": "kalmor",
+      "title": "长牙的矿脉",
+      "lore": {"uid":57},
+      "news": ["新轨一夜被黑铁封死。","碎矿夹着发黄臼齿。","钙层断面渗出温热红液。","矿脉顶向货运站的承重柱。"],
+      "sites": ["kalmor.b.ore_office","kalmor.b.glassworks_great","kalmor.b.axis_cathedral","kalmor.b.rail_station"],
+      "stages": [
+        {"id":"kalmor.crisis.bone_ore.0","text":"新轨一夜被黑铁封死。","trigger":"local_clock","ticksToAdvance":217},
+        {"id":"kalmor.crisis.bone_ore.1","text":"碎矿夹着发黄臼齿。","trigger":"local_clock","ticksToAdvance":334},
+        {"id":"kalmor.crisis.bone_ore.2","text":"钙层断面渗出温热红液。","trigger":"local_clock","ticksToAdvance":379},
+        {"id":"kalmor.crisis.bone_ore.3","text":"矿脉顶向货运站的承重柱。","trigger":"local_clock","ticksToAdvance":373}
+      ],
+      "branches": [
+        {"id":"kalmor.crisis.bone_ore.end.0","when":"封井改道","outcome":"弃井填满冷渣，工厂改买进口矿。","effects":["price:13","spawn:-18"]},
+        {
+          "id": "kalmor.crisis.bone_ore.end.1",
+          "when": "再凿一层",
+          "outcome": "骨齿产量骤增，夜班矿工不断失踪。",
+          "effects": ["income:650","population:-9","spawn:38"]
+        }
+      ]
+    },
+    {
+      "id": "sylvane.crisis.sawmill",
+      "city": "sylvane",
+      "title": "林底的锯声",
+      "lore": {"uid":60},
+      "news": ["商会拆下半座锯木机运往林底。","索道两端都架起了枪。","长老把一张随锯齿震动的树皮带到议会大厅。","林海深处传来比机轮慢一拍的回声。"],
+      "sites": ["sylvane.b.merchant_lodge","sylvane.b.winch_lift","sylvane.b.elder_hall","sylvane.b.steam_sawmill"],
+      "stages": [
+        {"id":"sylvane.crisis.sawmill.0","text":"商会拆下半座锯木机运往林底。","trigger":"local_clock","ticksToAdvance":280},
+        {"id":"sylvane.crisis.sawmill.1","text":"索道两端都架起了枪。","trigger":"local_clock","ticksToAdvance":310},
+        {"id":"sylvane.crisis.sawmill.2","text":"长老把一张随锯齿震动的树皮带到议会大厅。","trigger":"local_clock","ticksToAdvance":357},
+        {"id":"sylvane.crisis.sawmill.3","text":"林海深处传来比机轮慢一拍的回声。","trigger":"local_clock","ticksToAdvance":307}
+      ],
+      "branches": [
+        {"id":"sylvane.crisis.sawmill.end.0","when":"拆锯禁鸣","outcome":"停用蒸汽锯，改由手斧轮伐。","effects":["price:9","spawn:-20"]},
+        {
+          "id": "sylvane.crisis.sawmill.end.1",
+          "when": "满负荷开锯",
+          "outcome": "硬木翻倍，沉睡者的震动逼退林底猎队。",
+          "effects": ["spawn:60","flag:sleeper","income:550"]
+        }
+      ]
+    },
+    {
+      "id": "sylvane.crisis.whisper_hollows",
+      "city": "sylvane",
+      "title": "树洞点名",
+      "lore": {"uid":60},
+      "news": ["树洞念出猎人没说出口的愿望。","三位被念到的人在睡梦里失踪。","黑屋学徒录下一段尚未发出的祈求。","空心树已经念到整份住户名册。"],
+      "sites": ["sylvane.b.hollow_oak","sylvane.b.whisper_hollow","sylvane.b.root_darkrooms","sylvane.b.elder_hall"],
+      "stages": [
+        {"id":"sylvane.crisis.whisper_hollows.0","text":"树洞念出猎人没说出口的愿望。","trigger":"local_clock","ticksToAdvance":268},
+        {"id":"sylvane.crisis.whisper_hollows.1","text":"三位被念到的人在睡梦里失踪。","trigger":"local_clock","ticksToAdvance":281},
+        {"id":"sylvane.crisis.whisper_hollows.2","text":"黑屋学徒录下一段尚未发出的祈求。","trigger":"local_clock","ticksToAdvance":324},
+        {"id":"sylvane.crisis.whisper_hollows.3","text":"空心树已经念到整份住户名册。","trigger":"local_clock","ticksToAdvance":390}
+      ],
+      "branches": [
+        {
+          "id": "sylvane.crisis.whisper_hollows.end.0",
+          "when": "迁走点名户",
+          "outcome": "守夜人把睡铺移到暖房，失踪停止。",
+          "effects": ["population:3","price:3","rep:org.long_table_order:8"]
+        },
+        {
+          "id": "sylvane.crisis.whisper_hollows.end.1",
+          "when": "留下记录者",
+          "outcome": "商人买走耳语，林底又少了九户。",
+          "effects": ["population:-27","income:200","spawn:16"]
+        }
+      ]
+    },
+    {
+      "id": "blackwell.crisis.lit_room_murders",
+      "city": "blackwell",
+      "title": "亮房第三死者",
+      "lore": {"uid":63},
+      "news": ["明亮单间传出第三声惨叫。","三张病历都写着理智稳定。","旧书摊记得三人都翻过无名剧本。","学院要求重演残页上的查房场景。"],
+      "sites": ["blackwell.b.sanatorium","blackwell.b.coroner","blackwell.b.book_street","blackwell.b.anatomy_college"],
+      "stages": [
+        {"id":"blackwell.crisis.lit_room_murders.0","text":"明亮单间传出第三声惨叫。","trigger":"local_clock","ticksToAdvance":188},
+        {"id":"blackwell.crisis.lit_room_murders.1","text":"三张病历都写着理智稳定。","trigger":"local_clock","ticksToAdvance":243},
+        {"id":"blackwell.crisis.lit_room_murders.2","text":"旧书摊记得三人都翻过无名剧本。","trigger":"local_clock","ticksToAdvance":346},
+        {"id":"blackwell.crisis.lit_room_murders.3","text":"学院要求重演残页上的查房场景。","trigger":"local_clock","ticksToAdvance":366}
+      ],
+      "branches": [
+        {
+          "id": "blackwell.crisis.lit_room_murders.end.0",
+          "when": "封存残页",
+          "outcome": "隔离手稿后病房重新收人。",
+          "effects": ["price:-8","population:6","rep:org.inquisition:7"]
+        },
+        {
+          "id": "blackwell.crisis.lit_room_murders.end.1",
+          "when": "公开演读",
+          "outcome": "残页传抄，病床被恐慌挤满。",
+          "effects": ["price:15","population:-8","flag:nightmare"]
+        }
+      ]
+    },
+    {
+      "id": "blackwell.crisis.tenth_arch",
+      "city": "blackwell",
+      "title": "河上的第十次呼吸",
+      "lore": {"uid":63},
+      "news": ["废桥洞里多了一段苍白弧线。","酒杯液面同时朝桥头倾斜。","桥工摸到石面下有规律抬起的脊背。","桥下黑水已经碰到最低一层铺面。"],
+      "sites": ["blackwell.b.river_steps","blackwell.b.arch_market","blackwell.b.nine_bridges","blackwell.b.tenth_arch_maw"],
+      "stages": [
+        {"id":"blackwell.crisis.tenth_arch.0","text":"废桥洞里多了一段苍白弧线。","trigger":"local_clock","ticksToAdvance":237},
+        {"id":"blackwell.crisis.tenth_arch.1","text":"酒杯液面同时朝桥头倾斜。","trigger":"local_clock","ticksToAdvance":258},
+        {"id":"blackwell.crisis.tenth_arch.2","text":"桥工摸到石面下有规律抬起的脊背。","trigger":"local_clock","ticksToAdvance":382},
+        {"id":"blackwell.crisis.tenth_arch.3","text":"桥下黑水已经碰到最低一层铺面。","trigger":"local_clock","ticksToAdvance":312}
+      ],
+      "branches": [
+        {
+          "id": "blackwell.crisis.tenth_arch.end.0",
+          "when": "撤市让河",
+          "outcome": "摊贩撤出，承重者留在原位。",
+          "effects": ["price:6","rep:org.night_societies:4"]
+        },
+        {
+          "id": "blackwell.crisis.tenth_arch.end.1",
+          "when": "逼它离桥",
+          "outcome": "拱脚垮塌，水运改道，沿河住户失踪。",
+          "effects": ["close:caravan","population:-18","spawn:30"]
+        }
+      ]
+    },
+    {
+      "id": "mornhall.crisis.black_road",
+      "city": "mornhall",
+      "title": "无钟长廊",
+      "lore": {"uid":66},
+      "news": ["西路队只走两天就回来。","逆行队七天后还站在旧路牌前。","学堂把两种距离画在同一张图上。","穹顶落黑雨，路牌开口报出另一种钟点。"],
+      "sites": ["mornhall.b.black_road_arch","mornhall.b.nightwatch_post","mornhall.b.deep_school","mornhall.b.toll_house"],
+      "stages": [
+        {"id":"mornhall.crisis.black_road.0","text":"西路队只走两天就回来。","trigger":"local_clock","ticksToAdvance":147},
+        {"id":"mornhall.crisis.black_road.1","text":"逆行队七天后还站在旧路牌前。","trigger":"local_clock","ticksToAdvance":308},
+        {"id":"mornhall.crisis.black_road.2","text":"学堂把两种距离画在同一张图上。","trigger":"local_clock","ticksToAdvance":270},
+        {"id":"mornhall.crisis.black_road.3","text":"穹顶落黑雨，路牌开口报出另一种钟点。","trigger":"local_clock","ticksToAdvance":319}
+      ],
+      "branches": [
+        {
+          "id": "mornhall.crisis.black_road.end.0",
+          "when": "按路痕撤回",
+          "outcome": "沿绳撤回，向导封起误导的日程表。",
+          "effects": ["spawn:-12","rep:org.long_road:10"]
+        },
+        {
+          "id": "mornhall.crisis.black_road.end.1",
+          "when": "照钟继续走",
+          "outcome": "车队困在古道，邮袋改走灰轨。",
+          "effects": ["close:caravan","income:-500","price:16"]
+        }
+      ]
+    },
+    {
+      "id": "mornhall.crisis.dark_mine_town",
+      "city": "mornhall",
+      "title": "四十里外的黑城",
+      "lore": {"uid":66},
+      "news": ["南线车长带回未卸的邮袋。","矿城岩顶三夜没有泛白。","哨队找到一排空铺和未熄的灯。","矿工请愿带家人回去重新开伙。"],
+      "sites": ["mornhall.b.shaft_post","mornhall.b.central_station","mornhall.b.nightwatch_post","mornhall.b.miners_guildhall"],
+      "stages": [
+        {"id":"mornhall.crisis.dark_mine_town.0","text":"南线车长带回未卸的邮袋。","trigger":"local_clock","ticksToAdvance":251},
+        {"id":"mornhall.crisis.dark_mine_town.1","text":"矿城岩顶三夜没有泛白。","trigger":"local_clock","ticksToAdvance":330},
+        {"id":"mornhall.crisis.dark_mine_town.2","text":"哨队找到一排空铺和未熄的灯。","trigger":"local_clock","ticksToAdvance":291},
+        {"id":"mornhall.crisis.dark_mine_town.3","text":"矿工请愿带家人回去重新开伙。","trigger":"local_clock","ticksToAdvance":426}
+      ],
+      "branches": [
+        {
+          "id": "mornhall.crisis.dark_mine_town.end.0",
+          "when": "护送复居",
+          "outcome": "营火、值夜与常住交接完成，南线猎场停产。",
+          "effects": ["hunt:south_mine","income:-1300","population:16","flag:reoccupied"]
+        },
+        {
+          "id": "mornhall.crisis.dark_mine_town.end.1",
+          "when": "封死南口",
+          "outcome": "废城保留猎场，南口驻守费上涨。",
+          "effects": ["spawn:22","price:7","income:350"]
+        }
+      ]
+    },
+    {
+      "id": "yoimi.crisis.light_war",
+      "city": "yoimi",
+      "title": "坂道的两种灯",
+      "lore": {"uid":69},
+      "news": ["町内会订下一排强光灯。","纸灯工把旧符贴回灯柱。","神官世家拒绝给新电网祓厄。","点灯人拿着两份互相矛盾的敕令。"],
+      "sites": ["yoimi.b.western_clockshop","yoimi.b.lantern_atelier","yoimi.b.priest_manor","yoimi.b.town_council"],
+      "stages": [
+        {"id":"yoimi.crisis.light_war.0","text":"町内会订下一排强光灯。","trigger":"local_clock","ticksToAdvance":152},
+        {"id":"yoimi.crisis.light_war.1","text":"纸灯工把旧符贴回灯柱。","trigger":"local_clock","ticksToAdvance":205},
+        {"id":"yoimi.crisis.light_war.2","text":"神官世家拒绝给新电网祓厄。","trigger":"local_clock","ticksToAdvance":319},
+        {"id":"yoimi.crisis.light_war.3","text":"点灯人拿着两份互相矛盾的敕令。","trigger":"local_clock","ticksToAdvance":321}
+      ],
+      "branches": [
+        {
+          "id": "yoimi.crisis.light_war.end.0",
+          "when": "保留纸灯",
+          "outcome": "老街夜铺重开，后山巡查加倍。",
+          "effects": ["income:250","spawn:10","flag:paper"]
+        },
+        {
+          "id": "yoimi.crisis.light_war.end.1",
+          "when": "强光通坂",
+          "outcome": "电线铺满坡道，神官撤出町内会。",
+          "effects": ["price:8","spawn:-15","flag:arc_light"]
+        }
+      ]
+    },
+    {
+      "id": "yoimi.crisis.rain_alleys",
+      "city": "yoimi",
+      "title": "雨巷百谈",
+      "lore": {"uid":69},
+      "news": ["借伞后三声叩门，伞柄留下血指甲印。","旧铜镜在肩后多笑了一次。","末班车过后冒出通往荒村的黄灯空车。","鸟居后响起至亲的呼名声，亮铺只剩一家。"],
+      "sites": ["yoimi.b.umbrella_shop","yoimi.b.curio_blackmarket","yoimi.b.tram_line","yoimi.b.torii_path"],
+      "stages": [
+        {"id":"yoimi.crisis.rain_alleys.0","text":"借伞后三声叩门，伞柄留下血指甲印。","trigger":"local_clock","ticksToAdvance":154},
+        {"id":"yoimi.crisis.rain_alleys.1","text":"旧铜镜在肩后多笑了一次。","trigger":"local_clock","ticksToAdvance":195},
+        {"id":"yoimi.crisis.rain_alleys.2","text":"末班车过后冒出通往荒村的黄灯空车。","trigger":"local_clock","ticksToAdvance":345},
+        {"id":"yoimi.crisis.rain_alleys.3","text":"鸟居后响起至亲的呼名声，亮铺只剩一家。","trigger":"local_clock","ticksToAdvance":408}
+      ],
+      "branches": [
+        {
+          "id": "yoimi.crisis.rain_alleys.end.0",
+          "when": "直行入灯",
+          "outcome": "住户结伴进入亮铺，夜车改挂验票灯。",
+          "effects": ["population:4","rep:org.white_see:6"]
+        },
+        {
+          "id": "yoimi.crisis.rain_alleys.end.1",
+          "when": "应声回头",
+          "outcome": "一排旅客不知所终，电车封线。",
+          "effects": ["close:tram","population:-10","price:12"]
+        }
+      ]
+    }
+  ],
+  "council": {
+    "undecided": "未决",
+    "lowReserve": 15000,
+    "incomeWeight": 1,
+    "missingWeight": 0.75,
+    "randomWeight": 3,
+    "donation": 300,
+    "near": 2,
+    "remote": 1,
+    "special": 3,
+    "chartsNeeded": 2
+  },
+  "accounts": {
+    "population": 60,
+    "basePrice": 1,
+    "reserve": 45000,
+    "minPrice": 0.85,
+    "maxPrice": 1.6,
+    "priceScale": 350000,
+    "hunting": {
+      "riskCap": 0.8,
+      "spawnRisk": 0.08,
+      "closedRisk": 0.06,
+      "shortageRisk": 0.2,
+      "groupSize": 3,
+      "yieldRange": 3000,
+      "yieldOffset": 1500,
+      "costPerLoss": 500
+    }
+  },
+  "legacy": {
+    "shelters": {"帐篷":0,"棚屋":1,"连铺":2},
+    "phases": {"search":"待调查","send":"可送出","deliver":"待签收","return":"待交回"},
+    "replies": [
+      {"id":"answer","name":"回应祈求","price":2,"detail":"让对方所在的地方亮 6 段。","shift":"替对方分担 {ticks} 段工作，仍须本人交班。"},
+      {"id":"give","name":"赠出 3 份魂","price":0,"detail":"从壶转入对方手中，下个当地清晨交给仓库。","shift":"从壶转入当班人的公用油钱，优先用于值守和供灯。"},
+      {"id":"bargain","name":"交换一句警告","price":2,"detail":"接下来 4 段，提前辨认对手的动静。","shift":"对方多留一段。接下来 4 段，提前辨认对手的动静。"},
+      {"id":"harm","name":"降下不幸","price":4,"detail":"门后的脚步会带来惊恐。","shift":"中断这班，工作作废。对方可能陷入惊恐。"},
+      {"id":"decline","name":"拒绝","price":0,"detail":"让对方听见拒绝，照原安排继续。","shift":null},
+      {"id":"silent","name":"保持沉默","price":0,"detail":"让祈告自己消散，照原安排继续。","shift":null}
+    ]
+  },
+  "frontier": {
+    "stageNames": ["营地","前哨","常住"],
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "tags": ["no_spawn","no_hunting"],
+    "pressureCap": 0.6,
+    "shortagePressure": 0.01,
+    "camp": {
+      "label": "搭营地",
+      "detail": "三盏与一份灯油",
+      "cost": 300,
+      "item": "itm.oil",
+      "quantity": 1,
+      "reserve": 200,
+      "upkeep": 100,
+      "notice": "火圈和铺位已经搭好。火光之外仍是猎场。"
+    },
+    "outpost": {
+      "label": "扎前哨",
+      "detail": "运建材并组织两班值夜",
+      "cost": 1200,
+      "watch": 2,
+      "hire": 800,
+      "materials": 6,
+      "reserve": 600,
+      "upkeep": 200,
+      "notice": "六车建材沿退路运抵，{watch} 分两班值夜。仍可狩猎。"
+    },
+    "handover": {
+      "label": "常住交接",
+      "detail": "搬入后猎场立即停产，次日见光",
+      "cost": 1800,
+      "families": 3,
+      "hire": 600,
+      "reserve": 1800,
+      "lossPerFamily": 100,
+      "upkeepPerFamily": 300,
+      "notice": "{families} 户带家当开伙。自然生怪即停，每日少收 {loss} 厘，首个日出在 {dawn}。",
+      "sunrise": "常住后的第一缕日光照在火圈灰烬上。"
+    },
+    "supply": {"label":"补给火圈","detail":"补六盏","cost":600,"reserve":600,"notice":"补入六盏，火圈重新有人照看。"},
+    "evacuate": {"label":"撤离住户","detail":"下个清晨失去日照","notice":"居民全部迁离，下一个清晨将没有太阳。","abandoned":"最后一户离开后，废城没有天亮。猎场重新生怪。"}
+  }
+}

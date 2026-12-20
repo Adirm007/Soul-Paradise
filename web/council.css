@@ -1,0 +1,118 @@
+#routes #council { color:var(--gold); background:linear-gradient(110deg,#1d202dfa,#090a10f5) }
+#routes #council:hover { color:var(--bone) }
+#modal:has(#councilSheet) { width:min(760px,94vw); max-height:94dvh; padding:18px 28px; background:linear-gradient(153deg,#202434,var(--ink) 52%) }
+#modal[open]:has(#councilSheet) { display:flex; flex-direction:column; overflow:hidden }
+#modal:has(#councilSheet)>.line { position:static; flex:none; margin:0 0 10px; padding-bottom:8px; background:none }
+#modal:has(#councilSheet) #heading { font:23px/1.5 var(--title); color:var(--gold); letter-spacing:.08em }
+#modal:has(#councilSheet)>#content { overflow:auto; padding:4px }
+#councilSheet { --old-line:1; --first-light:0; --east-line:var(--aqua); font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#councilSheet[data-east=waiting] { --old-line:0 }
+#councilSheet[data-east=district] { --old-line:0; --first-light:1; --east-line:var(--gold) }
+#councilSheet small { color:var(--mist); font-size:13px }
+.eastView,.eastBalance,.eastConfirm,#councilSheet footer { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.eastView { min-height:78px; padding-bottom:8px }
+.eastView svg { width:39%; height:auto; aspect-ratio:282/82; color:var(--gold); stroke-width:1.35 }
+.eastView blockquote { margin:7px 0 0 -.4em; font:20px/1.5 var(--title); text-wrap:pretty }
+#councilSheet .eastView small { color:var(--aqua); letter-spacing:.12em }
+.eastBalance { padding:7px 0; border-block:1px solid var(--edge); font-size:14px }
+.eastBalance strong { font:18px/1.5 var(--serif); color:var(--gold) }
+#councilSheet .eastLast { margin:6px 0; color:var(--mist); font-size:13px }
+.eastChoices { display:grid; grid-template-columns:minmax(165px,33%) 1fr; gap:26px; margin:16px 0 }
+.eastChoices nav { display:flex; flex-direction:column; gap:4px }
+.eastChoices nav button { flex:1; padding:7px 13px; min-height:46px; justify-content:space-between; border-left:2px solid transparent; font:17px var(--serif); color:var(--bone); background:#aeb1c009 }
+.eastChoices nav b { color:var(--mist); font-weight:normal; font-size:15px }
+.eastChoices nav button[aria-pressed=true] { border-color:var(--aqua); background:linear-gradient(95deg,#b8ccfa24,#b8ccfa04); color:var(--aqua) }
+.eastChoices nav button[aria-pressed=true] b { color:inherit }
+.eastChoices nav button:hover { background-color:#dbe2ef14 }
+#orderDetail { display:flex; flex-direction:column; min-width:0 }
+#content #orderDetail h3 { margin:0 }
+#orderDetail p { margin:5px 0 9px; text-wrap:pretty }
+#orderDetail ul { padding:0; margin:6px 0 0; list-style:none }
+#orderDetail li { display:flex; align-items:baseline; gap:15px; padding:3px 0 }
+#orderDetail li small { flex:none; color:var(--gold) }
+#orderDetail [data-done=true] small { color:var(--aqua) }
+#orderDetail dl { display:grid; grid-template-columns:1fr auto; margin:0 0 6px; row-gap:2px; font-size:14px }
+#orderDetail dd { margin:0; text-align:right }
+#orderDetail dl :nth-child(5),#orderDetail dl :nth-child(6) { padding-top:5px; border-top:1px solid var(--edge); color:var(--gold) }
+#orderDetail dl :nth-last-child(-n+2) { color:var(--aqua) }
+#orderDetail .eastWarn { color:#f5a98e }
+#orderDetail .eastConfirm { margin-top:auto; padding-top:10px; flex-wrap:wrap }
+#signOrder { flex:none; margin-left:auto; padding:0 18px; min-height:44px }
+#signOrder:disabled { color:var(--mist); opacity:1; background:none; border:1px solid var(--edge) }
+#councilSheet footer { border-top:1px solid var(--edge); padding-top:8px }
+#roster { color:var(--aqua); margin-left:auto; min-height:44px }
+#modal:has(#rosterSheet) { width:min(580px,95vw); max-height:96dvh; padding:20px 28px; background:linear-gradient(155deg,#1a1e2b,var(--ink) 57%) }
+#modal:has(#rosterSheet)>.line { position:static; background:none; padding-bottom:8px; margin-bottom:12px }
+#rosterSheet { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+#rosterSheet .changeAt,#rosterSheet .watch { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.changeAt { color:var(--aqua); font-size:14px }
+.watch { margin:6px 0 12px }
+.watch section { padding:8px 12px; border-left:2px solid var(--aqua); background:linear-gradient(90deg,#b8ccfa18,transparent) }
+.watch section+section { border-color:var(--edge); background:linear-gradient(90deg,#dbe2ef0e,transparent) }
+.watch strong { font:20px var(--serif) }
+.watch small { display:inline-block; margin-left:10px; color:var(--mist) }
+.watch section div { color:var(--mist); margin-top:5px; font-size:14px }
+#rosterSheet dl { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; margin:12px 0 }
+#rosterSheet dt,.care strong { color:var(--gold) }
+#rosterSheet dd { margin:0 }
+.care { padding:12px 0; border-block:1px solid var(--edge) }
+.care p { margin:5px 0 0; font-size:15px; color:var(--mist) }
+.care .eastWarn { color:#f5a98e }
+#rosterSheet footer { display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:6px; flex-wrap:wrap }
+#delegate { padding:0 16px; flex:none; margin-left:auto }
+#lodgingSheet small { color:var(--mist); font-size:13px }
+#lodgingSheet blockquote { margin:10px 0 18px; font:19px/1.65 var(--title); overflow-wrap:anywhere; border-left:2px solid var(--gold); padding-left:14px }
+.roomPlan { display:flex; align-items:center; gap:25px }
+.roomPlan svg { color:var(--aqua); width:45%; height:auto; aspect-ratio:94/74; stroke-width:.45; fill:none }
+.roomPlan [data-bed] { fill:#b8ccfa34 }
+.roomPlan .planWood { stroke:var(--gold); fill:#dbe2ef30 }
+#content .roomPlan h3 { color:var(--aqua); margin-top:0 }
+#lodgingSheet .eastWarn { color:#f5a98e }
+#lodgingSheet footer { margin-top:15px; border-top:1px solid var(--edge); padding:15px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+#lodgingSheet .gold { flex:none; padding-inline:15px; margin-left:auto }
+@media (max-width:540px) {
+  #modal:has(#rosterSheet) { padding:12px 14px }
+  #modal:has(#rosterSheet)>.line { margin-bottom:8px; padding-bottom:4px }
+  #rosterSheet,.care p { font-size:14px }
+  #rosterSheet .changeAt,#rosterSheet .watch { gap:8px }
+  #rosterSheet dl { gap:5px 10px; margin:10px 0 }
+  #rosterSheet .watch section { padding:6px 4px 6px 8px }
+  .watch small { display:block; margin:1px 0 }
+  .watch strong { font-size:17px }
+  #delegate { padding:0 10px; font-size:15px }
+  #modal:has(#lodgingSheet) { max-height:96dvh; padding:12px 14px; width:96vw }
+  #modal:has(#lodgingSheet)>.line { padding-bottom:5px; margin-bottom:6px; top:-12px }
+  #lodgingSheet small { font-size:12px }
+  #lodgingSheet footer { gap:6px; padding-top:8px; margin-top:8px }
+  #lodgingSheet footer .gold { width:100% }
+  .roomPlan { display:block }
+  .roomPlan svg { width:100%; max-height:min(22dvh,170px); margin-bottom:2px }
+  #lodgingSheet blockquote { font-size:16px; margin:4px 0 8px }
+  #lodgingSheet p { margin:5px 0; font-size:14px }
+  main[data-place=bridge] #routes { display:grid; grid-template-columns:repeat(2,minmax(0,142px)) }
+}
+@media (max-width:640px) {
+  #modal:has(#councilSheet) { padding:10px 12px; width:97vw; max-height:96dvh }
+  #modal:has(#councilSheet) #heading { font-size:19px; letter-spacing:.02em }
+  #modal:has(#councilSheet)>.line { padding-bottom:4px; margin-bottom:4px }
+  #councilSheet { font-size:14px }
+  #councilSheet small { font-size:12px }
+  .eastView { min-height:0 }
+  .eastView blockquote { font-size:16px; margin-top:4px }
+  .eastBalance { font-size:12px; flex-wrap:wrap; gap:2px 6px }
+  .eastBalance strong { font-size:16px }
+  .eastChoices { grid-template-columns:1fr; gap:12px; margin:12px 0 }
+  .eastChoices nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .eastChoices nav #order-outpost { grid-column:1/-1 }
+  .eastChoices nav button { padding:5px 8px; font-size:15px; min-height:44px }
+  .eastChoices nav b { font-size:13px }
+  #signOrder { padding:0 10px; font-size:15px }
+  #orderDetail li { gap:10px; padding:2px 0 }
+  #councilSheet footer { flex-wrap:wrap }
+  #councilSheet footer small:first-child { flex-basis:100% }
+  #roster { margin-left:0; padding-left:0 }
+}
+@media (max-width:375px) {
+  main[data-place=bridge] #routes button,main[data-place=kitchen] #routes button { padding:4px 5px }
+  #orderDetail .eastConfirm small { max-width:120px }
+}

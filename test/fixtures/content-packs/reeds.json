@@ -1,0 +1,151 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "pack.reeds",
+  "name": "苇港自治领",
+  "version": 1,
+  "nations": [
+    {
+      "id": "polis.reeds",
+      "name": "芦泽水乡",
+      "summary": "苇匠和渡工靠水运供养小城。",
+      "capitalCityId": "reedport",
+      "cityIds": [
+        "reedport"
+      ],
+      "regionIds": [
+        "region.alden"
+      ],
+      "lore": [
+        {
+          "uid": 6
+        }
+      ]
+    }
+  ],
+  "cities": [
+    {
+      "id": "reedport",
+      "name": "芦苇港",
+      "alias": "苇城",
+      "nationId": "polis.reeds",
+      "regionId": "region.alden",
+      "lore": [
+        {
+          "uid": 6
+        }
+      ],
+      "clockOffsetMin": 25,
+      "sky": {
+        "dawn": "06:45",
+        "dusk": "17:45"
+      },
+      "climate": "沼泽",
+      "levels": 1,
+      "districts": [
+        {
+          "id": "reedport.d.market",
+          "name": "芦席市集",
+          "role": "停舟与交易",
+          "level": 0,
+          "adj": [],
+          "civic": true,
+          "model": true,
+          "screens": 4
+        },
+        {
+          "id": "reedport.d.gate",
+          "name": "水门",
+          "role": "停舟与交易",
+          "level": 0,
+          "adj": [],
+          "civic": true,
+          "model": true,
+          "screens": 4
+        }
+      ],
+      "buildings": [
+        {
+          "id": "reedport.b.ferry",
+          "district": "reedport.d.gate",
+          "name": "摆渡行栈",
+          "kind": "inn",
+          "model": true,
+          "interior": "shell",
+          "shellKit": "shellResidence",
+          "rooms": [
+            "reedport.b.ferry.i.main"
+          ],
+          "facilities": [
+            "inn",
+            "meal"
+          ]
+        }
+      ],
+      "properties": [],
+      "gates": [
+        {
+          "id": "reedport.gate.0",
+          "to": "wild",
+          "district": "reedport.d.market",
+          "side": "west"
+        }
+      ],
+      "population": {
+        "named": 12,
+        "races": {
+          "race.human": 1
+        }
+      }
+    }
+  ],
+  "deities": [
+    {
+      "id": "deity.ferry",
+      "name": "苇舟女",
+      "tier": "true",
+      "truth": "true_god",
+      "lore": {
+        "uid": 6
+      },
+      "reveal": "苇叶逆流而上",
+      "jealous": true,
+      "imprintMode": "gradual",
+      "aliases": [
+        {
+          "id": "alias.ferry.0",
+          "name": "渡娘",
+          "city": "reedport"
+        }
+      ],
+      "arts": [
+        {
+          "id": "art.ferry_omen",
+          "effectId": "foresee",
+          "name": "听澜",
+          "effect": "预警",
+          "sanity": 3,
+          "passive": false,
+          "minDepth": 1,
+          "manifest": "水线退到舟底，苇叶齐响。"
+        }
+      ],
+      "imprint": [
+        {
+          "depth": 1,
+          "text": "独行时怕水声",
+          "mechanicId": "alone",
+          "mechanic": "独行夜损一点理智",
+          "mods": {
+            "alone": 1
+          }
+        }
+      ],
+      "costs": {
+        "pray": 2,
+        "maintainPerDay": 1,
+        "receive": 2,
+        "art": 1
+      }
+    }
+  ]
+}

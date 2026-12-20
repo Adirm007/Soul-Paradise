@@ -1,0 +1,105 @@
+/* 旅途记录中沿灰港的日程定位，给吸顶的标题留出位置。 */
+#dayIndex { border-top:1px solid var(--edge); font-variant-numeric:tabular-nums }
+#dayIndex summary { padding:10px 0; color:var(--aqua); cursor:pointer }
+#dayIndex summary small { float:right; color:var(--mist); line-height:2 }
+#dayIndex button {
+  display:grid; width:100%; min-height:43px; border-top:1px solid var(--edge);
+  grid-template-columns:auto 1fr auto; padding-inline:5px; color:var(--bone);
+  font-size:14px; gap:5px; text-align:left;
+}
+#dayIndex button span:nth-child(2) { text-align:center; color:#f2d6aa }
+#dayIndex button span:last-child,.entry .backToDays { color:var(--aqua); font-size:13px }
+#dayIndex button:hover,.entry[data-morning]:focus-within { background:linear-gradient(90deg,#36456857,transparent) }
+.entry[data-morning]:focus-within { outline:none; border-color:var(--aqua) }
+
+/* 食堂日程。横轴每个刻度是一次实际休整，浅色刻度有光，菱形游标可以按半小时移动。 */
+#modal:has(#nightSheet) {
+  width:min(588px,94vw); max-width:95vw; max-height:94dvh; padding:20px 27px 22px;
+  background:radial-gradient(ellipse 90% 28% at 50% 0,#252d47,transparent),
+    linear-gradient(170deg,#131621,var(--ink) 72%);
+}
+#modal:has(#nightSheet) > .line {
+  position:relative; top:auto; margin:0 0 14px; padding-bottom:10px; background:none;
+}
+#modal:has(#nightSheet) #heading { font:23px/1.4 var(--title); letter-spacing:.1em }
+#nightSheet { font-variant-numeric:tabular-nums; --dusk:#f2d6aa; --danger:#ffc2b6 }
+#nightSheet strong { font-weight:500; color:var(--bone) }
+#nightSheet small,.nightRead,.nightTimes span { color:var(--mist); font-size:13px }
+.nightTimes,.nightRead,.nightLamp,.nightActions,.nightPay {
+  display:flex; align-items:center; justify-content:space-between; gap:6px 12px;
+}
+.nightTimes div:last-child { text-align:right }
+#nightSheet .nightTimes strong { display:block; font:22px/1.5 Georgia,var(--title); color:var(--aqua) }
+#nightSheet .nightTimes small {
+  flex:auto; text-align:center; color:var(--gold); white-space:nowrap;
+}
+.nightTimes small::after {
+  content:""; display:block; margin:4px auto; width:min(120px,100%); height:7px;
+  background:linear-gradient(90deg,transparent,var(--aqua));
+  clip-path:polygon(0 43%,93% 43%,89% 0,100% 50%,89% 100%,93% 57%,0 57%);
+}
+.nightChart {
+  position:relative; margin:13px 9px 6px 26px; height:110px;
+  border-top:1px solid var(--edge); isolation:isolate;
+}
+.nightChart svg { width:100%; height:100%; overflow:visible; stroke:none; color:var(--aqua) }
+.nightChart [data-light] { fill:var(--aqua) }
+.nightChart [data-light=sun] { fill:var(--dusk) }
+.nightChart [data-light=dark] { fill:#505773 }
+.nightChart .hours { opacity:.08 }
+.nightChart .threshold { stroke:#c6cde052; stroke-width:1; stroke-dasharray:3 5 }
+.nightLevel {
+  position:absolute; right:calc(100% + 8px); transform:translateY(-60%);
+  font:12px/1 Georgia,serif; color:var(--dusk);
+}
+.nightLevel + .nightLevel { color:var(--danger); transform:translateY(-40%) }
+.nightChart .trace { fill:none; stroke:var(--aqua); stroke-width:2; filter:drop-shadow(0 0 3px #8daae773) }
+.nightChart i {
+  position:absolute; top:0; bottom:0; width:1px;
+  background:linear-gradient(transparent,var(--gold) var(--point),#dbe2ef66);
+}
+.nightChart i::before {
+  content:""; display:block; position:absolute; top:var(--point); width:8px; height:8px;
+  transform:translate(-50%,-50%) rotate(45deg); background:var(--bone);
+  border:2px solid var(--ink); box-shadow:0 0 8px #bed4ffb0;
+}
+.nightChart input {
+  position:absolute; inset:0 -8px; width:calc(100% + 16px); height:100%; margin:0;
+  opacity:0; cursor:ew-resize; touch-action:pan-y;
+}
+.nightChart:focus-within { outline:2px solid var(--aqua); outline-offset:4px }
+.nightRead { flex-wrap:wrap; margin:0 0 11px }
+.nightRead output { width:auto; font:inherit; color:var(--gold) }
+#nightSheet .nightRisk {
+  margin:10px 0; padding:5px 0 5px 12px; border-left:2px solid; color:var(--danger); font-size:14px;
+  background:linear-gradient(90deg,#70363136,transparent);
+}
+.nightLamp,.nightPay { border-top:1px solid var(--edge); padding:13px 0 }
+.nightLamp small { display:block; margin-top:2px }
+#changeLamp { flex:none; height:auto; min-height:42px; color:var(--aqua); padding-inline:12px }
+.nightPay { flex-wrap:wrap; row-gap:1px }
+.nightPay small { width:100% }
+#nightSheet .nightPay strong { color:var(--dusk); white-space:nowrap }
+.nightActions { justify-content:flex-start; margin-top:4px; gap:6px }
+.nightActions button { min-height:42px; font-size:14px }
+.nightActions button:not(.gold):hover { background:#c2ceff12 }
+#settleDay { margin-left:auto; flex:0 1 165px; font-size:16px; color:var(--ink) }
+#acceptRisk:not([hidden]) {
+  display:block; color:var(--danger); border:1px solid currentColor; margin:8px 0 3px;
+  min-height:42px; padding:3px 12px;
+}
+@media (max-width:530px) {
+  #modal:has(#nightSheet) { padding:13px 17px 16px }
+  #modal:has(#nightSheet) > .line { margin:0 0 8px; padding-bottom:6px }
+  #modal:has(#nightSheet) #heading { font-size:20px }
+  .nightTimes { gap:4px }
+  #nightSheet .nightTimes strong { font-size:17px }
+  #nightSheet .nightTimes small { font-size:12px }
+  .nightChart { height:84px; margin-top:8px }
+  .nightRead { gap:0 12px; margin-bottom:7px }
+  #nightSheet .nightRisk { margin:8px 0; padding-left:8px }
+  .nightPay,.nightLamp { font-size:14px; padding:9px 0 }
+  #changeLamp { padding-inline:8px }
+  .nightActions { flex-wrap:wrap; justify-content:center; margin-top:0; row-gap:0 }
+  #settleDay { flex-basis:100%; order:-1; height:44px }
+}

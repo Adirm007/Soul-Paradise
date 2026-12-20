@@ -1,0 +1,2051 @@
+{
+  "id": "yoimi",
+  "name": "宵见",
+  "alias": "纸灯坂",
+  "nationId": "polis.yoimi",
+  "regionId": "region.yoimi",
+  "lore": [
+    {
+      "uid": 67
+    },
+    {
+      "uid": 68
+    },
+    {
+      "uid": 69
+    }
+  ],
+  "clockOffsetMin": 260,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "rain_day"
+  },
+  "lightingPreset": "noon",
+  "architectureStyle": "大正红砖与黑瓦纸屏",
+  "government": "町政评议会与神官世家分治",
+  "narrativeStyle": {
+    "id": "style.yoimi",
+    "name": "纸灯坂口吻",
+    "tonePrompt": "只在本聚落使用大正和洋折衷与日式怪谈语感。礼数下压住异样，以风铃和细雨留白，猎魂手称夜行众或除厄师。",
+    "glossary": [
+      "大正红砖",
+      "黑瓦纸屏"
+    ],
+    "extraLoreUids": [
+      67,
+      68,
+      69
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.yoimi",
+    "name": "坂钱",
+    "validIn": [
+      "yoimi",
+      "polis.yoimi"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.38,
+  "climate": "海岚细雨",
+  "levels": 5,
+  "entry": "yoimi.d.harbor_town",
+  "districts": [
+    {
+      "id": "yoimi.d.harbor_town",
+      "name": "港町",
+      "role": "人力车候在雾中的邮便局",
+      "level": 0,
+      "adj": [
+        "yoimi.d.pier_ocean",
+        "yoimi.d.tram_terminus"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.tram_terminus",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.harbor_town",
+      "interiorTheme": "人力车候在雾中的邮便局",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 216
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "harbor_slope",
+      "streetLayout": "harbor_machiya",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.pier_ocean",
+      "name": "远洋栈桥",
+      "role": "远洋铁壳船的铆接栈桥",
+      "level": 0,
+      "adj": [
+        "yoimi.d.harbor_town",
+        "yoimi.d.concession"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.pier_ocean",
+      "interiorTheme": "远洋铁壳船的铆接栈桥",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 216
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "harbor_slope",
+      "streetLayout": "ocean_pier",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.concession",
+      "name": "红砖洋馆街",
+      "role": "洋钟柜台和议事红砖楼",
+      "level": 0,
+      "stops": [
+        0,
+        7
+      ],
+      "adj": [
+        "yoimi.d.pier_ocean",
+        "yoimi.d.tram_terminus",
+        "yoimi.d.rain_alleys"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.tram_terminus",
+          "kind": "brick"
+        },
+        {
+          "to": "yoimi.d.rain_alleys",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.concession",
+      "interiorTheme": "洋钟柜台和议事红砖楼",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "harbor_slope",
+      "streetLayout": "concession_slope",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.tram_terminus",
+      "name": "电车总站",
+      "role": "白炉电车与行李寄存棚",
+      "level": 1,
+      "adj": [
+        "yoimi.d.harbor_town",
+        "yoimi.d.concession",
+        "yoimi.d.soba_alley",
+        "yoimi.d.lantern_slope"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.harbor_town",
+          "kind": "ramp"
+        },
+        {
+          "to": "yoimi.d.concession",
+          "kind": "brick"
+        },
+        {
+          "to": "yoimi.d.lantern_slope",
+          "kind": "tram"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.tram_terminus",
+      "interiorTheme": "白炉电车与行李寄存棚",
+      "center": {
+        "x": 0,
+        "y": 7,
+        "z": 108
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "tram_slope",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.soba_alley",
+      "name": "荞麦巷",
+      "role": "荞麦暖帘后的满膳灶祠",
+      "level": 1,
+      "adj": [
+        "yoimi.d.tram_terminus",
+        "yoimi.d.longhouse_hill"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.longhouse_hill",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.soba_alley",
+      "interiorTheme": "荞麦暖帘后的满膳灶祠",
+      "center": {
+        "x": 132,
+        "y": 7,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "soba_step_lane",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.lantern_slope",
+      "name": "纸灯坂主坂道",
+      "role": "风铃下穿过电车的青石坂",
+      "level": 1,
+      "stops": [
+        0,
+        8,
+        16
+      ],
+      "adj": [
+        "yoimi.d.tram_terminus",
+        "yoimi.d.rain_alleys",
+        "yoimi.d.exorcist_ward",
+        "yoimi.d.longhouse_hill"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.tram_terminus",
+          "kind": "tram"
+        },
+        {
+          "to": "yoimi.d.rain_alleys",
+          "kind": "lantern"
+        },
+        {
+          "to": "yoimi.d.exorcist_ward",
+          "kind": "tram"
+        },
+        {
+          "to": "yoimi.d.longhouse_hill",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.lantern_slope",
+      "interiorTheme": "风铃下穿过电车的青石坂",
+      "center": {
+        "x": 0,
+        "y": 7,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "lantern_slope",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.rain_alleys",
+      "name": "四雨巷",
+      "role": "封井、借伞叩门与湿石灯",
+      "level": 2,
+      "adj": [
+        "yoimi.d.concession",
+        "yoimi.d.lantern_slope",
+        "yoimi.d.hanamachi",
+        "yoimi.d.curio_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.concession",
+          "kind": "stairs"
+        },
+        {
+          "to": "yoimi.d.lantern_slope",
+          "kind": "lantern"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.rain_alleys",
+      "interiorTheme": "封井、借伞叩门与湿石灯",
+      "center": {
+        "x": -132,
+        "y": 15,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "rain_step_alley",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.hanamachi",
+      "name": "花街",
+      "role": "纸扇牌局散场的赤幕街",
+      "level": 2,
+      "adj": [
+        "yoimi.d.rain_alleys"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.hanamachi",
+      "interiorTheme": "纸扇牌局散场的赤幕街",
+      "center": {
+        "x": -264,
+        "y": 15,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "hanamachi_terrace",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.curio_market",
+      "name": "古玩市",
+      "role": "收旧铜镜的古玩长棚",
+      "level": 2,
+      "adj": [
+        "yoimi.d.rain_alleys",
+        "yoimi.d.exorcist_ward"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.exorcist_ward",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.curio_market",
+      "interiorTheme": "收旧铜镜的古玩长棚",
+      "center": {
+        "x": -132,
+        "y": 15,
+        "z": -108
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "curio_slope",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.exorcist_ward",
+      "name": "除厄师町",
+      "role": "除厄师试刀的竹钢桩",
+      "level": 3,
+      "adj": [
+        "yoimi.d.lantern_slope",
+        "yoimi.d.curio_market",
+        "yoimi.d.onsen_valley",
+        "yoimi.d.torii_steps"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.lantern_slope",
+          "kind": "tram"
+        },
+        {
+          "to": "yoimi.d.curio_market",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.exorcist_ward",
+      "interiorTheme": "除厄师试刀的竹钢桩",
+      "center": {
+        "x": 0,
+        "y": 23,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "exorcist_terrace",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.onsen_valley",
+      "name": "温泉谷",
+      "role": "杉香水汽中的两档汤宿",
+      "level": 3,
+      "adj": [
+        "yoimi.d.exorcist_ward",
+        "yoimi.d.longhouse_hill"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.onsen_valley",
+      "interiorTheme": "杉香水汽中的两档汤宿",
+      "center": {
+        "x": 132,
+        "y": 23,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "onsen_gorge",
+      "streetLayout": "onsen_cascade",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.longhouse_hill",
+      "name": "黑瓦长屋坡",
+      "role": "町汤、晾衣杆与连片长屋",
+      "level": 3,
+      "adj": [
+        "yoimi.d.soba_alley",
+        "yoimi.d.lantern_slope",
+        "yoimi.d.onsen_valley"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.soba_alley",
+          "kind": "stairs"
+        },
+        {
+          "to": "yoimi.d.lantern_slope",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.longhouse_hill",
+      "interiorTheme": "町汤、晾衣杆与连片长屋",
+      "center": {
+        "x": 132,
+        "y": 23,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "longhouse_terrace",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.torii_steps",
+      "name": "鸟居石阶",
+      "role": "背后会有亲人呼名的红柱古道",
+      "level": 3,
+      "stops": [
+        0,
+        12
+      ],
+      "adj": [
+        "yoimi.d.exorcist_ward",
+        "yoimi.d.grand_shrine_peak"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.grand_shrine_peak",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.torii_steps",
+      "interiorTheme": "背后会有亲人呼名的红柱古道",
+      "center": {
+        "x": 0,
+        "y": 23,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "torii_stairway",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.grand_shrine_peak",
+      "name": "山顶大社",
+      "role": "山社神官接见与祭礼石庭",
+      "level": 4,
+      "adj": [
+        "yoimi.d.torii_steps",
+        "yoimi.d.stone_buddha"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "yoimi.d.torii_steps",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.grand_shrine_peak",
+      "interiorTheme": "山社神官接见与祭礼石庭",
+      "center": {
+        "x": 0,
+        "y": 35,
+        "z": -324
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "shrine_summit",
+      "pavingStyle": "yoimi_granite_step"
+    },
+    {
+      "id": "yoimi.d.stone_buddha",
+      "name": "石佛界碑（城界，通往竹林）",
+      "role": "白蛾庵旁截断天光的竹篱",
+      "level": 4,
+      "adj": [
+        "yoimi.d.grand_shrine_peak"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.d.stone_buddha",
+      "interiorTheme": "白蛾庵旁截断天光的竹篱",
+      "center": {
+        "x": 132,
+        "y": 35,
+        "z": -324
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "hillside_terrace",
+      "streetLayout": "buddha_ridge",
+      "pavingStyle": "yoimi_granite_step"
+    }
+  ],
+  "roads": [
+    {
+      "from": "yoimi.d.harbor_town",
+      "to": "yoimi.d.pier_ocean",
+      "kind": "slate",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.pier_ocean",
+      "to": "yoimi.d.concession",
+      "kind": "slate",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.harbor_town",
+      "to": "yoimi.d.tram_terminus",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.concession",
+      "to": "yoimi.d.tram_terminus",
+      "kind": "brick",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.tram_terminus",
+      "to": "yoimi.d.soba_alley",
+      "kind": "soba",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.tram_terminus",
+      "to": "yoimi.d.lantern_slope",
+      "kind": "tram",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.concession",
+      "to": "yoimi.d.rain_alleys",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.lantern_slope",
+      "to": "yoimi.d.rain_alleys",
+      "kind": "lantern",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.rain_alleys",
+      "to": "yoimi.d.hanamachi",
+      "kind": "slate",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.rain_alleys",
+      "to": "yoimi.d.curio_market",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.lantern_slope",
+      "to": "yoimi.d.exorcist_ward",
+      "kind": "tram",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.curio_market",
+      "to": "yoimi.d.exorcist_ward",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.exorcist_ward",
+      "to": "yoimi.d.onsen_valley",
+      "kind": "slate",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.soba_alley",
+      "to": "yoimi.d.longhouse_hill",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.lantern_slope",
+      "to": "yoimi.d.longhouse_hill",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.onsen_valley",
+      "to": "yoimi.d.longhouse_hill",
+      "kind": "onsen",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.exorcist_ward",
+      "to": "yoimi.d.torii_steps",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.torii_steps",
+      "to": "yoimi.d.grand_shrine_peak",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "yoimi.d.grand_shrine_peak",
+      "to": "yoimi.d.stone_buddha",
+      "kind": "torii",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "yoimi.b.grand_shrine",
+      "name": "大日尊大社",
+      "district": "yoimi.d.grand_shrine_peak",
+      "kind": "landmark",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "净手钵",
+        "参拜殿",
+        "签文阁"
+      ],
+      "rooms": [
+        "yoimi.b.grand_shrine.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.grand_shrine",
+      "interiorTheme": "大日尊大社",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.torii_path",
+      "name": "千鸟居古道",
+      "district": "yoimi.d.torii_steps",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.torii_path",
+      "interiorTheme": "千鸟居古道",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.tram_line",
+      "name": "有轨魂能电车（线路与车辆子挂点）",
+      "district": "yoimi.d.tram_terminus",
+      "kind": "landmark",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.tram_line.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "subHooks": [
+        "mdl.yoimi.tram_line.track",
+        "mdl.yoimi.tram_line.car"
+      ],
+      "facilities": [
+        "tram"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.tram_line",
+      "interiorTheme": "有轨魂能电车",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.town_council",
+      "name": "町政评议会",
+      "district": "yoimi.d.concession",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.town_council.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.town_council",
+      "interiorTheme": "町政评议会",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.priest_manor",
+      "name": "神官世家宅",
+      "district": "yoimi.d.grand_shrine_peak",
+      "kind": "civic",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "访客名帖",
+        "历法桌",
+        "家传仪具"
+      ],
+      "rooms": [
+        "yoimi.b.priest_manor.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.priest_manor",
+      "interiorTheme": "神官世家宅",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.exorcist_dojo",
+      "name": "除厄师道场",
+      "district": "yoimi.d.exorcist_ward",
+      "kind": "school",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "报名册",
+        "试刀台",
+        "除厄考席"
+      ],
+      "rooms": [
+        "yoimi.b.exorcist_dojo.i.main"
+      ],
+      "facilities": [
+        "school",
+        "jobboard"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.exorcist_dojo",
+      "interiorTheme": "除厄师道场",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.ryokan_moon",
+      "name": "月见汤宿（高档）",
+      "district": "yoimi.d.onsen_valley",
+      "kind": "lodging",
+      "kinds2": [
+        "entertainment"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "前台",
+        "露天汤口",
+        "月见榻"
+      ],
+      "rooms": [
+        "yoimi.b.ryokan_moon.i.main"
+      ],
+      "facilities": [
+        "inn",
+        "onsen"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.ryokan_moon",
+      "interiorTheme": "月见汤宿",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.ryokan_cedar",
+      "name": "杉之汤（平价）",
+      "district": "yoimi.d.onsen_valley",
+      "kind": "lodging",
+      "kinds2": [
+        "entertainment"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "木牌柜",
+        "杉汤阀",
+        "草席铺"
+      ],
+      "rooms": [
+        "yoimi.b.ryokan_cedar.i.main"
+      ],
+      "facilities": [
+        "inn",
+        "onsen"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.ryokan_cedar",
+      "interiorTheme": "杉之汤",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.public_sento",
+      "name": "町汤（公共钱汤）",
+      "district": "yoimi.d.longhouse_hill",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.public_sento.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.public_sento",
+      "interiorTheme": "町汤",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.soba_shop",
+      "name": "暖帘荞麦面铺",
+      "district": "yoimi.d.soba_alley",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "荞麦案",
+        "兑餐台",
+        "窗边席"
+      ],
+      "rooms": [
+        "yoimi.b.soba_shop.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "shop_food"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.soba_shop",
+      "interiorTheme": "暖帘荞麦面铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.tea_house",
+      "name": "漆木茶屋",
+      "district": "yoimi.d.lantern_slope",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.tea_house.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.tea_house",
+      "interiorTheme": "漆木茶屋",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.western_clockshop",
+      "name": "红砖西洋钟表行",
+      "district": "yoimi.d.concession",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "洋钟柜",
+        "维修桌",
+        "齿轮匣"
+      ],
+      "rooms": [
+        "yoimi.b.western_clockshop.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.western_clockshop",
+      "interiorTheme": "红砖西洋钟表行",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.lantern_atelier",
+      "name": "纸灯笼工房",
+      "district": "yoimi.d.lantern_slope",
+      "kind": "industry",
+      "kinds2": [
+        "commerce"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "竹骨架",
+        "糊纸案",
+        "家纹灯架"
+      ],
+      "rooms": [
+        "yoimi.b.lantern_atelier.i.main"
+      ],
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.lantern_atelier",
+      "interiorTheme": "纸灯笼工房",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.bamboo_smith",
+      "name": "竹钢锻冶",
+      "district": "yoimi.d.exorcist_ward",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.bamboo_smith.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.bamboo_smith",
+      "interiorTheme": "竹钢锻冶",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.umbrella_shop",
+      "name": "油纸伞铺",
+      "district": "yoimi.d.rain_alleys",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.umbrella_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.umbrella_shop",
+      "interiorTheme": "油纸伞铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.hanafuda_den",
+      "name": "花札屋",
+      "district": "yoimi.d.hanamachi",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "取筹柜",
+        "花札席",
+        "记分台"
+      ],
+      "rooms": [
+        "yoimi.b.hanafuda_den.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.hanafuda_den",
+      "interiorTheme": "花札屋",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.akamaku_theater",
+      "name": "赤幕座（花街剧场）",
+      "district": "yoimi.d.hanamachi",
+      "kind": "entertainment",
+      "kinds2": [
+        "hidden"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "票根箱",
+        "赤幕舞台",
+        "帘后包间"
+      ],
+      "rooms": [
+        "yoimi.b.akamaku_theater.i.main"
+      ],
+      "facilities": [
+        "theater"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.akamaku_theater",
+      "interiorTheme": "赤幕座",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.curio_blackmarket",
+      "name": "秤面判官古玩黑市",
+      "district": "yoimi.d.curio_market",
+      "kind": "blackmarket",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "器物箱",
+        "秤面判官祭案",
+        "旧镜柜"
+      ],
+      "rooms": [
+        "yoimi.b.curio_blackmarket.i.main"
+      ],
+      "facilities": [
+        "blackmarket",
+        "appraisal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.curio_blackmarket",
+      "interiorTheme": "秤面判官古玩黑市",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.moth_hermitage",
+      "name": "白蛾枯庵",
+      "district": "yoimi.d.stone_buddha",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.moth_hermitage.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.moth_hermitage",
+      "interiorTheme": "白蛾枯庵",
+      "lore": {
+        "uid": 69
+      }
+    },
+    {
+      "id": "yoimi.b.ocean_office",
+      "name": "远洋公会宵见分署",
+      "district": "yoimi.d.pier_ocean",
+      "kind": "civic",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.ocean_office.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "dock",
+        "station"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.ocean_office",
+      "interiorTheme": "远洋公会宵见分署",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.slope_evening_press",
+      "name": "《坂上夕刊》",
+      "district": "yoimi.d.concession",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.slope_evening_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.slope_evening_press",
+      "interiorTheme": "《坂上夕刊》",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.post_office",
+      "name": "港町邮便局",
+      "district": "yoimi.d.harbor_town",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.post_office.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.post_office",
+      "interiorTheme": "港町邮便局",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.stone_buddha",
+      "name": "石佛界碑",
+      "district": "yoimi.d.stone_buddha",
+      "kind": "landmark",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.stone_buddha",
+      "interiorTheme": "石佛界碑",
+      "lore": {
+        "uid": 68
+      },
+      "structure": true
+    },
+    {
+      "id": "yoimi.b.kitchen_shrine",
+      "name": "满膳灶祠",
+      "district": "yoimi.d.soba_alley",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.kitchen_shrine",
+      "interiorTheme": "满膳灶祠",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.yokocho_izakaya",
+      "name": "横丁居酒屋（接单）",
+      "district": "yoimi.d.harbor_town",
+      "kind": "food",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "接单板",
+        "酒樽",
+        "夜行众席"
+      ],
+      "rooms": [
+        "yoimi.b.yokocho_izakaya.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "jobboard"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.yokocho_izakaya",
+      "interiorTheme": "横丁居酒屋",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.rickshaw_stand",
+      "name": "人力车夫溜",
+      "district": "yoimi.d.lantern_slope",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.rickshaw_stand",
+      "interiorTheme": "人力车夫溜",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.harbor_fishcake",
+      "name": "港町关东煮热摊",
+      "district": "yoimi.d.harbor_town",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.harbor_fishcake.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "shop_food"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.harbor_fishcake",
+      "interiorTheme": "港町关东煮热摊",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.pier_customs_shed",
+      "name": "栈桥检票货房",
+      "district": "yoimi.d.pier_ocean",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.pier_customs_shed.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "dock",
+        "post"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.pier_customs_shed",
+      "interiorTheme": "栈桥检票货房",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.seaside_tea_booth",
+      "name": "潮风纸灯茶屋",
+      "district": "yoimi.d.pier_ocean",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.seaside_tea_booth.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.seaside_tea_booth",
+      "interiorTheme": "潮风纸灯茶屋",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.tram_ticket_house",
+      "name": "电车总站售票厅",
+      "district": "yoimi.d.tram_terminus",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.tram_ticket_house.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.tram_ticket_house",
+      "interiorTheme": "电车总站售票厅",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.brick_bakery_yoimi",
+      "name": "和洋红砖面包房",
+      "district": "yoimi.d.tram_terminus",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.brick_bakery_yoimi.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.brick_bakery_yoimi",
+      "interiorTheme": "和洋红砖面包房",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.sake_barrel_shop",
+      "name": "横丁清酒老铺",
+      "district": "yoimi.d.soba_alley",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.sake_barrel_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.sake_barrel_shop",
+      "interiorTheme": "横丁清酒老铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.oilpaper_umbrella",
+      "name": "油纸伞修补工坊",
+      "district": "yoimi.d.rain_alleys",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.oilpaper_umbrella.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "shop_tailor"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.oilpaper_umbrella",
+      "interiorTheme": "油纸伞修补工坊",
+      "lore": {
+        "uid": 69
+      }
+    },
+    {
+      "id": "yoimi.b.rain_matcha_house",
+      "name": "雨巷点心茶寮",
+      "district": "yoimi.d.rain_alleys",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.rain_matcha_house.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.rain_matcha_house",
+      "interiorTheme": "雨巷点心茶寮",
+      "lore": {
+        "uid": 69
+      }
+    },
+    {
+      "id": "yoimi.b.kimono_draper",
+      "name": "花街和服绸缎铺",
+      "district": "yoimi.d.hanamachi",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.kimono_draper.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.kimono_draper",
+      "interiorTheme": "花街和服绸缎铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.antique_appraiser",
+      "name": "古物堂验真铺",
+      "district": "yoimi.d.curio_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.antique_appraiser.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.antique_appraiser",
+      "interiorTheme": "古物堂验真铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.incense_booth",
+      "name": "线香纸灯杂货铺",
+      "district": "yoimi.d.curio_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.incense_booth.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "shop_herbs"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.incense_booth",
+      "interiorTheme": "线香纸灯杂货铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.talisman_stationer",
+      "name": "朱砂符纸文具堂",
+      "district": "yoimi.d.exorcist_ward",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.talisman_stationer.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.talisman_stationer",
+      "interiorTheme": "朱砂符纸文具堂",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.slope_bath_stall",
+      "name": "长屋坡汤桶茶铺",
+      "district": "yoimi.d.longhouse_hill",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.slope_bath_stall.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "bath"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.slope_bath_stall",
+      "interiorTheme": "长屋坡汤桶茶铺",
+      "lore": {
+        "uid": 67
+      }
+    },
+    {
+      "id": "yoimi.b.torii_amulet_stall",
+      "name": "鸟居石阶御守亭",
+      "district": "yoimi.d.torii_steps",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.torii_amulet_stall.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.torii_amulet_stall",
+      "interiorTheme": "鸟居石阶御守亭",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.step_sweet_tea",
+      "name": "坂道甘酒茶亭",
+      "district": "yoimi.d.torii_steps",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.step_sweet_tea.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.step_sweet_tea",
+      "interiorTheme": "坂道甘酒茶亭",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.lantern_chandler_yoimi",
+      "name": "阶旁提灯灯笼铺",
+      "district": "yoimi.d.torii_steps",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.lantern_chandler_yoimi.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.lantern_chandler_yoimi",
+      "interiorTheme": "阶旁提灯灯笼铺",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.shrine_treasury",
+      "name": "大社绘马授与所",
+      "district": "yoimi.d.grand_shrine_peak",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.shrine_treasury.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple",
+        "library"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.shrine_treasury",
+      "interiorTheme": "大社绘马授与所",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.b.ridge_lantern_post",
+      "name": "界碑守山灯笼屋",
+      "district": "yoimi.d.stone_buddha",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.ridge_lantern_post.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.ridge_lantern_post",
+      "interiorTheme": "界碑守山灯笼屋",
+      "lore": {
+        "uid": 69
+      }
+    },
+    {
+      "id": "yoimi.b.bamboo_watch_hut",
+      "name": "竹林界外警戒亭",
+      "district": "yoimi.d.stone_buddha",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "yoimi.b.bamboo_watch_hut.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.bamboo_watch_hut",
+      "interiorTheme": "竹林界外警戒亭",
+      "lore": {
+        "uid": 69
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "yoimi.p.longhouse_room",
+      "name": "长屋一间",
+      "city": "yoimi",
+      "district": "yoimi.d.longhouse_hill",
+      "tier": 1,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "price": [
+        30000,
+        90000
+      ],
+      "maintenancePerSeason": 300,
+      "taxPerSeason": 450,
+      "rooms": [
+        "yoimi.p.longhouse_room.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.p.longhouse_room",
+      "interiorTheme": "长屋一间"
+    },
+    {
+      "id": "yoimi.p.machiya",
+      "name": "坂道町屋",
+      "city": "yoimi",
+      "district": "yoimi.d.lantern_slope",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "yoimi.p.machiya.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.p.machiya",
+      "interiorTheme": "坂道町屋"
+    },
+    {
+      "id": "yoimi.p.concession_villa",
+      "name": "洋馆",
+      "city": "yoimi",
+      "district": "yoimi.d.concession",
+      "tier": 4,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          80000,
+          140000
+        ]
+      },
+      "price": [
+        500000,
+        900000
+      ],
+      "maintenancePerSeason": 5000,
+      "taxPerSeason": 7500,
+      "rooms": [
+        "yoimi.p.concession_villa.i.main"
+      ],
+      "modSlots": 10,
+      "model": true,
+      "riskTags": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.p.concession_villa",
+      "interiorTheme": "洋馆"
+    },
+    {
+      "id": "yoimi.p.onsen_annex",
+      "name": "汤宿离屋",
+      "city": "yoimi",
+      "district": "yoimi.d.onsen_valley",
+      "tier": 5,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          150000,
+          320000
+        ]
+      },
+      "price": [
+        1200000,
+        3000000
+      ],
+      "maintenancePerSeason": 12000,
+      "taxPerSeason": 18000,
+      "rooms": [
+        "yoimi.p.onsen_annex.i.main"
+      ],
+      "modSlots": 12,
+      "model": true,
+      "riskTags": [],
+      "cityId": "yoimi",
+      "architectureStyle": "大正红砖与黑瓦纸屏",
+      "landmarkModel": "mdl.yoimi.p.onsen_annex",
+      "interiorTheme": "汤宿离屋"
+    }
+  ],
+  "gates": [
+    {
+      "id": "yoimi.gate.0",
+      "to": "wild",
+      "side": "east",
+      "district": "yoimi.d.stone_buddha",
+      "building": "yoimi.b.stone_buddha"
+    },
+    {
+      "id": "yoimi.gate.1",
+      "to": "sea",
+      "side": "sea",
+      "district": "yoimi.d.pier_ocean",
+      "building": "yoimi.b.ocean_office",
+      "offshoreMeters": 1500
+    },
+    {
+      "id": "yoimi.gate.2",
+      "to": "line",
+      "side": "line",
+      "district": "yoimi.d.pier_ocean",
+      "building": "yoimi.b.ocean_office"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 66,
+      "race.elf": 2,
+      "race.dwarf": 1,
+      "race.beastfolk": 27,
+      "race.vampire": 1,
+      "race.demon": 2,
+      "race.soul_doll": 1
+    },
+    "lineages": [
+      "fox",
+      "tanuki",
+      "crow"
+    ],
+    "deities": [
+      "deity.white_day",
+      "deity.long_table",
+      "deity.hanging_throat",
+      "deity.curtain",
+      "deity.molting_moth"
+    ],
+    "names": "island"
+  },
+  "cityRules": [
+    {
+      "id": "yoimi.rule.narrative_style",
+      "name": "纸灯坂称谓",
+      "kind": "narrative_style",
+      "trigger": "tone",
+      "params": {
+        "nightPreset": "yoimiRainLantern"
+      },
+      "effect": "街巷转入大正和洋折衷，远行猎手称为夜行众。",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.rule.tram",
+      "name": "坂道电车",
+      "kind": "tram",
+      "trigger": "ride",
+      "params": {
+        "window": [
+          330,
+          1380
+        ],
+        "district": "yoimi.d.tram_terminus",
+        "building": "yoimi.b.tram_line"
+      },
+      "effect": "白炉电车载客上坡，午夜后空车不列入正常班表。",
+      "lore": {
+        "uid": 68
+      }
+    },
+    {
+      "id": "yoimi.rule.taboo",
+      "name": "四雨巷避忌",
+      "kind": "taboo",
+      "trigger": "taboo",
+      "params": {
+        "borrow": "rain_alleys",
+        "turn": "torii_steps",
+        "mirror": "curio_market",
+        "last": "tram_terminus",
+        "duration": 16
+      },
+      "effect": "深夜借伞会转暗，独行石阶受到呼唤时回头或应声招祸。",
+      "lore": {
+        "uid": 69
+      }
+    }
+  ],
+  "assetManifestPath": "cities/yoimi/hooks.json",
+  "greeting": "雾锁东海的孤悬岛城顺着石阶坡道层层攀升，从红砖商馆与复古电车一路上行至黑瓦长屋、温泉溪谷与朱红鸟居古道。",
+  "terrainProfile": "hillside_terrace",
+  "pavingStyle": "yoimi_granite_step"
+}

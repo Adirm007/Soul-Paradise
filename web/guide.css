@@ -1,0 +1,44 @@
+#guide { margin-left:auto; gap:7px; font-size:14px; color:var(--aqua) }
+#guide::before { content:""; width:7px; height:7px; border:1px solid; transform:rotate(45deg); box-shadow:inset 0 0 0 2px var(--ink); background:currentColor }
+#guide:hover { color:var(--bone) }
+#modal:has(#routeBook) { background:linear-gradient(135deg,#171923,var(--ink) 55%); max-height:94dvh; padding:18px 26px 21px }
+#modal:has(#routeBook) > .line { position:static; margin:0 0 12px; padding-bottom:9px; background:none }
+#modal:has(#routeBook) #heading { font:24px var(--title); color:var(--gold) }
+#routeBook { font-size:15px; font-variant-numeric:tabular-nums }
+#routeBook > .line { color:var(--aqua); letter-spacing:.06em; font-size:14px }
+.roadMap { position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(3,1fr); height:clamp(184px,27dvh,236px); margin:12px 0 10px; background:linear-gradient(90deg,#dbe2ef12,transparent 50%,#b8ccfa0c) }
+.roadMap svg { position:absolute; width:100%; height:100%; z-index:-1; color:var(--gold); stroke-width:1.35 }
+.roadMap .farBank { color:var(--aqua) }
+.roadMap .dawnInk,#routeBook[data-east=district] .nightInk { display:none }
+#routeBook[data-east=district] .farBank { color:var(--gold) }
+#routeBook[data-east=district] .dawnInk { display:block }
+#routeBook[data-east=district] .roadMap { background:linear-gradient(90deg,#dbe2ef12,transparent 50%,#dbe2ef21) }
+.roadMap button { position:relative; justify-self:center; align-self:center; min-height:42px; width:min(88%,106px); padding:2px; border:1px solid var(--edge); background:var(--ink); color:var(--bone); font:17px var(--serif); letter-spacing:.08em; gap:0 }
+.roadMap [aria-current] { border-color:var(--gold); color:var(--gold) }
+.roadMap [aria-current]::before { content:""; position:absolute; width:8px; height:8px; background:var(--gold); border:1px solid var(--ink); top:-6px; transform:rotate(45deg) }
+.roadMap [data-done]::after { content:""; position:absolute; right:4px; top:4px; width:8px; height:4px; border:solid var(--aqua); border-width:0 0 2px 2px; transform:rotate(-45deg) }
+.roadMap button:hover,.roadMap [aria-pressed=true] { color:var(--aqua); border-color:var(--aqua); background:var(--slate) }
+.roadNote { padding:8px 0 14px }
+.roadNote strong { color:var(--gold); font:19px var(--serif); letter-spacing:.05em }
+.roadNote p { margin:6px 0 0; line-height:1.8; text-wrap:pretty }
+.roadNote small { color:var(--aqua); font-size:14px }
+.roadWalk,.roadStock,#routeBook footer { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px }
+.roadWalk { margin-top:9px }
+#walkHere { border:1px solid var(--gold); min-height:40px; padding:4px 12px }
+.roadStock { border-block:1px solid var(--edge); padding:11px 0; font-size:14px; color:var(--mist) }
+.roadStock p { width:100%; margin:0; color:var(--gold) }
+#routeBook footer { margin-top:10px }
+#routeBook footer button { min-height:40px; flex:1; background:#dbe2ef09 }
+#routeBook footer button:hover { background:var(--slate) }
+@media (max-width:580px) {
+  #modal:has(#routeBook) { padding:10px 13px 14px }
+  #modal:has(#routeBook) #heading { font-size:19px; letter-spacing:.04em }
+  .roadMap { height:168px; margin-block:8px }
+  .roadMap button { font-size:14px; letter-spacing:0 }
+  .roadMap [data-done]::after { width:6px; height:3px }
+  .roadNote { padding:5px 0 10px; font-size:14px }
+  .roadNote strong { font-size:17px }
+  .roadNote small,.roadStock,#routeBook > .line { font-size:13px }
+  .roadStock { padding:7px 0; gap:0 }
+  #routeBook footer button { padding-inline:3px; font-size:14px }
+}

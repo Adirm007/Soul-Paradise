@@ -1,0 +1,119 @@
+/* 尖拱与刻线围住人物，两个菱形刻度记录首次解锁。 */
+#bonds { color:#dbe2ef; font-size:14px; min-width:36px }
+#bonds:hover { color:#f3f1ed }
+#bonds+#guide { margin-left:0; gap:5px }
+#bondPending { color:#b8ccfa; align-self:flex-start; font-size:14px; min-height:34px }
+.story { container-type:inline-size }
+@container (max-width:356px) {
+  .story>.line:first-child { gap:5px }
+  .story>.line:first-child h2 { font-size:17px; letter-spacing:.02em }
+  .story>.line:first-child h2 svg,#guests::before { display:none }
+  .story>.line:first-child button { min-height:38px }
+  #guests,#party,#bonds { min-width:35px }
+  #read { width:27px }
+}
+@container (max-width:295px) {
+  .story>.line:first-child { gap:3px }
+  #bonds+#guide::before { display:none }
+}
+#guestSheet .partyBond,#guestSheet #guestBond { color:#b8ccfa }
+#modal:has(#guestSheet.bondBook) {
+  --coal:#090a10; --page:#13151d; --paper:#f3f1ed; --brass:#dbe2ef; --worn:#b8bbc9; --aqua:#b8ccfa;
+  --silver:#798299; --engraving:#454b60;
+  border:3px solid var(--coal); box-shadow:0 0 0 1px var(--silver), inset 0 0 0 1px var(--engraving),0 16px 55px #000c;
+}
+#modal:has(#guestSheet.bondBook)>.line { border-bottom:1px solid var(--engraving); padding-left:16px }
+#modal:has(#guestSheet.bondBook)>.line::before {
+  position:static; width:24px; height:36px; clip-path:none; margin-right:10px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36' fill='none' stroke='%23b8ccfa'%3E%3Cpath d='M12 1v34M12 5Q11 9 6 13T4 23Q6 26 12 31Q18 26 20 23T18 13Q13 9 12 5ZM2 11Q2 17 8 20L12 26L16 20Q22 17 22 11M2 27Q6 24 8 20M22 27Q18 24 16 20M12 10L8 17L12 22L16 17Z'/%3E%3C/svg%3E");
+}
+#modal:has(#guestSheet.bondBook) #heading { margin-right:auto }
+#guestSheet.bondBook .guestBody { overscroll-behavior:contain; scrollbar-color:var(--silver) var(--coal) }
+#guestSheet.bondBook .guestFooter { border-top:1px solid var(--engraving) }
+#guestSheet.bondBook .guestStatus { background:#252d42; border-left:2px solid var(--aqua) }
+#guestSheet.bondBook :is(input,textarea) { border-color:var(--engraving); color-scheme:dark }
+#guestSheet.bondBook .gold {
+  clip-path:none; background:var(--brass); border:1px solid var(--brass); color:var(--coal);
+  box-shadow:inset 0 0 0 2px var(--brass),inset 0 0 0 3px #787f91;
+}
+#guestSheet.bondBook .gold:hover { background:var(--paper); color:var(--coal) }
+.bondTools { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px }
+.bondTools input { max-width:100% }
+.bondGroups { margin-top:14px }
+#guestSheet .bondGroups h3 { font:700 15px/1.6 var(--title); color:var(--brass); letter-spacing:.08em; display:flex; align-items:center; gap:10px }
+#guestSheet .bondGroups h3::before { content:""; width:7px; height:7px; rotate:45deg; border:1px solid var(--silver) }
+#guestSheet .bondGroups h3::after { content:""; border-top:1px solid var(--engraving); flex:1 }
+.bondRows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px }
+#guestSheet .bondRow { background:#0e1018; display:grid; grid-template-columns:62px minmax(0,1fr) auto; align-items:center;
+  justify-items:stretch; gap:12px; text-align:left; padding:5px 13px 5px 6px; border:1px solid #313748 }
+#guestSheet .bondRow:hover { background:#1b2030; border-color:var(--silver) }
+.bondRow strong { font:700 16px/1.45 var(--title); color:var(--paper) }
+#guestSheet .bondRow small { margin-top:2px }
+.bondCount { font-size:14px; color:var(--aqua); font-variant-numeric:tabular-nums }
+.bondArt { isolation:isolate; aspect-ratio:1; position:relative; display:grid; overflow:hidden; width:100%; align-self:center; place-items:center }
+.bondArt::before { content:""; z-index:-1; position:absolute; inset:0;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%2368728d'%3E%3Cpath fill='%2321293e' d='M15 92V58Q15 24 50 5Q85 24 85 58V92Z'/%3E%3Cpath d='M9 92V58Q9 23 50 1Q91 23 91 58V92M5 88H95M2 96H98M6 43L12 29L18 43M82 43L88 29L94 43M1 59H21M79 59H99M50 8L41 21L50 35L59 21Z'/%3E%3C/svg%3E");
+}
+.bondArt>b { font:800 26px var(--title); color:var(--paper) }
+.bondArt .partyFace { width:100%; font-size:23px }
+.bondArt .partyFace::before { display:none }
+.bondArt .partyFace.night::after { filter:grayscale(1) brightness(1.25) }
+.bondHero { background:linear-gradient(100deg,#171b27,#0c0e15 72%); position:relative; border-block:1px solid var(--engraving); padding:10px 32px 10px 12px;
+  display:grid; grid-template-columns:168px minmax(0,1fr); align-items:center; gap:25px }
+.bondHero .bondArt>b,.bondHero .partyFace { font-size:56px }
+.bondEdit .bondHero { grid-template-columns:116px minmax(0,1fr); margin-bottom:17px }
+#guestSheet .bondHero h3,#guestSheet .bondEntry h3 { font:800 clamp(22px,3vw,34px)/1.32 var(--title); color:var(--paper); margin:2px 0 }
+#guestSheet .bondHero small:first-child,#guestSheet .bondEntry>small:first-child { color:var(--brass); font-weight:bold; letter-spacing:.08em }
+#guestSheet .bondHero p { color:var(--worn); margin:4px 0 }
+.bondStrip { display:flex; gap:10px; align-items:center; font:14px var(--title); color:var(--brass); margin:10px 0 14px }
+.bondStrip strong { font:bold 27px/1 Georgia,serif }
+.bondCord { position:relative; flex:1; height:4px; background:#404556; box-shadow:0 0 0 2px var(--coal); margin-left:4px }
+.bondCord i { background:var(--aqua); display:block; height:100% }
+.bondCord b { position:absolute; font:13px/1.3 Georgia,serif; top:14px; color:var(--worn); transform:translateX(-50%) }
+.bondCord b::before { content:""; position:absolute; width:10px; height:10px; rotate:45deg; border:2px solid var(--coal);
+  left:50%; translate:-50% 0; top:-17px; background:var(--engraving); box-shadow:0 0 0 1px var(--worn) }
+.bondCord b[data-unlocked=true]::before { background:var(--aqua); box-shadow:0 0 0 1px var(--brass),0 0 8px #8bacff70 }
+.bondSummary { margin:12px 0 }
+.bondFields,.bondSkills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.bondSkills { margin-top:14px }
+.bondSkill { display:flex; flex-direction:column; background:#0e1018; border-block:1px solid #313748; padding:13px 16px 13px 12px }
+.bondSkill[data-ready=true] { border-top-color:var(--aqua); background:linear-gradient(#1a2030,#0e1018) }
+.bondLevel,.bondActions,.bondSteps,.bondNames { display:flex; align-items:center; gap:8px }
+.bondLevel span { font:bold 21px/1.2 Georgia,serif; color:var(--brass) }
+.bondLevel strong { font-size:16px }
+.bondLevel small { margin-left:auto; flex:none }
+.bondSkill[data-ready=true] .bondLevel small { color:var(--aqua)!important }
+#guestSheet .bondSkill p { color:var(--worn); font-size:14px }
+.bondActions { margin-top:auto; justify-content:space-between; flex-wrap:wrap }
+#guestSheet .bondActions button,.bondSteps button { border:1px solid var(--silver); padding-inline:12px }
+#guestSheet .bondActions button { margin-left:auto }
+#guestSheet .bondProfile details { margin-bottom:0 }
+#guestSheet .bondProfile details p { font:16px/1.7 var(--serif); margin-top:2px }
+.bondEntry blockquote { margin:10px 0; border-left:1px solid var(--aqua); padding:10px 14px; font:17px/1.75 var(--serif); background:var(--coal); white-space:pre-wrap }
+#guestSheet .bondEntry h3 { margin-bottom:14px }
+.bondAdjust { display:grid; grid-template-columns:106px auto 1fr; align-items:end; gap:12px; margin:12px 0 8px }
+.bondAdjust .guestField { margin:0 }
+.bondSteps button { min-width:44px }
+.bondAdjust output { width:auto; min-width:0; text-align:right; font:700 21px/40px var(--title); color:var(--aqua) }
+.bondNames { padding:8px 0 }
+#guestSheet .bondNames input { width:18px; height:18px; accent-color:var(--brass) }
+@media (max-width:640px) {
+  .bondFields,.bondSkills,.bondRows { grid-template-columns:minmax(0,1fr); gap:7px }
+  #guestSheet .bondRow { grid-template-columns:53px minmax(0,1fr) auto; gap:9px }
+  .bondHero,.bondEdit .bondHero { grid-template-columns:82px minmax(0,1fr); gap:8px; padding:8px 10px 12px 2px }
+  .bondHero .bondArt>b,.bondHero .partyFace { font-size:31px }
+  #guestSheet .bondHero h3,#guestSheet .bondEntry h3 { font-size:21px }
+  .bondStrip { gap:5px; font-size:12px; margin:7px 0 12px }
+  .bondStrip strong { font-size:21px }
+  .bondSummary { margin:9px 0 }
+  .bondSkills { margin-top:10px }
+  .bondSkill { padding:8px 10px }
+  .bondLevel strong { font-size:15px }
+  #guestSheet .bondSkill p { margin:4px 0; font-size:13px }
+  .bondEdit .bondHero { margin-bottom:10px }
+  .bondFields { gap:0 }
+  .bondAdjust { grid-template-columns:72px auto 1fr; gap:6px }
+  .bondSteps { gap:5px }
+  .bondSteps button { min-width:38px }
+  .bondAdjust output { font:700 16px/1.3 sans-serif; align-self:center; padding-top:20px; font-variant-numeric:tabular-nums }
+}

@@ -1,0 +1,2054 @@
+{
+  "id": "velk",
+  "name": "维尔克",
+  "alias": "日井",
+  "nationId": "polis.velk",
+  "regionId": "region.velk",
+  "lore": [
+    {
+      "uid": 52
+    },
+    {
+      "uid": 53
+    },
+    {
+      "uid": 54
+    }
+  ],
+  "clockOffsetMin": 95,
+  "sky": {
+    "dawn": "08:00",
+    "dusk": "16:00",
+    "dayLight": "scattered",
+    "noonWindow": [
+      "11:00",
+      "13:00"
+    ]
+  },
+  "lightingPreset": "dawn",
+  "architectureStyle": "冰壁铜管与红漆木屋",
+  "government": "供暖委员会配给自治",
+  "narrativeStyle": {
+    "id": "style.velk",
+    "name": "日井口吻",
+    "tonePrompt": "报价先问取暖。铜管水声、站铃和靴底雪屑提示钟点。",
+    "glossary": [
+      "冰壁铜管",
+      "红漆木屋"
+    ],
+    "extraLoreUids": [
+      52,
+      53,
+      54
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.velk",
+    "name": "暖票",
+    "validIn": [
+      "velk",
+      "polis.velk"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.3,
+  "climate": "暴雪与冰雾",
+  "levels": 6,
+  "entry": "velk.d.well_floor",
+  "districts": [
+    {
+      "id": "velk.d.well_floor",
+      "name": "井底广场",
+      "role": "贴着蒸汽管的向阳凳环",
+      "level": 0,
+      "adj": [
+        "velk.d.mainshaft",
+        "velk.d.lower_timber",
+        "velk.d.ring_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.lower_timber",
+          "kind": "ramp"
+        },
+        {
+          "to": "velk.d.ring_market",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.well_floor",
+      "interiorTheme": "贴着蒸汽管的向阳凳环",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "well_bowl",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.mainshaft",
+      "name": "暖气主井",
+      "role": "白汽泄压池与主干阀",
+      "level": 0,
+      "adj": [
+        "velk.d.well_floor",
+        "velk.d.boiler_ward",
+        "velk.d.iron_galleries"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.boiler_ward",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.iron_galleries",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.mainshaft",
+      "interiorTheme": "白汽泄压池与主干阀",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "furnace_shaft",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.lower_timber",
+      "name": "底层木屋",
+      "role": "热水最晚流到的木屋排",
+      "level": 1,
+      "adj": [
+        "velk.d.well_floor",
+        "velk.d.middle_ring"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.well_floor",
+          "kind": "ramp"
+        },
+        {
+          "to": "velk.d.middle_ring",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.lower_timber",
+      "interiorTheme": "热水最晚流到的木屋排",
+      "center": {
+        "x": -132,
+        "y": 9,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "timber_ledge",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.boiler_ward",
+      "name": "锅炉区",
+      "role": "示威队伍守住的锅炉台阶",
+      "level": 1,
+      "adj": [
+        "velk.d.mainshaft",
+        "velk.d.mine_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.mainshaft",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.boiler_ward",
+      "interiorTheme": "示威队伍守住的锅炉台阶",
+      "center": {
+        "x": 132,
+        "y": 9,
+        "z": 108
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "boiler_ring",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.mine_gate",
+      "name": "矿井口（通城外）",
+      "role": "冰镐架与冻层矿车线",
+      "level": 1,
+      "adj": [
+        "velk.d.boiler_ward"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "dark",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.mine_gate",
+      "interiorTheme": "冰镐架与冻层矿车线",
+      "center": {
+        "x": 264,
+        "y": 9,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "mine_portal",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.middle_ring",
+      "name": "中环",
+      "role": "领票围栏与冰诊所",
+      "level": 2,
+      "adj": [
+        "velk.d.lower_timber",
+        "velk.d.ring_market",
+        "velk.d.workshop_ledges"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.lower_timber",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.workshop_ledges",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.middle_ring",
+      "interiorTheme": "领票围栏与冰诊所",
+      "center": {
+        "x": -132,
+        "y": 18,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "ring_terrace",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.ring_market",
+      "name": "中环集市",
+      "role": "熏肉檐下的风雪早市",
+      "level": 2,
+      "adj": [
+        "velk.d.well_floor",
+        "velk.d.middle_ring",
+        "velk.d.iron_galleries",
+        "velk.d.upper_terraces"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.well_floor",
+          "kind": "lift"
+        },
+        {
+          "to": "velk.d.iron_galleries",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.upper_terraces",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.ring_market",
+      "interiorTheme": "熏肉檐下的风雪早市",
+      "center": {
+        "x": 0,
+        "y": 18,
+        "z": -108
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "bazaar_ring",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.workshop_ledges",
+      "name": "工坊岩台",
+      "role": "银镜磨片槽与实习炉台",
+      "level": 3,
+      "adj": [
+        "velk.d.middle_ring",
+        "velk.d.upper_terraces"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.middle_ring",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.upper_terraces",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.workshop_ledges",
+      "interiorTheme": "银镜磨片槽与实习炉台",
+      "center": {
+        "x": -132,
+        "y": 27,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "workshop_ledge",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.iron_galleries",
+      "name": "铁廊桥层",
+      "role": "跨井铁桁架和保温管套",
+      "level": 3,
+      "adj": [
+        "velk.d.mainshaft",
+        "velk.d.ring_market",
+        "velk.d.parish_ice"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.mainshaft",
+          "kind": "lift"
+        },
+        {
+          "to": "velk.d.ring_market",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.parish_ice",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.iron_galleries",
+      "interiorTheme": "跨井铁桁架和保温管套",
+      "center": {
+        "x": 132,
+        "y": 27,
+        "z": -108
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "sinkhole_rim",
+      "streetLayout": "iron_trestle",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.upper_terraces",
+      "name": "上环红屋",
+      "role": "向阳红屋与玻璃暖廊",
+      "level": 4,
+      "adj": [
+        "velk.d.ring_market",
+        "velk.d.workshop_ledges",
+        "velk.d.parish_ice"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.ring_market",
+          "kind": "lift"
+        },
+        {
+          "to": "velk.d.workshop_ledges",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.upper_terraces",
+      "interiorTheme": "向阳红屋与玻璃暖廊",
+      "center": {
+        "x": 0,
+        "y": 36,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "upper_ledge",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.parish_ice",
+      "name": "白火教区",
+      "role": "冰窗白火圣坛",
+      "level": 4,
+      "adj": [
+        "velk.d.iron_galleries",
+        "velk.d.upper_terraces",
+        "velk.d.committee_ledge",
+        "velk.d.well_rim"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.iron_galleries",
+          "kind": "stairs"
+        },
+        {
+          "to": "velk.d.well_rim",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.parish_ice",
+      "interiorTheme": "冰窗白火圣坛",
+      "center": {
+        "x": 132,
+        "y": 36,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "ice_parish",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.committee_ledge",
+      "name": "供暖委员会岩台",
+      "role": "可俯瞰矿口的调度台",
+      "level": 4,
+      "adj": [
+        "velk.d.parish_ice",
+        "velk.d.cable_station"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.cable_station",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.committee_ledge",
+      "interiorTheme": "可俯瞰矿口的调度台",
+      "center": {
+        "x": 264,
+        "y": 36,
+        "z": -216
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "sinkhole",
+      "streetLayout": "committee_terrace",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.cable_station",
+      "name": "缆道站台",
+      "role": "挂铜铃的双索吊篮站",
+      "level": 5,
+      "adj": [
+        "velk.d.committee_ledge",
+        "velk.d.rope_platform",
+        "velk.d.well_rim"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.committee_ledge",
+          "kind": "lift"
+        },
+        {
+          "to": "velk.d.rope_platform",
+          "kind": "cable"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.cable_station",
+      "interiorTheme": "挂铜铃的双索吊篮站",
+      "center": {
+        "x": 264,
+        "y": 45,
+        "z": -324
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "sinkhole_rim",
+      "streetLayout": "cable_head",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.rope_platform",
+      "name": "索桥平台（城外侧）",
+      "role": "悬谷索桥外接驳台",
+      "level": 5,
+      "adj": [
+        "velk.d.cable_station"
+      ],
+      "civic": false,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.cable_station",
+          "kind": "cable"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.rope_platform",
+      "interiorTheme": "悬谷索桥外接驳台",
+      "center": {
+        "x": 396,
+        "y": 45,
+        "z": -324
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "sinkhole_rim",
+      "streetLayout": "rope_span",
+      "pavingStyle": "velk_heated_grate"
+    },
+    {
+      "id": "velk.d.well_rim",
+      "name": "井沿（城界）",
+      "role": "被风雪截断的最后一级石阶",
+      "level": 5,
+      "adj": [
+        "velk.d.parish_ice",
+        "velk.d.cable_station"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "velk.d.parish_ice",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.d.well_rim",
+      "interiorTheme": "被风雪截断的最后一级石阶",
+      "center": {
+        "x": 132,
+        "y": 45,
+        "z": -324
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "sinkhole_rim",
+      "streetLayout": "glacial_rim",
+      "pavingStyle": "velk_heated_grate"
+    }
+  ],
+  "roads": [
+    {
+      "from": "velk.d.well_floor",
+      "to": "velk.d.mainshaft",
+      "kind": "gallery",
+      "width": 6
+    },
+    {
+      "from": "velk.d.well_floor",
+      "to": "velk.d.lower_timber",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "velk.d.mainshaft",
+      "to": "velk.d.boiler_ward",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.boiler_ward",
+      "to": "velk.d.mine_gate",
+      "kind": "gallery",
+      "width": 6
+    },
+    {
+      "from": "velk.d.lower_timber",
+      "to": "velk.d.middle_ring",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.well_floor",
+      "to": "velk.d.ring_market",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "velk.d.middle_ring",
+      "to": "velk.d.ring_market",
+      "kind": "gallery",
+      "width": 6
+    },
+    {
+      "from": "velk.d.middle_ring",
+      "to": "velk.d.workshop_ledges",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.mainshaft",
+      "to": "velk.d.iron_galleries",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "velk.d.ring_market",
+      "to": "velk.d.iron_galleries",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.ring_market",
+      "to": "velk.d.upper_terraces",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "velk.d.workshop_ledges",
+      "to": "velk.d.upper_terraces",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.iron_galleries",
+      "to": "velk.d.parish_ice",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "velk.d.upper_terraces",
+      "to": "velk.d.parish_ice",
+      "kind": "gallery",
+      "width": 6
+    },
+    {
+      "from": "velk.d.parish_ice",
+      "to": "velk.d.committee_ledge",
+      "kind": "gallery",
+      "width": 6
+    },
+    {
+      "from": "velk.d.committee_ledge",
+      "to": "velk.d.cable_station",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "velk.d.cable_station",
+      "to": "velk.d.rope_platform",
+      "kind": "cable",
+      "width": 6
+    },
+    {
+      "from": "velk.d.parish_ice",
+      "to": "velk.d.well_rim",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "velk.d.cable_station",
+      "to": "velk.d.well_rim",
+      "kind": "bridge",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "velk.b.central_furnace",
+      "name": "中央白炉",
+      "district": "velk.d.mainshaft",
+      "kind": "landmark",
+      "kinds2": [
+        "industry"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "封盏架",
+        "主阀",
+        "回路压表"
+      ],
+      "rooms": [
+        "velk.b.central_furnace.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.central_furnace",
+      "interiorTheme": "中央白炉",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.sunbench_ring",
+      "name": "晒阳长凳环",
+      "district": "velk.d.well_floor",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.sunbench_ring",
+      "interiorTheme": "晒阳长凳环",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.heat_committee",
+      "name": "供暖委员会",
+      "district": "velk.d.committee_ledge",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "轮供公告",
+        "暖票压印机",
+        "配给账"
+      ],
+      "rooms": [
+        "velk.b.heat_committee.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.heat_committee",
+      "interiorTheme": "供暖委员会",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.boiler_union",
+      "name": "锅炉工会所（示威现场）",
+      "district": "velk.d.boiler_ward",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "工人联署",
+        "争议铜管",
+        "示威名单"
+      ],
+      "rooms": [
+        "velk.b.boiler_union.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.boiler_union",
+      "interiorTheme": "锅炉工会所",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.whitefire_parish",
+      "name": "白火教区教堂",
+      "district": "velk.d.parish_ice",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "捐灯架",
+        "白火祭坛",
+        "祷文册"
+      ],
+      "rooms": [
+        "velk.b.whitefire_parish.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.whitefire_parish",
+      "interiorTheme": "白火教区教堂",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.bell_niche",
+      "name": "裂钟暗祠（检修道）",
+      "district": "velk.d.boiler_ward",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.bell_niche.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.bell_niche",
+      "interiorTheme": "裂钟暗祠",
+      "lore": {
+        "uid": 54
+      }
+    },
+    {
+      "id": "velk.b.cable_station",
+      "name": "白崖缆道站",
+      "district": "velk.d.cable_station",
+      "kind": "landmark",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "寄件秤",
+        "站铃",
+        "检修台"
+      ],
+      "rooms": [
+        "velk.b.cable_station.i.main"
+      ],
+      "facilities": [
+        "cable",
+        "station"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.cable_station",
+      "interiorTheme": "白崖缆道站",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.iron_gallery_bridge",
+      "name": "铁廊桥",
+      "district": "velk.d.iron_galleries",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.iron_gallery_bridge",
+      "interiorTheme": "铁廊桥",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.mirror_works",
+      "name": "银背镜片坊",
+      "district": "velk.d.workshop_ledges",
+      "kind": "industry",
+      "kinds2": [
+        "commerce"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.mirror_works.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.mirror_works",
+      "interiorTheme": "银背镜片坊",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.cloak_tailor",
+      "name": "厚呢斗篷店",
+      "district": "velk.d.ring_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.cloak_tailor.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.cloak_tailor",
+      "interiorTheme": "厚呢斗篷店",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.smokehouse",
+      "name": "风干肉坊",
+      "district": "velk.d.ring_market",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.smokehouse.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.smokehouse",
+      "interiorTheme": "风干肉坊",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.ration_hall",
+      "name": "配给所",
+      "district": "velk.d.middle_ring",
+      "kind": "food",
+      "kinds2": [
+        "civic"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "票根箱",
+        "配给秤",
+        "余粮册"
+      ],
+      "rooms": [
+        "velk.b.ration_hall.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.ration_hall",
+      "interiorTheme": "配给所",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.long_table",
+      "name": "长桌食堂",
+      "district": "velk.d.lower_timber",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.long_table.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.long_table",
+      "interiorTheme": "长桌食堂",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.hunters_cache",
+      "name": "猎队冰窖",
+      "district": "velk.d.mine_gate",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.hunters_cache.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.hunters_cache",
+      "interiorTheme": "猎队冰窖",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.steam_sauna",
+      "name": "蒸汽浴场",
+      "district": "velk.d.boiler_ward",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "更衣柜",
+        "汤池阀",
+        "松木长凳"
+      ],
+      "rooms": [
+        "velk.b.steam_sauna.i.main"
+      ],
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.steam_sauna",
+      "interiorTheme": "蒸汽浴场",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.furnace_school",
+      "name": "炉工学堂",
+      "district": "velk.d.workshop_ledges",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "课表",
+        "演示阀",
+        "考核桌"
+      ],
+      "rooms": [
+        "velk.b.furnace_school.i.main"
+      ],
+      "facilities": [
+        "school"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.furnace_school",
+      "interiorTheme": "炉工学堂",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.heat_ticket_den",
+      "name": "暖票牌室",
+      "district": "velk.d.lower_timber",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "暖票柜",
+        "牌桌",
+        "兑付账"
+      ],
+      "rooms": [
+        "velk.b.heat_ticket_den.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.heat_ticket_den",
+      "interiorTheme": "暖票牌室",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.frostlamp_inn",
+      "name": "霜灯旅馆",
+      "district": "velk.d.middle_ring",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "寄存柜",
+        "前台",
+        "暖床"
+      ],
+      "rooms": [
+        "velk.b.frostlamp_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.frostlamp_inn",
+      "interiorTheme": "霜灯旅馆",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.heatpipe_press",
+      "name": "《暖管通报》",
+      "district": "velk.d.middle_ring",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.heatpipe_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.heatpipe_press",
+      "interiorTheme": "《暖管通报》",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.post_relay",
+      "name": "缆道邮驿",
+      "district": "velk.d.cable_station",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.post_relay.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.post_relay",
+      "interiorTheme": "缆道邮驿",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.ice_clinic",
+      "name": "冻伤诊所",
+      "district": "velk.d.middle_ring",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "挂号台",
+        "换药盆",
+        "烘暖床"
+      ],
+      "rooms": [
+        "velk.b.ice_clinic.i.main"
+      ],
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.ice_clinic",
+      "interiorTheme": "冻伤诊所",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.snow_armory",
+      "name": "雪原军械铺",
+      "district": "velk.d.mine_gate",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.snow_armory.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.snow_armory",
+      "interiorTheme": "雪原军械铺",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.mine_office",
+      "name": "雪矿矿务所",
+      "district": "velk.d.mine_gate",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "矿难图",
+        "领镐架",
+        "冻层样本"
+      ],
+      "rooms": [
+        "velk.b.mine_office.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.mine_office",
+      "interiorTheme": "雪矿矿务所",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.rim_lookout",
+      "name": "井沿瞭望台",
+      "district": "velk.d.well_rim",
+      "kind": "boundary",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.rim_lookout.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.rim_lookout",
+      "interiorTheme": "井沿瞭望台",
+      "lore": {
+        "uid": 54
+      }
+    },
+    {
+      "id": "velk.b.notary_cell",
+      "name": "公证代办处",
+      "district": "velk.d.committee_ledge",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.notary_cell.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.notary_cell",
+      "interiorTheme": "公证代办处",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.sunwell_tea_hall",
+      "name": "井底热麦酒馆",
+      "district": "velk.d.well_floor",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.sunwell_tea_hall.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.sunwell_tea_hall",
+      "interiorTheme": "井底热麦酒馆",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.well_oil_booth",
+      "name": "井心封盏灯油行",
+      "district": "velk.d.well_floor",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.well_oil_booth.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.well_oil_booth",
+      "interiorTheme": "井心封盏灯油行",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.frost_notary_desk",
+      "name": "井底配给核验亭",
+      "district": "velk.d.well_floor",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.frost_notary_desk.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.frost_notary_desk",
+      "interiorTheme": "井底配给核验亭",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.valve_foundry",
+      "name": "铜阀抢修工坊",
+      "district": "velk.d.mainshaft",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.valve_foundry.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.valve_foundry",
+      "interiorTheme": "铜阀抢修工坊",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.stoker_mess",
+      "name": "司炉工热汤食堂",
+      "district": "velk.d.mainshaft",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.stoker_mess.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.stoker_mess",
+      "interiorTheme": "司炉工热汤食堂",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.dried_meat_stall",
+      "name": "雪鹿肉干铺",
+      "district": "velk.d.ring_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.dried_meat_stall.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.dried_meat_stall",
+      "interiorTheme": "雪鹿肉干铺",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.copper_pipe_depot",
+      "name": "热水铜管料栈",
+      "district": "velk.d.workshop_ledges",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.copper_pipe_depot.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.copper_pipe_depot",
+      "interiorTheme": "热水铜管料栈",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.trestle_watch",
+      "name": "铁廊除冰哨房",
+      "district": "velk.d.iron_galleries",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.trestle_watch.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.trestle_watch",
+      "interiorTheme": "铁廊除冰哨房",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.gallery_lantern_shop",
+      "name": "廊桥防风灯铺",
+      "district": "velk.d.iron_galleries",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.gallery_lantern_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.gallery_lantern_shop",
+      "interiorTheme": "廊桥防风灯铺",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.steam_noodle_bar",
+      "name": "暖管热面摊",
+      "district": "velk.d.iron_galleries",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.steam_noodle_bar.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.steam_noodle_bar",
+      "interiorTheme": "暖管热面摊",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.fur_trapper_guild",
+      "name": "雪原猎皮交易所",
+      "district": "velk.d.upper_terraces",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.fur_trapper_guild.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor",
+        "jobboard"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.fur_trapper_guild",
+      "interiorTheme": "雪原猎皮交易所",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.ledge_bunkhouse",
+      "name": "上层避风旅舍",
+      "district": "velk.d.upper_terraces",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.ledge_bunkhouse.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.ledge_bunkhouse",
+      "interiorTheme": "上层避风旅舍",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.votive_chandlery",
+      "name": "雪烛与祷具铺",
+      "district": "velk.d.parish_ice",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.votive_chandlery.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "temple"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.votive_chandlery",
+      "interiorTheme": "雪烛与祷具铺",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.warm_reading_room",
+      "name": "冰教区暖炉阅览室",
+      "district": "velk.d.parish_ice",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.warm_reading_room.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.warm_reading_room",
+      "interiorTheme": "冰教区暖炉阅览室",
+      "lore": {
+        "uid": 52
+      }
+    },
+    {
+      "id": "velk.b.cable_freight_shed",
+      "name": "索道货包寄存库",
+      "district": "velk.d.cable_station",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.cable_freight_shed.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.cable_freight_shed",
+      "interiorTheme": "索道货包寄存库",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.rope_ticket_booth",
+      "name": "索桥检票亭",
+      "district": "velk.d.rope_platform",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.rope_ticket_booth.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.rope_ticket_booth",
+      "interiorTheme": "索桥检票亭",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.pulley_smith",
+      "name": "滑轮缆具修配棚",
+      "district": "velk.d.rope_platform",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.pulley_smith.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.pulley_smith",
+      "interiorTheme": "滑轮缆具修配棚",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.windbreak_soup",
+      "name": "风口热汤棚",
+      "district": "velk.d.rope_platform",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.windbreak_soup.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.windbreak_soup",
+      "interiorTheme": "风口热汤棚",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.b.ridge_rescue_hut",
+      "name": "雪脊救援整备屋",
+      "district": "velk.d.well_rim",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.ridge_rescue_hut.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard",
+        "hospital"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.ridge_rescue_hut",
+      "interiorTheme": "雪脊救援整备屋",
+      "lore": {
+        "uid": 54
+      }
+    },
+    {
+      "id": "velk.b.rim_lamp_depot",
+      "name": "井沿界灯军需铺",
+      "district": "velk.d.well_rim",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "velk.b.rim_lamp_depot.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps",
+        "shop_arms"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.rim_lamp_depot",
+      "interiorTheme": "井沿界灯军需铺",
+      "lore": {
+        "uid": 54
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "velk.p.timber_bunk",
+      "name": "底层木屋铺（只租，有停暖风险）",
+      "city": "velk",
+      "district": "velk.d.lower_timber",
+      "tier": 1,
+      "tenure": [
+        "rent"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "rooms": [
+        "velk.p.timber_bunk.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [
+        "heat_cut"
+      ],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.p.timber_bunk",
+      "interiorTheme": "底层木屋铺（只租，有停暖风险）"
+    },
+    {
+      "id": "velk.p.ring_flat",
+      "name": "中环岩室",
+      "city": "velk",
+      "district": "velk.d.middle_ring",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "velk.p.ring_flat.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.p.ring_flat",
+      "interiorTheme": "中环岩室"
+    },
+    {
+      "id": "velk.p.terrace_house",
+      "name": "上环红漆屋",
+      "city": "velk",
+      "district": "velk.d.upper_terraces",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "velk.p.terrace_house.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.p.terrace_house",
+      "interiorTheme": "上环红漆屋"
+    },
+    {
+      "id": "velk.p.ledge_suite",
+      "name": "委员会岩台套房",
+      "city": "velk",
+      "district": "velk.d.committee_ledge",
+      "tier": 4,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          80000,
+          140000
+        ]
+      },
+      "price": [
+        500000,
+        900000
+      ],
+      "maintenancePerSeason": 5000,
+      "taxPerSeason": 7500,
+      "rooms": [
+        "velk.p.ledge_suite.i.main"
+      ],
+      "modSlots": 10,
+      "model": true,
+      "riskTags": [],
+      "cityId": "velk",
+      "architectureStyle": "冰壁铜管与红漆木屋",
+      "landmarkModel": "mdl.velk.p.ledge_suite",
+      "interiorTheme": "委员会岩台套房"
+    }
+  ],
+  "gates": [
+    {
+      "id": "velk.gate.0",
+      "to": "wild",
+      "side": "north",
+      "district": "velk.d.well_rim",
+      "building": "velk.b.rim_lookout"
+    },
+    {
+      "id": "velk.gate.1",
+      "to": "wild",
+      "side": "east",
+      "district": "velk.d.mine_gate",
+      "building": "velk.b.mine_office"
+    },
+    {
+      "id": "velk.gate.2",
+      "to": "line",
+      "side": "line",
+      "district": "velk.d.cable_station",
+      "building": "velk.b.cable_station"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 32,
+      "race.elf": 1,
+      "race.dwarf": 24,
+      "race.beastfolk": 39,
+      "race.vampire": 0,
+      "race.demon": 2,
+      "race.soul_doll": 2
+    },
+    "lineages": [
+      "bear",
+      "wolf"
+    ],
+    "deities": [
+      "deity.white_day",
+      "deity.cracked_bell"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "velk.rule.heating_ration",
+      "name": "夜间配给",
+      "kind": "heating_ration",
+      "trigger": "ration",
+      "params": {
+        "crisis": "heat_cut",
+        "loss": 2,
+        "district": "velk.d.lower_timber"
+      },
+      "effect": "木屋断暖时体温下降，重新供暖或就近取暖可回升。",
+      "lore": {
+        "uid": 54
+      }
+    },
+    {
+      "id": "velk.rule.noon_beam",
+      "name": "井底晒阳",
+      "kind": "noon_beam",
+      "trigger": "sun",
+      "params": {
+        "window": [
+          660,
+          780
+        ],
+        "preset": "velkNoonBeam",
+        "district": "velk.d.well_floor",
+        "building": "velk.b.sunbench_ring"
+      },
+      "effect": "直射光只落在井底的两小时，暖管长凳可恢复体温。",
+      "lore": {
+        "uid": 53
+      }
+    },
+    {
+      "id": "velk.rule.cable_schedule",
+      "name": "白崖铜铃",
+      "kind": "cable_schedule",
+      "trigger": "dispatch",
+      "params": {
+        "window": [
+          600,
+          1320
+        ],
+        "stop": [
+          "storm",
+          "blizzard",
+          "ray",
+          "暴雪",
+          "风暴"
+        ],
+        "district": "velk.d.cable_station",
+        "building": "velk.b.cable_station"
+      },
+      "effect": "十点开到二十二点，风暴或听铃鳐来时拉停。",
+      "lore": {
+        "uid": 53
+      }
+    }
+  ],
+  "assetManifestPath": "cities/velk/hooks.json",
+  "greeting": "极北雪峰深处的石碗天坑嵌满红漆木屋与粗大供暖铜管，正午仅有两小时阳光直落井底，井沿最后一级石阶外便是暴雪永夜。",
+  "terrainProfile": "sinkhole",
+  "pavingStyle": "velk_heated_grate"
+}

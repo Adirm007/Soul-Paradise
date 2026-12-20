@@ -1,0 +1,2085 @@
+{
+  "id": "sylvane",
+  "name": "西尔瓦恩",
+  "alias": "栖枝",
+  "nationId": "polis.sylvane",
+  "regionId": "region.sylvane",
+  "lore": [
+    {
+      "uid": 58
+    },
+    {
+      "uid": 59
+    },
+    {
+      "uid": 60
+    }
+  ],
+  "clockOffsetMin": -40,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "dapple"
+  },
+  "lightingPreset": "sylvaneCanopyDapple",
+  "architectureStyle": "链吊货台与雕花木廊",
+  "government": "精灵长老会与林地商会分治",
+  "narrativeStyle": {
+    "id": "style.sylvane",
+    "name": "栖枝口吻",
+    "tonePrompt": "上层用光斑和香气分时，下层用松脂灯与木屑里潮气分时。长老与木商对同一棵树有两种估价。",
+    "glossary": [
+      "链吊货台",
+      "雕花木廊"
+    ],
+    "extraLoreUids": [
+      58,
+      59,
+      60
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.sylvane",
+    "name": "松纹片",
+    "validIn": [
+      "sylvane",
+      "polis.sylvane"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.18,
+  "climate": "巨杉林雨",
+  "levels": 5,
+  "entry": "sylvane.d.trade_tier",
+  "districts": [
+    {
+      "id": "sylvane.d.mire_edge",
+      "name": "泥沼边（城界）",
+      "role": "高根间被淹没的边哨栈道",
+      "level": 0,
+      "adj": [
+        "sylvane.d.root_quarter",
+        "sylvane.d.hunters_spur"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.hunters_spur",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.mire_edge",
+      "interiorTheme": "高根间被淹没的边哨栈道",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 108
+      },
+      "width": 104,
+      "depth": 56,
+      "terrainProfile": "forest_mire",
+      "streetLayout": "mire_boardwalk",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.root_quarter",
+      "name": "树根区",
+      "role": "常年暗绿松脂灯下的廉租木屋",
+      "level": 0,
+      "adj": [
+        "sylvane.d.mire_edge",
+        "sylvane.d.whisper_hollows",
+        "sylvane.d.winch_station",
+        "sylvane.d.rope_tavern_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.rope_tavern_tier",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.root_quarter",
+      "interiorTheme": "常年暗绿松脂灯下的廉租木屋",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "forest_mire",
+      "streetLayout": "root_hollow",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.whisper_hollows",
+      "name": "低语树洞",
+      "role": "会呼出活人心事的黑洞群",
+      "level": 0,
+      "adj": [
+        "sylvane.d.root_quarter"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "dark",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.whisper_hollows",
+      "interiorTheme": "会呼出活人心事的黑洞群",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 216
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "forest_mire",
+      "streetLayout": "spore_glade",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.sawmill_clearing",
+      "name": "锯木场",
+      "role": "白炉强光灯旁的原木轨",
+      "level": 0,
+      "adj": [
+        "sylvane.d.winch_station",
+        "sylvane.d.logging_platforms"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.logging_platforms",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.sawmill_clearing",
+      "interiorTheme": "白炉强光灯旁的原木轨",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "forest_mire",
+      "streetLayout": "sawmill_yard",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.winch_station",
+      "name": "绞盘梯站",
+      "role": "垂降五十米的配重平台",
+      "level": 0,
+      "stops": [
+        0,
+        40,
+        50
+      ],
+      "adj": [
+        "sylvane.d.root_quarter",
+        "sylvane.d.sawmill_clearing",
+        "sylvane.d.trade_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.trade_tier",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.winch_station",
+      "interiorTheme": "垂降五十米的配重平台",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "forest_mire",
+      "streetLayout": "winch_platform",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.logging_platforms",
+      "name": "伐木平台",
+      "role": "两方护卫对峙的钢索桩",
+      "level": 1,
+      "adj": [
+        "sylvane.d.sawmill_clearing",
+        "sylvane.d.trade_tier",
+        "sylvane.d.distill_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.sawmill_clearing",
+          "kind": "winch"
+        },
+        {
+          "to": "sylvane.d.trade_tier",
+          "kind": "rope"
+        },
+        {
+          "to": "sylvane.d.distill_tier",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.logging_platforms",
+      "interiorTheme": "两方护卫对峙的钢索桩",
+      "center": {
+        "x": 132,
+        "y": 40,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 56,
+      "terrainProfile": "canopy",
+      "streetLayout": "logging_deck",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.trade_tier",
+      "name": "中层货栈",
+      "role": "铁链吊住的药材货栈",
+      "level": 2,
+      "adj": [
+        "sylvane.d.winch_station",
+        "sylvane.d.logging_platforms",
+        "sylvane.d.rope_tavern_tier",
+        "sylvane.d.zipline_hub"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.winch_station",
+          "kind": "winch"
+        },
+        {
+          "to": "sylvane.d.logging_platforms",
+          "kind": "rope"
+        },
+        {
+          "to": "sylvane.d.zipline_hub",
+          "kind": "zipline"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.trade_tier",
+      "interiorTheme": "铁链吊住的药材货栈",
+      "center": {
+        "x": 0,
+        "y": 50,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "canopy",
+      "streetLayout": "canopy_bazaar",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.rope_tavern_tier",
+      "name": "绳梯酒馆层",
+      "role": "酒桌旁直落林底的绳梯",
+      "level": 2,
+      "adj": [
+        "sylvane.d.root_quarter",
+        "sylvane.d.trade_tier",
+        "sylvane.d.hunters_spur",
+        "sylvane.d.oath_glade"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.root_quarter",
+          "kind": "winch"
+        },
+        {
+          "to": "sylvane.d.oath_glade",
+          "kind": "ladder"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.rope_tavern_tier",
+      "interiorTheme": "酒桌旁直落林底的绳梯",
+      "center": {
+        "x": -132,
+        "y": 50,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "canopy",
+      "streetLayout": "rope_deck",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.hunters_spur",
+      "name": "猎手枝",
+      "role": "风向旗和弓赛靶架",
+      "level": 2,
+      "adj": [
+        "sylvane.d.mire_edge",
+        "sylvane.d.rope_tavern_tier"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.mire_edge",
+          "kind": "winch"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.hunters_spur",
+      "interiorTheme": "风向旗和弓赛靶架",
+      "center": {
+        "x": -264,
+        "y": 50,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "canopy",
+      "streetLayout": "hunter_spur",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.zipline_hub",
+      "name": "滑索枢纽",
+      "role": "滑索交汇处的皮革刹车",
+      "level": 3,
+      "adj": [
+        "sylvane.d.trade_tier",
+        "sylvane.d.distill_tier",
+        "sylvane.d.oath_glade",
+        "sylvane.d.crown_lofts"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.trade_tier",
+          "kind": "zipline"
+        },
+        {
+          "to": "sylvane.d.crown_lofts",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.zipline_hub",
+      "interiorTheme": "滑索交汇处的皮革刹车",
+      "center": {
+        "x": 0,
+        "y": 60,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "canopy",
+      "streetLayout": "zipline_deck",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.distill_tier",
+      "name": "蒸馏层",
+      "role": "草药酒与铜蒸馏壶群",
+      "level": 3,
+      "adj": [
+        "sylvane.d.logging_platforms",
+        "sylvane.d.zipline_hub",
+        "sylvane.d.greenhouse_crown"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.logging_platforms",
+          "kind": "winch"
+        },
+        {
+          "to": "sylvane.d.greenhouse_crown",
+          "kind": "zipline"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.distill_tier",
+      "interiorTheme": "草药酒与铜蒸馏壶群",
+      "center": {
+        "x": 132,
+        "y": 60,
+        "z": -108
+      },
+      "width": 104,
+      "depth": 56,
+      "terrainProfile": "canopy",
+      "streetLayout": "distill_terrace",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.oath_glade",
+      "name": "空心树誓场",
+      "role": "商旅缔约的古树内圈",
+      "level": 3,
+      "adj": [
+        "sylvane.d.rope_tavern_tier",
+        "sylvane.d.zipline_hub",
+        "sylvane.d.elder_terrace"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.rope_tavern_tier",
+          "kind": "ladder"
+        },
+        {
+          "to": "sylvane.d.elder_terrace",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.oath_glade",
+      "interiorTheme": "商旅缔约的古树内圈",
+      "center": {
+        "x": -132,
+        "y": 60,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 48,
+      "terrainProfile": "canopy",
+      "streetLayout": "oath_ring",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.crown_lofts",
+      "name": "树冠阁楼",
+      "role": "花茶摊外采光的书廊",
+      "level": 4,
+      "adj": [
+        "sylvane.d.zipline_hub",
+        "sylvane.d.elder_terrace",
+        "sylvane.d.greenhouse_crown"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.zipline_hub",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.crown_lofts",
+      "interiorTheme": "花茶摊外采光的书廊",
+      "center": {
+        "x": 0,
+        "y": 70,
+        "z": -216
+      },
+      "width": 100,
+      "depth": 44,
+      "terrainProfile": "canopy",
+      "streetLayout": "crown_walkway",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.elder_terrace",
+      "name": "长老台",
+      "role": "向下听锯声的木制议台",
+      "level": 4,
+      "adj": [
+        "sylvane.d.oath_glade",
+        "sylvane.d.crown_lofts"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.oath_glade",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.elder_terrace",
+      "interiorTheme": "向下听锯声的木制议台",
+      "center": {
+        "x": -132,
+        "y": 70,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "canopy",
+      "streetLayout": "elder_bough",
+      "pavingStyle": "sylvane_cedar_deck"
+    },
+    {
+      "id": "sylvane.d.greenhouse_crown",
+      "name": "香料暖房冠层",
+      "role": "玻璃脊屋和苔藓苗床",
+      "level": 4,
+      "adj": [
+        "sylvane.d.distill_tier",
+        "sylvane.d.crown_lofts"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "sylvane.d.distill_tier",
+          "kind": "zipline"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.d.greenhouse_crown",
+      "interiorTheme": "玻璃脊屋和苔藓苗床",
+      "center": {
+        "x": 132,
+        "y": 70,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "canopy",
+      "streetLayout": "greenhouse_crown",
+      "pavingStyle": "sylvane_cedar_deck"
+    }
+  ],
+  "roads": [
+    {
+      "from": "sylvane.d.mire_edge",
+      "to": "sylvane.d.root_quarter",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.root_quarter",
+      "to": "sylvane.d.whisper_hollows",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.root_quarter",
+      "to": "sylvane.d.winch_station",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.sawmill_clearing",
+      "to": "sylvane.d.winch_station",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.sawmill_clearing",
+      "to": "sylvane.d.logging_platforms",
+      "kind": "winch",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.winch_station",
+      "to": "sylvane.d.trade_tier",
+      "kind": "winch",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.logging_platforms",
+      "to": "sylvane.d.trade_tier",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.root_quarter",
+      "to": "sylvane.d.rope_tavern_tier",
+      "kind": "winch",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.trade_tier",
+      "to": "sylvane.d.rope_tavern_tier",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.mire_edge",
+      "to": "sylvane.d.hunters_spur",
+      "kind": "winch",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.rope_tavern_tier",
+      "to": "sylvane.d.hunters_spur",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.trade_tier",
+      "to": "sylvane.d.zipline_hub",
+      "kind": "zipline",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.logging_platforms",
+      "to": "sylvane.d.distill_tier",
+      "kind": "winch",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.zipline_hub",
+      "to": "sylvane.d.distill_tier",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.rope_tavern_tier",
+      "to": "sylvane.d.oath_glade",
+      "kind": "ladder",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.zipline_hub",
+      "to": "sylvane.d.oath_glade",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.zipline_hub",
+      "to": "sylvane.d.crown_lofts",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.oath_glade",
+      "to": "sylvane.d.elder_terrace",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "sylvane.d.crown_lofts",
+      "to": "sylvane.d.elder_terrace",
+      "kind": "rope",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.distill_tier",
+      "to": "sylvane.d.greenhouse_crown",
+      "kind": "zipline",
+      "width": 3
+    },
+    {
+      "from": "sylvane.d.crown_lofts",
+      "to": "sylvane.d.greenhouse_crown",
+      "kind": "rope",
+      "width": 3
+    }
+  ],
+  "buildings": [
+    {
+      "id": "sylvane.b.great_greenhouse",
+      "name": "树冠香料大暖房",
+      "district": "sylvane.d.greenhouse_crown",
+      "kind": "landmark",
+      "kinds2": [
+        "industry"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "安神花",
+        "精油釜",
+        "再生苔"
+      ],
+      "rooms": [
+        "sylvane.b.great_greenhouse.i.main"
+      ],
+      "facilities": [
+        "shop_herbs"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.great_greenhouse",
+      "interiorTheme": "树冠香料大暖房",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.elder_hall",
+      "name": "精灵长老会堂",
+      "district": "sylvane.d.elder_terrace",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "来客簿",
+        "誓秤",
+        "古契架"
+      ],
+      "rooms": [
+        "sylvane.b.elder_hall.i.main"
+      ],
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.elder_hall",
+      "interiorTheme": "精灵长老会堂",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.merchant_lodge",
+      "name": "林地商会",
+      "district": "sylvane.d.trade_tier",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "货网",
+        "贸易账",
+        "索道图"
+      ],
+      "rooms": [
+        "sylvane.b.merchant_lodge.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.merchant_lodge",
+      "interiorTheme": "林地商会",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.winch_lift",
+      "name": "五十米木制绞盘梯",
+      "district": "sylvane.d.winch_station",
+      "kind": "landmark",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.winch_lift.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "lift"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.winch_lift",
+      "interiorTheme": "五十米木制绞盘梯",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.ropeladder_tavern",
+      "name": "绳梯酒馆",
+      "district": "sylvane.d.rope_tavern_tier",
+      "kind": "food",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "茶盏",
+        "酒桶",
+        "绳床"
+      ],
+      "rooms": [
+        "sylvane.b.ropeladder_tavern.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "jobboard"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.ropeladder_tavern",
+      "interiorTheme": "绳梯酒馆",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.distillery",
+      "name": "精油蒸馏坊",
+      "district": "sylvane.d.distill_tier",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.distillery.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.distillery",
+      "interiorTheme": "精油蒸馏坊",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.apothecary",
+      "name": "镇静药铺",
+      "district": "sylvane.d.trade_tier",
+      "kind": "commerce",
+      "kinds2": [
+        "medical"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.apothecary.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_herbs",
+        "hospital"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.apothecary",
+      "interiorTheme": "镇静药铺",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.herbal_academy",
+      "name": "林苑药学院",
+      "district": "sylvane.d.crown_lofts",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "研钵",
+        "调香盘",
+        "药谱"
+      ],
+      "rooms": [
+        "sylvane.b.herbal_academy.i.main"
+      ],
+      "facilities": [
+        "school"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.herbal_academy",
+      "interiorTheme": "林苑药学院",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.bowyer",
+      "name": "精灵弓匠",
+      "district": "sylvane.d.hunters_spur",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.bowyer.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.bowyer",
+      "interiorTheme": "精灵弓匠",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.steam_sawmill",
+      "name": "蒸汽锯木场",
+      "district": "sylvane.d.sawmill_clearing",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "进料架",
+        "制动杆",
+        "压力表"
+      ],
+      "rooms": [
+        "sylvane.b.steam_sawmill.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.steam_sawmill",
+      "interiorTheme": "蒸汽锯木场",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.hollow_oak",
+      "name": "空心树（悬秤之喉誓树）",
+      "district": "sylvane.d.oath_glade",
+      "kind": "landmark",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.hollow_oak.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.hollow_oak",
+      "interiorTheme": "空心树",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.whisper_hollow",
+      "name": "低语树洞",
+      "district": "sylvane.d.whisper_hollows",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "听筒",
+        "回声石",
+        "根部封印"
+      ],
+      "rooms": [
+        "sylvane.b.whisper_hollow.i.main"
+      ],
+      "facilities": [
+        "darkroom"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.whisper_hollow",
+      "interiorTheme": "低语树洞",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.moth_lodge",
+      "name": "褪皮之蛾结社",
+      "district": "sylvane.d.root_quarter",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "目镜",
+        "蛾面具",
+        "蜕茧"
+      ],
+      "rooms": [
+        "sylvane.b.moth_lodge.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.moth_lodge",
+      "interiorTheme": "褪皮之蛾结社",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.root_darkrooms",
+      "name": "树根暗室",
+      "district": "sylvane.d.root_quarter",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.root_darkrooms.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "darkroom"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.root_darkrooms",
+      "interiorTheme": "树根暗室",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.flower_teahouse",
+      "name": "安神花茶馆",
+      "district": "sylvane.d.crown_lofts",
+      "kind": "food",
+      "kinds2": [
+        "entertainment"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "茶具",
+        "试饮盘",
+        "干花架"
+      ],
+      "rooms": [
+        "sylvane.b.flower_teahouse.i.main"
+      ],
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.flower_teahouse",
+      "interiorTheme": "安神花茶馆",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.rain_baths",
+      "name": "雨棚汤池",
+      "district": "sylvane.d.distill_tier",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "梳洗台",
+        "落水阀",
+        "香油盘"
+      ],
+      "rooms": [
+        "sylvane.b.rain_baths.i.main"
+      ],
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.rain_baths",
+      "interiorTheme": "雨棚汤池",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.zipline_station",
+      "name": "滑索站",
+      "district": "sylvane.d.zipline_hub",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.zipline_station.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "cable"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.zipline_station",
+      "interiorTheme": "滑索站",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.root_blackmarket",
+      "name": "林底黑市",
+      "district": "sylvane.d.root_quarter",
+      "kind": "blackmarket",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.root_blackmarket.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "blackmarket"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.root_blackmarket",
+      "interiorTheme": "林底黑市",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.branchrest_inn",
+      "name": "栖枝旅舍",
+      "district": "sylvane.d.trade_tier",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "房匙板",
+        "住客簿",
+        "更衣屏"
+      ],
+      "rooms": [
+        "sylvane.b.branchrest_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.branchrest_inn",
+      "interiorTheme": "栖枝旅舍",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.canopy_letters",
+      "name": "《树冠信笺》",
+      "district": "sylvane.d.trade_tier",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.canopy_letters.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.canopy_letters",
+      "interiorTheme": "《树冠信笺》",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.light_shrine",
+      "name": "林光祠",
+      "district": "sylvane.d.crown_lofts",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.light_shrine.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.light_shrine",
+      "interiorTheme": "林光祠",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.notary_branch",
+      "name": "公证分所",
+      "district": "sylvane.d.trade_tier",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.notary_branch.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.notary_branch",
+      "interiorTheme": "公证分所",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.archery_wager",
+      "name": "弓赛赌棚",
+      "district": "sylvane.d.hunters_spur",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "箭袋",
+        "计分台",
+        "弓具架"
+      ],
+      "rooms": [
+        "sylvane.b.archery_wager.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.archery_wager",
+      "interiorTheme": "弓赛赌棚",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.caravan_post",
+      "name": "商盟篷车驿",
+      "district": "sylvane.d.sawmill_clearing",
+      "kind": "transport",
+      "kinds2": [
+        "civic"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.caravan_post.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "post",
+        "station"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.caravan_post",
+      "interiorTheme": "商盟篷车驿",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.mire_watch",
+      "name": "泥沼哨",
+      "district": "sylvane.d.mire_edge",
+      "kind": "boundary",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.mire_watch.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.mire_watch",
+      "interiorTheme": "泥沼哨",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.mire_lamp_shack",
+      "name": "泥沼渡口界灯屋",
+      "district": "sylvane.d.mire_edge",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.mire_lamp_shack.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.mire_lamp_shack",
+      "interiorTheme": "泥沼渡口界灯屋",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.boot_dry_tavern",
+      "name": "湿靴热汤棚",
+      "district": "sylvane.d.mire_edge",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.boot_dry_tavern.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.boot_dry_tavern",
+      "interiorTheme": "湿靴热汤棚",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.spore_herbalist",
+      "name": "幽苔采菌药铺",
+      "district": "sylvane.d.whisper_hollows",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.spore_herbalist.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_herbs"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.spore_herbalist",
+      "interiorTheme": "幽苔采菌药铺",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.root_shrine",
+      "name": "林底听声小龛",
+      "district": "sylvane.d.whisper_hollows",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.root_shrine.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.root_shrine",
+      "interiorTheme": "林底听声小龛",
+      "lore": {
+        "uid": 60
+      }
+    },
+    {
+      "id": "sylvane.b.timber_tally_office",
+      "name": "原木检尺计价房",
+      "district": "sylvane.d.sawmill_clearing",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.timber_tally_office.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.timber_tally_office",
+      "interiorTheme": "原木检尺计价房",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.winch_ticket_booth",
+      "name": "绞盘货梯计费亭",
+      "district": "sylvane.d.winch_station",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.winch_ticket_booth.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.winch_ticket_booth",
+      "interiorTheme": "绞盘货梯计费亭",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.grease_rope_shop",
+      "name": "松脂润缆杂货铺",
+      "district": "sylvane.d.winch_station",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.grease_rope_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "workshop",
+        "shop_lamps"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.grease_rope_shop",
+      "interiorTheme": "松脂润缆杂货铺",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.lumber_guild_shed",
+      "name": "伐木队调度棚",
+      "district": "sylvane.d.logging_platforms",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.lumber_guild_shed.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.lumber_guild_shed",
+      "interiorTheme": "伐木队调度棚",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.saw_sharpening_shop",
+      "name": "磨锯铁具工坊",
+      "district": "sylvane.d.logging_platforms",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.saw_sharpening_shop.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "shop_arms"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.saw_sharpening_shop",
+      "interiorTheme": "磨锯铁具工坊",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.resin_mess_hall",
+      "name": "松脂林工食堂",
+      "district": "sylvane.d.logging_platforms",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.resin_mess_hall.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.resin_mess_hall",
+      "interiorTheme": "松脂林工食堂",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.hammock_loft",
+      "name": "吊床过夜木阁",
+      "district": "sylvane.d.rope_tavern_tier",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.hammock_loft.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.hammock_loft",
+      "interiorTheme": "吊床过夜木阁",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.knot_braider",
+      "name": "悬桥绳艺工坊",
+      "district": "sylvane.d.rope_tavern_tier",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.knot_braider.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.knot_braider",
+      "interiorTheme": "悬桥绳艺工坊",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.fletcher_booth",
+      "name": "羽箭与弓弦坊",
+      "district": "sylvane.d.hunters_spur",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.fletcher_booth.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.fletcher_booth",
+      "interiorTheme": "羽箭与弓弦坊",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.hook_rental_desk",
+      "name": "滑索吊钩租赁所",
+      "district": "sylvane.d.zipline_hub",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.hook_rental_desk.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.hook_rental_desk",
+      "interiorTheme": "滑索吊钩租赁所",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.canopy_tea_kiosk",
+      "name": "树梢风铃茶亭",
+      "district": "sylvane.d.zipline_hub",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.canopy_tea_kiosk.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.canopy_tea_kiosk",
+      "interiorTheme": "树梢风铃茶亭",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.amber_glass_shop",
+      "name": "药瓶与松脂油行",
+      "district": "sylvane.d.distill_tier",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.amber_glass_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_herbs",
+        "shop_lamps"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.amber_glass_shop",
+      "interiorTheme": "药瓶与松脂油行",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.knot_archive_pavilion",
+      "name": "结绳契约抄录亭",
+      "district": "sylvane.d.oath_glade",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.knot_archive_pavilion.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary",
+        "library"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.knot_archive_pavilion",
+      "interiorTheme": "结绳契约抄录亭",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.herb_sanctuary",
+      "name": "林间清神茶室",
+      "district": "sylvane.d.oath_glade",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.herb_sanctuary.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "sanatorium"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.herb_sanctuary",
+      "interiorTheme": "林间清神茶室",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.canopy_observatory",
+      "name": "树冠天光测候亭",
+      "district": "sylvane.d.elder_terrace",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.canopy_observatory.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.canopy_observatory",
+      "interiorTheme": "树冠天光测候亭",
+      "lore": {
+        "uid": 58
+      }
+    },
+    {
+      "id": "sylvane.b.seed_vault_shop",
+      "name": "珍稀药种苗圃行",
+      "district": "sylvane.d.greenhouse_crown",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.seed_vault_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_herbs"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.seed_vault_shop",
+      "interiorTheme": "珍稀药种苗圃行",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.b.glass_tea_terrace",
+      "name": "暖房花露茶座",
+      "district": "sylvane.d.greenhouse_crown",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "sylvane.b.glass_tea_terrace.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.glass_tea_terrace",
+      "interiorTheme": "暖房花露茶座",
+      "lore": {
+        "uid": 59
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "sylvane.p.root_hut",
+      "name": "树根木屋",
+      "city": "sylvane",
+      "district": "sylvane.d.root_quarter",
+      "tier": 1,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "price": [
+        30000,
+        90000
+      ],
+      "maintenancePerSeason": 300,
+      "taxPerSeason": 450,
+      "rooms": [
+        "sylvane.p.root_hut.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.p.root_hut",
+      "interiorTheme": "树根木屋"
+    },
+    {
+      "id": "sylvane.p.trade_room",
+      "name": "货栈上房",
+      "city": "sylvane",
+      "district": "sylvane.d.trade_tier",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "sylvane.p.trade_room.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.p.trade_room",
+      "interiorTheme": "货栈上房"
+    },
+    {
+      "id": "sylvane.p.canopy_cabin",
+      "name": "树冠小屋",
+      "city": "sylvane",
+      "district": "sylvane.d.crown_lofts",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "sylvane.p.canopy_cabin.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.p.canopy_cabin",
+      "interiorTheme": "树冠小屋"
+    },
+    {
+      "id": "sylvane.p.elder_loft",
+      "name": "长老阁楼（非精灵须取得长老会许可）",
+      "city": "sylvane",
+      "district": "sylvane.d.elder_terrace",
+      "tier": 4,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          80000,
+          140000
+        ]
+      },
+      "price": [
+        500000,
+        900000
+      ],
+      "maintenancePerSeason": 5000,
+      "taxPerSeason": 7500,
+      "rooms": [
+        "sylvane.p.elder_loft.i.main"
+      ],
+      "modSlots": 10,
+      "model": true,
+      "restriction": "非精灵须取得长老会许可",
+      "riskTags": [],
+      "cityId": "sylvane",
+      "architectureStyle": "链吊货台与雕花木廊",
+      "landmarkModel": "mdl.sylvane.p.elder_loft",
+      "interiorTheme": "长老阁楼（非精灵须取得长老会许可）"
+    }
+  ],
+  "gates": [
+    {
+      "id": "sylvane.gate.0",
+      "to": "wild",
+      "side": "west",
+      "district": "sylvane.d.mire_edge",
+      "building": "sylvane.b.mire_watch"
+    },
+    {
+      "id": "sylvane.gate.1",
+      "to": "line",
+      "side": "line",
+      "district": "sylvane.d.sawmill_clearing",
+      "building": "sylvane.b.caravan_post"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 19,
+      "race.elf": 45,
+      "race.dwarf": 3,
+      "race.beastfolk": 29,
+      "race.vampire": 0,
+      "race.demon": 2,
+      "race.soul_doll": 2
+    },
+    "lineages": [
+      "cat",
+      "deer",
+      "owl"
+    ],
+    "deities": [
+      "deity.hanging_throat",
+      "deity.molting_moth"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "sylvane.rule.canopy_transit",
+      "name": "树冠接驳",
+      "kind": "canopy_transit",
+      "trigger": "rig",
+      "params": {
+        "distance": 50,
+        "district": "sylvane.d.winch_station",
+        "building": "sylvane.b.winch_lift"
+      },
+      "effect": "绞盘下到林底，滑索横渡树枝，货栈上方另有绳桥。",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.rule.dark_corner",
+      "name": "根下遮蔽",
+      "kind": "dark_corner",
+      "trigger": "shadow",
+      "params": {
+        "districts": [
+          "root_quarter",
+          "whisper_hollows"
+        ],
+        "rooms": [
+          "root_darkrooms",
+          "whisper_hollow"
+        ]
+      },
+      "effect": "根洞隔绝天光，无光无人注视时可供观测魔法取材。",
+      "lore": {
+        "uid": 59
+      }
+    },
+    {
+      "id": "sylvane.rule.timber_dispute",
+      "name": "锯木索道对峙",
+      "kind": "timber_dispute",
+      "trigger": "mediate",
+      "params": {
+        "crisis": "sawmill",
+        "district": "sylvane.d.logging_platforms"
+      },
+      "effect": "同意扩锯提高木料供应，限伐则会压低引惊夜王的噪声。",
+      "lore": {
+        "uid": 60
+      }
+    }
+  ],
+  "assetManifestPath": "cities/sylvane/hooks.json",
+  "greeting": "百米古杉的树冠之间悬着雕花阁楼、玻璃暖房、木栈吊桥与滑索，头顶斑驳林光清凉，垂降数十米的林底泥沼却紧贴永夜林海。",
+  "terrainProfile": "canopy",
+  "pavingStyle": "sylvane_cedar_deck"
+}

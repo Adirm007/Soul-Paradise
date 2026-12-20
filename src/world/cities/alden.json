@@ -1,0 +1,2027 @@
+{
+  "id": "alden",
+  "name": "奥尔登",
+  "alias": "金穗",
+  "nationId": "polis.alden",
+  "regionId": "region.alden",
+  "lore": [
+    {
+      "uid": 46
+    },
+    {
+      "uid": 47
+    },
+    {
+      "uid": 48
+    }
+  ],
+  "clockOffsetMin": 0,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "day"
+  },
+  "lightingPreset": "noon",
+  "architectureStyle": "白石尖顶与蒸汽风磨",
+  "government": "庄园议会与圣座共治",
+  "narrativeStyle": {
+    "id": "style.alden",
+    "name": "金穗口吻",
+    "tonePrompt": "阳光下让账房、猎队和庄园主各有口吻。麦香与昂贵的封盏同桌。",
+    "glossary": [
+      "白石尖顶",
+      "蒸汽风磨"
+    ],
+    "extraLoreUids": [
+      46,
+      47,
+      48
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.alden",
+    "name": "穗铜",
+    "validIn": [
+      "alden",
+      "polis.alden"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 0.89,
+  "climate": "麦田平原",
+  "levels": 1,
+  "entry": "alden.d.cathedral_square",
+  "districts": [
+    {
+      "id": "alden.d.cathedral_square",
+      "name": "大教堂广场",
+      "role": "青铜刻度与白柱间的大礼队列",
+      "level": 0,
+      "adj": [
+        "alden.d.inner_cobble",
+        "alden.d.notary_lane",
+        "alden.d.cross_market",
+        "alden.d.academy_close"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.cathedral_square",
+      "interiorTheme": "青铜刻度与白柱间的大礼队列",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "radial_plaza",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.inner_cobble",
+      "name": "内城卵石街",
+      "role": "卵石回廊与报童投递箱",
+      "level": 0,
+      "adj": [
+        "alden.d.cathedral_square",
+        "alden.d.bread_street",
+        "alden.d.canteen_row",
+        "alden.d.hunters_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.inner_cobble",
+      "interiorTheme": "卵石回廊与报童投递箱",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "plains",
+      "streetLayout": "cobble_arcade",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.bread_street",
+      "name": "面包街",
+      "role": "奶油烤炉的共用后院",
+      "level": 0,
+      "adj": [
+        "alden.d.inner_cobble",
+        "alden.d.academy_close",
+        "alden.d.mill_ring"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.bread_street",
+      "interiorTheme": "奶油烤炉的共用后院",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": -108
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "bakery_lane",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.manor_hill",
+      "name": "庄园坡",
+      "role": "马车回环坡与议会长阶",
+      "level": 0,
+      "adj": [
+        "alden.d.notary_lane",
+        "alden.d.academy_close"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.manor_hill",
+      "interiorTheme": "马车回环坡与议会长阶",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "plains",
+      "streetLayout": "manor_terrace",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.notary_lane",
+      "name": "公证巷",
+      "role": "黄铜兑票窗与抵押登记",
+      "level": 0,
+      "adj": [
+        "alden.d.cathedral_square",
+        "alden.d.manor_hill",
+        "alden.d.rail_yard",
+        "alden.d.east_old_station"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.notary_lane",
+      "interiorTheme": "黄铜兑票窗与抵押登记",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 48,
+      "terrainProfile": "plains",
+      "streetLayout": "notary_court",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.cross_market",
+      "name": "十字集市",
+      "role": "灯市四向摊位与马厩",
+      "level": 0,
+      "adj": [
+        "alden.d.cathedral_square",
+        "alden.d.canteen_row",
+        "alden.d.flour_works",
+        "alden.d.rail_yard"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.cross_market",
+      "interiorTheme": "灯市四向摊位与马厩",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "market_cross",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.academy_close",
+      "name": "学院围地",
+      "role": "院墙内日照观测坪",
+      "level": 0,
+      "adj": [
+        "alden.d.cathedral_square",
+        "alden.d.bread_street",
+        "alden.d.manor_hill"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.academy_close",
+      "interiorTheme": "院墙内日照观测坪",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "plains",
+      "streetLayout": "cloister_yard",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.canteen_row",
+      "name": "食堂街",
+      "role": "施粥铜锅与露天字板",
+      "level": 0,
+      "adj": [
+        "alden.d.inner_cobble",
+        "alden.d.cross_market",
+        "alden.d.brick_dorms",
+        "alden.d.wheat_belt"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.canteen_row",
+      "interiorTheme": "施粥铜锅与露天字板",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "canteen_row",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.brick_dorms",
+      "name": "红砖宿舍区",
+      "role": "晾衣架之间的夜铺队伍",
+      "level": 0,
+      "adj": [
+        "alden.d.canteen_row",
+        "alden.d.flour_works"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.brick_dorms",
+      "interiorTheme": "晾衣架之间的夜铺队伍",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 216
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "plains",
+      "streetLayout": "dorm_quad",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.flour_works",
+      "name": "面粉厂区",
+      "role": "蒸汽传动带与面粉装车台",
+      "level": 0,
+      "adj": [
+        "alden.d.cross_market",
+        "alden.d.brick_dorms"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.flour_works",
+      "interiorTheme": "蒸汽传动带与面粉装车台",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 216
+      },
+      "width": 100,
+      "depth": 48,
+      "terrainProfile": "plains",
+      "streetLayout": "mill_yard",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.mill_ring",
+      "name": "风车环",
+      "role": "环墙风磨与引风渠",
+      "level": 0,
+      "adj": [
+        "alden.d.bread_street",
+        "alden.d.hunters_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.mill_ring",
+      "interiorTheme": "环墙风磨与引风渠",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "windmill_ring",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.wheat_belt",
+      "name": "条田带",
+      "role": "劳工田埂和界石誓台",
+      "level": 0,
+      "adj": [
+        "alden.d.canteen_row",
+        "alden.d.hunters_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.wheat_belt",
+      "interiorTheme": "劳工田埂和界石誓台",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 52,
+      "terrainProfile": "plains",
+      "streetLayout": "wheat_canal",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.rail_yard",
+      "name": "灰轨站场",
+      "role": "邮件月台和货车转盘",
+      "level": 0,
+      "adj": [
+        "alden.d.notary_lane",
+        "alden.d.cross_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.rail_yard",
+      "interiorTheme": "邮件月台和货车转盘",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 104,
+      "depth": 44,
+      "terrainProfile": "plains",
+      "streetLayout": "rail_platform",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.east_old_station",
+      "name": "东门旧车站区",
+      "role": "锈轨下的近郊排水猎场",
+      "level": 0,
+      "adj": [
+        "alden.d.notary_lane"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.east_old_station",
+      "interiorTheme": "锈轨下的近郊排水猎场",
+      "center": {
+        "x": 264,
+        "y": 0,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 56,
+      "frontier": true,
+      "terrainProfile": "plains",
+      "streetLayout": "old_rail_frontier",
+      "pavingStyle": "alden_sun_cobble"
+    },
+    {
+      "id": "alden.d.hunters_gate",
+      "name": "西门猎人门",
+      "role": "挂满猎灯的西闸外廊",
+      "level": 0,
+      "adj": [
+        "alden.d.inner_cobble",
+        "alden.d.mill_ring",
+        "alden.d.wheat_belt"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.d.hunters_gate",
+      "interiorTheme": "挂满猎灯的西闸外廊",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 48,
+      "terrainProfile": "plains",
+      "streetLayout": "gate_bastion",
+      "pavingStyle": "alden_sun_cobble"
+    }
+  ],
+  "roads": [
+    {
+      "from": "alden.d.cathedral_square",
+      "to": "alden.d.inner_cobble",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.inner_cobble",
+      "to": "alden.d.bread_street",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cathedral_square",
+      "to": "alden.d.notary_lane",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.manor_hill",
+      "to": "alden.d.notary_lane",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cathedral_square",
+      "to": "alden.d.cross_market",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cathedral_square",
+      "to": "alden.d.academy_close",
+      "kind": "parade",
+      "width": 10
+    },
+    {
+      "from": "alden.d.bread_street",
+      "to": "alden.d.academy_close",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.manor_hill",
+      "to": "alden.d.academy_close",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.inner_cobble",
+      "to": "alden.d.canteen_row",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cross_market",
+      "to": "alden.d.canteen_row",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.canteen_row",
+      "to": "alden.d.brick_dorms",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cross_market",
+      "to": "alden.d.flour_works",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.brick_dorms",
+      "to": "alden.d.flour_works",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.bread_street",
+      "to": "alden.d.mill_ring",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.canteen_row",
+      "to": "alden.d.wheat_belt",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.notary_lane",
+      "to": "alden.d.rail_yard",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.cross_market",
+      "to": "alden.d.rail_yard",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.notary_lane",
+      "to": "alden.d.east_old_station",
+      "kind": "arch",
+      "width": 6
+    },
+    {
+      "from": "alden.d.inner_cobble",
+      "to": "alden.d.hunters_gate",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.mill_ring",
+      "to": "alden.d.hunters_gate",
+      "kind": "cobble",
+      "width": 6
+    },
+    {
+      "from": "alden.d.wheat_belt",
+      "to": "alden.d.hunters_gate",
+      "kind": "cobble",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "alden.b.cathedral",
+      "name": "白日大教堂（光柱大厅）",
+      "district": "alden.d.cathedral_square",
+      "kind": "landmark",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "献烛台",
+        "中殿圣坛",
+        "圣歌席"
+      ],
+      "rooms": [
+        "alden.b.cathedral.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.cathedral",
+      "interiorTheme": "白日大教堂",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.b.grand_sundial",
+      "name": "青铜大日晷",
+      "district": "alden.d.cathedral_square",
+      "kind": "landmark",
+      "kinds2": [],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.grand_sundial",
+      "interiorTheme": "青铜大日晷",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.b.forbidden_vault",
+      "name": "禁书地库（圣坛下三层）",
+      "district": "alden.d.cathedral_square",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "借阅册",
+        "检印桌",
+        "钥匙柜",
+        "孤本架",
+        "远征卷宗",
+        "铅封铁箱"
+      ],
+      "rooms": [
+        "alden.b.forbidden_vault.i.main"
+      ],
+      "facilities": [
+        "library"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.forbidden_vault",
+      "interiorTheme": "禁书地库",
+      "lore": {
+        "uid": 48
+      },
+      "basements": 3
+    },
+    {
+      "id": "alden.b.inquisition_office",
+      "name": "圣座监察局分署",
+      "district": "alden.d.cathedral_square",
+      "kind": "religious",
+      "kinds2": [
+        "civic"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "告示板",
+        "证词台",
+        "授印柜"
+      ],
+      "rooms": [
+        "alden.b.inquisition_office.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.inquisition_office",
+      "interiorTheme": "圣座监察局分署",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.solar_academy",
+      "name": "圣座学院",
+      "district": "alden.d.academy_close",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "入学册",
+        "日轨演示桌",
+        "阅卷席"
+      ],
+      "rooms": [
+        "alden.b.solar_academy.i.main"
+      ],
+      "facilities": [
+        "school",
+        "library"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.solar_academy",
+      "interiorTheme": "圣座学院",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.literacy_hall",
+      "name": "教会识字班",
+      "district": "alden.d.canteen_row",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.literacy_hall.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "school"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.literacy_hall",
+      "interiorTheme": "教会识字班",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.church_canteen",
+      "name": "教会食堂",
+      "district": "alden.d.canteen_row",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "兑粥口",
+        "分盏长桌",
+        "寝铺"
+      ],
+      "rooms": [
+        "alden.b.church_canteen.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.church_canteen",
+      "interiorTheme": "教会食堂",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.long_table",
+      "name": "长桌食堂（麦母）",
+      "district": "alden.d.brick_dorms",
+      "kind": "food",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.long_table.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen",
+        "temple"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.long_table",
+      "interiorTheme": "长桌食堂",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.mercy_hospital",
+      "name": "慈悲医院",
+      "district": "alden.d.brick_dorms",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "接诊处",
+        "换药床",
+        "病床"
+      ],
+      "rooms": [
+        "alden.b.mercy_hospital.i.main"
+      ],
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.mercy_hospital",
+      "interiorTheme": "慈悲医院",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.notary_house",
+      "name": "公证所（黄铜双盘天平）",
+      "district": "alden.d.notary_lane",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "案卷柜",
+        "黄铜天平",
+        "见证席"
+      ],
+      "rooms": [
+        "alden.b.notary_house.i.main"
+      ],
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.notary_house",
+      "interiorTheme": "公证所",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.counting_house",
+      "name": "麦穗钱庄",
+      "district": "alden.d.notary_lane",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.counting_house.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "bank"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.counting_house",
+      "interiorTheme": "麦穗钱庄",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.manor_council",
+      "name": "庄园议会厅",
+      "district": "alden.d.manor_hill",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.manor_council.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.manor_council",
+      "interiorTheme": "庄园议会厅",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.goldleaf_cafe",
+      "name": "金叶咖啡馆",
+      "district": "alden.d.inner_cobble",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "点单台",
+        "热饮桌",
+        "靠窗雅座"
+      ],
+      "rooms": [
+        "alden.b.goldleaf_cafe.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "shop_food"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.goldleaf_cafe",
+      "interiorTheme": "金叶咖啡馆",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.oldrecipe_patisserie",
+      "name": "旧纪甜点坊",
+      "district": "alden.d.bread_street",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.oldrecipe_patisserie.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.oldrecipe_patisserie",
+      "interiorTheme": "旧纪甜点坊",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.sheaf_tavern",
+      "name": "麦捆酒馆（接单板）",
+      "district": "alden.d.cross_market",
+      "kind": "food",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "委托板",
+        "酒桶",
+        "领薪席"
+      ],
+      "rooms": [
+        "alden.b.sheaf_tavern.i.main"
+      ],
+      "facilities": [
+        "meal",
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.sheaf_tavern",
+      "interiorTheme": "麦捆酒馆",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.wheatlamp_inn",
+      "name": "麦灯旅馆",
+      "district": "alden.d.inner_cobble",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "领匙台",
+        "寄存柜",
+        "客床"
+      ],
+      "rooms": [
+        "alden.b.wheatlamp_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.wheatlamp_inn",
+      "interiorTheme": "麦灯旅馆",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.wheat_morning_press",
+      "name": "《麦穗晨报》报社",
+      "district": "alden.d.inner_cobble",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.wheat_morning_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.wheat_morning_press",
+      "interiorTheme": "《麦穗晨报》报社",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.post_office",
+      "name": "邮局与商盟驿站",
+      "district": "alden.d.rail_yard",
+      "kind": "civic",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.post_office.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post",
+        "station"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.post_office",
+      "interiorTheme": "邮局与商盟驿站",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.rail_station",
+      "name": "灰轨新站",
+      "district": "alden.d.rail_yard",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "售票窗",
+        "行李秤",
+        "候车钟"
+      ],
+      "rooms": [
+        "alden.b.rail_station.i.main"
+      ],
+      "facilities": [
+        "station"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.rail_station",
+      "interiorTheme": "灰轨新站",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.old_station",
+      "name": "旧车站与排水拱洞",
+      "district": "alden.d.east_old_station",
+      "kind": "boundary",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "检票钳",
+        "排水井口",
+        "旧站钟"
+      ],
+      "rooms": [
+        "alden.b.old_station.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.old_station",
+      "interiorTheme": "旧车站与排水拱洞",
+      "lore": {
+        "uid": 48
+      }
+    },
+    {
+      "id": "alden.b.hunters_guild",
+      "name": "猎魂手行会",
+      "district": "alden.d.hunters_gate",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "悬赏栏",
+        "猎具架",
+        "领队席"
+      ],
+      "rooms": [
+        "alden.b.hunters_guild.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.hunters_guild",
+      "interiorTheme": "猎魂手行会",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.gate_armory",
+      "name": "城门军械铺",
+      "district": "alden.d.hunters_gate",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.gate_armory.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.gate_armory",
+      "interiorTheme": "城门军械铺",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.lamp_chandler",
+      "name": "提灯与界灯铺",
+      "district": "alden.d.cross_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.lamp_chandler.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.lamp_chandler",
+      "interiorTheme": "提灯与界灯铺",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.great_windmill",
+      "name": "大风车磨坊",
+      "district": "alden.d.mill_ring",
+      "kind": "landmark",
+      "kinds2": [
+        "industry"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.great_windmill.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.great_windmill",
+      "interiorTheme": "大风车磨坊",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.b.steam_flourmill",
+      "name": "蒸汽面粉厂",
+      "district": "alden.d.flour_works",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.steam_flourmill.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.steam_flourmill",
+      "interiorTheme": "蒸汽面粉厂",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.harvest_lottery",
+      "name": "丰收彩票所",
+      "district": "alden.d.cross_market",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "选号牌",
+        "摇奖箱",
+        "兑奖台"
+      ],
+      "rooms": [
+        "alden.b.harvest_lottery.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.harvest_lottery",
+      "interiorTheme": "丰收彩票所",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.manor_card_room",
+      "name": "庄园牌室",
+      "district": "alden.d.manor_hill",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "领筹码柜",
+        "牌桌",
+        "观局席"
+      ],
+      "rooms": [
+        "alden.b.manor_card_room.i.main"
+      ],
+      "facilities": [
+        "casino"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.manor_card_room",
+      "interiorTheme": "庄园牌室",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.harvest_stage",
+      "name": "麦秋戏棚",
+      "district": "alden.d.cross_market",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.harvest_stage.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "theater"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.harvest_stage",
+      "interiorTheme": "麦秋戏棚",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.public_bath",
+      "name": "公共浴堂",
+      "district": "alden.d.bread_street",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.public_bath.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "bath"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.public_bath",
+      "interiorTheme": "公共浴堂",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.silk_tailor",
+      "name": "丝绸礼帽裁缝",
+      "district": "alden.d.inner_cobble",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.silk_tailor.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_tailor"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.silk_tailor",
+      "interiorTheme": "丝绸礼帽裁缝",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.iron_gates",
+      "name": "四座铁闸城门",
+      "district": "alden.d.hunters_gate",
+      "kind": "landmark",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "none",
+      "subHooks": [
+        "mdl.alden.iron_gates.north",
+        "mdl.alden.iron_gates.east",
+        "mdl.alden.iron_gates.south",
+        "mdl.alden.iron_gates.west"
+      ],
+      "facilities": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.iron_gates",
+      "interiorTheme": "四座铁闸城门",
+      "lore": {
+        "uid": 47
+      },
+      "structure": true
+    },
+    {
+      "id": "alden.b.brass_scrivener",
+      "name": "黄铜代书行",
+      "district": "alden.d.notary_lane",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.brass_scrivener.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.brass_scrivener",
+      "interiorTheme": "黄铜代书行",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.sun_scriptorium",
+      "name": "日轨抄经室",
+      "district": "alden.d.academy_close",
+      "kind": "school",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.sun_scriptorium.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "library"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.sun_scriptorium",
+      "interiorTheme": "日轨抄经室",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.scholar_teahouse",
+      "name": "院墙书茶馆",
+      "district": "alden.d.academy_close",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.scholar_teahouse.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "shop_food"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.scholar_teahouse",
+      "interiorTheme": "院墙书茶馆",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.copper_bakery",
+      "name": "铜炉麦饼铺",
+      "district": "alden.d.canteen_row",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.copper_bakery.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.copper_bakery",
+      "interiorTheme": "铜炉麦饼铺",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.grain_weighhouse",
+      "name": "麦袋过磅房",
+      "district": "alden.d.flour_works",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.grain_weighhouse.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.grain_weighhouse",
+      "interiorTheme": "麦袋过磅房",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.millers_taproom",
+      "name": "面粉工酒棚",
+      "district": "alden.d.flour_works",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.millers_taproom.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.millers_taproom",
+      "interiorTheme": "面粉工酒棚",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.canvas_sailmaker",
+      "name": "风翼帆布坊",
+      "district": "alden.d.mill_ring",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.canvas_sailmaker.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "shop_tailor"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.canvas_sailmaker",
+      "interiorTheme": "风翼帆布坊",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.b.wheat_granary",
+      "name": "条田公共麦仓",
+      "district": "alden.d.wheat_belt",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.wheat_granary.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.wheat_granary",
+      "interiorTheme": "条田公共麦仓",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.field_teahouse",
+      "name": "田埂热粥棚",
+      "district": "alden.d.wheat_belt",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.field_teahouse.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.field_teahouse",
+      "interiorTheme": "田埂热粥棚",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.plow_smithy",
+      "name": "界石农具锻坊",
+      "district": "alden.d.wheat_belt",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.plow_smithy.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "shop_arms"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.plow_smithy",
+      "interiorTheme": "界石农具锻坊",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.freight_office",
+      "name": "灰轨货运承运处",
+      "district": "alden.d.rail_yard",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.freight_office.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "post",
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.freight_office",
+      "interiorTheme": "灰轨货运承运处",
+      "lore": {
+        "uid": 46
+      }
+    },
+    {
+      "id": "alden.b.drain_watchhouse",
+      "name": "东门巡轨值班房",
+      "district": "alden.d.east_old_station",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.drain_watchhouse.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.drain_watchhouse",
+      "interiorTheme": "东门巡轨值班房",
+      "lore": {
+        "uid": 48
+      }
+    },
+    {
+      "id": "alden.b.old_oil_kiosk",
+      "name": "旧站灯油补给亭",
+      "district": "alden.d.east_old_station",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.old_oil_kiosk.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.old_oil_kiosk",
+      "interiorTheme": "旧站灯油补给亭",
+      "lore": {
+        "uid": 48
+      }
+    },
+    {
+      "id": "alden.b.west_gate_stables",
+      "name": "西闸猎队马厩栈",
+      "district": "alden.d.hunters_gate",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "alden.b.west_gate_stables.i.main"
+      ],
+      "shellKit": "shellWarehouse",
+      "facilities": [
+        "inn",
+        "shop_lamps"
+      ],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.west_gate_stables",
+      "interiorTheme": "西闸猎队马厩栈",
+      "lore": {
+        "uid": 46
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "alden.p.dorm_bunk",
+      "name": "宿舍铺位（只租）",
+      "city": "alden",
+      "district": "alden.d.brick_dorms",
+      "tier": 1,
+      "tenure": [
+        "rent"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "rooms": [
+        "alden.p.dorm_bunk.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.p.dorm_bunk",
+      "interiorTheme": "宿舍铺位（只租）"
+    },
+    {
+      "id": "alden.p.brick_flat",
+      "name": "红砖公寓",
+      "city": "alden",
+      "district": "alden.d.brick_dorms",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "alden.p.brick_flat.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.p.brick_flat",
+      "interiorTheme": "红砖公寓"
+    },
+    {
+      "id": "alden.p.mill_cottage",
+      "name": "磨坊小屋",
+      "city": "alden",
+      "district": "alden.d.mill_ring",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "alden.p.mill_cottage.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.p.mill_cottage",
+      "interiorTheme": "磨坊小屋"
+    },
+    {
+      "id": "alden.p.bread_rowhouse",
+      "name": "面包街联排",
+      "city": "alden",
+      "district": "alden.d.bread_street",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "alden.p.bread_rowhouse.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.p.bread_rowhouse",
+      "interiorTheme": "面包街联排"
+    },
+    {
+      "id": "alden.p.manor_house",
+      "name": "庄园宅邸",
+      "city": "alden",
+      "district": "alden.d.manor_hill",
+      "tier": 5,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          150000,
+          320000
+        ]
+      },
+      "price": [
+        1200000,
+        3000000
+      ],
+      "maintenancePerSeason": 12000,
+      "taxPerSeason": 18000,
+      "rooms": [
+        "alden.p.manor_house.i.main"
+      ],
+      "modSlots": 12,
+      "model": true,
+      "riskTags": [],
+      "cityId": "alden",
+      "architectureStyle": "白石尖顶与蒸汽风磨",
+      "landmarkModel": "mdl.alden.p.manor_house",
+      "interiorTheme": "庄园宅邸"
+    }
+  ],
+  "gates": [
+    {
+      "id": "alden.gate.0",
+      "to": "wild",
+      "side": "north",
+      "district": "alden.d.academy_close",
+      "building": "alden.b.iron_gates"
+    },
+    {
+      "id": "alden.gate.1",
+      "to": "wild",
+      "side": "east",
+      "district": "alden.d.east_old_station",
+      "building": "alden.b.iron_gates"
+    },
+    {
+      "id": "alden.gate.2",
+      "to": "wild",
+      "side": "south",
+      "district": "alden.d.flour_works",
+      "building": "alden.b.iron_gates"
+    },
+    {
+      "id": "alden.gate.3",
+      "to": "wild",
+      "side": "west",
+      "district": "alden.d.hunters_gate",
+      "building": "alden.b.iron_gates"
+    },
+    {
+      "id": "alden.gate.4",
+      "to": "line",
+      "side": "line",
+      "district": "alden.d.rail_yard",
+      "building": "alden.b.rail_station"
+    },
+    {
+      "id": "alden.gate.5",
+      "to": "line",
+      "side": "line",
+      "district": "alden.d.rail_yard",
+      "building": "alden.b.post_office"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 71,
+      "race.elf": 3,
+      "race.dwarf": 6,
+      "race.beastfolk": 18,
+      "race.vampire": 0,
+      "race.demon": 1,
+      "race.soul_doll": 1
+    },
+    "lineages": [
+      "cat",
+      "deer"
+    ],
+    "deities": [
+      "deity.white_day",
+      "deity.long_table",
+      "deity.hanging_throat"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "alden.rule.noon_beam",
+      "name": "中殿聚光",
+      "kind": "noon_beam",
+      "trigger": "noon",
+      "params": {
+        "window": [
+          705,
+          735
+        ],
+        "preset": "noon",
+        "district": "alden.d.cathedral_square",
+        "building": "alden.b.cathedral"
+      },
+      "effect": "聚光玻璃照透中殿，暗角消失。",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.rule.sundial",
+      "name": "日晷校时",
+      "kind": "sundial",
+      "trigger": "sync",
+      "params": {
+        "district": "alden.d.cathedral_square",
+        "building": "alden.b.grand_sundial"
+      },
+      "effect": "按铜盘影尖记录本地钟差与下班时刻。",
+      "lore": {
+        "uid": 47
+      }
+    },
+    {
+      "id": "alden.rule.referendum",
+      "name": "东门迁居",
+      "kind": "referendum",
+      "trigger": "vote",
+      "params": {
+        "target": "east_old_station",
+        "crisis": "east_station",
+        "district": "alden.d.manor_hill",
+        "building": "alden.b.manor_council"
+      },
+      "effect": "支持迁居会失去拱洞猎场，反对方主张保留近郊供魂。",
+      "lore": {
+        "uid": 48
+      }
+    }
+  ],
+  "assetManifestPath": "cities/alden/hooks.json",
+  "greeting": "白石围城矗立在黑土麦田之间，清晨六点的阳光洒满大教堂铜晷与飘着黄油香气的卵石面包街，铁闸城门外便是截断麦浪的永夜平川。",
+  "terrainProfile": "plains",
+  "pavingStyle": "alden_sun_cobble"
+}

@@ -1,0 +1,23 @@
+潮尺工坊 · 自制内容包示例 2
+适用世界资料第 9 版与 night400 第 6 版。
+
+试用
+1. 保留原目录，另解压一份同版游戏。把本目录的 content-pack.json 拖到新目录的 CheckContent.cmd 校验。校验只读文件。
+2. 在新游戏目录里建 data-world 文件夹。只把这个 JSON 复制进去，路径应是 data-world\content-pack.json。此时目录中还没有 world.sqlite。
+3. 启动 World.cmd，窗口会打印内容包名称和版本。「行囊」可见蓝蜡线，「路线」里的室内用途多了量具店。盐沼台地、平底驳船和短掉的一寸进入算法的候选池，不保证每局都在起点出现。Tavern.cmd 与 Model.cmd 也读取同一内容目录。裸卡文字模式不加载本文件。
+
+制作
+用 UTF-8 保存一份新副本。包头 format 用 soul-content-1，requires 与本例一致。自取 id、name 和正整数 version。id 以小写英文字母开头，余下可用小写字母、数字和短横线，总长不超过 41。更新时提高版次并在新目录开档。
+按随包 content/world.json 和 content/campaign.json 的同类行填写。world 可追加 climates、regions、places、signs、items、creatures、fixtures、errands、motives。campaign 可追加 disciplines、faiths、outfits、journeys、shipments、fleets、expeditions、investigations、stories。省略不需要的栏目。一个目录读一个包。合并自制资料时，同一栏目内的编号与底包和其他新增行均须不同。
+本例中物品提供「防潮」，浮标灯和尺盒委托都用到它。改用途请同时修改引用。调查要保留凭一次路况勘查即可完成的路径，可引用底包的 walk。一个段为半小时，offset 也以段计。图像和模型沿用现有图集与场景工厂，文件不执行脚本。角色原稿请在游戏「同行」中另行导入。
+
+历书
+可在 world 内单独写 "calendar": {"seasonDays":30,"startSeason":"spring"}。两项一起替换。每季 1 至 366 个整天，起始季节为 spring、summer、autumn 或 winter。省略 calendar 时沿用底包。季节影响地区允许的天气与物候，未入文明覆盖的野地四季永夜。改历书后要保留原资料另开新档。
+
+地区天气
+每个新增地区用 climate 指向一套气候。本例的盐沼台地用 brine-fog，和白陶荒原同为黏土地，清晨却更容易起雾。也能直接引用底包的 dry、humid 或 cold-wet。要试雪景，可在新副本中把盐沼台地的 climate 改成 cold-wet，更新自制包版次，再在另一目录开档。
+initial 决定起始天气。patterns 为允许的每种天气各写一行，next 决定该轮结束后转向哪种天气。两处权重都填齐 clear 晴、cloudy 阴、rain 雨、fog 雾和 snow 雪。每项填 0 到 999 的整数，至少一项大于 0。未列入 patterns 的天气填 0，列出的天气要能从起始权重直接或逐轮到达。只有 cold 为 true 才允许雪。雨和雪之间留一轮其他天气。当地时间清晨 5 点到上午 9 点前，雾的权重乘以 morningFog（整数 1 到 10）。
+duration 为持续段数（1 到 96），intensity 为强度（1 到 100），wind 为风力（0 到 100）。三项都用两个整数表示下限和上限，包含两端。风向按世界方位记录。插灯和重建地形都不改变历书。
+
+迁档
+请保存原版游戏、未改动的 content-pack.json 和存档。只搬独立档时，先在同版新目录放回该内容包，再将 .soul 拖到 CheckSave.cmd 和 Restore.cmd。只恢复默认内容的存档时不要安装本例。改变包名、版次、条目或字段顺序都可能改变内容摘要，已有存档需要原文件。要停用时可直接回原版目录继续。

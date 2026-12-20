@@ -1,0 +1,108 @@
+import {profile,sawAssembly} from './flight.mjs';
+import {series,id,run,equipped,edge} from './runs.mjs';
+import {shoe,landing,corner,support,fullLand} from './landings.mjs';
+import {sideRail,levelRail,terminal,innerRail,stoneStair} from './rail.mjs';
+export {series};
+export function kitPiece(key,pack,no,o={}){
+ const p=profile(key),node=id(p,pack,no);
+ if(!series.includes(key))throw RangeError(key);
+ if(pack==='A')return [()=>run(p,o),()=>shoe(p,false,o),()=>shoe(p,true,o),()=>edge(p)][no-1]();
+ if(pack==='B')return [()=>landing(p),()=>landing(p,{straight:true}),()=>corner(p),()=>support(p,o)][no-1]();
+ if(pack==='C')return [()=>sideRail(p,node),()=>levelRail(p,node,false,o.walls),()=>terminal(p,node,o),()=>innerRail(p,node)][no-1]();
+ throw RangeError(node);
+}
+export function stairs(key='00',o={}){
+ if(key==='00')return stoneStair(o);
+ const p=profile(key),rail=(n,options)=>kitPiece(key,'C',n,options);
+ return sawAssembly(p,{
+  run:index=>equipped(p,{...o,index}),
+  land:()=>fullLand(p,o),
+  shoe:hi=>shoe(p,hi,o),
+  turnRail:walls=>rail(2,{walls}),slope:()=>rail(1),post:hi=>rail(3,{upper:hi}),inner:()=>rail(4)
+ },o);
+}
+export const rest=(key,o)=>fullLand(profile(key),{...o,straight:true});
+export const STP_01A_1=o=>kitPiece('01','A',1,o);
+export const STP_01A_2=o=>kitPiece('01','A',2,o);
+export const STP_01A_3=o=>kitPiece('01','A',3,o);
+export const STP_01A_4=o=>kitPiece('01','A',4,o);
+export const STP_01B_1=o=>kitPiece('01','B',1,o);
+export const STP_01B_2=o=>kitPiece('01','B',2,o);
+export const STP_01B_3=o=>kitPiece('01','B',3,o);
+export const STP_01B_4=o=>kitPiece('01','B',4,o);
+export const STP_01C_1=o=>kitPiece('01','C',1,o);
+export const STP_01C_2=o=>kitPiece('01','C',2,o);
+export const STP_01C_3=o=>kitPiece('01','C',3,o);
+export const STP_01C_4=o=>kitPiece('01','C',4,o);
+export const STP_02A_1=o=>kitPiece('02','A',1,o);
+export const STP_02A_2=o=>kitPiece('02','A',2,o);
+export const STP_02A_3=o=>kitPiece('02','A',3,o);
+export const STP_02A_4=o=>kitPiece('02','A',4,o);
+export const STP_02B_1=o=>kitPiece('02','B',1,o);
+export const STP_02B_2=o=>kitPiece('02','B',2,o);
+export const STP_02B_3=o=>kitPiece('02','B',3,o);
+export const STP_02B_4=o=>kitPiece('02','B',4,o);
+export const STP_02C_1=o=>kitPiece('02','C',1,o);
+export const STP_02C_2=o=>kitPiece('02','C',2,o);
+export const STP_02C_3=o=>kitPiece('02','C',3,o);
+export const STP_02C_4=o=>kitPiece('02','C',4,o);
+export const STP_03A_1=o=>kitPiece('03','A',1,o);
+export const STP_03A_2=o=>kitPiece('03','A',2,o);
+export const STP_03A_3=o=>kitPiece('03','A',3,o);
+export const STP_03A_4=o=>kitPiece('03','A',4,o);
+export const STP_03B_1=o=>kitPiece('03','B',1,o);
+export const STP_03B_2=o=>kitPiece('03','B',2,o);
+export const STP_03B_3=o=>kitPiece('03','B',3,o);
+export const STP_03B_4=o=>kitPiece('03','B',4,o);
+export const STP_03C_1=o=>kitPiece('03','C',1,o);
+export const STP_03C_2=o=>kitPiece('03','C',2,o);
+export const STP_03C_3=o=>kitPiece('03','C',3,o);
+export const STP_03C_4=o=>kitPiece('03','C',4,o);
+export const STP_04A_1=o=>kitPiece('04','A',1,o);
+export const STP_04A_2=o=>kitPiece('04','A',2,o);
+export const STP_04A_3=o=>kitPiece('04','A',3,o);
+export const STP_04A_4=o=>kitPiece('04','A',4,o);
+export const STP_04B_1=o=>kitPiece('04','B',1,o);
+export const STP_04B_2=o=>kitPiece('04','B',2,o);
+export const STP_04B_3=o=>kitPiece('04','B',3,o);
+export const STP_04B_4=o=>kitPiece('04','B',4,o);
+export const STP_04C_1=o=>kitPiece('04','C',1,o);
+export const STP_04C_2=o=>kitPiece('04','C',2,o);
+export const STP_04C_3=o=>kitPiece('04','C',3,o);
+export const STP_04C_4=o=>kitPiece('04','C',4,o);
+export const STP_06A_1=o=>kitPiece('06','A',1,o);
+export const STP_06A_2=o=>kitPiece('06','A',2,o);
+export const STP_06A_3=o=>kitPiece('06','A',3,o);
+export const STP_06A_4=o=>kitPiece('06','A',4,o);
+export const STP_06B_1=o=>kitPiece('06','B',1,o);
+export const STP_06B_2=o=>kitPiece('06','B',2,o);
+export const STP_06B_3=o=>kitPiece('06','B',3,o);
+export const STP_06B_4=o=>kitPiece('06','B',4,o);
+export const STP_06C_1=o=>kitPiece('06','C',1,o);
+export const STP_06C_2=o=>kitPiece('06','C',2,o);
+export const STP_06C_3=o=>kitPiece('06','C',3,o);
+export const STP_06C_4=o=>kitPiece('06','C',4,o);
+export const STP_07A_1=o=>kitPiece('07','A',1,o);
+export const STP_07A_2=o=>kitPiece('07','A',2,o);
+export const STP_07A_3=o=>kitPiece('07','A',3,o);
+export const STP_07A_4=o=>kitPiece('07','A',4,o);
+export const STP_07B_1=o=>kitPiece('07','B',1,o);
+export const STP_07B_2=o=>kitPiece('07','B',2,o);
+export const STP_07B_3=o=>kitPiece('07','B',3,o);
+export const STP_07B_4=o=>kitPiece('07','B',4,o);
+export const STP_07C_1=o=>kitPiece('07','C',1,o);
+export const STP_07C_2=o=>kitPiece('07','C',2,o);
+export const STP_07C_3=o=>kitPiece('07','C',3,o);
+export const STP_07C_4=o=>kitPiece('07','C',4,o);
+export const STP_11A_1=o=>kitPiece('11','A',1,o);
+export const STP_11A_2=o=>kitPiece('11','A',2,o);
+export const STP_11A_3=o=>kitPiece('11','A',3,o);
+export const STP_11A_4=o=>kitPiece('11','A',4,o);
+export const STP_11B_1=o=>kitPiece('11','B',1,o);
+export const STP_11B_2=o=>kitPiece('11','B',2,o);
+export const STP_11B_3=o=>kitPiece('11','B',3,o);
+export const STP_11B_4=o=>kitPiece('11','B',4,o);
+export const STP_11C_1=o=>kitPiece('11','C',1,o);
+export const STP_11C_2=o=>kitPiece('11','C',2,o);
+export const STP_11C_3=o=>kitPiece('11','C',3,o);
+export const STP_11C_4=o=>kitPiece('11','C',4,o);

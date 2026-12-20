@@ -1,0 +1,285 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ticksPerDay } from '../src/time.ts';
+import { pursuitLine, rescueTicks } from '../src/sanity.ts';
+import { WorldGame } from './fixtures/generated.ts';
+import { validateLibrary } from './fixtures/generated.ts';
+import { create, observe, resolve } from '../src/world/simulation.ts';
+import { handover } from '../src/world/settlements.ts';
+import { loadAtDawn, shippingDesk, unload } from '../src/world/shipments.ts';
+import { localTime, serviceLine } from '../src/world/travel.ts';
+import { pack, restore } from './fixtures/generated.ts';
+import { mealReserve } from '../src/world/watch.ts';
+import { journey, solo } from './fixtures/world-journey.ts';
+import { checkAccounts, take } from './fixtures/world-watch.ts';
+import { distanceKit, finishTrip, investigate } from './fixtures/world-distance.ts';
+
+test('只有实际抵达的两地才通公共调拨。折返票、经第三地换乘及未到站的封车都不能当入仓单',()=>{
+  const kit=distanceKit('石阶',7,2,8),s=create('转运',kit);
+  const {play,choose,panel,travel,rest}=take(s,kit);
+  const a=s.map.area.id,[b,c]=kit.regions.map(v=>v.id).filter(id=>id!==a) as [string,string];
+  const has=(id:string)=>panel().some(o=>o.action.id.startsWith('town/supply/'+id+'/'));
+  play({type:'lamp'});
+  assert.equal(has(b),false);
+  choose('travel/depart/'+b);choose('travel/back');
+  assert.equal(s.travel.tickets[0]!.result,'returned');
+  assert.equal(has(b),false);
+  travel(b);travel(c);
+  assert.equal(has(a),false);
+  assert.equal(has(b),true);
+  const rate=kit.campaign.shipments.find(r=>r.count===1)!;
+  const request=(to:string)=>({type:'choose',id:'town/supply/'+to+'/'+rate.id} as const);
+  assert.equal(resolve(s,request(a),kit).reason,'unavailable');
+  travel(a);
+  const store=s.society.areas[a]!,stock=store.stock,jug=s.jug;
+  play(request(c));
+  const run=s.travel.shipments[0]!,load=run.loads[0]!;
+  assert.equal(run.ticket,s.travel.tickets.at(-1)!.id);
+  assert.equal(load.reserve,mealReserve(s,kit,a));
+  assert.equal(stock-store.stock,rate.amount+rate.fee);
+  assert.deepEqual(load.origin,{site:s.at,before:stock,after:store.stock});
+  assert.equal(s.jug,jug);
+  assert.deepEqual(store.sentLoads,[load.id]);
+  assert.equal(resolve(s,request(c),kit).reason,'unavailable');
+  assert.equal(s.travel.shipments.length,1);
+  assert.deepEqual(observe(s,kit).desk!.shipments[0]!.loadIds,[load.id]);
+  travel(b);
+  assert.deepEqual(shippingDesk(s),[]);
+  travel(c);
+  assert.deepEqual(shippingDesk(s),[]);
+  rest(load.due-s.ticks);
+  assert.equal(load.received,load.due);
+  const row=shippingDesk(s)[0]!;
+  assert.equal(row.received,rate.amount);assert.equal(row.cancel,false);
+  assert.deepEqual(row.loadIds,[load.id]);assert.equal(row.note,'');
+  assert.equal(load.destination!.site,s.at);
+  assert.equal(load.destination!.after-load.destination!.before,rate.amount);
+  assert.doesNotMatch(row.loads[0]!,/运费|预留/);
+  checkAccounts(s);
+});
+
+test('正负时差含半小时或两地同刻日结，都把当段到货计入收货地这一天，重复清点不多一份',()=>{
+  for(const offset of [-5,0,7]) {
+    const kit=distanceKit('滩头',offset,2,4);
+    const s=create('过账/'+offset,kit),{play,rest,travel,choose}=take(s,kit);
+    const a=s.map.area.id,b=kit.regions.find(v=>v.id!==a)!.id;
+    const single=kit.campaign.shipments.find(v=>v.count===1)!;
+    play({type:'lamp'});
+    travel(b);travel(a);
+    const dawn=ticksPerDay-offset;
+    rest(dawn-serviceLine(s,b).post-s.ticks);
+    choose('town/supply/'+b+'/'+single.id);
+    const load=s.travel.shipments[0]!.loads[0]!,dest=s.society.areas[b]!;
+    assert.equal(load.due,dawn);
+    rest(dawn-s.ticks-1);
+    assert.equal(load.received,undefined);assert.equal(dest.inbound,0);
+    const opening=dest.stock;
+    rest(1);
+    assert.ok(localTime(s,b).dawn);
+    const day=dest.days.at(-1)!;
+    assert.equal(day.ticks,dawn);assert.equal(day.inbound,single.amount);
+    assert.deepEqual(day.receivedLoads,[load.id]);
+    assert.deepEqual(load.destination,{site:s.travel.away[b]!.map.start,before:opening,after:day.before});
+    assert.deepEqual(dest.receivedLoads,[]);assert.equal(dest.inbound,0);
+    const saved=structuredClone(s.society);
+    unload(s);handover(s,kit);loadAtDawn(s,kit);
+    assert.deepEqual(s.society,saved);
+    const origin=s.society.areas[a]!;
+    const sent=origin.days.find(d=>d.sentLoads.includes(load.id))??origin;
+    assert.equal(sent.outbound,single.amount+single.fee);
+    assert.deepEqual(sent.sentLoads,[load.id]);
+    rest(ticksPerDay);
+    assert.equal(dest.days.at(-1)!.inbound,0);
+    assert.equal(dest.days.flatMap(d=>d.receivedLoads).filter(id=>id===load.id).length,1);
+    checkAccounts(s);
+  }
+});
+
+test('先保口粮。来源地清晨不足时顺延，临时补款不抢跑，停送不追回已封班次',()=>{
+  const kit=distanceKit('山路',-5,2,6),{town,workday,shipments,residents}=kit.campaign;
+  const rate=shipments.find(v=>v.count===3)!;
+  town.stock=town.meal*residents.length+rate.amount+rate.fee;
+  town.dailyImport=1;workday.pay=1;
+  validateLibrary(kit);
+  const s=create('停送',kit),{play,travel,choose,rest}=take(s,kit);
+  const a=s.map.area.id,b=kit.regions.find(v=>v.id!==a)!.id;
+  play({type:'lamp'});travel(b);
+  const id='town/supply/'+a+'/'+rate.id;
+  const poor=structuredClone(s),warehouse=poor.society.areas[b]!;
+  warehouse.stock--;warehouse.opening--;
+  const before=structuredClone(poor);
+  assert.equal(resolve(poor,{type:'choose',id},kit).reason,'short_rations');
+  assert.deepEqual(poor,before);
+  choose(id);
+  const run=s.travel.shipments[0]!,first=run.loads[0]!,store=s.society.areas[b]!;
+  assert.equal(store.stock,first.reserve);
+  play({type:'rest',until:'dawn'});
+  assert.equal(s.ticks,5);assert.equal(run.checked,5);
+  assert.equal(run.skipped,1);assert.ok(run.missing>0);
+  assert.deepEqual(store.days[0]!.sentLoads,[first.id]);
+  assert.equal(first.received,undefined);
+  const stopped=structuredClone(s),alternate=take(stopped,kit);
+  const stop='town/cancel/'+run.id;
+  alternate.choose(stop);
+  assert.equal(resolve(stopped,{type:'choose',id:stop},kit).reason,'unavailable');
+  alternate.travel(a);
+  assert.deepEqual(shippingDesk(stopped),[]);
+  alternate.rest(first.due-stopped.ticks);
+  assert.equal(stopped.society.areas[a]!.inbound,rate.amount);
+  assert.equal(shippingDesk(stopped)[0]!.received,rate.amount);
+  alternate.rest(ticksPerDay);
+  assert.equal(stopped.travel.shipments[0]!.loads.length,1);
+  assert.equal(stopped.travel.shipments[0]!.cancelled,5);
+  for(let i=0;i<24;i++) choose('town/fund');
+  loadAtDawn(s,kit);
+  assert.equal(run.skipped,1);assert.equal(run.loads.length,1);
+  travel(a);
+  rest(first.due-s.ticks);
+  const old=structuredClone(first);
+  // 旅人在另一时区，来源地的下一个清晨仍是第 53 段。
+  rest(ticksPerDay+5-s.ticks-1);
+  assert.equal(run.loads.length,1);
+  rest(1);
+  assert.equal(run.loads[1]!.sent,ticksPerDay+5);
+  assert.equal(run.loads[1]!.origin.before,store.days.at(-1)!.after);
+  assert.equal(run.skipped,1);assert.equal(run.missing,0);
+  assert.deepEqual(shippingDesk(s)[0]!.loadIds,[first.id]);
+  rest(ticksPerDay+6);
+  assert.equal(run.loads.length,3);
+  assert.equal(run.loads[2]!.sent,2*ticksPerDay+5);
+  assert.equal(new Set(run.loads.map(l=>l.id)).size,3);
+  assert.deepEqual(first,old);
+  assert.deepEqual(shippingDesk(s)[0]!.loadIds,run.loads.map(l=>l.id));
+  assert.equal(shippingDesk(s)[0]!.received,3*rate.amount);
+  checkAccounts(stopped);checkAccounts(s);
+});
+
+test('两地签约只给后续邮班提速。旧货、旧运单和已封专信不重算，第三地不搭这条近路',()=>{
+  const kit=distanceKit('云栈',7,2,5);
+  kit.campaign.town.stock=150;
+  const trip=investigate('旧印',kit,'mail'),{s,home,target,steps}=trip;
+  const {choose,travel,rest}=take(s,kit,steps);
+  const other=kit.regions.find(v=>![home,target].includes(v.id))!.id;
+  const rate=kit.campaign.shipments.find(v=>v.count>1)!;
+  choose('travel/ship/'+target);
+  choose('town/supply/'+target+'/'+rate.id);
+  const run=s.travel.shipments[0]!,first=run.loads[0]!,due=first.due;
+  const early=s.travel.mail[1]!;
+  assert.equal(early.due,due);
+  finishTrip(trip);
+  choose('travel/post/'+target);
+  assert.deepEqual(s.travel.mail.map(m=>[m.kind,m.fee,m.due-m.sent]),[
+    ['record',4,5],['parcel',3,5],['letter',2,4],
+  ]);
+  assert.equal(serviceLine(s,other).post,5);
+  travel(target);
+  assert.equal(serviceLine(s,home).post,4);
+  rest(due-1-s.ticks);
+  assert.equal(first.received,undefined);
+  assert.equal(early.arrived,undefined);
+  choose('travel/receive/'+s.travel.mail[2]!.id);
+  rest(1);
+  choose('travel/receive/'+early.id);
+  assert.equal(early.received,due);assert.equal(first.received,due);
+  rest(ticksPerDay);
+  assert.equal(run.loads[1]!.due-run.loads[1]!.sent,4);
+  assert.equal(first.due,due);
+  checkAccounts(s);
+});
+
+test('旧地区人员变化只更新次班保留口粮。旅人长休与逐段休息留下相同的两地运单和结账',()=>{
+  const kit=distanceKit('钟楼',-7,2,6);
+  kit.campaign.town.stock=130;
+  const s=create('缺员的清晨',kit),{choose,travel,play}=take(s,kit);
+  const a=s.map.area.id,b=kit.regions.find(r=>r.id!==a)!.id;
+  play({type:'lamp'});travel(b);
+  choose('town/supply/'+a+'/'+kit.campaign.shipments.find(v=>v.count===3)!.id);
+  const run=s.travel.shipments[0]!,sealed=structuredClone(run.loads[0]!);
+  travel(a);
+  const p=Object.values(s.company.members).find(v=>v.resident && v.origin===b && v.mind)!;
+  p.mind!.current=pursuitLine;p.pursuit=rescueTicks;
+  const gradual=structuredClone(s);
+  take(gradual,kit).rest(ticksPerDay-s.ticks);
+  play({type:'rest',until:'dawn'});
+  assert.equal(p.alive,false);
+  assert.equal(s.ticks,ticksPerDay);
+  assert.equal(run.loads.length,2);
+  const {received,destination,...original}=run.loads[0]!;
+  assert.deepEqual(original,sealed);
+  assert.equal(received,sealed.due);
+  assert.equal(destination!.after-destination!.before,sealed.amount);
+  assert.equal(run.loads[1]!.sent,7);
+  assert.equal(run.loads[1]!.reserve,sealed.reserve-kit.campaign.town.meal);
+  assert.deepEqual(s.travel.shipments,gradual.travel.shipments);
+  assert.deepEqual(s.society.areas,gradual.society.areas);
+  checkAccounts(s);
+});
+
+test('见证人的货路只计入签约后的出发地清晨，离开仍交账，重复交接动作无效',()=>{
+  const kit=distanceKit('白栎',7,2,5);
+  const trip=investigate('两只钟',kit,'witness'),{s,home,target,steps}=trip;
+  const {travel,rest}=take(s,kit,steps);
+  const row=finishTrip(trip,'supply');
+  assert.equal(resolve(s,{type:'choose',id:'story/finish/'+row.id+'/'+row.settlement},kit).reason,'unavailable');
+  assert.equal(s.chronicle.complete.length,1);
+  travel(target);
+  rest(ticksPerDay);
+  const base=kit.campaign.town.dailyImport;
+  const a=s.society.areas[home]!.days.at(-1)!,b=s.society.areas[target]!.days.at(-1)!;
+  assert.ok(a.ticks>row.closed);assert.equal(a.imported,base+2);assert.deepEqual(a.partners,[target]);
+  assert.equal(b.imported,base);assert.deepEqual(b.partners,[]);
+  checkAccounts(s);
+});
+
+for(const [seed,tag] of [['续送到站','松湾'],['换车卸货','桦树坡']] as const)
+test('真实存档在首班封车处分支。停送、续送和原封重开分别保留自己的交接与入仓号 · '+tag,t=>{
+  const root=mkdtempSync(join(tmpdir(),'soul-shipping-')),file=join(root,'world.sqlite');
+  t.after(()=>rmSync(root,{force:true,recursive:true}));
+  const kit=distanceKit(tag,-5,2,6);
+  kit.campaign.town.stock=120;
+  const home=create(seed,kit).map.area.id,target=kit.regions.find(v=>v.id!==home)!.id;
+  const relay=kit.campaign.shipments.find(v=>v.count>1)!;
+  const game=new WorldGame(file,{seed,kit});
+  let signed:ReturnType<WorldGame['open']>,continued:typeof signed,cancelled:typeof signed;
+  try {
+    const {send,read}=journey(game);
+    send({type:'lamp'});send({type:'choose',id:'travel/depart/'+target});send({type:'choose',id:'travel/on'});
+    const order={type:'choose',id:'town/supply/'+home+'/'+relay.id} as const;
+    send(order);signed=read();send(order,false);
+    const row=signed.scene.desk!.shipments[0]!;
+    assert.equal(row.loadIds.length,1);
+    game.branch(solo,signed.state.version,'cancel');
+    game.branch(solo,signed.state.version,'sealed');
+    const stop=journey(game,'cancel');
+    const cancel={type:'choose',id:'town/cancel/'+row.id} as const;
+    stop.send(cancel);stop.send(cancel,false);
+    for(const actor of [{send},stop]) {
+      actor.send({type:'rest',until:'dawn'});
+      actor.send({type:'choose',id:'travel/depart/'+home});
+      actor.send({type:'choose',id:'travel/on'});
+      actor.send({type:'rest',until:'dawn'});
+    }
+    continued=read();cancelled=stop.read();
+    assert.equal(continued.scene.desk!.shipments[0]!.received,2*relay.amount);
+    assert.equal(cancelled.scene.desk!.shipments[0]!.received,relay.amount);
+    assert.deepEqual(cancelled.scene.desk!.shipments[0]!.loadIds,row.loadIds);
+  } finally {game.close();}
+  const archive=pack(file,kit),dir=join(root,'同版'),stored=join(dir,'world.sqlite');
+  restore(archive,dir,kit);
+  assert.deepEqual(pack(stored,kit),archive);
+  const restored=new WorldGame(stored,{kit});
+  try {
+    assert.deepEqual(restored.open(solo),continued);
+    assert.deepEqual(journey(restored,'cancel').read(),cancelled);
+    const sealed=journey(restored,'sealed');
+    assert.deepEqual(sealed.read().scene,signed.scene);
+    sealed.send({type:'rest',until:'dawn'});
+    assert.equal(sealed.read().scene.desk!.shipments[0]!.loadIds.length,2);
+    // 目录列出所有分支的最新步数。只允许刚走的 sealed 加一步，主支全部内容仍逐项比较。
+    const branches=continued.branches.map(b=>b.branchId==='sealed'?{...b,version:signed.state.version+1}:b);
+    assert.deepEqual(restored.open(solo),{...continued,branches});
+  } finally {restored.close();}
+});

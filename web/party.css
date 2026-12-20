@@ -1,0 +1,46 @@
+#party { font-size:14px; color:var(--gold); min-width:36px }
+#party:hover { color:var(--bone) }
+.story>.line:first-child { gap:6px }
+@media (max-width:400px), (min-width:761px) and (max-width:1200px) {
+  .story>.line:first-child h2 { font-size:17px; letter-spacing:.02em }
+  .story>.line:first-child h2 svg,#guests::before { display:none }
+  #guests,#party { min-width:34px }
+  #party+#guide { margin-left:0; gap:4px }
+}
+@media(max-width:343px) {
+  .story>.line:first-child { gap:4px }
+  #party+#guide::before { display:none }
+}
+.partyList { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); text-align:left }
+.partySummary { display:flex; align-items:center; justify-content:space-between; color:var(--paper); gap:12px }
+.partyRow { display:grid; gap:16px; grid-template-columns:106px minmax(0,1fr) auto; align-items:center;
+  background:#12131b; padding:7px 18px 7px 0; border:2px solid #08080a; border-left:5px solid #5b5f73 }
+.partyRow[data-following=true] { border-left-color:var(--brass) }
+.partyFace { position:relative; isolation:isolate; aspect-ratio:1; display:grid; place-items:center;
+  font:800 40px var(--title); color:var(--paper) }
+.partyFace::before { content:""; background:#292c3d; position:absolute; inset:0 -5% 0 0; z-index:-1;
+  clip-path:polygon(0 7%,99% 0,81% 14%,98% 12%,86% 50%,73% 56%,94% 52%,72% 75%,79% 73%,62% 96%,0 100%) }
+.partyRow[data-following=true] .partyFace::before { background:var(--wine) }
+.partyFace.night::after { content:""; position:absolute; inset:0; background:url('/pilgrims.png') 100% 100%/200% 200% no-repeat }
+.partyFace img,.partyFace b { grid-area:1/1; min-width:0 }
+.partyFace img { width:100%; aspect-ratio:1; object-fit:contain }
+.partyFace img[data-art=portrait] { width:80%; object-fit:cover; box-shadow:0 0 0 3px #090909; transform:rotate(-2deg) }
+.partyInfo strong { font:800 21px/1.45 var(--title); color:var(--paper) }
+#guestSheet .partyInfo small:first-child { color:var(--brass); font-variant-numeric:tabular-nums }
+.partyActions,.partyQuick { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.partyActions { justify-content:flex-end }
+#guestSheet .partyQuick { margin:14px 0; clear:both }
+#guestSheet .partyActions button { min-width:43px }
+#guestSheet button.partyWait { border:1px solid #63687e; padding-inline:12px }
+#guestSheet .partyActions button:disabled { opacity:.55; cursor:default }
+.privateView { border-left:5px solid var(--wine); padding:15px 18px; background:var(--coal) }
+.privateView p { color:var(--paper); font:17px/1.9 var(--serif) }
+@media (max-width:620px) {
+  .partyRow { grid-template-columns:82px minmax(0,1fr); gap:4px 12px; padding:8px 9px 7px 0 }
+  .partyInfo strong { font-size:17px }
+  .partyActions { grid-column:1/-1; padding-top:5px; border-top:2px solid var(--coal); gap:0 10px }
+  .partyQuick { gap:4px 14px }
+  #guestSheet .partyActions .gold { margin-left:auto; min-width:65px }
+  .partySummary { font-size:15px }
+  .partyList { gap:10px }
+}

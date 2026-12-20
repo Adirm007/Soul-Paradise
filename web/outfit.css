@@ -1,0 +1,63 @@
+/* 佩物挂在同一根绳上。银白标出正在查看的一件，月蓝字始终标明实际装备。 */
+#outfit svg { width:24px; height:24px; stroke-width:2.25 }
+#outfit small { color:var(--aqua); font-size:13px }
+#outfit small:empty { display:none }
+.tint { fill:currentColor; fill-opacity:.15 }
+#modal:has(#kitSheet) { width:min(610px,94vw); background:linear-gradient(155deg,#171923 0%,#090a10 60%) }
+#modal:has(#kitSheet)>.line { background:transparent; margin-bottom:10px; position:static }
+#kitSheet { font-variant-numeric:tabular-nums }
+#kitSheet :is(button,span) { white-space:nowrap }
+#kitStats,.kitLine,.kitActions,#growth { display:flex; align-items:center; justify-content:space-between; gap:10px }
+#kitStats { color:var(--mist); font-size:13px; flex-wrap:wrap; padding-bottom:14px }
+#kitStats strong { margin-left:9px; color:var(--bone); font:18px Georgia,var(--serif) }
+#kitRack { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:8px 0 0;
+  border-bottom:1px solid var(--edge) }
+#kitRack:before { content:""; position:absolute; top:0; inset-inline:0; border-top:2px solid var(--edge) }
+#kitRack button { position:relative; flex-direction:column; gap:2px; padding:0 0 12px; font:18px var(--serif);
+  border-bottom:2px solid transparent; color:var(--mist) }
+#kitRack button:before { content:""; background:currentColor; width:6px; height:6px; transform:rotate(45deg); margin:-2px 0 -4px }
+#kitRack svg { width:70px; height:70px; stroke-width:1.6; transform-origin:top center; transition:transform .23s ease }
+#kitRack button[aria-pressed=true],#kitRack button:hover { color:var(--gold) }
+#kitRack button[aria-pressed=true] { border-color:var(--gold); background:radial-gradient(ellipse at 50% 28%,#dbe2ef18,transparent 70%) }
+#kitRack button[aria-pressed=true] svg { transform:rotate(-5deg); filter:drop-shadow(0 0 7px #dbe2ef55) }
+#kitRack small { font:13px/1.6 "Microsoft YaHei",sans-serif; color:var(--mist) }
+#kitRack .wearing small,.kitLine span,#kitDetail small { color:var(--aqua) }
+#kitDetail { padding:15px 0 20px }
+#kitDetail h3 { margin:0; font:23px/1.4 var(--title); color:var(--bone); letter-spacing:.04em }
+#kitDetail p { margin:8px 0; font-size:14px }
+#kitDetail p.kitHint { color:var(--gold) }
+#kitDetail .costs { line-height:1.6; text-wrap:pretty }
+#kitDetail small { margin-left:10px; font-size:13px }
+.kitActions { justify-content:flex-end; margin-top:14px }
+.kitActions:empty { display:none }
+.kitActions button { padding:0 18px; min-height:44px }
+.kitActions .gold { flex:none; min-width:42% }
+#growth { border-top:1px solid var(--edge); padding-top:18px }
+#growth strong { font:17px var(--serif); color:var(--bone) }
+#growth small { display:block; color:var(--mist); font-size:13px; margin-top:3px }
+#grow { border:1px solid var(--edge); min-height:44px; padding-inline:18px }
+#grow:hover { border-color:var(--gold) }
+@media (max-width:760px),(max-aspect-ratio:1/1) {
+  #outfit small { display:none }
+  #outfit { min-width:43px }
+  #kitStats strong { display:block; font-size:16px; margin:0 }
+  #kitRack button { font-size:16px; padding-bottom:8px }
+  #kitRack svg { width:54px; height:54px; margin-bottom:2px }
+  #kitRack small,#growth small { font-size:12px }
+  #kitDetail h3 { font-size:19px }
+  .kitLine span { font-size:13px }
+  #kitDetail { padding:12px 0 16px }
+  #grow { padding-inline:10px; font-size:14px }
+  #growth { padding-top:12px }
+}
+@media (max-width:434px) {
+  header { padding-inline:10px; gap:8px }
+  header .brand { gap:4px; letter-spacing:0; font-size:16px }
+  #modal:has(#kitSheet) { padding-inline:16px }
+}
+@media (max-width:374px) {
+  header .brand svg { display:none }
+  header .brand { font-size:15px }
+  header { gap:6px; padding-inline:8px }
+  #kitDetail h3 { font-size:17px }
+}

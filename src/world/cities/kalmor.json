@@ -1,0 +1,1989 @@
+{
+  "id": "kalmor",
+  "name": "卡尔莫",
+  "alias": "烬炉",
+  "nationId": "polis.kalmor",
+  "regionId": "region.kalmor",
+  "lore": [
+    {
+      "uid": 55
+    },
+    {
+      "uid": 56
+    },
+    {
+      "uid": 57
+    }
+  ],
+  "clockOffsetMin": -60,
+  "sky": {
+    "dawn": "06:00",
+    "dusk": "18:00",
+    "dayLight": "dusk"
+  },
+  "lightingPreset": "kalmorAshDay",
+  "architectureStyle": "玄武岩锻台与玻璃炉",
+  "government": "七厂联席会与齿轮行会",
+  "narrativeStyle": {
+    "id": "style.kalmor",
+    "name": "烬炉口吻",
+    "tonePrompt": "写清机械运转与高温下的手艺。七厂使用资产用语，逃亡者有自己的姓名。",
+    "glossary": [
+      "玄武岩锻台",
+      "玻璃炉"
+    ],
+    "extraLoreUids": [
+      55,
+      56,
+      57
+    ]
+  },
+  "localCurrency": {
+    "id": "coin.kalmor",
+    "name": "炉铢",
+    "validIn": [
+      "kalmor",
+      "polis.kalmor"
+    ],
+    "baseLiRate": 1
+  },
+  "priceIndex": 1.07,
+  "climate": "火山落灰",
+  "levels": 3,
+  "entry": "kalmor.d.ash_market",
+  "districts": [
+    {
+      "id": "kalmor.d.basalt_upper",
+      "name": "玄武上城",
+      "role": "旧火山石铺成的会馆高阶",
+      "level": 2,
+      "adj": [
+        "kalmor.d.axis_precinct",
+        "kalmor.d.seven_works"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.seven_works",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.basalt_upper",
+      "interiorTheme": "旧火山石铺成的会馆高阶",
+      "center": {
+        "x": 0,
+        "y": 16,
+        "z": -216
+      },
+      "width": 100,
+      "depth": 52,
+      "terrainProfile": "volcanic",
+      "streetLayout": "basalt_colonnade",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.axis_precinct",
+      "name": "主轴圣域",
+      "role": "主轴大殿齿盘祭台",
+      "level": 2,
+      "adj": [
+        "kalmor.d.basalt_upper",
+        "kalmor.d.glass_quarter",
+        "kalmor.d.crater_slope"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.glass_quarter",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.axis_precinct",
+      "interiorTheme": "主轴大殿齿盘祭台",
+      "center": {
+        "x": 132,
+        "y": 16,
+        "z": -216
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "axle_court",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.seven_works",
+      "name": "七厂区",
+      "role": "车间点名墙与拆检仓",
+      "level": 1,
+      "adj": [
+        "kalmor.d.basalt_upper",
+        "kalmor.d.glass_quarter",
+        "kalmor.d.blacksmoke",
+        "kalmor.d.forge_hammers"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.basalt_upper",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.seven_works",
+      "interiorTheme": "车间点名墙与拆检仓",
+      "center": {
+        "x": 0,
+        "y": 8,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "volcanic",
+      "streetLayout": "smelter_yard",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.glass_quarter",
+      "name": "玻璃吹制区",
+      "role": "玻璃试管冷却线",
+      "level": 1,
+      "adj": [
+        "kalmor.d.axis_precinct",
+        "kalmor.d.seven_works",
+        "kalmor.d.ash_market"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.axis_precinct",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.glass_quarter",
+      "interiorTheme": "玻璃试管冷却线",
+      "center": {
+        "x": 132,
+        "y": 8,
+        "z": -108
+      },
+      "width": 104,
+      "depth": 48,
+      "terrainProfile": "volcanic",
+      "streetLayout": "glass_kiln_row",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.blacksmoke",
+      "name": "黑烟街",
+      "role": "三烟囱夹出的背阴坡",
+      "level": 1,
+      "adj": [
+        "kalmor.d.seven_works",
+        "kalmor.d.clockwork_row",
+        "kalmor.d.ash_market",
+        "kalmor.d.slag_slums"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.slag_slums",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.blacksmoke",
+      "interiorTheme": "三烟囱夹出的背阴坡",
+      "center": {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "smoke_corridor",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.clockwork_row",
+      "name": "发条与枪械街",
+      "role": "发条义肢与枪件橱窗",
+      "level": 1,
+      "adj": [
+        "kalmor.d.blacksmoke",
+        "kalmor.d.forge_hammers",
+        "kalmor.d.doll_alleys"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.doll_alleys",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.clockwork_row",
+      "interiorTheme": "发条义肢与枪件橱窗",
+      "center": {
+        "x": -132,
+        "y": 8,
+        "z": 0
+      },
+      "width": 100,
+      "depth": 52,
+      "terrainProfile": "volcanic",
+      "streetLayout": "clockwork_arcade",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.forge_hammers",
+      "name": "锻锤区",
+      "role": "水锤传动渠和铁砧排",
+      "level": 1,
+      "adj": [
+        "kalmor.d.seven_works",
+        "kalmor.d.clockwork_row"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.forge_hammers",
+      "interiorTheme": "水锤传动渠和铁砧排",
+      "center": {
+        "x": -132,
+        "y": 8,
+        "z": -108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "hammer_foundry",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.ash_market",
+      "name": "灰烬集市",
+      "role": "炉渣下的零件早市",
+      "level": 1,
+      "adj": [
+        "kalmor.d.glass_quarter",
+        "kalmor.d.blacksmoke",
+        "kalmor.d.ore_rails",
+        "kalmor.d.geothermal_springs"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.ore_rails",
+          "kind": "ramp"
+        },
+        {
+          "to": "kalmor.d.geothermal_springs",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.ash_market",
+      "interiorTheme": "炉渣下的零件早市",
+      "center": {
+        "x": 132,
+        "y": 8,
+        "z": 0
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "volcanic",
+      "streetLayout": "ash_bazaar",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.ore_rails",
+      "name": "矿轨站场",
+      "role": "货车升煤转辙台",
+      "level": 0,
+      "adj": [
+        "kalmor.d.ash_market",
+        "kalmor.d.lava_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.ash_market",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.ore_rails",
+      "interiorTheme": "货车升煤转辙台",
+      "center": {
+        "x": 264,
+        "y": 0,
+        "z": 0
+      },
+      "width": 104,
+      "depth": 48,
+      "terrainProfile": "volcanic",
+      "streetLayout": "ore_trestle",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.slag_slums",
+      "name": "渣堆区",
+      "role": "废渣围成的斗技坑",
+      "level": 0,
+      "adj": [
+        "kalmor.d.blacksmoke",
+        "kalmor.d.doll_alleys",
+        "kalmor.d.geothermal_springs"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.blacksmoke",
+          "kind": "stairs"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.slag_slums",
+      "interiorTheme": "废渣围成的斗技坑",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "slag_terrace",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.doll_alleys",
+      "name": "魂偶暗巷",
+      "role": "掩护逃亡货车的检修巷",
+      "level": 0,
+      "adj": [
+        "kalmor.d.clockwork_row",
+        "kalmor.d.slag_slums",
+        "kalmor.d.proving_grounds"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.clockwork_row",
+          "kind": "lift"
+        }
+      ],
+      "ambientLight": "dark",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.doll_alleys",
+      "interiorTheme": "掩护逃亡货车的检修巷",
+      "center": {
+        "x": -132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 100,
+      "depth": 52,
+      "terrainProfile": "volcanic",
+      "streetLayout": "doll_alley",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.proving_grounds",
+      "name": "试枪场",
+      "role": "带防弹土坡的标靶道",
+      "level": 0,
+      "adj": [
+        "kalmor.d.doll_alleys"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.proving_grounds",
+      "interiorTheme": "带防弹土坡的标靶道",
+      "center": {
+        "x": -264,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "proving_range",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.geothermal_springs",
+      "name": "地热泉区",
+      "role": "沿蒸汽裂隙的地热浴棚",
+      "level": 0,
+      "adj": [
+        "kalmor.d.ash_market",
+        "kalmor.d.slag_slums",
+        "kalmor.d.lava_gate"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [
+        {
+          "to": "kalmor.d.ash_market",
+          "kind": "ramp"
+        }
+      ],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.geothermal_springs",
+      "interiorTheme": "沿蒸汽裂隙的地热浴棚",
+      "center": {
+        "x": 132,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 56,
+      "terrainProfile": "volcanic",
+      "streetLayout": "thermal_basin",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.crater_slope",
+      "name": "火山口外坡",
+      "role": "能看清骨矿的边坡样坑",
+      "level": 2,
+      "stops": [
+        0,
+        8
+      ],
+      "adj": [
+        "kalmor.d.axis_precinct"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.crater_slope",
+      "interiorTheme": "能看清骨矿的边坡样坑",
+      "center": {
+        "x": 264,
+        "y": 16,
+        "z": -216
+      },
+      "width": 104,
+      "depth": 48,
+      "terrainProfile": "volcanic",
+      "streetLayout": "crater_ridge",
+      "pavingStyle": "kalmor_basalt_rail"
+    },
+    {
+      "id": "kalmor.d.lava_gate",
+      "name": "熔岩沟城门（城界）",
+      "role": "红亮熔岩沟上的闸桥",
+      "level": 0,
+      "adj": [
+        "kalmor.d.ore_rails",
+        "kalmor.d.geothermal_springs"
+      ],
+      "civic": true,
+      "model": true,
+      "verticalLinks": [],
+      "ambientLight": "bright",
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.d.lava_gate",
+      "interiorTheme": "红亮熔岩沟上的闸桥",
+      "center": {
+        "x": 264,
+        "y": 0,
+        "z": 108
+      },
+      "width": 96,
+      "depth": 44,
+      "terrainProfile": "volcanic",
+      "streetLayout": "lava_moat_gate",
+      "pavingStyle": "kalmor_basalt_rail"
+    }
+  ],
+  "roads": [
+    {
+      "from": "kalmor.d.basalt_upper",
+      "to": "kalmor.d.axis_precinct",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.basalt_upper",
+      "to": "kalmor.d.seven_works",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.axis_precinct",
+      "to": "kalmor.d.glass_quarter",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.seven_works",
+      "to": "kalmor.d.glass_quarter",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.seven_works",
+      "to": "kalmor.d.blacksmoke",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.blacksmoke",
+      "to": "kalmor.d.clockwork_row",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.seven_works",
+      "to": "kalmor.d.forge_hammers",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.clockwork_row",
+      "to": "kalmor.d.forge_hammers",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.glass_quarter",
+      "to": "kalmor.d.ash_market",
+      "kind": "kiln",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.blacksmoke",
+      "to": "kalmor.d.ash_market",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.ash_market",
+      "to": "kalmor.d.ore_rails",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.blacksmoke",
+      "to": "kalmor.d.slag_slums",
+      "kind": "stairs",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.clockwork_row",
+      "to": "kalmor.d.doll_alleys",
+      "kind": "lift",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.slag_slums",
+      "to": "kalmor.d.doll_alleys",
+      "kind": "tunnel",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.doll_alleys",
+      "to": "kalmor.d.proving_grounds",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.ash_market",
+      "to": "kalmor.d.geothermal_springs",
+      "kind": "ramp",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.slag_slums",
+      "to": "kalmor.d.geothermal_springs",
+      "kind": "iron",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.axis_precinct",
+      "to": "kalmor.d.crater_slope",
+      "kind": "ore",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.ore_rails",
+      "to": "kalmor.d.lava_gate",
+      "kind": "rail",
+      "width": 6
+    },
+    {
+      "from": "kalmor.d.geothermal_springs",
+      "to": "kalmor.d.lava_gate",
+      "kind": "iron",
+      "width": 6
+    }
+  ],
+  "buildings": [
+    {
+      "id": "kalmor.b.axis_cathedral",
+      "name": "衔尾之轴主轴大殿",
+      "district": "kalmor.d.axis_precinct",
+      "kind": "landmark",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "铁母像",
+        "主轴齿盘",
+        "校准台"
+      ],
+      "rooms": [
+        "kalmor.b.axis_cathedral.i.main"
+      ],
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.axis_cathedral",
+      "interiorTheme": "衔尾之轴主轴大殿",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.b.chimney_trio",
+      "name": "三大冶炼烟囱",
+      "district": "kalmor.d.blacksmoke",
+      "kind": "landmark",
+      "kinds2": [
+        "industry"
+      ],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.chimney_trio",
+      "interiorTheme": "三大冶炼烟囱",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.b.glassworks_great",
+      "name": "大玻璃工厂群",
+      "district": "kalmor.d.glass_quarter",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "模具架",
+        "吹制炉",
+        "冷却架"
+      ],
+      "rooms": [
+        "kalmor.b.glassworks_great.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.glassworks_great",
+      "interiorTheme": "大玻璃工厂群",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.seal_mint",
+      "name": "封盏铅印坊",
+      "district": "kalmor.d.glass_quarter",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "铅锭秤",
+        "验印机",
+        "双封柜"
+      ],
+      "rooms": [
+        "kalmor.b.seal_mint.i.main"
+      ],
+      "facilities": [
+        "workshop"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.seal_mint",
+      "interiorTheme": "封盏铅印坊",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.seven_hall",
+      "name": "七厂联席会",
+      "district": "kalmor.d.seven_works",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "七厂席",
+        "议程板",
+        "回收册"
+      ],
+      "rooms": [
+        "kalmor.b.seven_hall.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.seven_hall",
+      "interiorTheme": "七厂联席会",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.guild_academy",
+      "name": "齿轮行会学院（五年学徒）",
+      "district": "kalmor.d.clockwork_row",
+      "kind": "school",
+      "kinds2": [
+        "guild"
+      ],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "学徒册",
+        "装配台",
+        "考官席"
+      ],
+      "rooms": [
+        "kalmor.b.guild_academy.i.main"
+      ],
+      "facilities": [
+        "school"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.guild_academy",
+      "interiorTheme": "齿轮行会学院",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.prosthetic_atelier",
+      "name": "发条义肢工坊",
+      "district": "kalmor.d.clockwork_row",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "量尺",
+        "发条台",
+        "义肢架"
+      ],
+      "rooms": [
+        "kalmor.b.prosthetic_atelier.i.main"
+      ],
+      "facilities": [
+        "prosthetics",
+        "hospital"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.prosthetic_atelier",
+      "interiorTheme": "发条义肢工坊",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.gun_foundry",
+      "name": "枪械总店与定制间",
+      "district": "kalmor.d.clockwork_row",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "枪匣",
+        "试装钳",
+        "瞄具柜"
+      ],
+      "rooms": [
+        "kalmor.b.gun_foundry.i.main"
+      ],
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.gun_foundry",
+      "interiorTheme": "枪械总店与定制间",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.lamp_works",
+      "name": "提灯与界灯桩工厂",
+      "district": "kalmor.d.forge_hammers",
+      "kind": "industry",
+      "kinds2": [
+        "commerce"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.lamp_works.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "shop_lamps",
+        "workshop"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.lamp_works",
+      "interiorTheme": "提灯与界灯桩工厂",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.proving_range",
+      "name": "试枪场",
+      "district": "kalmor.d.proving_grounds",
+      "kind": "entertainment",
+      "kinds2": [
+        "school"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.proving_range.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "school"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.proving_range",
+      "interiorTheme": "试枪场",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.slagpit_arena",
+      "name": "渣坑斗技场",
+      "district": "kalmor.d.slag_slums",
+      "kind": "gambling",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "押注牌",
+        "斗坑",
+        "看台"
+      ],
+      "rooms": [
+        "kalmor.b.slagpit_arena.i.main"
+      ],
+      "facilities": [
+        "arena",
+        "casino"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.slagpit_arena",
+      "interiorTheme": "渣坑斗技场",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.smoke_tavern",
+      "name": "黑烟酒馆",
+      "district": "kalmor.d.blacksmoke",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "工人座",
+        "脱灰槽",
+        "酒架"
+      ],
+      "rooms": [
+        "kalmor.b.smoke_tavern.i.main"
+      ],
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.smoke_tavern",
+      "interiorTheme": "黑烟酒馆",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.darkroom_lets",
+      "name": "暗室出租",
+      "district": "kalmor.d.blacksmoke",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "遮光布",
+        "遮光闸",
+        "观测台"
+      ],
+      "rooms": [
+        "kalmor.b.darkroom_lets.i.main"
+      ],
+      "facilities": [
+        "darkroom"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.darkroom_lets",
+      "interiorTheme": "暗室出租",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.ash_blackmarket",
+      "name": "地下零件摊与黑市",
+      "district": "kalmor.d.blacksmoke",
+      "kind": "blackmarket",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.ash_blackmarket.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "blackmarket"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.ash_blackmarket",
+      "interiorTheme": "地下零件摊与黑市",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.bigpot_canteen",
+      "name": "大锅食堂",
+      "district": "kalmor.d.slag_slums",
+      "kind": "food",
+      "kinds2": [
+        "religious"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.bigpot_canteen.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal",
+        "canteen",
+        "temple"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.bigpot_canteen",
+      "interiorTheme": "大锅食堂",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.doll_underground",
+      "name": "魂偶地下通道据点",
+      "district": "kalmor.d.doll_alleys",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "换装箱",
+        "货运图",
+        "夹舱"
+      ],
+      "rooms": [
+        "kalmor.b.doll_underground.i.main"
+      ],
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.doll_underground",
+      "interiorTheme": "魂偶地下通道据点",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.doll_lab",
+      "name": "七厂拆解实验室",
+      "district": "kalmor.d.seven_works",
+      "kind": "hidden",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "铜壳床",
+        "拆检台",
+        "记录柜"
+      ],
+      "rooms": [
+        "kalmor.b.doll_lab.i.main"
+      ],
+      "facilities": [
+        "darkroom"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.doll_lab",
+      "interiorTheme": "七厂拆解实验室",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.lava_baths",
+      "name": "熔岩汤屋",
+      "district": "kalmor.d.geothermal_springs",
+      "kind": "entertainment",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "浴衣箱",
+        "热泉阀",
+        "静卧台"
+      ],
+      "rooms": [
+        "kalmor.b.lava_baths.i.main"
+      ],
+      "facilities": [
+        "onsen"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.lava_baths",
+      "interiorTheme": "熔岩汤屋",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.notary_ember",
+      "name": "烬炉公证所",
+      "district": "kalmor.d.basalt_upper",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.notary_ember.i.main"
+      ],
+      "shellKit": "shellBank",
+      "facilities": [
+        "notary",
+        "bank"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.notary_ember",
+      "interiorTheme": "烬炉公证所",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.furnace_press",
+      "name": "《炉声公报》",
+      "district": "kalmor.d.ash_market",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.furnace_press.i.main"
+      ],
+      "shellKit": "shellPress",
+      "facilities": [
+        "press"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.furnace_press",
+      "interiorTheme": "《炉声公报》",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.freight_post",
+      "name": "货运邮局",
+      "district": "kalmor.d.ore_rails",
+      "kind": "civic",
+      "kinds2": [
+        "transport"
+      ],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.freight_post.i.main"
+      ],
+      "shellKit": "shellPost",
+      "facilities": [
+        "post"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.freight_post",
+      "interiorTheme": "货运邮局",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.rail_station",
+      "name": "灰轨烬炉站",
+      "district": "kalmor.d.ore_rails",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "车票柜",
+        "货运磅",
+        "矿轨沙盘"
+      ],
+      "rooms": [
+        "kalmor.b.rail_station.i.main"
+      ],
+      "facilities": [
+        "station"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.rail_station",
+      "interiorTheme": "灰轨烬炉站",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.ember_inn",
+      "name": "余烬旅馆",
+      "district": "kalmor.d.ash_market",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "full",
+      "activities": [
+        "行装架",
+        "旅馆柜台",
+        "隔灰卧床"
+      ],
+      "rooms": [
+        "kalmor.b.ember_inn.i.main"
+      ],
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.ember_inn",
+      "interiorTheme": "余烬旅馆",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.ore_office",
+      "name": "矿务所",
+      "district": "kalmor.d.crater_slope",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.ore_office.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.ore_office",
+      "interiorTheme": "矿务所",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.whiteday_chapel",
+      "name": "白日小教堂（式微）",
+      "district": "kalmor.d.basalt_upper",
+      "kind": "religious",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.whiteday_chapel.i.main"
+      ],
+      "shellKit": "shellShrine",
+      "facilities": [
+        "temple"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.whiteday_chapel",
+      "interiorTheme": "白日小教堂",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.lava_gate",
+      "name": "熔岩沟城门",
+      "district": "kalmor.d.lava_gate",
+      "kind": "landmark",
+      "kinds2": [
+        "boundary"
+      ],
+      "model": true,
+      "interior": "none",
+      "facilities": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.lava_gate",
+      "interiorTheme": "熔岩沟城门",
+      "lore": {
+        "uid": 56
+      },
+      "structure": true
+    },
+    {
+      "id": "kalmor.b.gear_drafting_hall",
+      "name": "发条制图测绘馆",
+      "district": "kalmor.d.axis_precinct",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.gear_drafting_hall.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "library",
+        "notary"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.gear_drafting_hall",
+      "interiorTheme": "发条制图测绘馆",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.brass_canteen",
+      "name": "主轴工匠茶餐厅",
+      "district": "kalmor.d.axis_precinct",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.brass_canteen.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.brass_canteen",
+      "interiorTheme": "主轴工匠茶餐厅",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.slag_assay_lab",
+      "name": "炉渣化验秤房",
+      "district": "kalmor.d.seven_works",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.slag_assay_lab.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "appraisal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.slag_assay_lab",
+      "interiorTheme": "炉渣化验秤房",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.quartz_sand_depot",
+      "name": "石英砂与封管行",
+      "district": "kalmor.d.glass_quarter",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.quartz_sand_depot.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.quartz_sand_depot",
+      "interiorTheme": "石英砂与封管行",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.b.bellows_tavern",
+      "name": "风箱铁匠酒馆",
+      "district": "kalmor.d.forge_hammers",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.bellows_tavern.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.bellows_tavern",
+      "interiorTheme": "风箱铁匠酒馆",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.cinder_ironmonger",
+      "name": "灰烬五金军械摊",
+      "district": "kalmor.d.ash_market",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.cinder_ironmonger.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms",
+        "shop_lamps"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.cinder_ironmonger",
+      "interiorTheme": "灰烬五金军械摊",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.rail_dispatch_box",
+      "name": "矿轨调度签票所",
+      "district": "kalmor.d.ore_rails",
+      "kind": "transport",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.rail_dispatch_box.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "station",
+        "post"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.rail_dispatch_box",
+      "interiorTheme": "矿轨调度签票所",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.spring_repair_shop",
+      "name": "发条关节修补铺",
+      "district": "kalmor.d.doll_alleys",
+      "kind": "industry",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.spring_repair_shop.i.main"
+      ],
+      "shellKit": "shellWorkshop",
+      "facilities": [
+        "workshop",
+        "prosthetics"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.spring_repair_shop",
+      "interiorTheme": "发条关节修补铺",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.quiet_tea_cellar",
+      "name": "暗巷无声茶窖",
+      "district": "kalmor.d.doll_alleys",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.quiet_tea_cellar.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.quiet_tea_cellar",
+      "interiorTheme": "暗巷无声茶窖",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.powder_chandler",
+      "name": "黑火药与铅弹铺",
+      "district": "kalmor.d.proving_grounds",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.powder_chandler.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.powder_chandler",
+      "interiorTheme": "黑火药与铅弹铺",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.gunsmith_clinic",
+      "name": "试枪场外伤救护站",
+      "district": "kalmor.d.proving_grounds",
+      "kind": "medical",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.gunsmith_clinic.i.main"
+      ],
+      "shellKit": "shellClinic",
+      "facilities": [
+        "hospital"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.gunsmith_clinic",
+      "interiorTheme": "试枪场外伤救护站",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.mineral_soap_shop",
+      "name": "硫磺浴盐杂货铺",
+      "district": "kalmor.d.geothermal_springs",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.mineral_soap_shop.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_food"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.mineral_soap_shop",
+      "interiorTheme": "硫磺浴盐杂货铺",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.steam_rest_inn",
+      "name": "热泉歇脚旅舍",
+      "district": "kalmor.d.geothermal_springs",
+      "kind": "lodging",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.steam_rest_inn.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "inn"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.steam_rest_inn",
+      "interiorTheme": "热泉歇脚旅舍",
+      "lore": {
+        "uid": 55
+      }
+    },
+    {
+      "id": "kalmor.b.ash_survey_post",
+      "name": "火山口勘探哨所",
+      "district": "kalmor.d.crater_slope",
+      "kind": "guild",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.ash_survey_post.i.main"
+      ],
+      "shellKit": "shellGuild",
+      "facilities": [
+        "jobboard"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.ash_survey_post",
+      "interiorTheme": "火山口勘探哨所",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.basalt_lamp_stall",
+      "name": "玄武岩界灯补给屋",
+      "district": "kalmor.d.crater_slope",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.basalt_lamp_stall.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_lamps"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.basalt_lamp_stall",
+      "interiorTheme": "玄武岩界灯补给屋",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.b.lava_gate_customs",
+      "name": "熔岩门出入核验所",
+      "district": "kalmor.d.lava_gate",
+      "kind": "civic",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.lava_gate_customs.i.main"
+      ],
+      "shellKit": "shellOffice",
+      "facilities": [
+        "notary",
+        "jobboard"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.lava_gate_customs",
+      "interiorTheme": "熔岩门出入核验所",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.b.ember_armory_booth",
+      "name": "城门猎具弹药棚",
+      "district": "kalmor.d.lava_gate",
+      "kind": "commerce",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.ember_armory_booth.i.main"
+      ],
+      "shellKit": "shellShop",
+      "facilities": [
+        "shop_arms",
+        "shop_lamps"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.ember_armory_booth",
+      "interiorTheme": "城门猎具弹药棚",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.b.gate_coal_canteen",
+      "name": "矿门热食补给棚",
+      "district": "kalmor.d.lava_gate",
+      "kind": "food",
+      "kinds2": [],
+      "model": true,
+      "interior": "shell",
+      "rooms": [
+        "kalmor.b.gate_coal_canteen.i.main"
+      ],
+      "shellKit": "shellTavern",
+      "facilities": [
+        "meal"
+      ],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.gate_coal_canteen",
+      "interiorTheme": "矿门热食补给棚",
+      "lore": {
+        "uid": 56
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "kalmor.p.slag_shack",
+      "name": "渣堆棚屋",
+      "city": "kalmor",
+      "district": "kalmor.d.slag_slums",
+      "tier": 1,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "night",
+        "li": [
+          40,
+          70
+        ]
+      },
+      "price": [
+        30000,
+        90000
+      ],
+      "maintenancePerSeason": 300,
+      "taxPerSeason": 450,
+      "rooms": [
+        "kalmor.p.slag_shack.i.main"
+      ],
+      "modSlots": 4,
+      "model": true,
+      "riskTags": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.p.slag_shack",
+      "interiorTheme": "渣堆棚屋"
+    },
+    {
+      "id": "kalmor.p.worker_row",
+      "name": "工人排屋",
+      "city": "kalmor",
+      "district": "kalmor.d.forge_hammers",
+      "tier": 2,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          1000,
+          2500
+        ]
+      },
+      "price": [
+        90000,
+        200000
+      ],
+      "maintenancePerSeason": 900,
+      "taxPerSeason": 1350,
+      "rooms": [
+        "kalmor.p.worker_row.i.main"
+      ],
+      "modSlots": 6,
+      "model": true,
+      "riskTags": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.p.worker_row",
+      "interiorTheme": "工人排屋"
+    },
+    {
+      "id": "kalmor.p.artisan_loft",
+      "name": "匠师阁楼（带工作间）",
+      "city": "kalmor",
+      "district": "kalmor.d.clockwork_row",
+      "tier": 3,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "week",
+        "li": [
+          3000,
+          6000
+        ]
+      },
+      "price": [
+        200000,
+        450000
+      ],
+      "maintenancePerSeason": 2000,
+      "taxPerSeason": 3000,
+      "rooms": [
+        "kalmor.p.artisan_loft.i.main"
+      ],
+      "modSlots": 8,
+      "model": true,
+      "riskTags": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.p.artisan_loft",
+      "interiorTheme": "匠师阁楼（带工作间）"
+    },
+    {
+      "id": "kalmor.p.basalt_mansion",
+      "name": "玄武宅邸",
+      "city": "kalmor",
+      "district": "kalmor.d.basalt_upper",
+      "tier": 5,
+      "tenure": [
+        "rent",
+        "buy"
+      ],
+      "rent": {
+        "per": "season",
+        "li": [
+          150000,
+          320000
+        ]
+      },
+      "price": [
+        1200000,
+        3000000
+      ],
+      "maintenancePerSeason": 12000,
+      "taxPerSeason": 18000,
+      "rooms": [
+        "kalmor.p.basalt_mansion.i.main"
+      ],
+      "modSlots": 12,
+      "model": true,
+      "riskTags": [],
+      "cityId": "kalmor",
+      "architectureStyle": "玄武岩锻台与玻璃炉",
+      "landmarkModel": "mdl.kalmor.p.basalt_mansion",
+      "interiorTheme": "玄武宅邸"
+    }
+  ],
+  "gates": [
+    {
+      "id": "kalmor.gate.0",
+      "to": "wild",
+      "side": "east",
+      "district": "kalmor.d.lava_gate",
+      "building": "kalmor.b.lava_gate"
+    },
+    {
+      "id": "kalmor.gate.1",
+      "to": "line",
+      "side": "line",
+      "district": "kalmor.d.ore_rails",
+      "building": "kalmor.b.rail_station"
+    }
+  ],
+  "population": {
+    "named": 100,
+    "races": {
+      "race.human": 23,
+      "race.elf": 1,
+      "race.dwarf": 30,
+      "race.beastfolk": 5,
+      "race.vampire": 1,
+      "race.demon": 19,
+      "race.soul_doll": 21
+    },
+    "lineages": [
+      "bear"
+    ],
+    "deities": [
+      "deity.ouroboros_axis",
+      "deity.long_table"
+    ],
+    "names": "continental"
+  },
+  "cityRules": [
+    {
+      "id": "kalmor.rule.ash_visibility",
+      "name": "灰雨视距",
+      "kind": "ash_visibility",
+      "trigger": "air",
+      "params": {
+        "clear": 34,
+        "smoke": 9
+      },
+      "effect": "火山灰和窑烟缩短可见距离，黑烟街保留背光暗处。",
+      "lore": {
+        "uid": 56
+      }
+    },
+    {
+      "id": "kalmor.rule.bounty",
+      "name": "七厂回收令",
+      "kind": "bounty",
+      "trigger": "patrol",
+      "params": {
+        "race": "race.soul_doll",
+        "safe": [
+          "doll_alleys",
+          "blacksmoke"
+        ],
+        "crisis": "doll_exodus"
+      },
+      "effect": "巡逻路段悬赏觉醒魂偶，地下通道可避开回收队。",
+      "lore": {
+        "uid": 57
+      }
+    },
+    {
+      "id": "kalmor.rule.range",
+      "name": "防弹土坡试枪",
+      "kind": "range",
+      "trigger": "practice",
+      "params": {
+        "skill": "gunsmith",
+        "district": "kalmor.d.proving_grounds",
+        "building": "kalmor.b.proving_range"
+      },
+      "effect": "在封闭靶道试射实弹，记录弹着偏移和火器熟练。",
+      "lore": {
+        "uid": 56
+      }
+    }
+  ],
+  "assetManifestPath": "cities/kalmor/hooks.json",
+  "greeting": "半休眠火山的玄武岩台地上炉火终日不熄，锻锤震响、玻璃窑通红、矿轨纵横，城外熔岩沟与暗红矿山连向无尽灰烬荒原。",
+  "terrainProfile": "volcanic",
+  "pavingStyle": "kalmor_basalt_rail"
+}

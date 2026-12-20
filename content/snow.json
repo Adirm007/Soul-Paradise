@@ -1,0 +1,53 @@
+{
+  "id": "snow",
+  "version": 3,
+  "requires": { "east-bridge": 2 },
+  "name": "白崖山脉",
+  "offset": 8,
+  "sunHours": [11, 13],
+  "entry": { "from":"camp", "to":"ridge" },
+  "miracles": {
+    "chime": { "name":"追踪铃声", "patron":"redbell", "cost":"small", "event":"mail" }
+  },
+  "lives": {
+    "well-keeper": { "name":"诺尔", "home":"well", "nightborn":true, "souls":1, "sprite":"noel.png" },
+    "lift-hand": { "name":"芬恩", "home":"well", "nightborn":true, "souls":1, "sprite":"finn.png" }
+  },
+  "objects": {
+    "wick": { "name":"白麻灯芯", "home":"camp" },
+    "lens": { "name":"银背镜片", "home":"well" },
+    "lampshade": { "name":"铜边灯罩", "home":"camp" },
+    "switch-pass": { "name":"双面车票", "home":"cable" }
+  },
+  "tram": {
+    "name":"往天上落的雪", "from":"camp", "to":"cable", "hours":[10,22],
+    "job":"wash", "operator":"lift-hand", "ticket":"switch-pass",
+    "boss":{ "id":"bell-ray", "name":"听铃鳐", "souls":4, "maxHealth":11, "speed":10, "force":3 }
+  },
+  "jobs": {
+    "wash": { "name":"换灯罩", "route":"mail", "item":"lampshade", "fee":1, "duration":1 }
+  },
+  "events": {
+    "mail": {
+      "name":"把正午寄下山", "path":["camp","ridge","cable","well"],
+      "keeper":"well-keeper", "up":"wick", "down":"lens", "target":"ridge",
+      "hold":1,
+      "sun":"太阳正照着井沿。我拿你的灯芯缝了条背带，刚好能把这一小片正午寄下山。把它嵌到背光山脊那盏空灯里吧。",
+      "shade":"太阳已经走了。镜背还有一点余温。把它嵌到背光山脊那盏空灯里，就能接住山下的火光。"
+    }
+  },
+  "sites": {
+    "ridge": {
+      "name": "背光山脊", "settled": false, "covered": false, "exits": ["camp", "cable"],
+      "detail": "一排路标背对着山下。绕到另一面，才看清木头上刻的是回去的路。"
+    },
+    "cable": {
+      "name": "索桥平台", "settled": false, "covered": false, "exits": ["ridge", "well"],
+      "detail": "火盆旁挂着结霜的铁铃。山风从脚下吹来，两根缆索一齐发出低低的嗡声。"
+    },
+    "well": {
+      "name": "日井镇", "settled": true, "covered": false, "exits": ["cable"],
+      "detail": "一圈房舍嵌进山腹。井沿下的火盆常年不熄，门前放着收好的小方凳。"
+    }
+  }
+}

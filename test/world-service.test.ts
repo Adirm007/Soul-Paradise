@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { startWorld } from '../src/world/server.ts';
+import { library } from '../src/world/library.ts';
+
+const ref={saveId:'solo',branchId:'main'};
+test('独立端实际 HTTP 往返。替换补全服务，确认后才把模型选择的设施和生物写入野外',async t=>{
+  const prompts:string[]=[];
+  const name='逆风石林',fixture=library.fixtures[1]!,creature=library.creatures[0]!;
+  const model=createServer(async(req,res)=>{
+    const parts=[];
+    for await (const p of req) parts.push(p);
+    const input=JSON.parse(Buffer.concat(parts).toString());
+    prompts.push(input.messages[0].content);
+    const place={name,template:library.places.find(p=>p.kind==='wild')!.id,fixture:fixture.id,creature:creature.id};
+    res.end(JSON.stringify({choices:[{message:{content:JSON.stringify({place})}}],usage:{total_tokens:123}}));
+  });
+  model.listen(0,'127.0.0.1');
+  await once(model,'listening');
+  t.after(()=>model.close());
+  const address=model.address();
+  assert.ok(address && typeof address!=='string');
+  const host=await startWorld({file:':memory:',port:0,seed:'独立',model:{url:'http://127.0.0.1:'+address.port,model:'local'}});
+  t.after(()=>host.close());
+  const post=async(body:object)=>{
+    const response=await fetch(host.url+'/api',{method:'POST',body:JSON.stringify({...ref,...body}),headers:{'content-type':'application/json'}});
+    assert.ok(response.ok,String(response.status));
+    return response.json() as Promise<any>;
+  };
+  const before=await post({op:'open'});
+  assert.equal(before.hasModel,true);
+  const input={op:'tell',mode:'model',requestId:'build',prompt:'想去有生物和设备的荒野',expectedVersion:0};
+  const [a,b]=await Promise.all([post(input),post(input)]);
+  assert.deepEqual(a,b);
+  assert.equal(prompts.length,1);
+  assert.ok(prompts[0]!.includes(input.prompt));
+  assert.equal(a.page.tokens,123);
+  assert.deepEqual((await post({op:'open'})).scene,before.scene);
+  const act=(action:unknown,v:number)=>post({op:'act',action,actionId:'a'+v,expectedVersion:v});
+  const next=await act(a.page.offer.action,0);
+  const exit=next.scene.exits.find((e:{name:string})=>e.name===name);
+  assert.ok(exit);
+  await act({type:'lamp'},1);
+  const arrived=await act({type:'go',to:exit.id},2);
+  assert.equal(arrived.scene.trouble.name,fixture.name);
+  assert.equal(arrived.scene.trouble.foe.name,creature.name);
+  assert.equal((await fetch(host.url+'/kitchen.png')).status,404);
+  assert.equal((await fetch(host.url+'/guests',{method:'POST'})).status,415);
+});

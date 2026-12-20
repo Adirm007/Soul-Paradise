@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同种取景 · 天亮只到城门</title>
+<style>
+:root{color-scheme:dark;--ink:#f5edde;--muted:#bbbdcd;--gold:#f2ca89;--blue:#bed6f5;--rule:#3b4253}
+*{box-sizing:border-box}html{background:#10131c;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}
+body{max-width:1800px;width:94%;margin:1.35rem auto 4rem}
+header,.row,nav,.links,figcaption,.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .85rem}
+header,.row,figcaption{justify-content:space-between}
+h1,h2{font:600 clamp(1.35rem,2.8vw,2rem) "SimSun",serif;letter-spacing:.08em;color:var(--gold);margin:0}
+h2{font-size:1.28rem;margin-top:1.8rem}
+a{color:var(--blue);text-underline-offset:.25em}p{color:var(--muted);margin:.55rem 0 1.1rem}
+nav{gap:1px;padding:.35rem 0 1rem}button,select{background:#1b2231;font:inherit;padding:.56rem .85rem;border:1px solid transparent;color:var(--ink);cursor:pointer}
+select{border-color:var(--rule)}button:hover{background:#252f45}button[aria-pressed=true]{color:var(--gold);background:#382e27;border-color:#826744}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+main.pair{grid-template-columns:repeat(2,minmax(0,1fr))}figure{margin:0;min-width:0}
+img{width:100%;display:block;margin:auto;height:auto;background:#090b0f}
+main.portrait img{width:auto;max-width:100%;max-height:80vh}
+figcaption{padding:.55rem 0;margin-bottom:.5rem;border-bottom:1px solid var(--rule);color:var(--gold)}
+small,details{color:var(--muted);overflow-wrap:anywhere}summary{cursor:pointer}
+table{width:100%;max-width:900px;font-variant-numeric:tabular-nums;border-collapse:collapse;margin:.7rem 0}
+td,th{text-align:right;padding:.45rem .5rem;border-bottom:1px solid var(--rule)}
+th{font-weight:normal;color:var(--muted)}td:first-child,th:first-child{text-align:left}tr.active{color:var(--gold);background:#29262a}
+footer{border-top:1px solid var(--rule);margin-top:1.4rem;padding-top:1rem}
+@media(max-width:850px){main.pair{grid-template-columns:minmax(0,1fr)}button,select{padding:.5rem .62rem}table{font-size:.86rem}td,th{padding:.35rem .2rem}.row{gap:.5rem}}
+</style>
+<header><h1>天亮只到城门　同种取景</h1><div class="links"><a href="../index.html">八条路线</a><a href="../交付镜头/index.html">实机挂点</a><a href="../逐件核对.html">逐件核对</a></div></header>
+<p>四种窗口沿用相同角色与现场。街面和野地各转四向，桌面另走进休息室、遗址和地库。点图可看原幅。</p>
+<div class="row"><div class="buttons"><label for="width">窗口宽度</label><select id="width"></select></div>
+<div class="buttons"><button id="map">地图</button><button id="full">完整界面</button></div></div>
+<nav id="shots" aria-label="镜头"></nav>
+<div id="where" aria-live="polite"></div>
+<main id="gallery">
+<figure id="now"><figcaption></figcaption><a><img alt=""></a><details><summary>当前文件与 SHA-256</summary><small></small></details></figure>
+<figure id="old" hidden><figcaption></figcaption><a><img alt=""></a><details><summary>基线文件与 SHA-256</summary><small></small></details></figure>
+</main>
+<p id="hint"></p>
+<h2>同一百种子的净跨度</h2>
+<p>以街面与山口正常镜头的水平视宽换算。表内为平均屏数和低于建议的例数。拍摄使用三份种子，统计另读同一组一百份路线。近景、战斗和室内镜头不参与换算。</p>
+<table><thead><tr><th>窗口</th><th>宽度<br>格</th><th>城镇<br>屏</th><th>低于<br>五屏</th><th>野地<br>屏</th><th>低于<br>四屏</th></tr></thead><tbody id="values"></tbody></table>
+<p>净跨度取主路两端。坡顶、高台、桥心和支路的行走距离另见<a href="../尺度与折返.json">分段实测</a>。五屏和四屏保留首轮建议属性。</p>
+<footer class="links"><a href="比对.json">照片摘要与逐种差额</a><a href="../scale-actual.json">百种子原记录</a><a href="../../../art-review-01/maps/sources.json">上版原记录</a><a id="src">当前机位记录</a></footer>
+<script>
+const data=__DATA__,by=id=>document.getElementById(id);
+const put=(el,tag,text)=>{const node=document.createElement(tag);node.textContent=text;el.append(node);return node;};
+const names={street:'街面',market:'街面近看',inn:'休息室',ruins:'遗址',stairs:'地库',forest:'山口',landing:'梯脚近看'};
+const face={front:'正面',left:'左侧',right:'右侧',back:'背面'};
+const label=p=>names[p.name.split('-')[0]]+(p.near?'':' '+(p.angle+1));
+const size=by('width');let name='street',view='map';
+for(const g of data.groups) {
+  const opt=put(size,'option',g.width+' px'+(g.width<760?' · 触控仿真':' · 桌面'));opt.value=g.width;
+  const tr=put(by('values'),'tr','');tr.dataset.w=g.width;
+  for(const text of [g.width,g.viewWidth.toFixed(2),g.town.mean.toFixed(2),g.town.below,g.wild.mean.toFixed(2),g.wild.below]) put(tr,'td',text);
+}
+function show(fig,which,p){
+  const file=p[view],cap=fig.querySelector('figcaption'),img=fig.querySelector('img');
+  cap.replaceChildren();put(cap,'span',which+'　'+p.site);put(cap,'small',file.width+' × '+file.height);
+  img.alt=which+' '+p.site;img.src=file.path;fig.querySelector('a').href=file.path;
+  fig.querySelector('details small').textContent=file.path+'　'+file.sha256;
+}
+function draw(){
+  const g=data.groups.find(g=>g.width===Number(size.value));
+  const p=g.samples.find(s=>s.name===name)??g.samples[0];name=p.name;
+  for(const b of by('shots').children)b.setAttribute('aria-pressed',b.dataset.name===name);
+  for(const id of ['map','full'])by(id).setAttribute('aria-pressed',id===view);
+  for(const r of by('values').children)r.classList.toggle('active',r.dataset.w===size.value);
+  by('where').textContent=['种子 '+p.seed,label(p),'旅人'+face[p.face],'第 '+p.version+' 步','脚点 '+[p.foot.x,p.foot.y,p.foot.z].join(','),'视宽 '+p.viewWidth.toFixed(2)+' 格'].join('　·　');
+  show(by('now'),'draft.13',p);
+  const old=g.width===1920&&data.compare.find(t=>t.name===name);
+  const pair=Boolean(old&&old[view]);
+  by('old').hidden=!pair;
+  by('gallery').classList.toggle('pair',pair);
+  by('gallery').classList.toggle('portrait',g.width<760);
+  if(pair)show(by('old'),'draft.12',old);
+  by('hint').textContent=pair?'同种子、同转向次数、同远近档。新版重建了路网、楼层和成员，地名与空间会变化。':
+    '上版留有 1920 宽的街面 1、街面近看、休息室 1、遗址 1、地库 1、山口 3 六幅地图和街面 1 完整界面。';
+  by('src').href=data.sources.find(s=>s.viewport.width===g.width).file;
+}
+function fill(){
+  by('shots').replaceChildren();
+  for(const p of data.groups.find(g=>g.width===Number(size.value)).samples){
+    const b=put(by('shots'),'button',label(p));b.dataset.name=p.name;b.onclick=()=>{name=p.name;draw();};
+  }
+  draw();
+}
+size.onchange=fill;
+for(const id of ['map','full'])by(id).onclick=()=>{view=id;draw();};
+if(location.hash)name=location.hash.slice(1);
+fill();
+</script>
+</html>

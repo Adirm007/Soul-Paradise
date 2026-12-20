@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "repo": "Adirm007/Soul-Paradise",
+  "version": "1.0.0",
+  "contentId": "world-v2-3d327c98f97ed3467af25f7eff005625d193e230814ded52811aad288188c929",
+  "cardId": "5e5a9c3186ad39deea26777f36e889b83c3c9b795689148e6ec59b1bc83e0c1c",
+  "files": {
+    "engine.js": {
+      "bytes": 1770683,
+      "sha256": "f150d8cab3d3c8763e735587fe5cc0d1d14021d5edb1d38950c567a9fb226c2f"
+    },
+    "engine.wasm": {
+      "bytes": 688280,
+      "sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765"
+    },
+    "runtime.js": {
+      "bytes": 30562,
+      "sha256": "f91945b6e23c8a31ee913161a79c667ed77c84b17b3bd61ed627a9df70dc37d0"
+    },
+    "art-79543d57c02516be473b24477ca74c8e56e3e6692d5dbd50babc2665a12e7b5e.png": {
+      "bytes": 344928,
+      "sha256": "79543d57c02516be473b24477ca74c8e56e3e6692d5dbd50babc2665a12e7b5e",
+      "target": "map/scene-assets/kits/B337/textures/color.png"
+    },
+    "art-33cc53ba2a9a34ae5ef5b52c5f0668f9f51d06cafa83ff7a7f3c64ad792edbdd.png": {
+      "bytes": 211741,
+      "sha256": "33cc53ba2a9a34ae5ef5b52c5f0668f9f51d06cafa83ff7a7f3c64ad792edbdd",
+      "target": "map/scene-assets/kits/B337/textures/hrm.png"
+    },
+    "art-da0eee9b139a5b821ed4073225edc332ed27a69ac6175baf08c78bb540da556f.png": {
+      "bytes": 294945,
+      "sha256": "da0eee9b139a5b821ed4073225edc332ed27a69ac6175baf08c78bb540da556f",
+      "target": "map/scene-assets/kits/B505/textures/market.png"
+    },
+    "art-2a8dd8a6c355b88b15bc0956c38d62b5b066f7d55889f5c803a1dcf4a70e849b.png": {
+      "bytes": 385341,
+      "sha256": "2a8dd8a6c355b88b15bc0956c38d62b5b066f7d55889f5c803a1dcf4a70e849b",
+      "target": "map/scene-assets/kits/B529/maps/masonry.png"
+    },
+    "art-50f6bf8acc12956053e41301d9a6d1be9d4c61af22c939f9ea9ee5de71fc6113.png": {
+      "bytes": 325931,
+      "sha256": "50f6bf8acc12956053e41301d9a6d1be9d4c61af22c939f9ea9ee5de71fc6113",
+      "target": "map/scene-assets/kits/B529/maps/masonry-rg.png"
+    },
+    "art-94a7e18b8ac5dfcd6695f602d8021bc41a9148cd024d02d6631da4c15601b31c.png": {
+      "bytes": 568157,
+      "sha256": "94a7e18b8ac5dfcd6695f602d8021bc41a9148cd024d02d6631da4c15601b31c",
+      "target": "map/scene-assets/kits/B3165/textures/color.png"
+    },
+    "art-7d96862a24215a62db3f2e2fd35aeeb61c7b7e34a9b64d73454ff102b84b9475.png": {
+      "bytes": 295568,
+      "sha256": "7d96862a24215a62db3f2e2fd35aeeb61c7b7e34a9b64d73454ff102b84b9475",
+      "target": "map/scene-assets/kits/B3165/textures/hrm.png"
+    },
+    "art-d6bb31ca36282ba8129186ad90016944f2f5f7810715d55d5c643623763833d2.png": {
+      "bytes": 280688,
+      "sha256": "d6bb31ca36282ba8129186ad90016944f2f5f7810715d55d5c643623763833d2",
+      "target": "map/scene-assets/kits/B1033/maps/relief.png"
+    },
+    "art-6a15f47dec17cd850b6add560e8a6f0845aa829d9dee547494659814694dce02.png": {
+      "bytes": 348103,
+      "sha256": "6a15f47dec17cd850b6add560e8a6f0845aa829d9dee547494659814694dce02",
+      "target": "map/scene-assets/kits/B1033/maps/stonewood.png"
+    },
+    "art-ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c.png": {
+      "bytes": 2710914,
+      "sha256": "ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c",
+      "target": "map/characters/traveler-dialogue.png"
+    },
+    "art-05383adececaf7c6450f95caa38690609df141d91a9fbdcf2d1b6c67615bc0f9.png": {
+      "bytes": 2884005,
+      "sha256": "05383adececaf7c6450f95caa38690609df141d91a9fbdcf2d1b6c67615bc0f9",
+      "target": "map/characters/traveler-portrait.png"
+    },
+    "art-1a1ecc6f01547821ca323a68080aa32e168c3b8717b8a20ec1b210720ef7f96f.png": {
+      "bytes": 1204379,
+      "sha256": "1a1ecc6f01547821ca323a68080aa32e168c3b8717b8a20ec1b210720ef7f96f",
+      "target": "map/pilgrims.png"
+    },
+    "art-acdd201fa2e13839fb38a6efe0bb54e91a1443f591d3c9675fda564b38f6bdb8.png": {
+      "bytes": 2512492,
+      "sha256": "acdd201fa2e13839fb38a6efe0bb54e91a1443f591d3c9675fda564b38f6bdb8",
+      "target": "map/crew.png"
+    },
+    "art-3c9bbfc4a7a489c1dd60a88c8c29019d29006b8e7b84dd21f3ab2ec564422bfd.png": {
+      "bytes": 2091499,
+      "sha256": "3c9bbfc4a7a489c1dd60a88c8c29019d29006b8e7b84dd21f3ab2ec564422bfd",
+      "target": "map/ray.png"
+    },
+    "art-9df49ebe8bcfe582fe613e9b6347272e8aa86ceadfcf515172350d9edef2a6af.png": {
+      "bytes": 1992627,
+      "sha256": "9df49ebe8bcfe582fe613e9b6347272e8aa86ceadfcf515172350d9edef2a6af",
+      "target": "map/herd.png"
+    },
+    "art-a640e2a9fe2b4d2731e58b5954dd4788c5ece69139e60e5c0e401d75b9d9ec46.png": {
+      "bytes": 3618079,
+      "sha256": "a640e2a9fe2b4d2731e58b5954dd4788c5ece69139e60e5c0e401d75b9d9ec46",
+      "target": "map/surfaces.png"
+    },
+    "art-af46bd44d19a58ad381b7a4d2aae6e22a59ec9a7c6b9bce10375cea2f4822da7.png": {
+      "bytes": 3336342,
+      "sha256": "af46bd44d19a58ad381b7a4d2aae6e22a59ec9a7c6b9bce10375cea2f4822da7",
+      "target": "map/artisan.png"
+    },
+    "map.bin": {
+      "bytes": 5270326,
+      "sha256": "9208a14cda430ea9749ba3f6ac7b7cac8f13644384557cdcafe751ab99f17254"
+    }
+  }
+}
