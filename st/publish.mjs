@@ -35,7 +35,8 @@ for(const [name,info] of Object.entries(manifest.files)){
 }
 assert.equal(git('rev-parse','HEAD:fixed/manifest.json'),git('hash-object','fixed/manifest.json'));
 assert.equal((await get('immutable-releases')).enabled,true);
-assert.equal((await get('commits/main')).sha,head);
+// 只读分支指针。首次提交的完整 diff 可能超过子进程输出缓冲区。
+assert.equal((await get('git/ref/heads/main')).object.sha,head);
 const expected=Object.fromEntries(files.map((f,i)=>[f.split('/').at(-1),'sha256:'+digest(contents[i])]));
 console.log(tag,head,expected);
 let draft=(await get('releases?per_page=100')).find(r=>r.tag_name===tag);
