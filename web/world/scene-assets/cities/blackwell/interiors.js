@@ -1,441 +1,339 @@
-import { paint, repeat, sides, slug } from './materials.js'
-import { prop } from './props.js'
-const {PI,sin,cos}=Math
-const plans={
-  sanatorium:['问诊簿 白帘病床 防眩气灯','patientBooks wardBed shadeLamp','white'],
-  anatomy_college:['标本柜 解剖台 听课席','specimenWall scalpelCase velvetSeat','study'],
-  blackstone_tower:['双盘秤 公证卷宗 黑石裁决席','scales witness juror','law'],
-  throat_altar:['喉契匣 白舌祭坛 见证册','doubleCase tongue nightJournal','crypt'],
-  judges_court:['证人席 法槌 卷宗柜','juror gavel bookstall','law'],
-  book_street:['散本箱 估价桌 禁书阁','rareChest pricing bookstall','study'],
-  sealed_archive:['索引卡 双层玻璃匣 保管位','caseBoard doubleCase safe','study'],
-  arch_market:['引荐簿 遗物摊 暗拍台','contract reliquary oddsBoard','crypt'],
-  red_velvet_theater:['戏单 舞台侧幕 包厢','playbill stageWing seatBox','stage'],
-  fogmoor_club:['筹码柜 轮盘台 私局席','chips wagerWheel cardBooth','stage'],
-  detective_agency:['委托册 线索墙 证物柜','contract caseBoard doubleCase','study'],
-  vampire_salon:['古族名录 血酒架 私谈席','nightJournal decanter velvetSeat','crypt'],
-  fogmoor_inn:['钥匙柜 伞架 客床','nightStand parasols travelBed','lodge'],
-  rail_station:['车票台 行李箱 雾灯候车席','ticketPunch luggage ticketSeat','rail'],
-  arch_garret:['查阅日记 收取旧箱 整理藏书','nightJournal luggage rareBooks','crypt'],
-  cliff_apartment:['家庭茶点 停钟校时 查看家书','tea tideClock loosePage','lodge'],
-  bridge_rowhouse:['访客登记 整理会客厅 保管财物','contract coatRack safe','lodge'],
-  manor_lease:['设宴 私宅见证 家藏陈列','wine scales doubleCase','stage']
+import {assembleCityRoom, commonCityFurniture} from '../../building.js'
+import {paint, sides, slug} from './materials.js'
+import {prop} from './props.js'
+
+// 按 room.0、room.1 … 指定分室实物。zones 的先后是操作优先级，和房号不同。
+// + 表示有底柜的小器物，@ 为共用 Blender 精模，其余取本城道具。
+const rooms={
+  sanatorium:'+patientBooks ward @apothecary @consultation @apothecary @washstand ward +nightJournal',
+  anatomy_college:'specimenWall dissection @archive skeleton +scalpelCase +nightJournal @archive tiers specimenWall',
+  blackstone_tower:'scales +witness @refectory caseBoard +gavel juror safe',
+  judges_court:'juror +gavel scales @archive safe',
+  nobles_assembly:'scales +contract coatRack @refectory @archive',
+  throat_altar:'tongue doubleCase +rareBooks candelabra +nightJournal reliquary',
+  book_street:'rareChest +pricing bookstall @archive @archive doubleCase',
+  sealed_archive:'caseBoard doubleCase @archive keys +rareBooks safe rareChest',
+  arch_market:'+contract reliquary +pricing contraband oddsBoard rifleRack',
+  red_velvet_theater:'playbill stageWing mirror goldLyre coatRack @piano.t2 seatBox stageLight @casinoTable.t2 cardBooth',
+  fogmoor_club:'+chips wagerWheel cardBooth safe +nightJournal coatRack cardBooth decanter',
+  detective_agency:'+contract caseBoard +tea @archive fogCamera doubleCase safe',
+  vampire_salon:'+nightJournal decanter @piano.t2 @archive +wine mirror seatBox coffin',
+  clocktower:'tideClock valve gauge keys +loosePage fogCamera +lens',
+  relic_appraisal:'reliquary +pricing',
+  lamplighters:'@shadeLamp valve',
+  fogmoor_inn:'nightStand parasols @daybed luggage +tea @daybed travelBed',
+  blackwater_press:'+rareBooks sealPress',
+  post_office:'letterBox +contract',
+  cold_parish:'@altar candelabra @archive reliquary @refectory +nightJournal',
+  coroner:'+patientBooks dissection ward @apothecary @washstand @daybed skeleton +scalpelCase',
+  tea_parlour:'+tea @hearth',
+  rail_station:'+ticketPunch luggage timetable rareChest tideClock keys ticketSeat +nightJournal',
+  tenth_arch_maw:'skeleton fogCamera',
+  gaslamp_mains:'valve gauge contraband @shadeLamp +loosePage tideClock +lens',
+  spire_lamp_depot:'@shadeLamp gauge',
+  belfry_coffee_house:'+tea decanter',
+  barrister_chambers:'scales +witness',
+  gavel_tea_room:'+tea +gavel',
+  silk_milliner:'coatRack mirror',
+  linen_apothecary:'+draught @apothecary',
+  seal_engraver:'sealPress +witness',
+  gorge_coach_inn:'nightStand keys @daybed @cedarBath +tea parasols travelBed @daybed',
+  gate_oil_store:'@shadeLamp +draught',
+  surgical_cutler:'+scalpelCase +lens',
+  fog_tobacco_pub:'+wine @hearth',
+  oldspan_chandler:'candelabra @shadeLamp',
+  bridge_soup_stall:'@refectory @hearth',
+  pawn_vault_arch:'safe +pricing',
+  velvet_wine_bar:'decanter +wine',
+  mask_costume_shop:'+operaGlass stageWing',
+  ferryman_boathouse:'bollard tideClock luggage contraband +nightJournal gauge',
+  arch_watch_shack:'gauge timetable',
+  deep_oil_shelter:'@shadeLamp contraband',
+  arch_garret:'+nightJournal luggage keys @daybed +rareBooks',
+  cliff_apartment:'+tea tideClock +loosePage @refectory parasols travelBed @archive',
+  bridge_rowhouse:'+contract @piano.t2 safe @refectory @daybed bookstall',
+  manor_lease:'+wine @piano.t2 +witness @refectory @daybed coatRack @washstand travelBed doubleCase'
 }
-const tabletop=new Set('patientBooks nightJournal scalpelCase rareBooks contract witness pricing gavel loosePage chips wine ticketPunch tea'.split(' '))
-export const stations=[[-4,0,1],[0,0,-2],[3,3,-4]]
-const workingFaces=[[-4,0,-.18],[0,0,-3.38],[3,3,-5.25]]
-export const zones=Object.fromEntries(Object.entries(plans).map(([name,[actions,objects]])=>[
-  name, actions.split(' ').map((label,i)=>{
-    const [x,y,z]=stations[i]
-    return {id:name+'.'+(i+1),label,at:[x,y,z-1],front:stations[i],target:workingFaces[i],prop:objects.split(' ')[i]}
-  })
+
+// 离线挂点浏览器仅传 id。实册快照列为分室号、标签、底心 XYZ、操作格 XZ。
+// 进入游戏后直接读取 room.zones、solids 和楼梯，快照不参与装配或碰撞。
+const catalogue={
+  sanatorium:[[0,"问诊簿",-3,0,2,-3,3],[1,"白帘病床",-12,0,-7,-11,-7],[6,"防眩气灯",5,3,-10,5,-9],[2,"换药间",-10,0,-2,-10,-1],[3,"问诊室",-12,0,7,-11,7],[4,"药品库",-4,0,-10,-4,-9],[5,"消毒间",6,0,-10,6,-9],[7,"夜班值守间",-7,3,-10,-7,-9]],
+  anatomy_college:[[0,"标本柜",3,0,2,3,3],[1,"解剖台",-14,0,-7,-13,-7],[7,"听课席",-6,3,-10,-6,-9],[2,"书库",-14,0,0,-13,0],[3,"研修室",-14,0,7,-13,7],[4,"备课间",14,0,-7,13,-7],[5,"教员室",14,0,0,13,0],[6,"档案室",14,0,7,13,7],[8,"阁间",8,3,-10,8,-9]],
+  blackstone_tower:[[0,"双盘秤",-3,0,2,-3,3],[1,"公证卷宗",11,0,-3,12,-3],[5,"黑石裁决席",-6,3,-10,-6,-9],[2,"会客室",-12,0,6,-12,7],[3,"门厅",3,0,6,3,7],[4,"议事间",-3,0,-10,-3,-9],[6,"阁间",8,3,-10,8,-9]],
+  throat_altar:[[1,"喉契匣",-12,0,0,-11,0],[0,"白舌祭坛",-3,0,2,-3,3],[4,"见证册",5,3,-10,5,-9],[2,"抄经间",9,0,-3,10,-3],[3,"静祷室",0,0,-10,0,-9],[5,"阁间",-7,3,-10,-7,-9]],
+  judges_court:[[0,"证人席",3,0,4,3,3],[1,"法槌",1,0,-10,1,-9],[3,"卷宗柜",5,3,-10,5,-9],[2,"门厅",3,0,6,3,7],[4,"阁间",-8,3,-10,-8,-9]],
+  book_street:[[0,"散本箱",-3,0,2,-3,3],[1,"估价桌",-10,0,-11,-10,-10],[4,"禁书阁",-6,3,-11,-6,-10],[2,"借阅处",0,0,-11,0,-10],[3,"文献库",9,0,-11,9,-10],[5,"阁间",8,3,-11,8,-10]],
+  sealed_archive:[[0,"索引卡",-3,0,4,-3,3],[1,"双层玻璃匣",-8,0,-10,-8,-9],[5,"保管位",6,3,-10,6,-9],[2,"书库",7,0,-10,7,-9],[3,"门厅",-6,0,6,-6,7],[4,"备课间",7,0,6,7,7],[6,"阁间",-8,3,-10,-8,-9]],
+  arch_market:[[0,"引荐簿",-3,0,2,-3,3],[1,"遗物与枪匠摊",-9,0,-11,-9,-10],[4,"暗拍台",5,3,-11,5,-10],[2,"账房",0,0,-11,0,-10],[3,"料库",8,0,-11,8,-10],[5,"阁间",-7,3,-11,-7,-10]],
+  red_velvet_theater:[[0,"戏单",-3,0,2,-3,3],[1,"舞台侧幕",-15,0,-7,-14,-7],[6,"包厢",6,3,-12,6,-11],[8,"地下牌桌",-3,-3,-4,-3,-3],[2,"换装室",-15,0,6,-14,6],[3,"道具库",12,0,-5,13,-5],[4,"衣帽间",12,0,5,13,5],[5,"排演厅",0,0,-12,0,-11],[7,"灯控间",-9,3,-12,-9,-11],[9,"密谈室",0,-3,-12,0,-11]],
+  fogmoor_club:[[0,"筹码柜",-3,0,2,-3,3],[1,"轮盘台",11,0,-5,12,-5],[6,"私局席",-6,3,-12,-6,-11],[2,"私局",11,0,5,12,5],[3,"兑付间",-8,0,-12,-8,-11],[4,"账房",5,0,-12,5,-11],[5,"门厅",-3,0,6,-3,7],[7,"阁间",8,3,-12,8,-11]],
+  detective_agency:[[0,"委托册",-3,0,4,-3,3],[1,"线索墙",-8,0,-12,-8,-11],[5,"证物柜",-6,3,-12,-6,-11],[2,"会客室",7,0,-12,7,-11],[3,"档案室",-12,0,6,-12,7],[4,"门厅",5,0,6,5,7],[6,"阁间",8,3,-12,8,-11]],
+  vampire_salon:[[0,"古族名录",-3,0,4,-3,3],[1,"血酒架",12,0,-5,13,-5],[6,"私谈席",-7,3,-11,-7,-10],[2,"会客室",12,0,5,13,5],[3,"档案室",-8,0,-11,-8,-10],[4,"议事间",5,0,-11,5,-10],[5,"门厅",-3,0,6,-3,7],[7,"阁间",8,3,-11,8,-10]],
+  fogmoor_inn:[[0,"钥匙柜",-3,0,4,-3,3],[1,"伞架",-8,0,-11,-8,-10],[5,"客床",6,3,-11,6,-10],[2,"客房",8,0,-11,8,-10],[3,"门厅",-6,0,6,-6,7],[4,"茶室",7,0,6,7,7],[6,"客舍",-9,3,-11,-9,-10]],
+  rail_station:[[0,"车票台",-3,0,4,-3,3],[1,"行李箱",-8,0,-11,-8,-10],[6,"雾灯候车席",-6,3,-11,-6,-10],[2,"调度室",7,0,-11,7,-10],[3,"托运间",-12,0,6,-12,7],[4,"门厅",-3,0,8,-2,8],[5,"寄存间",7,0,6,7,7],[7,"阁间",8,3,-11,8,-10]],
+  arch_garret:[[0,"会客厅",-3,0,2,-3,3],[1,"起居间",-2,0,-10,-2,-9],[3,"卧房",-5,3,-10,-5,-9],[2,"门厅",-3,0,6,-3,7],[4,"藏书间",6,3,-10,6,-9]],
+  cliff_apartment:[[0,"会客厅",-3,0,2,-3,3],[1,"起居间",-7,0,-9,-7,-8],[5,"卧房",-5,3,-9,-5,-8],[2,"书斋",6,0,-9,6,-8],[3,"膳间",-11,0,6,-11,7],[4,"门厅",4,0,6,4,7],[6,"藏书间",7,3,-9,7,-8]],
+  bridge_rowhouse:[[0,"会客厅",3,0,9,3,8],[1,"起居间",-12,0,0,-11,0],[4,"卧房",5,3,-9,5,-8],[2,"书斋",9,0,-3,10,-3],[3,"膳间",0,0,-9,0,-8],[5,"藏书间",-7,3,-9,-7,-8]],
+  manor_lease:[[0,"会客厅",-10,0,3,-9,3],[1,"起居间",-15,0,-6,-14,-6],[7,"卧房",9,3,-13,9,-12],[2,"书斋",-12,0,-2,-13,-2],[3,"膳间",-15,0,8,-14,8],[4,"客房",12,0,-6,13,-6],[5,"衣帽间",15,0,0,14,0],[6,"盥洗间",12,0,6,13,6],[8,"藏书间",-9,3,-13,-9,-12]]
+}
+export const zones=Object.fromEntries(Object.entries(catalogue).map(([name,rows])=>[
+  name,rows.map(([n,label,x,y,z,u,v],i)=>({
+    id:name+'.'+(i+1),label,at:[x,y,z],front:[u,y,v],target:[x,y+1,z],prop:rooms[name].split(' ')[n]
+  }))
 ]))
-function stairs(p,mat,rail,trim,cellar) {
-  const {box,rod}=p
-  // 净宽 2，二十级，踏步按 z=3 至 -3 切分，最后一级上表面恰为 y=3。
-  repeat(20,i=>{
-    const y=(i+1)*.15,z=3-(i+.5)*.3
-    box(mat,6,y-.075,z,2,.15,.301)
-    if(p.fine)box(trim,6,y-.021,z+.137,2.02,.038,.03)
-  })
-  for(const x of [5,7]){
-    rod(rail,[x,-.16,3],[x,2.84,-3],.108)
-    rod(trim,[x,1.08,3],[x,4.08,-3],.052)
-    repeat(7,i=>box(rail,x,.49+i*.5,3-i,.086,1.22,.086))
-  }
-  // 留出 x=5..7 的楼梯口，夹层后廊通宽四米。
-  box(mat,0,2.88,-5,16,.24,4)
-  box(rail,0,2.7,-3.14,16,.22,.26)
-  for(const x of [-7.54,-2.2,4.58,7.54])box(rail,x,1.37,-3.35,.24,2.74,.24)
-  for(const [x,w] of [[-1.5,13],[7.5,1]]){
-    box(trim,x,4.01,-3.06,w,.095,.12)
-    repeat(Math.ceil(w*2),i=>box(rail,x-w/2+i*.5,3.5,-3.06,.067,1,.069))
-  }
-  function slab(x,z,w,d) {
-    box(rail,x,-.15,z,w,.24,d)
-    box(mat,x,-.036,z,w,.072,d)
-  }
-  if(cellar) {
-    slab(-7.55,0,.9,14)
-    slab(1.55,0,12.9,14)
-    for(const s of sides)slab(-6,s*5,2.2,4)
-  } else slab(0,0,16,14)
-  box(trim,0,.014,6.84,2.78,.027,.24)
-}
-function workbench(p,room,mat,rail) {
-  for (const {prop:name,target:[x,y,z]} of zones[room]) {
-    if(y<0)continue // 牌室有独立的牌桌和动线。
-    const small=tabletop.has(name)
-    const fixed=name==='chips'||name==='scalpelCase'
-    p.place(x,y,z,()=>{
-      p.k.contact(0,0,0,2.49,1.57)
-      if(small&&!fixed){
-        p.box(mat,0,.87,0,2.21,.14,1.03)
-        for(const s of sides)for(const t of sides)p.box(rail,s*.92,.41,t*.37,.13,.82,.13)
-      }
-      const top=name==='chips' ? .899 : name==='scalpelCase' ? .927 : small ? .94 : name==='stageWing' ? .36 : 0
-      prop(p,name,0,top,0,name==='specimenWall' ? .83 : 1)
-    })
+
+const clinic=/sanatorium|anatomy|coroner|apothecary|surgical/
+const velvet=/velvet|salon|club|manor|mask_costume/
+const court=/judges|blackstone|nobles|barrister|altar|parish/
+function finishes(name) {
+  const white=clinic.test(name),formal=court.test(name),red=velvet.test(name)
+  return {
+    style:'gothic',wall:white?'plaster':formal?'basalt':'wallpaper',
+    trim:white?'wainscot':formal?'granite':'darkWood',metal:white?'bronze':'brass',
+    window:formal||red?'stainedWindow':'glassWindow',
+    floor:white?'marble':formal?'checkerMarble':red?'herringbone':'slate',
+    upper:white?'tile':'herringbone',
+    runner:white?0x7ea8a6:red?0xb3264b:formal?0x624a80:0x446378,
+    remap:{cedarWood:'darkWood',wood:'wainscot',iron:'obsidian'}
   }
 }
 
-zones.red_velvet_theater.push({id:'red_velvet_theater.4',label:'地下牌桌',front:[0,-3,0],at:[0,-3,-1],target:[0,-3,-1],prop:'playingFan'})
+// 取实测包围盒校正超宽、偏心或过深的组合件，局部底座上限 2.36 × 1.24。
+const fitments={
+  rareChest:[1,1,.94],specimenWall:[.82,.84,1],scales:[.72,.94,1],tongue:[1,.96,.62],
+  gavel:[1,1,.8,-.18],wine:[1,1,.78],safe:[1,1,.94,-.07],
+  bookstall:[.9,1,1],loosePage:[1,1,.84],caseBoard:[.96,1,1],
+  coffin:[1,.82,.73],stageLight:[1,1,.92,.08],goldLyre:[1,1,.9],
+  valve:[1,1,1,-.16],timetable:[.91,.86,1],juror:[1,1,.55,.18],
+  seatBox:[1,1,.64,.09],cardBooth:[.89,1,.58,.18],wagerWheel:[.85,1,.54,.1],
+  decanter:[1,1,.64,.18],travelBed:[.91,.94,.52,.18],ticketSeat:[.9,1,.55,.13],
+  skeleton:[1,.95,1],stageWing:[.96,1,.96,0,.015],fogCamera:[1,1,1,0,.015],contraband:[1,1,1,0,.01]
+}
 
-function hall(p,style,cellar) {
-  const {box,rod,curve,ring}=p
-  const white=style==='white',rich=style==='stage',dark=style==='crypt'
-  const wood=white?'bone':dark?'pier':rich?'ink':'calf'
-  const wall=white?'linen':style==='study'?'ink':style==='law'?'pier':rich?'plush':dark?'coal':'arch'
-  const trim=rich?'gilt':white?'key':'penny'
-  stairs(p,white?'bone':rich?'lintel':dark?'quay':'arch',wood,trim,cellar)
-  for(const s of sides){
-    box(wall,s*7.98,1.56,0,.21,3.12,14)
-    box(wood,s*7.98,3.15,0,.29,.18,14)
-    for (const z of [-6.76,-3.26,.24,3.53,6.79]){
-      const h=z<0?6.46:3.25
-      box(wood,s*7.76,h/2,z,.38,h,.45)
-      for (const y of [.23,h-.24])box(trim,s*7.76,y,z,.51,.11,.53)
-    }
-    if(style==='law')p.cyl('key',s*7.37,2.96,-2.81,.34,.44,5.92,8)
+function desk(p) {
+  p.box('walnut',0,.43,0,2.06,.86,.95)
+  p.box('ink',0,.87,0,2.26,.1,1.14)
+  for(const y of [.1,.76])p.box('penny',0,y,0,2.09,.034,.99)
+  for(const x of [-.71,0,.71]){
+    p.box('panel',x,.432,.48,.59,.52,.042)
+    p.box('penny',x,.58,.519,.17,.036,.042)
   }
-  box(wall,0,1.89,-6.98,16,3.78,.23)
-  box(wood,0,6.31,-6.98,16,1.08,.31)
-  repeat(5,i=>{
-    const x=(i-2)*3.18
-    box(dark?'coal':white?'surgical':rich?'poppy':'mist',x,4.78,-6.98,3.16,2.06,.18)
+}
+
+// 弧形看台的三级踏板都收进听课席阻挡面，前沿给出完整的操作格。
+function rostrum(p) {
+  for(let row=0;row<3;row++)for(let i=-2;i<=2;i++){
+    const h=.28+row*.29,z=.34-row*.34+i*i*.009
+    p.place(i*.439,0,z,()=>{
+      p.box('walnut',0,h/2,0,.43,h,.36)
+      p.box('claret',0,h+.045,0,.423,.09,.32)
+      p.box('ink',0,h+.19,-.146,.42,.36,.06)
+      p.box('penny',0,h+.37,-.146,.421,.022,.063)
+    },-i*.124)
+  }
+}
+
+function display(p,item,{w,d,fit}) {
+  const {k}=p
+  if(item.startsWith('@')&&fit('interior.'+item.slice(1)))return true
+  // 白帘病床横陈，床长沿操作面，保留完整床高和帘顶。
+  if(item==='ward'&&k.hasModel('interior.wardBed')){
+    k.addModel('interior.wardBed',{yaw:Math.PI/2,w:d*.89,h:2.38,d:w*.96})
+    return true
+  }
+  if(item==='dissection'&&fit('interior.anatomy.t2'))return true
+  if(item==='playbill'){
+    // 红绒剧场的售票亭，在戏单两侧加有檐灯的检票窗口。
+    p.place(0,0,-.304,()=>prop(p,'playbill',0,0,0,.89))
     for(const s of sides){
-      box(wood,x+s*1.53,4.78,-6.91,.19,2.1,.29)
-      if(p.lod)rod(trim,[x,3.78,-6.88],[x+s*1.29,5.71,-6.88],.031)
+      p.box('walnut',s*.96,1.09,-.21,.16,2.18,.18)
+      p.box('claret',s*.801,1.33,-.18,.184,1.49,.17,0,0,-s*.17)
+      p.ball('gas',s*.961,2.22,-.208,.133,.133,.133)
     }
-    box(wood,x,4.81,-6.81,3.09,.083,.085)
-    curve(trim,10,t=>[x+1.46*cos(t*PI),5.03+1.43*sin(t*PI),-6.77],.069)
-    if(p.fine)ring(trim,x,6.08,-6.73,.24,.033)
-  })
-  if(rich||style==='law'){
-    box(rich?'claret':'ink',0,.012,2.13,2.48,.024,9.21)
-    for(const s of sides)box(trim,s*1.16,.032,2.13,.034,.016,9.21)
-    for(const x of [-5.46,4.62]){
-      rod('shaft',[x,6.51,-6.75],[x,6.51,-2.36],.072)
-      p.k.add('chandelier',{x,y:6.51,z:-2.36,scale:.86})
-    }
+    p.box('ink',0,.407,.215,2.096,.814,.53)
+    p.box('walnut',0,.864,.215,2.163,.108,.68)
+    p.box('plush',0,1.96,-.183,1.881,.25,.193)
+    for(let i=-3;i<=3;i++)p.ball('gas',i*.239,1.97,-.062,.048,.048,.032)
+    prop(p,'ticketPunch',-.471,.92,.223,.549)
+    prop(p,'operaGlass',.34,.92,.243,.62)
+    return true
   }
-  if(dark) {
-    for(const z of [-6.4,-3.31])curve('pier',18,t=>[7.62*cos(PI*t),3.41+3.83*sin(PI*t),z],.31)
-    prop(p,'candelabra',-6.56,3,-5.88)
-  }
-  p.light('service',[-3.4,3,1.7],white?0xf5f4d7:rich?0xff9661:0xffc47e,white?6:3,8)
-  p.light('loft',[2.46,5,-5.51],white?0xf5f7ff:0xffbe7d,4,7)
-}
-function ward(p) {
-  const {box,rod,motion,light}=p
-  // 单间隔帘以轨道为锚，移动量限在窗龛内。遮光灯始终独立于街灯开关。
-  box('linen',-5.41,.46,-5.28,3.61,.92,1.83)
-  box('bone',-7.14,.86,-5.28,.21,1.74,2.09)
-  p.ball('linen',-6.43,1.04,-5.28,.53,.21,.73)
-  box('linen',-4.67,.98,-5.28,2.21,.21,1.88)
-  for(const x of [-6.72,-4.62,-2.52,1.89,4.19]) {
-    motion('linen'+x,[x,3.56,-6.41],q=>prop(q,'curtain'),t=>({yaw:.09*sin(t*.87+x),x:.043*cos(t*.61+x)}))
-  }
-  rod('penny',[-7.31,2.51,-4.06],[-2.81,2.51,-4.06],.042)
-  prop(p,'curtain',-6.53,0,-4.08,.96)
-  prop(p,'shadeLamp',-3.02,0,-5.74)
-  prop(p,'trolley',-6.32,0,.22)
-  prop(p,'shadeLamp',2.86,0,-2.13)
-  prop(p,'shadeLamp',-2.33,3,-5.24)
-  prop(p,'bellPull',-7.26,0,-5.96,1,PI/2)
-  p.k.add('bed',{x:-5.21,y:3,z:-5.31,scale:.86,tier:3,yaw:PI/2})
-  light('indirect',[-4.41,2,-5.56],0xfff6de,5.1,6)
-}
-function anatomy(p) {
-  // 椭圆讲席前留通廊，三圈座位各自开中间阶道和左右出口，后廊设医书库。
-  const {box,place,rod}=p
-  const cx=0,cz=-3.38
-  for(let tier=0;tier<3;tier++) {
-    const r=1.76+.62*tier,h=.26+.27*tier
-    repeat(32,(i,a)=>{
-      const x=sin(a)*r,z=cos(a)*r*.81
-      if(Math.abs(x)<1.09 || (Math.abs(z)<.58&&tier===2)||z< -2.32)return
-      place(cx+x,0,cz+z,()=>{
-        box('ink',0,h/2,0,r*.201,h,.64)
-        box('calf',0,h+.17,.19,r*.197,.33,.22)
-        box('penny',0,h+.34,.19,r*.199,.028,.23)
-      },a)
-    })
-  }
-  p.k.add('anatomy',{x:cx,z:cz,yaw:0,scale:.94})
-  for(const x of [-6.09,-3.26])prop(p,'specimenWall',x,0,-6.32,.91)
-  for(const x of [-6.08,-3.66,-1.24])prop(p,'bookstall',x,3,-6.37,.97)
-  prop(p,'surgeonLight',-1.27,0,-3.62,.87)
-  prop(p,'skeleton',3.87,0,-1.18)
-  prop(p,'trolley',3.14,0,2)
-  p.cyl('bone',0,2.53,-3.51,.29,.73,.38)
-  p.light('lecture',[0,2.18,-3.45],0xc4faff,6,6)
-  for(const x of [1.61,4.22])prop(p,'velvetSeat',x,3,-5.78,.93)
-  prop(p,'rareBooks',-2.56,3,-5.55,.68)
-}
-function stage(p) {
-  const {box,rod,ball,curve}=p
-  // 后廊为包厢，台口退到中央服务面之后。地下梯一侧始终保持通畅。
-  box('ink',-.18,.18,-5.12,8.46,.36,3.61)
-  box('claret',-.18,1.44,-6.72,8.63,2.5,.18)
-  for(const s of sides){
-    repeat(7,i=>{
-      const x=s*(3.37+i*.18)
-      box(i%2?'claret':'plush',x,1.45,-3.77+.11*sin(i),.23,2.53,.25,0,0,s*.034)
-      ball('gilt',x,.24,-3.72,.06,.113,.074)
-    })
-    prop(p,'stageLight',s*2.39,0,-2.52,.83,-s*.43)
-    p.light('foot'+s,[s*2.31,1.11,-2.48],s>0?0xffb851:0xff4263,6.7,7,.07,1.16)
-    rod('penny',[s*4.27,3,-3.16],[s*4.27,6.83,-3.16],.061)
-    curve('claret',14,t=>[s*4.24*t,6.51-.96*sin(PI*t),-3.21],.27)
-    curve('gilt',14,t=>[s*4.24*t,6.21-.96*sin(PI*t),-3.21],.04)
-  }
-  repeat(12,i=>ball('gas',i*.71-3.91,.26,-3.23,.084,.084,.071))
-  repeat(4,i=>prop(p,'velvetSeat',i*1.21-5.06,3,-5.42,1,0))
-  for(const z of [1.32,2.76,4.2]){
-    for (const x of [2.18,3.32,-2.12,-3.26])prop(p,'velvetSeat',x,0,z,.93,PI)
-  }
-  p.k.add('piano',{x:1.81,y:.36,z:-5.1,scale:.82})
-  p.light('stage',[0,2,-4.4],0xffbe67,4.1,5)
-}
-function cardroom(p) {
-  const {box,rod}=p
-  box('ink',0,-3.12,0,16,.24,14)
-  box('plush',0,-1.58,-6.91,16,2.83,.2)
-  for(const s of sides) {
-    box('plush',s*7.96,-1.53,0,.19,2.93,14)
-    for(const z of [-6.56,-2.41,1.74,5.89]){
-      box('ink',s*7.71,-1.55,z,.41,2.9,.41)
-      box('gilt',s*7.71,-.43,z,.52,.13,.52)
-    }
-  }
-  // 梯脚 z=-3，留 z=-4..-6 向右折返。上层地板为梯井切孔。
-  repeat(20,i=>{
-    const y=-(i+1)*.15,z=3-(i+.5)*.3
-    box('ink',-6,y-.075,z,2,.15,.301)
-    box('claret',-6,y+.009,z,1.43,.018,.296)
-  })
-  for (const x of [-7,-5]){
-    rod('shaft',[x,-.16,3],[x,-3.16,-3],.076)
-    rod('penny',[x,.91,3],[x,-2.09,-3],.057)
-    repeat(7,i=>box('penny',x,.4-i*.5,3-i,.094,1.11,.093))
-    if((p.ctx.floor??(p.ctx.at?.y??0)/3)>=0)box('penny',x,1,0,.067,.083,6)
-  }
-  prop(p,'oddsBoard',-2.74,-3,-6.41)
-  prop(p,'safe',5.74,-3,-5.94)
-  for(const x of [0,4.42]){
-    p.k.add('casinoTable',{x,y:-3,z:-1.48})
-    prop(p,'chips',x-.71,-2.105,-1.68,.68)
-    prop(p,'shoe',x+.83,-2.105,-1.41,.56)
-    prop(p,'playingFan',x,-2.105,-1.06,.81)
-    for(const z of [-2.81,.02])for(const s of sides)prop(p,'velvetSeat',x+s*.92,-3,z,.83,z>0?PI:0)
-  }
-  p.k.add('roulette',{x:3,y:-3,z:3.66})
-  prop(p,'candelabra',-2.41,-3,-1.55)
-  prop(p,'wine',-3.99,-2.16,4.5)
-  p.k.add('table',{x:-3.99,y:-3,z:4.5})
-  if((p.ctx.floor??(p.ctx.at?.y??0)/3)<0)p.light('hazard',[1,-.96,-1.17],0xffba65,7,9,.03)
-}
-function decor(p,room) {
-  const a=(...args)=>prop(p,...args)
-  const add=(kind,x,z,y=0,yaw=0,scale=1,tier=2)=>p.k.add(kind,{x,y,z,yaw,scale,tier})
-  const row=(name,x,y,z,n,dx,dz=0,scale=1,yaw=0)=>repeat(n,i=>a(name,x+i*dx,y,z+i*dz,scale,yaw))
-  function home(tier) {
-    add('bed',-6.76,-5.62,3,0,.82,tier)
-    a('mirror',-6.31,0,-6.6)
-    a('shadeLamp',-7.05,0,2.86)
-    add('fireplace',-6.91,-.41,0,PI/2,.88)
-    a('velvetSeat',-5.09,0,2.27,1,-1.1)
-    if(tier>1)a('curtain',-3.45,0,-6.58)
-    if(tier>2)add('piano',2.84,-1.26)
-  }
-  const settings={
-    sanatorium(){ward(p)},
-    anatomy_college(){anatomy(p)},
-    blackstone_tower(){
-      row('safe',-5.86,3,-5.7,4,1.76)
-      a('scales',-4.22,0,-5.16,1.13)
-      a('keys',2.86,0,-2.82)
-      for(const x of [-7,3.26])a('candelabra',x,0,1.18)
-      a('brassPlaque',0,4.5,-6.69,1.78)
-    },
-    throat_altar(){
-      row('tongue',-5.11,3,-5.82,3,2.12)
-      for (const s of sides){
-        a('candelabra',s*2.72,0,-2.46)
-        p.rod('gilt',[s*1.64,4.26,-6.77],[0,5.73,-6.77],.08)
+  p.place(0,0,0,()=>{
+    if(item==='tiers')return rostrum(p)
+    if(item==='ward'){
+      p.box('walnut',0,.31,0,2.11,.62,.99)
+      p.box('linen',0,.69,0,2.18,.16,1.04)
+      p.ball('linen',-.73,.82,0,.31,.14,.43)
+      for(const x of [-1.09,1.09]) {
+        p.rod('penny',[x,0,-.5],[x,2.29,-.5],.027)
+        p.box('linen',x,1.49,-.09,.064,1.54,.86)
       }
-      a('scales',0,3,-5.64,1.46)
-      p.light('votive',[0,1.87,-2.89],0xc32634,3,6,.12)
-    },
-    judges_court(){
-      for(const x of [-3.73,-2.24,2.26,3.59])row('velvetSeat',x,0,2.63,2,0,1.36,.84,PI)
-      row('velvetSeat',-5.84,3,-5.8,5,1.24)
-      a('scales',.21,3,-5.63,1.69)
-      a('contract',.19,.97,-3.26,.67)
-    },
-    book_street(){
-      row('bookstall',-6.19,3,-6.34,4,2.43)
-      row('bookstall',-7.11,0,-4.97,5,0,2.51,1,PI/2)
-      row('rareBooks',1.91,0,-1.47,2,1.34)
-      a('lens',-3.2,.95,-.19,.78);a('luggage',-3.43,0,4.66)
-    },
-    sealed_archive(){
-      row('doubleCase',-6.72,0,-4.75,4,0,2.66,1,PI/2)
-      row('rareBooks',-5.34,3,-5.71,4,1.65)
-      a('safe',2.83,0,-1.66);a('keys',-4.53,0,-6.62)
-    },
-    arch_market(){
-      row('contraband',-6.63,0,-4.83,4,0,2.48,1,PI/2)
-      row('rifleRack',-5.41,3,-5.91,3,2.41)
-      a('oddsBoard',3.06,0,-2.06);a('rareBooks',-3.03,0,3.74)
-      a('safe',-3.13,0,-5.74);a('reliquary',3,0,3)
-    },
-    red_velvet_theater(){stage(p)},
-    fogmoor_club(){
-      add('casinoTable',-4,-.36);add('casinoTable',2.42,2.29)
-      a('shoe',3.1,.897,2.23,.71);a('chips',2.04,.897,2.33,.76)
-      row('velvetSeat',-5.86,3,-5.63,4,1.56)
-      a('playingFan',-4.88,.897,-.11);a('wine',.84,.897,2.41,.48)
-      a('safe',-6.76,0,-5.34);a('goldLyre',-6.72,0,2.78)
-    },
-    detective_agency(){
-      a('caseBoard',-5.48,0,-6.63,1.28);a('brassPlaque',0,4.22,-6.72,1.52)
-      a('fogCamera',3.23,0,-2.11)
-      a('coatRack',-6.52,0,4.97);a('safe',-6.03,3,-5.61)
-      row('bookstall',-3.56,3,-6.36,2,2.52)
-      a('lens',-3.16,.95,-.11,.76);a('velvetSeat',-5.51,0,.78,.91,1.4)
-    },
-    vampire_salon(){
-      row('coffin',-5.44,3,-5.72,3,2.21)
-      add('piano',-5.74,3.72)
-      for(const s of sides)a('candelabra',s*2.41,0,-2.13)
-      a('velvetSeat',2.8,0,1.34,1.22,-1.57)
-      a('wine',2.67,.86,3.12);add('table',2.67,3.12)
-    },
-    fogmoor_inn(){
-      row('luggage',-6.76,0,-1.98,3,0,1.54)
-      add('bed',-5.42,-5.34,3,PI/2,1,2)
-      a('curtain',-3.36,3,-6.29);a('shadeLamp',-2.91,3,-5.61)
-      add('furniture',2.56,3.47,0,.74,.78)
-    },
-    rail_station(){
-      row('luggage',-6.74,0,-2.77,4,0,1.64)
-      row('tideClock',-5.62,3,-5.64,4,1.96)
-      row('velvetSeat',2.91,0,1.12,4,0,1.06,.96,-1.57)
-      a('letterBox',-6.36,0,4.56);a('timetable',-3.01,0,-6.61)
-    },
-    arch_garret(){home(1);a('tideClock',-5.64,0,-2.26);a('contraband',3.41,0,-1.31)},
-    cliff_apartment(){home(2);a('bookstall',3,0,-2.74);a('fogCamera',-3.84,0,-5.72)},
-    bridge_rowhouse(){home(3);a('keys',-2.17,0,-6.63);a('tea',-3.87,.86,-5);add('table',-3.87,-5)},
-    manor_lease(){home(3);a('coffin',-2.54,0,-5.76);a('goldLyre',-6.84,0,1.62);a('reliquary',2.72,0,-5.12);a('curtain',5.49,3,-6.47)}
-  }
-  settings[room]()
-}
-export function build(k,ctx) {
-  const p=paint(k,ctx),room=slug(ctx),cellar=room==='red_velvet_theater'
-  if(cellar){
-    cardroom(p)
-    if((ctx.floor??ctx.at?.y/3)<0)return
-  }
-  hall(p,plans[room][2],cellar)
-  workbench(p,room,'calf','ink')
-  decor(p,room)
-  if(ctx.furniture?.length)furnish(p)
+      p.rod('penny',[-1.09,2.29,-.5],[1.09,2.29,-.5],.032)
+      return
+    }
+    const fallback={daybed:'travelBed',piano:'goldLyre',casinoTable:'cardBooth',archive:'bookstall',
+      shadeLamp:'shadeLamp',apothecary:'specimenWall',altar:'reliquary',consultation:'+patientBooks',
+      hearth:'candelabra',washstand:'+draught',refectory:'+tea',cedarBath:'+tea'}
+    const key=item==='dissection'?'+scalpelCase':item.startsWith('@')?fallback[item.slice(1).split('.')[0]]:item
+    const top=key.startsWith('+'),name=top?key.slice(1):key
+    if(top)desk(p)
+    if(name==='patientBooks'||name==='nightJournal'){
+      const x=name==='patientBooks'?-.956:.94
+      p.cyl('penny',x,1.299,-.334,.032,.061,.76)
+      p.cyl('penny',x,1.633,-.334,.117,.187,.18)
+      p.ball('surgical',x,1.515,-.334,.087,.089,.087)
+    }
+    const [sx,sy,sz,z=0,y=.005]=fitments[name]??[1,1,1]
+    prop(p,name,0,(top ? .92 : 0)+y,z,[sx,sy,sz])
+  },0,[w/2.36,1,d/1.24])
+  return true
 }
 
-// 地契由 S3 持有，S4 只投影已经安装的物件及其连续槽位。
-// 双格物件跨越门洞时分作两段，绝不把实体摆在门轴上。
-export function furnish(p) {
-  const {box,rod,ring,cyl,k,ctx}=p
-  const timber='ink',metal='penny'
-  const relic=(name,s=.52,h=0)=>prop(p,name,0,h,0,s)
-  const bench=()=>{
-    box(timber,0,.71,0,.93,.11,.76)
-    for(const s of sides)box(timber,s*.38,.34,0,.084,.68,.62)
+// 剖切面只留矮栏。背墙在最高可见楼层再起一排带铅条的尖拱气窗。
+function clerestory(p,b,name) {
+  if(!p.lod||b.floor<0||p.ctx.room.surfaces.some(f=>f.floor>b.floor))return
+  const red=velvet.test(name),white=clinic.test(name),law=court.test(name)
+  const span=b.x1-b.x0,n=Math.round(span/(law?4.6:3.8)),pitch=span/n
+  p.place((b.x0+b.x1)/2,b.y+3,b.z0,()=>{
+    p.box(law?'pier':'panel',0,.82,-.123,span,1.64,.246)
+    for(const y of [.05,1.55])p.box('walnut',0,y,.036,span,.105,.178)
+    for(let i=0;i<n;i++)p.place((i-(n-1)/2)*pitch,0,0,()=>{
+      for(const s of sides){
+        p.box('pier',s*pitch*.465,.79,.056,.25,1.58,.24)
+        p.box('key',s*pitch*.465,1.45,.06,.37,.16,.29)
+        p.rod('penny',[0,1.53,.108],[s*1.45,.79,.108],.041)
+        p.rod('penny',[s*1.45,.79,.108],[s*1.45,.13,.108],.041)
+      }
+      for(let j=-3;j<=3;j++){
+        const h=1.2-Math.abs(j)*.188
+        p.box(red?'poppy':white?'surgical':'pane',j*.39,.16+h/2,.034,.335,h,.067)
+      }
+      p.ring('gilt',0,.74,.12,.43,.049)
+      p.ring('penny',0,.74,.12,.28,.019)
+      if(law){
+        p.rod('gilt',[-.37,.79,.135],[.37,.79,.135],.027)
+        for(const s of sides)p.ball('gilt',s*.29,.61,.134,.134,.052,.032)
+      }else p.box('gilt',0,.74,.138,.29,.29,.043,0,0,Math.PI/4)
+    })
+  })
+}
+
+// 只用扣过洞口的墙段。中央壁灯两侧各让 0.34 米，薄饰面不超过墙皮 0.12 米。
+function proscenium(p,b) {
+  if(b.floor!==0)return
+  // 北端舞台两幅褶幕绕开拱券与壁灯。各片幕布只依附门洞之外的实体段。
+  for(const wall of p.ctx.room.solids){
+    if(wall.y!==b.y||wall.kind!=='wall'||wall.halfX<4||wall.z>=0)continue
+    const side=Math.sign(wall.x)
+    const edge=wall.x-side*wall.halfX
+    p.place(edge,0,wall.z+.124,()=>{
+      for(let i=0;i<14;i++){
+        const t=i/13,h=2.437-.43*Math.sin(t*Math.PI)
+        p.box(i%2?'claret':'plush',side*(.403+i*.116),2.63-h/2,.033+i%2*.038,.128,h,.058)
+        p.box('gilt',side*(.403+i*.116),2.733-h,.074+i%2*.038,.128,.061,.021)
+      }
+      p.box('gilt',side*1.16,2.597,.078,1.83,.082,.076)
+      for(let j=0;j<5;j++)p.ball('gas',side*(.472+j*.337),2.435,.115,.055,.055,.038)
+    })
   }
-  const kit=(name,scale)=>k.add(name,{scale,tier:ctx.tier??2})
-  const builds={
-    darkroom(){
-      box(timber,0,.92,0,.94,1.84,.68)
-      repeat(8,i=>box('plush',(i-3.5)*.11,.96,.36,.12,1.74,.08,0,.32*sin(i)))
-      relic('shadeLamp',.29,1.84)
-    },
-    altar(){bench();relic('reliquary',.43,.77);ring(metal,0,1.31,-.32,.39,.028)},
-    workshop(){
-      bench();box(timber,-.22,.88,.11,.27,.12,.13)
-      rod('iron',[-.16,.91,.1],[.41,.97,.12],.045)
-      prop(p,'valve',.19,.78,-.11,.31)
-    },
-    alchemy(){bench();prop(p,'lens',-.16,.78,0,.32)},
-    clockwork(){
-      bench();ring(metal,0,1.16,0,.31,.035)
-      repeat(8,(i,a)=>box('iron',.32*cos(a),1.16+.32*sin(a),0,.089,.061,.11,0,0,a))
-      rod(metal,[0,.77,0],[0,1.16,0],.04)
-      prop(p,'gauge',.24,.78,.22,.24)
-    },
-    tailor(){
-      bench();ring(metal,.21,1.01,0,.18,.035,0,PI/2)
-      box('iron',.01,1.1,0,.45,.139,.17)
-      rod('iron',[-.17,1.09,0],[-.17,.78,0],.018)
-      box('linen',-.16,.77,.09,.31,.04,.52)
-      box('iron',0,.13,0,.43,.06,.29,-.31)
-    },
-    storage(){kit('cabinet',[.44,.77,.75])},
-    lock(){bench();relic('keys',.44,.78);ring(metal,0,.4,.37,.17,.034)},
-    hearth(){kit('fireplace',[.39,.71,.82])},
-    bath(){
-      kit('bath',[.22,.88,.31])
-      p.curve(metal,9,t=>[-.31,.76+.32*sin(t*PI),-.31+.21*t],.028)
-    },
-    study(){kit('bookcase',.42);box(timber,0,.53,.22,.91,.081,.32);prop(p,'nightJournal',0,.58,.26,.31)},
-    kitchen(){
-      box(timber,0,.38,0,.92,.76,.72)
-      box('cinder',0,.37,.37,.54,.35,.055)
-      cyl(metal,0,.94,0,.31,.28,.36)
-      ring('iron',0,1.15,0,.14,.032)
-    },
-    guest(){kit('bed',[.51,.73,.37]);prop(p,'shadeLamp',-.32,.63,-.14,.24)},
-    cellar(){relic('decanter',.52);box(timber,0,.077,0,.89,.15,.69)},
-    greenhouse(){
-      box(timber,0,.41,0,.94,.82,.81)
-      repeat(3,i=>p.ball('leaf',.21*(i-1),.91,0,.14,.17,.19))
-      k.vault('glass',0,.82,0,.44,.53)
-      p.curve(metal,11,t=>[.45*cos(t*PI),.82+.55*sin(t*PI),0],.024)
-    },
-    lamp(){cyl(metal,0,.38,0,.06,.23,.76);relic('shadeLamp',.66,.76)},
-    chime(){
-      box(timber,0,1.84,0,.91,.087,.38)
-      repeat(5,i=>{rod(metal,[.16*(i-2),1.83,0],[.16*(i-2),1.52,0],.014)
-        cyl(metal,.16*(i-2),1.22-.041*i,0,.044,.044,.62+.082*i)})
-    },
-    seal(){
-      box(timber,0,.91,0,.97,1.82,.34)
-      repeat(6,i=>box(metal,0,.17+i*.29,.19,.95,.052,.041))
-    },
-    vault(){
-      box('iron',0,.61,0,.92,1.22,.84)
-      ring(metal,0,.61,.45,.22,.03)
-      for(const s of sides)rod(metal,[s*.15,.46,.47],[-s*.15,.76,.47],.021)
-    },
-    bed(){kit('bed',[.54,.84,.39]);p.ball('linen',0,.57,-.23,.28,.09,.18)},
-    phonograph(){
-      bench();cyl('iron',0,.81,0,.28,.28,.05)
-      rod(metal,[-.24,.76,0],[-.24,1.19,0],.044)
-      repeat(5,i=>ring(metal,-.21+i*.071,1.22+.05*i,0,.066+i*i*.012,.054,0,PI/2))
-    }
+}
+
+function panels(p,b,name) {
+  if(!p.lod)return
+  const white=clinic.test(name),red=velvet.test(name),law=court.test(name)
+  if(name==='red_velvet_theater')proscenium(p,b)
+  for(const wall of p.ctx.room.solids){
+    if(wall.kind!=='wall'||wall.y!==b.y)continue
+    const cross=wall.halfX>wall.halfZ,width=2*Math.max(wall.halfX,wall.halfZ)
+    if(width<2.06)continue
+    p.place(wall.x,b.y,wall.z,()=>{
+      const centers=width>8?[0]:width>3.5?[-width*.25,width*.25]:[0]
+      for(const x of centers)p.place(x,0,.127,()=>{
+        const w=width>8?2.55:width>3.5?Math.min(2.36,width*.5-.76):width-.69
+        if(white||red) {
+          const folds=Math.ceil(w/.145)
+          for(let j=0;j<folds;j++){
+            const u=(j+.5)/folds-.5,h=1.42+Math.abs(u)*.71
+            const tint=white?(j%2?0xffffff:0x98afb7):(j%2?0xc3284d:0x6a112a)
+            p.box('linen',w*u,2.46-h/2,j%2*.032+.029,w/folds+.006,h,.043,0,0,0,tint)
+            p.box(white?'penny':'gilt',w*u,2.53-h,j%2*.031+.054,w/folds,.038,.011)
+          }
+          p.rod('penny',[-w/2,2.49,.079],[w/2,2.49,.079],.033)
+          p.box(white?'woad':'claret',0,2.28,.089,w,.264,.042)
+          for(const s of sides)p.box('gilt',s*w*.34,2.28,.117,.11,.11,.022,0,0,Math.PI/4)
+          p.ring('gilt',0,2.28,.121,.103,.016)
+        }else{
+          p.box('walnut',0,1.55,.021,w,1.58,.04)
+          p.box(law?'pier':'damask',0,1.55,.047,w-.14,1.43,.023)
+          for(const y of [.78,2.32])p.box('penny',0,y,.058,w,.042,.051)
+          if(law){
+            p.ring('penny',0,1.6,.078,.409,.024)
+            p.box('gilt',0,1.59,.092,.356,.356,.018,0,0,Math.PI/4)
+          }else{
+            // 镀金椭圆相框内的旧家族剪影。
+            p.place(0,1.57,.078,()=>{
+              p.ring('gilt',0,0,0,.423,.026)
+              p.ball('coal',0,.089,0,.163,.182,.023)
+              p.ball('coal',0,-.168,0,.311,.148,.021)
+            },0,[1,1.36,1])
+          }
+        }
+      })
+    },cross?0:Math.PI/2)
   }
-  for(const {mod,slots} of ctx.furniture??[]){
-    const groups=[]
-    for(const {at,front} of slots??[]){
-      const last=groups.at(-1)
-      if(last&&last.y===at.y&&last.z===at.z&&last.x+last.n===at.x)last.n++
-      else groups.push({...at,n:1,yaw:Math.atan2(front.x-at.x,front.z-at.z)})
-    }
-    const key=mod.replace(/^mod\./,'')
-    for(const {x,y,z,n,yaw} of groups) {
-      p.place(x+(n-1)*.5,y,z,Object.hasOwn(builds,key)?builds[key]:builds.storage,yaw,[n,1,1])
-      k.contact(x+(n-1)*.5,y,z,n,.89)
-    }
+}
+
+// 夹层前沿的垂花与铜章。每跨在实尺栏杆外单独起落，避开整条梯线。
+function pelmet(p,b,name) {
+  if(!p.lod||b.floor<=0)return
+  const runs=p.ctx.room.stairs.filter(s=>s.to===b.floor).flatMap(s=>s.runs)
+  const white=clinic.test(name),red=velvet.test(name),law=court.test(name)
+  const n=Math.ceil((b.x1-b.x0)/3.2),pitch=(b.x1-b.x0)/n
+  for(let i=0;i<n;i++){
+    const x=b.x0+(i+.5)*pitch
+    if(runs.some(r=>x+pitch/2>r.x0-.23&&x-pitch/2<r.x1+.23&&b.z1<r.z1+.28&&b.z1>r.z0-.28))continue
+    p.place(x,b.y,b.z1+.084,()=>{
+      const mat=white?'woad':red?'claret':law?'pier':'damask'
+      const cloth=red||white
+      for(let j=-6;j<=6;j++){
+        const t=j/13,h=(cloth ? .65 : .42)-1.25*t*t
+        p.box(mat,t*pitch,.63-h/2,.058+(j%2)*.015,pitch/13,h,.056)
+        p.box('penny',t*pitch,.64-h,.084,pitch/13,.037,.042)
+      }
+      for(const s of sides)p.box('gilt',s*(pitch/2-.118),.409,.097,.05,.536,.04)
+      p.box('walnut',0,.667,.058,pitch,.075,.14)
+      p.ring('gilt',0,.385,.118,.221,.027)
+      if(white){
+        for(const yaw of [0,Math.PI/2])p.box('linen',0,.385,.133,.079,.321,.035,0,0,yaw)
+      }else p.box('gilt',0,.385,.132,.219,.219,.04,0,0,Math.PI/4)
+    })
   }
+}
+
+export function build(k,ctx) {
+  const name=slug(ctx),p=paint(k,ctx),items=rooms[name].split(' ')
+  if(!ctx.room) {
+    // 离线图元检查，按底心与朝向陈列样品。
+    for(const {at:[x,y,z],front:[u,,v],prop:item} of zones[name]??[])
+      p.place(x,y,z,()=>display(p,item,{w:2.36,d:1.24,fit:()=>false}),Math.atan2(u-x,v-z))
+    return zones[name]
+  }
+  assembleCityRoom(k,ctx,{
+    ...finishes(name),
+    surface(b){clerestory(p,b,name);panels(p,b,name);pelmet(p,b,name)},
+    zone(face){
+      const item=items[ctx.room.subRooms.indexOf(face.area)]
+      if(!item)return false
+      const {x,y,z}=face.zone.at
+      if(p.lod&&(/ward|stage|dissection|scales|caseBoard|piano|tideClock|altar|shadeLamp/i.test(item)||face.index===0)){
+        const cold=clinic.test(name)||item==='caseBoard'
+        p.light(face.area.id,[x,y+2.34,z],cold?0xb4e7ff:velvet.test(name)?0xff9663:0xffd098,
+          .94,6.2,0,1,{kind:'room',pool:2.64,drop:2.29})
+      }
+      return display(p,item,face)
+    }
+  })
+  commonCityFurniture(k,ctx)
+  return true
 }

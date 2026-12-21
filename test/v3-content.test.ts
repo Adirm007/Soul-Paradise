@@ -4,6 +4,7 @@ import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import society from '../content/society.json' with {type:'json'};
+import standing from '../content/depth/standing.json' with {type:'json'};
 import life from '../content/life.json' with {type:'json'};
 import {buildWorldRegistry} from '../src/world/components.ts';
 import * as s2 from '../src/world/newspaper.ts';
@@ -36,7 +37,7 @@ test('R6A 社会资料逐表注册，神系、交通班次、日报与危机链�
 test('R6B 生活资料逐条核对注册表，校验职业晋升、房产、学校、赌桌与服务分类',()=>{
   assert.equal(s3.defaultS3Pack.id,life.pack.id);
   for(const key of ['properties','homeMods','courses','casinoGames','items','facilities','jobs'] as const){
-    assert.deepEqual(s3.defaultS3Pack[key]!.map(row=>row.id),life[key].map(row=>row.id),key);
+    assert.deepEqual(s3.defaultS3Pack[key]!.map(row=>row.id),[...life[key].map(row=>row.id),...key==='jobs'?['job.penance']:[]],key);
     for(const row of life[key])assert.equal(reg[key].get(row.id)?.name,row.name,row.id);
   }
   assert.deepEqual([Object.keys(life.priceScale).length,life.currencies.length,Object.keys(life.defaultPriceIndices).length,
@@ -49,6 +50,7 @@ test('R6B 生活资料逐条核对注册表，校验职业晋升、房产、学�
   assert.equal(life.employment.indoorRanks[3],'技师');
   assert.deepEqual([life.jobs.filter(j=>!j.outdoor).length,life.jobs.filter(j=>j.outdoor).length],[51,4]);
   for(const j of life.jobs)assert.deepEqual(reg.jobs.get(j.id)?.ranks,j.outdoor?life.employment.outdoorRanks:life.employment.indoorRanks);
+  assert.deepEqual(reg.jobs.get('job.penance'),standing.jobs[0]);
   assert.equal(new Set(s3.s3Ops).size,26);
   for(const fn of [s3.registerS3,s3.resolveS3,s3.projectS3,s3.advanceS3,s3.previewS3,s3.s3Menu,s3.s3View])
     assert.equal(typeof fn,'function');

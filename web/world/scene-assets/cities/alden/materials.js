@@ -2,7 +2,11 @@ import {getLightingPreset} from '../../city-kit-base.js'
 
 // 使用 P1 的离散纹理、凹凸与气候响应，染色随顶点或实例进入同一材质批。
 export const materials = Object.freeze({
+  paving:['cobble',0xe7d7c5], fired:['terracotta',0xf5c1a2], parquet:['herringbone',0xdab68f],
+  canalBed:['basalt',0x405561], dado:['wainscot',0xbb9177], aisle:['checkerMarble',0xffebd2],
   chalk:['marble',0xfff9f4], honey:['sandstone',0xffeac9], ashlar:['stone',0xe5d6c6],
+  ochreStone:['sandstone',0xedd6b1], limestone:['sandstone',0xf4e5d5], oatStone:['sandstone',0xe7d9c3],
+  pearl:['marble',0xe4dcd5], ivory:['marble',0xf4e5ce], shadowStone:['stone',0xa3968a],
   butter:['plaster',0xffedbc], russet:['brick',0xe7ad94], wine:['velvet',0x812643],
   harvest:['thatch',0xffe08c], linen:['velvet',0xffe9c4], patina:['copperPatina',0xb2dbc7],
   gilt:['gold',0xffe49a], plum:['slate',0xc293a9], ink:['darkWood',0x947983],
@@ -10,23 +14,48 @@ export const materials = Object.freeze({
   sky:['glass',0xb0d8ed], sun:['light',0xffe69c], saffron:['velvet',0xebad40],
   ironwork:['iron',0x908088], oldRail:['rust',0xbf998b], sootTile:['wetCobble',0x746981]
 })
-const phases = {
-  dawn:['dawn',{sky:0xffcf92,key:0xffd898,dir:[.78,.39,.47],fog:0xdab59a,fogFar:93}],
-  day:['noon',{sky:0xace2ff,key:0xfff4cc,keyIntensity:1.57,dir:[.04,.99,.08],fog:0xffedce,fogFar:125,shaft:true}],
-  dusk:['dusk',{sky:0xdc8359,ambient:0x76526a,key:0xffae62,dir:[-.84,.25,.49],fog:0x995e51,lampBoost:.72}],
-  night:['cityNight',{sky:0x212036,fog:0x211d38,ambient:0x41405e,key:0x839dc9,lampBoost:1.21}]
+// 日出时从东南扫过石材，午后转向西侧。窗火和街灯由同一份时辰表衰减。
+const phases={
+  dawn:{base:'dawn',sky:0xffd39c,key:0xffd59b,dir:[.78,.42,.45],fog:0xe2bda6,
+    exposure:1.04,ambient:.68,bloom:.43,shafts:.085,density:.012,falloff:.17,lamp:.38,water:['#103244','#549a90']},
+  day:{base:'noon',sky:0xb5ddf7,key:0xfff2cd,dir:[.36,.84,.41],fog:0xdbcdb9,
+    exposure:.94,ambient:.83,bloom:.30,shafts:.045,density:.006,falloff:.13,lamp:.06,water:['#123849','#459792']},
+  dusk:{base:'dusk',sky:0xe3936e,key:0xffad70,dir:[-.81,.34,.46],fog:0xb08278,
+    exposure:1.04,ambient:.57,bloom:.51,shafts:.08,density:.014,falloff:.19,lamp:.69,water:['#112e42','#476e78']},
+  night:{base:'cityNight',sky:0x212843,key:0x94aed9,dir:[-.42,.74,-.53],fog:0x25273e,
+    exposure:1.18,ambient:.39,bloom:.62,shafts:.047,density:.019,falloff:.25,lamp:1,water:['#071722','#1d4655']}
 }
-export function lightingPreset(timeOfDay,ctx={}) {
+function phaseFor(time,ctx) {
   const hour=ctx.localHour??(ctx.localMinuteOfDay!=null?ctx.localMinuteOfDay/60:undefined)
-  if(timeOfDay==='eternal'||ctx.light==='eternal')return getLightingPreset('eternalNight')
-  if(hour!=null && (timeOfDay==='day'||timeOfDay==null))timeOfDay=hour
-  const phase=typeof timeOfDay==='number'
-    ? timeOfDay<6||timeOfDay>=18?'night':timeOfDay<8?'dawn':timeOfDay>=16?'dusk':'day'
-    : ({noon:'day',morning:'dawn',evening:'dusk',cityNight:'night',daytime:'day'})[timeOfDay]??timeOfDay
-  if (phase==='eternalNight'||ctx.eternalNight) return getLightingPreset('eternalNight')
-  const [base,adjust]=phases[phase]??phases.day
-  const fog=/fog|mist|雾/.test(ctx.weather?.kind??ctx.weather)
-  return {...getLightingPreset(base),...adjust,id:'alden.'+base,...(fog?{fogNear:10,fogFar:62}:{})}
+  if(time==='eternal'||time==='eternalNight'||ctx.light==='eternal'||ctx.eternalNight)return 'eternal'
+  if(hour!=null && (time==='day'||time==null))time=hour
+  return typeof time==='number'
+    ? time<6||time>=18?'night':time<8?'dawn':time>=16?'dusk':'day'
+    : ({noon:'day',morning:'dawn',evening:'dusk',cityNight:'night',daytime:'day'})[time]??time
+}
+export const lamplit=ctx=>['dusk','night','eternal'].includes(phaseFor(ctx.timeOfDay,ctx))
+export function lightingPreset(timeOfDay,ctx={}) {
+  const phase=phaseFor(timeOfDay,ctx)
+  const eternal=phase==='eternal', night=eternal||phase==='night'
+  const row=eternal?phases.night:phases[phase]??phases.day
+  const {base,sky,key,dir,fog,water}=row
+  const source=getLightingPreset(eternal?'eternalNight':base)
+  const weather=ctx.weather?.kind??ctx.weather
+  const room=!!ctx.room, dark=room&&(['dark','pitch'].includes(ctx.lit)||ctx.floor<0)
+  const haze=/fog|mist|雾/.test(weather), rain=/rain|storm|shower|雨/.test(weather),snow=/snow|雪/.test(weather)
+  const particles=room?['dust']:rain?['rain']:snow?['snow']:['dust']
+  const plaza=!room&&ctx.district==='alden.d.cathedral_square'
+  const hd2d={
+    exposure:room?(dark?1.1:.98):row.exposure,ambient:room?(dark?.1:.29):eternal?.2:row.ambient,
+    lampGain:room?1:row.lamp*(plaza?.84:1),
+    fog:{density:room?.005:haze?.032:rain?.026:row.density,falloff:room?0:row.falloff,inscatter:night?.23:.36},
+    bloom:{threshold:1.04,knee:.54,intensity:room?.46:row.bloom*(plaza?.82:1),tint:[1,.83,.61],haze:room?.19:.29},
+    grade:{shadows:night?[.83,.92,1.13]:[.89,.96,1.08],highlights:[1.08,1,.87],
+      saturation:night?1.03:1.07,contrast:room?1.06:1.09,vignette:room?.32:night?.29:.22,grain:.009},
+    water:{deep:water[0],shallow:water[1]},particles,shafts:dark?0:room?(night?.08:.14):row.shafts
+  }
+  return {...source,...(eternal?{}:{id:'alden.'+base,sky,key,dir,fog}),
+    ...(haze?{fogNear:10,fogFar:62}:{}),hd2d}
 }
 export const sides=[-1,1], tau=2*Math.PI
 export function studio(k,ctx={}) {
@@ -38,12 +67,18 @@ export function studio(k,ctx={}) {
   const o=(m,x,y,z,r,t,rx=0,ry=0,rz=0)=>k.ring(base(m),x,y,z,r,t,rx,ry,rz,dye(m))
   const r=(m,a,e,width)=>k.rod(base(m),a,e,width,dye(m))
   const at=(x,y,z,draw,yaw=0,scale=1)=>k.withTransform({x,y,z,yaw,scale},draw)
-  const light=(id,position,color,intensity,distance,pulse=0,frequency=1)=>{
+  const light=(id,position,color,intensity,distance,pulse=0,frequency=1,options={})=>{
     const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
-    if (lod && ctx.lightsOn!==false && typeof register==='function')
-      register({id,position,color,intensity,distance,pulse,frequency})
+    // 低细节档仍登记光源，实际投光数量由共享灯光配额控制。
+    if (ctx.lightsOn!==false && typeof register==='function')
+      register({id,position,color,intensity,distance,pulse,frequency,...options})
   }
-  return {b,c,s,o,r,at,light,lod}
+  // 扩展件未就绪时保持同一个局部坐标系，不额外注册清单中的灯。
+  const model=(id,opt,fallback)=>{
+    if(!k.hasModel(id))return fallback()
+    k.addModel(id,{lights:false,...opt})
+  }
+  return {b,c,s,o,r,at,light,lod,model}
 }
 
 // 动件的局部原点由外层挂点定位。静帧与减弱动态模式也有同一套几何。

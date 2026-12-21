@@ -38,6 +38,11 @@ export const lampGLSL=/* glsl */`
     return offset.y>=-0.06 && offset.y<2.25 && all(greaterThanEqual(uv,vec2(0.0))) &&
       all(lessThan(uv,vec2(1.0))) && texture2D(spSeat,uv).r>0.5;
   }
+  // 射线程含半格余量。光池以桩脚为圆心，在规则半径内收尽，不能靠插值扩张格界。
+  float spStakeFalloff(float range) {
+    float radius=max(.01,spLamp[0].w-.5);
+    return 1.-smoothstep(.14,.94,range/radius);
+  }
   vec3 spLamps(vec3 p,vec3 n,vec3 eye,float sheen) {
     vec3 answer=vec3(0.0);
     for(int i=0;i<spLights;i++) {
@@ -55,7 +60,10 @@ export const lampGLSL=/* glsl */`
       float receiver=hit.g>0.0?1.0-smoothstep(0.047,0.096,abs(d.y-hit.g*reach)):0.0;
       float visible=max(receiver,1.0-smoothstep(limit+0.035,limit+0.16,range));
       float gain=(1.0-range/reach);
-      if(i==0 && spStake.w>0.0) gain=1.0-length(d.xz)/reach;
+      if(i==0 && spStake.w>0.0) {
+        float radial=length(p.xz-spStake.xz);
+        gain=(1.-radial/reach)*spStakeFalloff(radial);
+      }
       float light=max(0.0,dot(n,toLamp));
       float glint=pow(max(0.0,dot(n,normalize(toLamp+eye))),32.0);
       answer+=spFlame[i]*(light+0.12+sheen*glint)*visible*gain*gain/(0.65+range*range*0.29);
@@ -238,17 +246,15 @@ function stakeField(scene,env,mount) {
     const base=env.world(seat.foot);
     rect.set(base.x,base.y*rise,base.z,1/side);
     const lit=new Set(seat.litTiles);
-    pixels[(pixels.length-1)/2]=255;
-    const tiles=scene.space.tiles.filter(p=>lit.has(p.key));
-    // 桩光是唯一照明时，规则已按真实遮挡筛过物件。不可通行的基脚也接光。
-    if(scene.here.source==='stake') tiles.push(...scene.space.marks);
-    for(const p of tiles) if(p.y===seat.foot.y) {
+    // 仅取规则明确下发的受光格，不把桩脚、路标或相邻触摸面补入接光表。
+    for(const p of scene.space.tiles) if(p.y===seat.foot.y && lit.has(p.key)) {
       const x=p.x-seat.foot.x,z=p.z-seat.foot.z;
       if(Math.max(Math.abs(x),Math.abs(z))<side/2)
         pixels[Math.floor(side/2+x)+side*Math.floor(side/2+z)]=255;
     }
   }
   const map=new T.DataTexture(pixels,side,side,T.RedFormat);
+  map.minFilter=map.magFilter=T.NearestFilter;
   map.needsUpdate=true;
   const accepts=p=>{
     if(!seat || Math.abs(seat.foot.y-p.y)>.01) return false;

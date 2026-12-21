@@ -101,6 +101,13 @@ export function cityFacts(v:WorldState) {
   const n=narrativeOf(v);
   return {details:n.details[worldPlace(v)]??{},faces:n.faces};
 }
+import { delveModule, tideOf } from './delve.ts';
+import { gatheringModule } from './gathering.ts';
+import { hash } from './growth.ts';
+import { atDeck } from './space.ts';
+import { wildNodeSeats } from './wild-layout.ts';
+import { worldRegistry } from './components.ts';
+
 export function syncWildFacts(s:SceneWork['s']) {
   const scene=s.map.scenes[s.map.sites[s.at]!.scene]!;
   if (scene.kind!=='wild' || !scene.layout) return;
@@ -117,6 +124,31 @@ export function syncWildFacts(s:SceneWork['s']) {
     ...(scene.anchor?{stakeId:scene.id}:{})};
   where.tags=[...new Set(['wild','eternal',...where.tags.filter(tag=>!tag.startsWith('field.')),
     'field.'+scene.id])];
+  const v=s.v2,a=delveModule.read(v).active,g=gatheringModule.read(v),site=s.map.sites[s.at]!;
+  const seats=site.nodeSeats??=wildNodeSeats(site.space,a?.plan);
+  if (a) {
+    const deck=atDeck(site.space)?.id;
+    if (deck && deck!==v.delveDeck) {
+      const room=deck==='entry'?a.plan.stairs.up:deck==='peak'?a.plan.rooms.find(x=>x.kind==='boss')?.id:
+        deck==='summit'?a.plan.stairs.down:seats.find(x=>x.deck===deck)?.room;
+      if (room) a.room=room;
+      v.delveDeck=deck;
+    }
+    where.zone=a.id+'.'+a.floor;
+    where.room=a.room;
+    where.wild.anchored=a.plan.anchored;
+    g.nodes=[];
+  } else {
+    const key=scene.layout.id+'.'+s.at, r=worldRegistry(), kinds=[...r.depth.gatherYields.keys()];
+    const region=r.regions.get(s.map.area.id);
+    const biomes=[...r.depth.biomes.keys()];
+    const biome=biomes[Math.floor(hash(key+'bio')*biomes.length)]??'bio.mine';
+    const tide=tideOf(s.seed,s.map.area.id,Math.floor(v.tick/1440));
+    g.nodes=seats.slice(0,Math.floor(hash(key+'nodes')*4)).map((seat,i)=>({
+      ...seat,id:'node.'+key+'.'+i,kind:kinds[Math.floor(hash(key+i)*kinds.length)]!,biome,
+      darkAge:region?.dangerTier??1,tide:v.tick>=tide.start&&v.tick<tide.end}));
+  }
+  v.gathering=g;
 }
 
 function tracked({s}:SceneWork,site:Site,t:Trouble) {

@@ -1,5 +1,5 @@
-import {studio,sides,tau} from './materials.js'
-import {put,gear,flume,fumes} from './props.js'
+import {detail,emitLight,studio,sides,tau} from './materials.js'
+import {put,gear,flume,heat} from './props.js'
 
 // 门洞两侧并非镜像商标。左橱窗陈列成品，右侧展示其生产或服务设施。
 const elevations={
@@ -11,7 +11,7 @@ const elevations={
   lamp_works:[14,1,'kiln','saw','beacon','hazardLamp'],
   slagpit_arena:[18,2,'lavaRock','arena','gloves','gong'],
   smoke_tavern:[12,3,'resin','arcade','mugs','brewer'],
-  darkroom_lets:[10,2,'flue','screen','curtain','blackLens'],
+  darkroom_lets:[10,2,'flue','screen','shutter','blackLens'],
   ash_blackmarket:[11,1,'cast','screen','cargoSeal','mainspring'],
   bigpot_canteen:[14,1,'kiln','arcade','soupVat','mugs'],
   doll_underground:[10,2,'clinker','drain','falseFloor','railSignal'],
@@ -32,7 +32,7 @@ const elevations={
   cinder_ironmonger:[14,2,'kiln','bow','anvil','hazardLamp'],
   rail_dispatch_box:[13,2,'cast','freight','punchClock','railSignal'],
   spring_repair_shop:[12,2,'patina','drain','mainspring','hingeHand'],
-  quiet_tea_cellar:[12,2,'resin','screen','mugs','curtain'],
+  quiet_tea_cellar:[12,2,'resin','screen','mugs','blackLens'],
   powder_chandler:[12,2,'flue','bow','shotTray','revolver'],
   gunsmith_clinic:[13,2,'clinker','arcade','surgeonKit','bellJar'],
   mineral_soap_shop:[12,2,'patina','bow','bathSalts','aetherValve'],
@@ -48,6 +48,34 @@ const elevations={
   basalt_mansion:[17,3,'lavaRock','dome','flywheel','beacon']
 }
 
+// 檐口以接近两米的模数收边，下方铜压条连通转角铸柱。
+function cornice(k,w,h,front){
+  const n=Math.ceil(w/2),span=w/n
+  for(let i=0;i<n;i++){
+    const x=(i-(n-1)/2)*span
+    detail(k,'arch.eave.kalmor',{x,y:h-.21,z:front+.18,w:span},g=>{
+      g.box('cast',0,.21,0,span,.31,.43)
+      g.box('axle',0,.39,.06,span,.077,.48)
+    })
+  }
+  detail(k,'arch.cornice',{y:.09,z:front+.12,w,h:.38,remap:{marble:'basalt',stone:'basalt',granite:'iron'}},
+    g=>g.box('lavaRock',0,.17,0,w,.34,.35))
+}
+
+function hardware(k,ctx,w,front,infill=false){
+  const x=infill?1.23:1.43
+  const z=infill?front+.29:-.12
+  k.add('doorFrame',{z:z-.17,w:x*1.89,h:3.05,d:.41,remap:{wood:'darkWood',stone:'basalt'}})
+  for(const s of sides) {
+    detail(k,'street.lampPost.wall',{x:s*x,y:2.18,z,scale:.74,lights:infill && s===-1},
+      g=>put(g,'hazardLamp',0,-.29,.32,.82))
+    if(!infill)emitLight(ctx,{id:'porch'+s,kind:'lamp',position:[s*x,2.37,z+.49],
+      color:0xffbf72,distance:5.2,pool:2.63,intensity:.76,drop:2.38})
+  }
+  if(k.lod)detail(k,'street.shopSign.kalmor',{x:w*.438,y:2.92,z:front+.17},
+    g=>{g.box('cast',0,.26,.61,.11,.16,1.24);gear(g,0,-.15,.78,.39,9)})
+}
+
 function arch(k,x,y,z,r,mat){
   for(let i=-6;i<=6;i++) {
     const a=i*Math.PI/13
@@ -57,7 +85,7 @@ function arch(k,x,y,z,r,mat){
 // 窗心作为局部原点。炉火条藏在斜叶背后，近看能看见穿叶的直栅和铆钉。
 function ironLouverBay(k,w,h,lit) {
   k.box('flue',0,0,.065,w+.25,h+.22,.19)
-  k.box(lit?'amber':'opal',0,0,.18,w,h,.05)
+  k.add('glassWindow',{z:.172,y:-h/2,w,h,d:.22,lights:false,remap:{stone:'basalt',light:lit?'paper':'soot'}})
   const count=k.lod===2?7:5,step=h/count
   for(let i=0;i<count;i++) {
     const y=h*.5-step*(i+.5)
@@ -118,9 +146,9 @@ function gearRoseBay(k,w,h,lit) {
 
 // 圆拱起拱线以下由直壁收口，钢棂上端逐根贴合拱弧。
 function foundryArchBay(k,w,h,lit,shutters=false) {
-  const r=Math.min(w/2,h*.42),base=-h/2,y=h/2-r,glass=lit?'amber':'opal'
-  k.box(glass,0,(base+y)/2,.1,2*r,y-base,.08)
-  fanGlass(k,glass,y,.1,r,1)
+  const r=Math.min(w/2,h*.42),base=-h/2,y=h/2-r
+  k.add('stainedWindow',{y:base,z:.122,w:w+.12,h:h+.1,d:.22,lights:false,
+    mat:'basalt',remap:{stainedGlass:lit?'stainedGlass':'soot'}})
   arch(k,0,y,.185,r+.074,'lavaRock')
   for(const s of sides)k.box('lavaRock',s*(r+.077),(base+y)/2,.18,.2,y-base,.38)
   for(const t of [-.57,0,.57]) {
@@ -181,16 +209,8 @@ function sawtoothRoof(k,w,d,yaw,rows=3) {
 }
 
 function flueStack(k,x,z,height) {
-  k.cylinder('kiln',x,height/2,z,.46,.71,height,8)
-  for(const t of [.46,.86,1]) {
-    const r=.73-.25*t
-    k.cylinder('cast',x,height*t,z,r+.061,r+.061,.18,8)
-    if(k.lod===2)for(let i=0;i<8;i++) {
-      const a=i*tau/8
-      k.box('axle',x+Math.sin(a)*(r+.063),height*t,z+Math.cos(a)*(r+.063),.087,.077,.074,0,a)
-    }
-  }
-  k.cylinder('hotCrust',x,height+.11,z,.426,.426,.084,8)
+  k.add('chimney',{x,z,scale:[.8,height/7,.8],remap:{weatheredStone:'basalt'}})
+  k.cylinder('hotCrust',x,height-.02,z,.34,.34,.052,10)
 }
 
 function ribbedRidge(k,w,d) {
@@ -234,8 +254,8 @@ function battlements(k,w,d,vent) {
   k.ring('cog',0,2.84,0,.27,.064)
 }
 
-function railRoof(k,ctx,w,h,z,d,high) {
-  const x=w*.347,back=z-d*.28,top=high?5.68:4.36
+function railRoof(k,w,h,z,d,high) {
+  const x=w*.347,top=high?5.68:4.36
   k.at(0,h,z,()=>{
     if(high)ribbedRidge(k,w,d-.45)
     battlements(k,w,d,false)
@@ -251,11 +271,6 @@ function railRoof(k,ctx,w,h,z,d,high) {
     k.rod('cast',[-x*.65,3.73,d*.31],[-x*.65,2.19,d*.31],.054)
     k.ring('axle',-x*.65,2.08,d*.31,.22,.05)
   })
-  // 烟束的枢轴与烟口同在建筑坐标系，低档只留静态烟。
-  for(const s of sides) {
-    if(k.lod===2)fumes(k,ctx,'stack'+s,s*x,h+top+.19,back,.66)
-    else if(k.lod)for(let i=0;i<3;i++)k.ball('sootCloud',s*x+i*.21,h+top+.27+i*.55,back,.38+i*.13,.59,.41)
-  }
 }
 
 function ribbedDome(k,x,y,z,r,height) {
@@ -289,14 +304,17 @@ export function build(raw,ctx) {
   k.box('flue',0,h+.12,z,w+.59,.43,d+.64)
   k.box('clinker',0,h+.39,z,w+.51,.14,d+.52)
   k.contact(0,0,z,w+1,d+1)
-  if(hoists.has(id))railRoof(k,ctx,w,h+.46,z,d,id!=='ember_inn')
+  cornice(k,w+.52,h,front)
+  hardware(k,ctx,w,front)
+  if(hoists.has(id))railRoof(k,w,h+.46,z,d,id!=='ember_inn')
   else if(style==='saw'||factories.has(id)) {
     k.at(0,h+.46,z,()=>{
       sawtoothRoof(k,w,d,ctx.yaw??0)
       for(const s of sides)flueStack(k,s*w*.372,-d*.29,3.84+s*.44)
     })
   } else if(!['observatory','dome','rose','shed','arena'].includes(style)) {
-    k.at(0,h+.46,z,()=>battlements(k,w,d,true))
+    if(['seven','tower','drain'].includes(style))k.at(0,h+.46,z,()=>battlements(k,w,d,true))
+    else k.add('pitchedRoof',{y:h+.41,z,w:w+.83,d:d+.84,h:2.18,mat:'slate',remap:{darkWood:'iron'}})
   }
   for(const s of sides){
     const x=s*(w/2-.33)
@@ -304,10 +322,10 @@ export function build(raw,ctx) {
     k.box('axle',x,.63,front+.24,1.04,1.26,.76)
     flume(k,[x,0,front+.59],[x,h+.84,front+.59],.14)
     k.box('lavaRock',s*1.41,1.84,-1.94,.46,3.68,3.62)
-    k.box('resin',s*.57,1.49,-.41,1.09,2.98,.29)
-    k.box('axle',s*.58,2.13,-.21,.89,.13,.1)
-    k.ring('cog',s*.24,1.34,-.22,.126,.039)
-    put(k,'hazardLamp',s*1.74,2.01,-.41,.82)
+    if(k.lod && (style==='saw'||factories.has(id))){
+      k.add('pipes',{x:s*(w*.5-1.06),z:front+.27,y:.55,scale:.81})
+      if(s<0)heat(ctx,'bank',x*.64,1.63,front+1.41,2.81,.93)
+    }
     if(k.lod)for(let j=0;j<n;j++){
       const y=j*3.81+1.94
       // 外挑橱窗已经占了底层，窄面宽只留一樘。
@@ -325,7 +343,7 @@ export function build(raw,ctx) {
     if(style==='screen'||style==='drain')k.box('cast',a,1.73,-1.08,w*.26,2.42,.12)
   }
   k.box('cast',0,3.48,-1.92,3.57,.43,3.69)
-  arch(k,0,2.28,-.3,1.29,'axle')
+  k.add('arch',{w:3.54,h:3.83,z:-.38,d:.57,mat:'basalt',remap:{granite:'bronze'}})
   gear(k,0,3.49,-.34,.64,12)
   switch(style) {
     case 'seven':
@@ -351,12 +369,11 @@ export function build(raw,ctx) {
             sawtoothRoof(k,w*.245,d-.18,ctx.yaw??0)
             flueStack(k,0,back-z,4.61)
           })
-          if(k.lod===2)fumes(k,ctx,'wing'+s,s*x,h+5.26,back,.56)
         }
         flume(k,[-x,h+4.18,back],[x,h+4.18,back],.195)
       }
       k.rod('axle',[0,h+3,z],[3.33,h+6,z+4.08],.41)
-      k.ball('opal',3.33,h+6,z+4.08,.53,.52,.51)
+      k.rod('opal',[3.33,h+6,z+4.08],[3.41,h+6.08,z+4.19],.395)
       gear(k,0,h-1,-3.39,2.19,23)
       for(const s of sides) gear(k,s*3.18,h-.02,-3.24,.82,12,.12,'axle')
       break
@@ -404,10 +421,9 @@ export function build(raw,ctx) {
     case 'dome':
       for(const s of sides){
         ribbedDome(k,s*w*.226,h+.45,z,w*.22,3.6)
-        fumes(k,ctx,'vent'+s,s*w*.226,h+5.31,z,1.26,true)
         k.box('patina',s*w*.245,4.63,-3,.38,3.68,1.73)
       }
-      k.add('stainedWindow',{z:-3.42,y:4.26,h:3.08,w:2})
+      k.add('stainedWindow',{z:-3.42,y:4.26,h:3.08,w:2,lights:false})
       break
     case 'freight':
     case 'rail':
@@ -431,12 +447,12 @@ export function build(raw,ctx) {
       k.box('wine',-w*.37,h*.57,-2.86,1.24,h*.74,.21)
       break
     case 'rose':
-      k.add('roseWindow',{y:h-2.11,z:-3.4,scale:1.8})
-      for(const s of sides)k.box('clinker',s*2.56,h+1,z,5.98,.41,d+.48,0,0,-s*.47)
+      k.add('roseWindow',{y:h-2.11,z:-3.4,scale:1.8,lights:false})
+      k.add('pitchedRoof',{y:h+.36,z,w:w+.81,d:d+.84,h:2.78,mat:'slate'})
       k.cylinder('flue',0,h+2.78,z,.16,.4,4.5,6)
       break
     case 'shed':
-      k.box('resin',0,h+.75,z,w+1,.22,d+2,0,0,.137)
+      k.add('pitchedRoof',{y:h+.38,z,w:w+.81,h:1.44,d:d+1.14,mat:'rust'})
       for(const s of sides)k.rod('cast',[s*w*.43,0,-.52],[s*w*.29,h,front],.124)
       k.box('clinker',0,3.34,-2,w+.12,.16,3.71,.19)
       break
@@ -463,10 +479,14 @@ export function buildInfill(raw,lot,ctx={}) {
   // 底层厚玄武岩/煤烟砖锻坊基座 + 上层重工业暗红砖/铆铁立面
   k.box(baseWall,0,story*.5,z,w,story,d)
   if(n>1) k.box(upper,0,story+(h-story)*.5,z,w-.08,h-story,d-.08)
+  cornice(k,w+.41,h,front)
+  hardware(k,ctx,w,front,true)
   // 前景保留矮顶。后排以锯齿、铆肋与齿垛轮换，所有烟道并入街区静态批。
   k.box('flue',0,h+.12,z,w+.54,.36,d+.54)
   if(lot.lowFront) {
-    k.box('cast',0,h+.46,z,w*.94,.32,d*.94)
+    k.add('pitchedRoof',{y:h+.29,z,w:w+.58,d:d+.38,h:1.24,mat:'rust'})
+    detail(k,'nature.frame.roofEdge',{z:front+.12,y:h+.21,w:w*.93,h:.55,remap:{tile:'rust',cedarWood:'iron'}},
+      g=>g.box('cast',0,.25,0,w*.93,.32,.74))
     k.box('axle',0,h+.68,front+.06,w+.24,.14,.24)
   } else k.at(0,h+.3,z,()=>{
     if(roofType===0)ribbedRidge(k,w,d)
@@ -494,11 +514,7 @@ export function buildInfill(raw,lot,ctx={}) {
       k.at(s*w*.315,wy,front,()=>bay(k,1.58,1.92,(j+v+(s>0?1:0))%4!==3))
     }
     if(k.lod && n>1)k.at(x+s*.24,story+1.78,z,()=>bay(k,1.76,2.12,true),s*tau/4)
-    // 铸铁门框与铆钉厚木门叶
-    k.box('lavaRock',s*1.16,1.54,front+.08,.36,3.08,.46)
-    k.box('resin',s*.52,1.42,front+.04,1.02,2.82,.18)
-    k.box('axle',s*.52,2.04,front+.15,.84,.12,.08)
-    k.ring('cog',s*.22,1.3,front+.16,.11,.032)
+
   }
   for(let j=1;j<n;j++) {
     const wy=j*story+1.78
@@ -518,15 +534,15 @@ export function buildInfill(raw,lot,ctx={}) {
   }
   if(k.lod) {
     // 门侧防爆提灯、铆钉齿轮/铁砧招牌与门口煤渣箱
-    for(const s of sides) put(k,'hazardLamp',s*1.58,2.05,front+.42,.74)
     k.rod('cast',[w*.18,3.62,front+.18],[w*.18,3.62,front+1.06],.052)
     put(k,badges[v%badges.length],w*.18,2.92,front+.96,.68)
     // 左侧铆铁煤/炉渣箱（暗红热渣微光）
     const bx=-w*.37
     k.box('cast',bx,.44,front+.5,1.55,.88,.82)
     k.box('axle',bx,.88,front+.5,1.62,.08,.88)
-    k.ball('slag',bx-.25,.92,front+.5,.46,.24,.34)
-    k.ball('hotCrust',bx+.22,.92,front+.5,.42,.22,.32)
+    detail(k,'nature.rock.m',{x:bx-.21,y:.9,z:front+.48,w:.84,d:.69,h:.44,remap:{ash:'soot'}},
+      g=>g.cylinder('slag',0,.15,0,.2,.37,.29,6))
+    k.cylinder('hotCrust',bx+.36,1.04,front+.5,.18,.31,.24,7)
     // 右侧工坊五金/矿材堆件
     put(k,wares[v%wares.length],w*.37,0,front+.52,.78)
   }

@@ -8,6 +8,7 @@ import {edition} from '../src/world/game.ts';
 import {library} from '../src/world/library.ts';
 import {engineOptions} from './engine/build.mjs';
 import {buildMap} from './map/build.mjs';
+import {buildLegacyCard} from './legacy.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 process.chdir(root);
@@ -64,6 +65,7 @@ await Promise.all([
   writeFile('fixed/manifest.json',JSON.stringify(manifest,null,2)+'\n'),
   writeFile('fixed/NOTICE.txt',notices.join('\n\n')),
   writeFile('release/st/Soul-Paradise.png',png),
+  buildLegacyCard(),
 ]);
 console.log('v'+version,'PNG',png.length,sha(png),'资源',Object.keys(output).length,
   Object.values(output).reduce((n,file)=>n+file.length,0),'字节','世界书',data.character_book.entries.length);

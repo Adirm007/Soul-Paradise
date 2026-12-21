@@ -1,0 +1,22 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.nightmarks",
+  "name": "夜痕录",
+  "version": 1,
+  "depth": {
+    "nightmarks": [
+      {"id":"nm.night_eye","name":"夜瞳","good":"暗视 +1","bad":"城内晴天正午命中 -1","bonus":{"darkSight":1},"penalty":{"noonHit":-1}},
+      {"id":"nm.cold_vein","name":"冷脉","good":"御寒 +2","bad":"热食理智回复减半","bonus":{"coldResist":2},"penalty":{"hotLoss":0.5}},
+      {"id":"nm.no_shadow","name":"灯下无影","good":"敌人的光感知失效","bad":"初见态度 -1","bonus":{"ignoreLightSense":1},"penalty":{"firstAttitude":-1}},
+      {"id":"nm.day_inversion","name":"颠昼","good":"夜间体力 +2","bad":"困乏时段移至当地 10–17 时","bonus":{"nightStamina":2},"penalty":{"dayFatigue":1}},
+      {"id":"nm.night_speech","name":"夜语","good":"提前一回合听见敌方招式","bad":"静室每天理智 -1","bonus":{"readTell":1},"penalty":{"quietCost":1}},
+      {"id":"nm.black_marrow","name":"黑髓","good":"生命上限 +4","bad":"绷带效果减半","bonus":{"hp":4},"penalty":{"bandageLoss":0.5}},
+      {"id":"nm.soul_hunger","name":"魂饥","good":"吸魂效率 +0.3","bad":"每天多一餐","bonus":{"soulAbsorb":0.3},"penalty":{"extraMeal":1}},
+      {"id":"nm.fog_skin","name":"雾肤","good":"远程来伤 -2","bad":"火焰与高温来伤 +2","bonus":{"rangedTaken":-2},"penalty":{"fireTaken":2}},
+      {"id":"nm.open_vein","name":"静脉","good":"施法效力 +20%","bad":"施法理智代价 +2","bonus":{"spellPower":0.2},"penalty":{"castRelief":-2}},
+      {"id":"nm.hollow_ring","name":"空响","good":"武器噪声 -1","bad":"喊名救援效果减半","bonus":{"noise":-1},"penalty":{"callLoss":0.5}},
+      {"id":"nm.scale_bone","name":"鳞骨","good":"格挡 +1","bad":"裁缝、医疗服务费 +30%","bonus":{"guard":1},"penalty":{"serviceCost":0.3}},
+      {"id":"nm.backlight","name":"逆光","good":"免疫照明与闪光致盲","bad":"日灼 +1","bonus":{"flashImmune":1},"penalty":{"sunBurn":1}}
+    ]
+  }
+}

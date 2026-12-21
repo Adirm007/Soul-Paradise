@@ -170,5 +170,7 @@ test('已验和已接入的同目录票合并，略过送审与撤单，重票�
   assert.deepEqual(runtimeFiles.filter(path=>! /^(?:src|content|web|node_modules\/three)\//.test(path)),
     ['tavern/world/夜历四百年-世界书.json']);
   assert.deepEqual(runtimeFiles.filter(f=>f.startsWith('content/')).sort(),
-    ['content/campaign.json','content/life.json','content/society.json','content/world.json']);
+    ['content/campaign.json',...['anomalies','arena','commissions','delve','enterprise','gathering','gear','growth',
+      'husbandry','nightmarks','recipes','retinue','standing'].map(id=>'content/depth/'+id+'.json'),
+      'content/life.json','content/society.json','content/world.json']);
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { startWorld, staticFiles } from '../src/world/server.ts';
+import { hd2dFiles, startWorld, staticFiles } from '../src/world/server.ts';
 import { sceneFiles } from '../web/world/scene-catalog.js';
 import { characterFiles } from '../web/world/characters/catalog.js';
 
@@ -22,16 +22,24 @@ test('世界入口只给出共用布景、通用精灵表与本版角色清单�
   t.after(()=>server.close());
   const allowed=['pilgrims','crew','ray','herd','surfaces','artisan'];
   const roots=allowed.map(name=>'web/'+name+'.png');
-  assert.equal(characterFiles.length,39);
+  assert.equal(characterFiles.length,84);
   const assets=[...sceneFiles,...characterFiles];
   const maps=assets.filter((p:string)=>p.endsWith('.png')).map((p:string)=>'web/world/'+p);
   const images=staticFiles.filter(p=>p.endsWith('.png'));
+  const textures=hd2dFiles.filter(p=>p.startsWith('web/world/scene-assets/textures/') && p.endsWith('.png'));
+  assert.equal(textures.length,243);
+  const models=hd2dFiles.filter(p=>p.endsWith('.glb'));
+  assert.equal(models.length,380);
+  assert.equal(models.filter(p=>p.includes('/models/interior/')).length,78);
+  assert.equal(models.filter(p=>p.endsWith('.lod1.glb')).length,60);
+  assert.ok(staticFiles.includes('web/world/depth-panels.js'));
   assert.deepEqual(images.filter(p=>/^web\/[^/]+$/.test(p)).sort(),roots.sort());
-  assert.deepEqual(images.filter(p=>!roots.includes(p)).sort(),maps.sort());
+  assert.deepEqual(images.filter(p=>!roots.includes(p)).sort(),[...maps,...textures].sort());
   const routes=new Map(staticFiles.map(file=>[file==='web/world/index.html'?'/':
     file.replace(/^(?:web\/world|web|node_modules\/three\/build)\//,'/'),file]));
   assert.equal(routes.size,staticFiles.length);
   for (const file of assets) assert.equal(routes.get('/'+file),'web/world/'+file);
+  for (const file of hd2dFiles) assert.equal(routes.get(file.slice('web/world'.length)),file);
   for (const [route,path] of routes) {
     const response=await fetch(server.url+route);
     assert.equal(response.status,200,path);
@@ -39,6 +47,10 @@ test('世界入口只给出共用布景、通用精灵表与本版角色清单�
     if (route!=='/') assert.ok(bytes.equals(readFileSync(path)),path+' 路由内容不符');
     if (path.endsWith('.png')) {
       assert.match(response.headers.get('content-type')??'',/^image\/png/,path);
+      continue;
+    }
+    if (path.endsWith('.glb')) {
+      assert.match(response.headers.get('content-type')??'',/^model\/gltf-binary(?:;|$)/,path);
       continue;
     }
     if (/\.m?js$/.test(path)) assert.match(response.headers.get('content-type')??'',/^text\/javascript/,path);

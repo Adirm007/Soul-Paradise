@@ -5,7 +5,7 @@ import { opposite, routesFrom, type Endpoint, type SceneRoute } from './scene.ts
 import { sectionFits, spaceSurfaces, validSpace } from './scene-space.ts';
 import { located, streamFor } from './scene-surfaces.ts';
 import { gate, navigation, ports, position, same, type Point, type Side, type Space } from './space.ts';
-import { dimensions, margin, reach } from './town-layout.ts';
+import { dimensions, margin, reach, settlementFronts } from './town-layout.ts';
 
 const footOf=({x,y,z}:Point):Point=>({x,y,z});
 const entry=(space:Space)=>space.decks.find(d=>d.id==='entry')!;
@@ -116,7 +116,7 @@ export function bindDoor(map:Region,route:SceneRoute) {
 import type { Atlas, Block, Gate, Owner } from './cities/types.ts'
 import { foot, invariant } from './cities/types.ts'
 import { hookIdForBuilding, hookIdForDistrict, hookIdForProperty, primaryRoomId } from './contracts.ts'
-import { cityInterior } from './interior.ts'
+import { interiorEntrance } from './interior.ts'
 
 export function cityThreshold(d:Block,g:Gate) {
   const [dx,dz]=axis[g.side==='line'||g.side==='sea'||!g.side?'south':g.side]
@@ -160,7 +160,7 @@ export function cityFronts(city:Atlas,d:Block) {
     const homeOrShop=home||place.interior!=='none'
     // 模型锚在门槛。街上出入站在门前一格，避开门扇、立柱与最下一级踏步。
     const outside=structure?at:foot(at.x,at.y,at.z-sign)
-    const door=homeOrShop?{id:place.id+'.door',outside,inside:cityInterior(place).door,room:primaryRoomId(place.id)}:null
+    const door=homeOrShop?{id:place.id+'.door',outside,inside:interiorEntrance(place),room:primaryRoomId(place.id)}:null
     return {...meta,id:place.id,name:place.name,landmarkModel:model,interiorTheme:home?place.name:place.interiorTheme??place.name,
       at,yaw:structure?0:sign>0?Math.PI:0,door,facilities:home?[]:place.facilities,
       solid:structure?null:{x:at.x,z:z+sign*(solidDepth/2),width:solidWidth,depth:solidDepth},
@@ -200,6 +200,7 @@ export function cityFronts(city:Atlas,d:Block) {
     return at?[{...meta,landmarkModel:model,at,yaw:gate?
       ({north:Math.PI,south:0,east:Math.PI/2,west:-Math.PI/2} as Record<string,number>)[gate.side!]??0:parent?.yaw??0}]:[]
   }))
-  return {...meta,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
+  const result={...meta,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
+  return city.generated ? settlementFronts(city,d,result) : result
 }
 

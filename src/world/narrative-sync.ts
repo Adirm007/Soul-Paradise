@@ -100,7 +100,7 @@ function firstSentence(text: string) {
 }
 
 // ===== <world_ops> 协议：op 表（数据化，可由扩展包追加）=====
-export type FieldKind = 'id' | 'ref' | 'str' | 'int' | 'num' | 'bool' | 'json';
+export type FieldKind = 'id' | 'ref' | 'str' | 'int' | 'num' | 'bool' | 'json' | 'value';
 export interface FieldSpec { kind: FieldKind; required?: boolean; min?: number; max?: number; values?: string[]; pool?: string }
 export interface OpSpec {
   op: string; tier: Tier; label: string; hint: string;
@@ -122,6 +122,32 @@ const ref = (pool: string, required = true): FieldSpec => ({ kind: 'ref', requir
 const str = (required = true, max = 400): FieldSpec => ({ kind: 'str', required, max });
 const int = (min: number, max: number, required = true): FieldSpec => ({ kind: 'int', required, min, max });
 
+export function depthSpecs():OpSpec[] {
+  const rows=[
+    ['avatar','更换外观','avatar','city settlement wild interior road combat'],
+    ['train','训练','skill mode pay actor','city interior settlement'],
+    ['absorb','吸魂','skill attr actor','city interior wild settlement'],
+    ['strengthen','强化','skill attr','city interior wild settlement'],
+    ['feat','领悟心得','id action actor','city interior wild settlement'],
+    ['equip','穿戴','uid holder weapon armor','city interior wild settlement combat'],
+    ['forge','锻造','action uid material fragment replace donor affix','interior'],
+    ['salvage_gear','拆解','uid','interior'],['bless','祝福','uid','interior'],['cleanse','净化','uid','interior'],
+    ['cook','料理','recipe n inputs','interior home wild'],['brew','调剂','recipe n inputs','interior home wild'],
+    ['throw_vial','投瓶','vial target q','combat'],
+    ['purge','解蚀','mark','city interior'],['choose_mark','选择夜痕','mark','city interior wild'],['shed_mark','褪痕','mark','interior'],
+    ['delve','秘境','action id floor room chest','city settlement wild'],['deepen','深化','id','city settlement wild'],
+    ['set_trap','布设陷阱','trap','delve'],['defuse','拆陷阱','target how','delve'],
+    ['commission','委托','action id org','city settlement interior wild'],['arena','斗坑','action line member','arena'],
+    ['gather','采集','node','wild delve'],['revive','复育','fossil as','interior'],
+    ['farm','耕作','action plot crop focus','city settlement interior'],['ranch','畜栏','action property species','pen'],
+    ['shop','铺面','action property item n','storefront'],['workshop','作坊','action property recipe n','furnace_small'],
+    ['exhibit','陈列','action property item slot','gallery'],['tax','缴税','bill city','city interior'],
+    ['fine','罚金','action city','city interior'],['penance','赎罪','city','city interior'],
+    ['retinue','同伴','action member rule rules','city interior settlement wild']
+  ] as const;
+  return rows.map(([op,label,params,scope])=>({op,label,hint:label,tier:op==='deepen'?2:1,scope:scope.split(' '),
+    fields:Object.fromEntries(params.split(' ').map(k=>[k,{kind:['inputs','rules','rule'].includes(k)?'json' as const:'value' as const}]))}));
+}
 export const OP_SPECS: OpSpec[] = [
   // Tier 0 · 叙事标注：不动数值，只改记录
   { op: 'face', tier: 0, label: '表情', hint: '人物此刻的表情（8 种常用表情或新词，缺图回退中性）', scope: ['always'],
@@ -138,15 +164,16 @@ export const OP_SPECS: OpSpec[] = [
     fields: { part: str(true, 40), text: str(true, 160) } },
   { op: 'mood', tier: 0, label: '同伴情绪', hint: '同伴的心情', scope: ['always'], fields: { who: id('people'), mood: str(true, 40) } },
   { op: 'memory', tier: 0, label: '人物记忆', hint: '某人记住了旅人刚做的事', scope: ['always'], fields: { who: id('people'), text: str(true, 160) } },
+  ...depthSpecs(),
   // Tier 1 · 规则结算：数值由引擎定
   { op: 'begin', tier: 1, label: '开局', hint: '选定开局之地与旅人身份（只在开局时）', scope: ['opening'],
     fields: { city: ref('cities', false), settlement: str(false, 40), race: ref('races', false), lineage: ref('lineages', false),
-      name: str(false, 24), deity: ref('deities', false), origin: str(false, 240) } },
+      avatar:str(false,32), affinity:{kind:'json'}, name: str(false, 24), deity: ref('deities', false), origin: str(false, 240) } },
   { op: 'move', tier: 1, label: '移动', hint: '走到眼前可达的地点（出口、街区、建筑、房间）', scope: ['always'], fields: { to: ref('places') } },
   { op: 'talk', tier: 1, label: '交谈', hint: '与在场者交谈，花去一点时间', scope: ['always'], fields: { who: id('people'), topic: str(false, 80) } },
   { op: 'time', tier: 1, label: '过时间', hint: '经过的分钟数（≤240）', scope: ['always'], fields: { minutes: int(1, 240) } },
   { op: 'eat', tier: 1, label: '用餐', hint: '吃一顿饭或喝魂汤', scope: ['city', 'settlement', 'road', 'wild', 'interior'],
-    fields: { kind: str(false, 40), from: ref('any', false) } },
+    fields: { item:str(false,100),actor:str(false,100),q:int(0,100,false),kind: str(false, 40), from: ref('any', false) } },
   { op: 'rest', tier: 1, label: '休整', hint: '休息若干分钟，或睡到天亮', scope: ['always'],
     fields: { minutes: int(10, 720, false), until: { kind: 'str', values: ['dawn', 'morning'] } } },
   { op: 'buy', tier: 1, label: '购买', hint: '买东西或付账，价格由引擎按物价表核定', scope: ['city', 'settlement', 'interior', 'road'],
@@ -177,9 +204,9 @@ export const OP_SPECS: OpSpec[] = [
     fields: { spell: ref('spells'), tier: int(1, 3, false), technique: { kind: 'str', values: ['back', 'eyes', 'cloak', 'shade', 'corner', 'ruler'] }, target: ref('any', false) } },
   { op: 'pray', tier: 1, label: '祈祷', hint: '向受祷者祈祷（多神会招致反噬）', scope: ['always'], fields: { deity: ref('deities'), words: str(false, 200) } },
   { op: 'use_relic', tier: 1, label: '动用遗物', hint: '按遗物规则动用，有每日次数与代价', scope: ['always'], fields: { relic: ref('relics'), mode: str(false, 40), text: str(false, 200), item: ref('pack', false), to: ref('any', false), target: ref('any', false) } },
-  { op: 'use_item', tier: 1, label: '使用物品', hint: '使用随身物品', scope: ['always'], fields: { item: ref('pack'), target: ref('any', false) } },
+  { op: 'use_item', tier: 1, label: '使用物品', hint: '使用随身物品', scope: ['always'], fields: { item: ref('pack'), target: ref('any', false), actor:str(false,100), skill:str(false,100), q:int(0,100,false) } },
   { op: 'appraise', tier: 1, label: '鉴定', hint: '请鉴定师看物品或遗物真伪（item 与 relic 二选一）', scope: ['city', 'interior'],
-    fields: { item: ref('pack', false), relic: ref('relics', false) } },
+    fields: { uid:str(false), item: ref('pack', false), relic: ref('relics', false) } },
   { op: 'ticket', tier: 1, label: '车船票', hint: '买票、登车或登船（跨城必须走这里，线路两端唯一时可省 to；退票写 action=refund；voyage 是远洋船队航次/航运赌局，勿混淆）', scope: ['city', 'settlement', 'road'],
     fields: { line: ref('lines', false), to: ref('any', false), action: str(false, 20) } },
   { op: 'post', tier: 1, label: '寄信', hint: '寄信或托运', scope: ['city', 'settlement'], fields: { to: ref('any'), text: str(false, 400), item: ref('pack', false) } },
@@ -238,6 +265,8 @@ export const OP_SPECS: OpSpec[] = [
 export const OP_INDEX = new Map(OP_SPECS.map(s => [s.op, s]));
 /** Tier 0 / 2 由协议直接决定；Tier 1 的 op 可以按金额升级。 */
 export function tierOf(op: WorldOp): Tier {
+  if (op.op==='use_item'&&op.item==='itm.molt'||op.op==='forge'&&
+    (op.action==='fuse'||op.action==='inscribe'&&op.replace!=null&&op.replace!=='')) return 2;
   return OP_INDEX.get(op.op)?.tier ?? 1;
 }
 
@@ -382,7 +411,7 @@ export function normalizeOps(ops: WorldOp[], ctx: OpCheckContext): { accepted: N
         op.amount === undefined && op.stake === undefined && op.bet === undefined) {
       op.amount = Math.round(op.zhan * LI_PER_ZHAN);
     }
-    accepted.push({op,tier:spec.tier,seq,spec});
+    accepted.push({op,tier:tierOf(op),seq,spec});
   }
   ops.slice(0, 32).forEach((given, seq) => {
     const raw = expandAct(given, ctx.acts);
@@ -397,6 +426,7 @@ export function normalizeOps(ops: WorldOp[], ctx: OpCheckContext): { accepted: N
     }
     for (const [name, field] of Object.entries(spec.fields)) {
       let value = raw[name];
+      if (name==='holder'&&value===null) value='none';
       if ((value === undefined || value === null || value === '') && name === 'n' && raw.count !== undefined) value = raw.count;
       if ((value === undefined || value === null || value === '') && name === 'property') value = raw.home ?? raw.id;
       if (value === undefined || value === null || value === '') {
@@ -415,7 +445,7 @@ export function normalizeOps(ops: WorldOp[], ctx: OpCheckContext): { accepted: N
       }
     }
     if (spec.tier > 0 && !spec.strict) passthrough(raw, spec, op);
-    if (spec.op === 'appraise' && !op.item && !op.relic) { verdicts.push({ op: 'appraise', ok: false, why: 'item 与 relic 至少写一项', rev: ctx.rev, tier: 1 }); return; }
+    if (spec.op === 'appraise' && !op.uid && !op.item && !op.relic) { verdicts.push({ op: 'appraise', ok: false, why: 'uid、item 与 relic 至少写一项', rev: ctx.rev, tier: 1 }); return; }
     if (spec.op === 'gamble' && op.zhan === undefined && op.stake === undefined && op.amount === undefined && op.bet === undefined && !op.action) {
       verdicts.push({ op: 'gamble', ok: false, why: '缺少字段 zhan', rev: ctx.rev, tier: 1 }); return;
     }
@@ -711,6 +741,8 @@ function checkField(
       return n;
     }
     case 'bool': return typeof value === 'boolean' ? value : value === 'true' || value === 1 ? true : value === 'false' || value === 0 ? false : { error: name + ' 应为真假' };
+    case 'value': return typeof value==='string'?sanitizeProse(value).slice(0,300):
+      typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)?value:{error:name+' 应为编号、文字或数值'};
     case 'json': return value && typeof value === 'object' ? structuredClone(value) : { error: name + ' 应为结构化对象' };
   }
 }
@@ -937,13 +969,14 @@ export interface IngestOutcome {
  * 一轮正文的世界变动：Tier 0 直接写叙事子树，Tier 1 交总线结算，Tier 2 进入待确认。
  * 正文里提到却没附 op 的交易，只在裁决里提示，不否决正文（3.3 第 6 条）。
  */
-export function ingestOps(env: OpEnvironment, reply: ParsedReply, bus: OpBus, pools: IdPools, stage: string[], location?: string | (() => string | undefined), acts?: ActEntry[]): IngestOutcome {
+export function ingestOps(env: OpEnvironment, reply: ParsedReply, bus: OpBus, pools: IdPools, stage: string[], location?: string | (() => string | undefined), acts?: ActEntry[], mapStep = false): IngestOutcome {
   delete env.confirmed;
+  const started = env.tick;
   const narrative = narrativeOf(env.state.v2);
   narrative.roundAttitude = [];
   const verdicts: Verdict[] = [], hooks: Hook[] = [], settled: NormalizedOp[] = [], created: PendingConfirm[] = [];
   // 待确认项按轮数老化，过期作废。
-  narrative.pending = narrative.pending.flatMap(p => {
+  if (!mapStep) narrative.pending = narrative.pending.flatMap(p => {
     const left = p.expires - 1;
     if (left > 0) return [{ ...p, expires: left }];
     verdicts.push({ op: p.op.op, ok: false, why: p.id + ' 三轮内未确认，已作废', rev: env.rev, tier: 2 });
@@ -996,7 +1029,8 @@ export function ingestOps(env: OpEnvironment, reply: ParsedReply, bus: OpBus, po
     if (outcome.tick !== undefined && outcome.tick > env.tick) env.tick = outcome.tick;
   }
   // 各领域补齐到本轮结束段；其他系统当轮 hooks 交 S2 收进报刊（#91）。
-  if (bus.modules.length) {
+  // 同刻脚步已由城市域刷新坐标；不把它当成新一轮清空上一轮的本地报刊事件。
+  if (bus.modules.length && (!mapStep || hooks.length || env.tick !== started)) {
     const events = [...hooks];
     bus.advance(env, events);
     const fresh = events.slice(hooks.length);
@@ -1070,15 +1104,26 @@ export function parseConfirm(text: string, pending: { id: string }[]): { id: str
 }
 /** 地图动作并入下一轮（3.7）。 */
 export function queueMapAction(v2: V2State, rev: number, text: string): void {
+  const message = sanitizeProse(text).trim().slice(0, 200);
+  if (!message) return;
   const n = narrativeOf(v2);
-  n.mapQueue = [...n.mapQueue, { rev, text: sanitizeProse(text).slice(0, 200) }].slice(-12);
+  n.mapQueue = [...n.mapQueue, { rev, text: message }].slice(-12);
   v2.narrative = n as unknown as Record<string, unknown>;
 }
 export function mergeHooks(old: Hook[], fresh: Hook[]): Hook[] {
   const map = new Map<string, Hook>();
   for (const h of [...old, ...fresh]) map.set(h.id, h);
   const list = [...map.values()];
-  const urgent = list.filter(h => h.must).slice(-LIMITS.hooks);
+  const required = list.filter(h => h.must);
+  const urgent = required.slice(-LIMITS.hooks);
+  // 一发击杀会同时结算掉落、追兵和多次熟练度。裁剪投影时留住本次击发的结果，
+  // 其余事件仍按时间取最近几条。完整的回执、日志及成长数值不受摘要容量影响。
+  const trigger = fresh.find(h => h.must && (h.kind === 'shot' || h.kind === 'misfire'));
+  if (trigger && !urgent.some(h => h.id === trigger.id)) {
+    const duplicate = urgent.findIndex((h,i) => h.kind === 'growth' && urgent.slice(i+1).some(v => v.kind === h.kind));
+    urgent.splice(Math.max(0,duplicate),1);
+    urgent.unshift(trigger);
+  }
   return urgent.concat(list.filter(h => !h.must).slice(urgent.length - LIMITS.hooks)).slice(0, LIMITS.hooks);
 }
 function pendingSay(op: WorldOp, stat?: StatData): string {
@@ -1231,7 +1276,10 @@ export function project(input: ProjectInput): LinkedStat {
   stat.hooks = mergeHooks(stat.hooks, narrative.hooks);
   stat.verdict = narrative.verdict.length ? narrative.verdict : stat.verdict;
   stat.pending = narrative.pending.length ? narrative.pending : stat.pending;
-  if (narrative.mapQueue.length) stat._map = narrative.mapQueue.map(m => m.text);
+  const cleanDelveNotice = (text: string) => text
+    .replace(/发现([\u4e00-\u9fff]+)·([a-z0-9]{1,3})(?=，暗龄)/g, (_, name: string, s: string) => '发现' + name + '·第 ' + (parseInt(s, 36) + 1) + ' 号')
+    .replace(/([\u4e00-\u9fff]+)·([a-z0-9]{1,3})(?=通关，最深暗龄)/g, (_, name: string, s: string) => name + '·第 ' + (parseInt(s, 36) + 1) + ' 号');
+  if (narrative.mapQueue.length) stat._map = narrative.mapQueue.map(m => cleanDelveNotice(m.text));
   if (narrative.notes.length) stat._notes = narrative.notes.slice(-8).map(n => n.text);
   stat._ids = { ...(stat._ids ?? {}), ...availableIds(stat) };
   if (input.registry) enrichFromRegistry(stat, input.registry);
@@ -1403,10 +1451,11 @@ export function validateStatData(value: unknown): { ok: boolean; errors: string[
 export function stageOf(stat: StatData): string[] {
   const tags = new Set<string>(['always', stat.where.zone]);
   if (stat.where.zone === 'opening') return ['opening', 'always'];
-  if (stat.where.room || stat.where.zone === 'interior') tags.add('interior');
+  if (!stat.where.wild&&(stat.where.room || stat.where.zone === 'interior')) tags.add('interior');
   if (stat.where.city) tags.add('city');
   if (stat.where.lit === 'dark' || stat.where.lit === 'pitch') tags.add('dark');
-  if (stat.where.zone === 'wild') tags.add('wild');
+  if (stat.where.zone === 'wild'||stat.where.wild) tags.add('wild');
+  if ((stat.depth?.delve as {id?:string}|undefined)?.id) tags.add('delve');
   if (stat.hooks.some(h => h.kind === 'combat') || (stat as LinkedStat)._stage?.includes('combat')) tags.add('combat');
   for (const extra of (stat as LinkedStat)._stage ?? []) tags.add(extra);
   if (stat.assets.homes.length) tags.add('home');
@@ -1536,10 +1585,16 @@ export function makeSp(D: any): any {
       const w = sp.obj(S.where);
       if (w.zone === 'opening') return ['opening', 'always'];
       const tags = ['always', w.zone];
-      if (w.room || w.zone === 'interior') tags.push('interior');
+      if (!w.wild&&(w.room || w.zone === 'interior')) tags.push('interior');
+      const property=sp.arr(S.assets && S.assets.homes).find((h:any)=>h.id===w.building);
+      for(const key of sp.arr(property && property.mods)) tags.push(String(key).replace(/^mod[.]/,''));
+      for(const key of ['storefront','furnace_small','gallery','pen','arena']) if(sp.arr(w.tags).includes(key)) tags.push(key);
+      if (S.depth && S.depth.arena && S.depth.arena.active) tags.push('arena');
       if (w.city) tags.push('city');
+      if (w.wild) tags.push('wild');
+      if (S.depth && S.depth.delve && S.depth.delve.id) tags.push('delve');
       if (w.lit === 'dark' || w.lit === 'pitch') tags.push('dark');
-      if (sp.arr(S.assets && S.assets.homes).length) tags.push('home');
+      if (property) tags.push('home');
       for (const x of sp.arr(S._stage)) tags.push(x);
       if (sp.arr(S.hooks).some((h: any) => h && h.kind === 'combat')) tags.push('combat');
       return tags;
@@ -1671,6 +1726,10 @@ export const SP_SEGMENTS: SpSegment[] = [
       const level = (r: number, words: any) => r >= 0.8 ? words[0] : r >= 0.5 ? words[1] : r >= 0.25 ? words[2] : words[3];
       const rows = ['<旅人>'];
       rows.push((pc.name || '旅人') + (pc.race ? '，' + sp.name(S, pc.race) + (pc.lineage ? '·' + sp.name(S, pc.lineage) : '') : '') + '。');
+      const heat=Object.entries(sp.obj(pc.temper)).map(([id,n])=>id+' '+n+'%');
+      if(heat.length) rows.push('火候 '+heat.join('、'));
+      if(pc.nightmark) rows.push('夜蚀 '+pc.nightmark.value+'，夜痕 '+(sp.arr(pc.nightmark.marks).join('、')||'无')+(pc.nightmark.heir?'，夜嗣':''));
+      if(pc.wanted) rows.push('当地通缉 '+(pc.wanted[S.where.settlement||S.where.city]||0)+' 级');
       const skills = Object.entries(sp.obj(pc.skills)).filter(([, v]) => Number(v) > 0);
       if (skills.length) rows.push('所长：' + skills.map(([k, v]) => sp.name(S, k) + ' ' + v).join('、') + '。');
       rows.push('身体：' + level(ratio(hp), ['无大碍', '带伤', '伤得不轻', '随时会倒下']) + '；体力' + level(ratio(st), ['充沛', '有些累', '疲惫', '透支']) +
@@ -1743,7 +1802,10 @@ export const SP_SEGMENTS: SpSegment[] = [
         rows.push('上轮世界变动的实际结果（正文须与之一致，被否决的事没有发生）：');
         for (const v of verdict.slice(-8)) rows.push('- ' + v.op + (v.ok ? ' 成立' : ' 未成立') + (v.why ? '：' + v.why : ''));
       }
-      for (const h of hooks.filter((h: any) => !h.must)) rows.push('可以呈现：' + h.text);
+      for (const h of hooks.filter((h: any) => !h.must)) {
+        const parts = h.kind === 'read_more' ? String(h.text || '').split(/\s+(?=〔)/) : [String(h.text || '')];
+        for (const part of parts) if (part) rows.push('可以呈现：' + part);
+      }
       return rows.length ? '<钩子与裁决>\n' + rows.join('\n') + '\n</钩子与裁决>' : '';
     } },
   { key: 'protocol', title: 'SP·输出协议', decorators: ['@@preprocessing'], position: 4, depth: 0, order: 99, budget: 665,
@@ -1755,30 +1817,43 @@ export const SP_SEGMENTS: SpSegment[] = [
       const core = new Set(['move', 'home', 'rent_home', 'gamble', 'cast', 'leave', 'join', 'city', 'buy', 'talk', 'time']);
       const score = (o: any) => (local.has(o.op) ? 2 : 0) + (core.has(o.op) ? 1 : 0);
       const rank = (list: any[]) => [...list].sort((a: any, b: any) => score(b) - score(a));
+      const short = new Set<string>();
       const pack = (prefix: string, list: any[], perLine: number) => {
         const out: string[] = [];
         for (let i = 0; i < list.length; i += perLine) {
           const chunk: string[] = [];
-          for (let j = i; j < list.length && j < i + perLine; j++) chunk.push(list[j].sig);
+          for (let j = i; j < list.length && j < i + perLine; j++) {
+            const op=list[j];
+            chunk.push(short.has(op.op)?op.sig.replace(/,?[a-zA-Z_]+[?]/g,''):op.sig);
+          }
           out.push((i === 0 ? prefix : '  ') + chunk.join(' '));
         }
         return out;
       };
       const inTown = tags.indexOf('city') >= 0 || tags.indexOf('settlement') >= 0 || tags.indexOf('home') >= 0;
-      const rows = [
+      const protocol = () => [
         '<输出协议>',
         '先写正文，末尾附 <world_ops>JSON数组</world_ops>，只写本轮变动或意图，无变动写 []；数值以引擎为准，勿改 stat_data。',
         '用已登记编号，新建人物/手记/传闻/任务/地点写 "new"；现场动作可写 {"op":"act","id":"act.N"} 并补参数（编号限本轮）。',
         '例：<world_ops>[{"op":"move","to":"…"},{"op":"time","minutes":20}]</world_ops>；表情：neutral/smile/laugh/worry/anger/fear/sad/pain。',
-        ...(tags.indexOf('opening') >= 0 ? ['开局 begin{city?,settlement?,race?,lineage?,name?,origin?,deity?}'] : []),
+        ...(tags.indexOf('opening') >= 0 ? ['开局 begin{city?,settlement?,race?,lineage?,name?,origin?,deity?,avatar?,affinity?}'] : []),
         ...(inTown ? ['置业/长租：move 到房产→home{property,action:"view",tenure:"buy"|"rent"}→home{property,action:"offer",amount?}→到公证所提 buy_home/rent_home；跨城坐车船用 ticket{line,to?}（两端唯一可省to），voyage 为远洋赌局/航次。'] : []),
         ...(tags.indexOf('city') >= 0 || tags.indexOf('casino') >= 0 ? ['赌局：gamble{game,zhan}开局；续局 action=hit|stand|double|challenge|swap|hold|collect|fold。'] : []),
         ...(tags.indexOf('dark') >= 0 || tags.indexOf('wild') >= 0 ? ['施法须暗处无人观测，technique=back|eyes|cloak|shade|corner|ruler。'] : []),
+        ...(local.has('forge')||tags.includes('interior')?['合铸、刻铭覆盖、蜕技和解雇羁绊同伴须确认。']:[]),
         ...pack('叙事(T0)：', rank(t0), 12),
         ...pack('高危(T2，只写意图待确认，勿写成已办妥)：', rank(t2), 12),
         ...pack('结算(T1)：', rank(t1), 12),
         '</输出协议>',
       ];
+      // 先省略远离当前操作的可选参数，仍列出所有适用动词、必填字段和确认级别。
+      let rows=protocol();
+      for(const op of rank(ops).reverse()) {
+        if(rows.reduce((cost:number,line:string)=>cost+sp.tok(line)+1,0)<=665) break;
+        if(core.has(op.op)||!op.sig.includes('?')) continue;
+        short.add(op.op);
+        rows=protocol();
+      }
       return rows.join('\n');
     } },
 ];

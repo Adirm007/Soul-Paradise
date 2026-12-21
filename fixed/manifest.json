@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "repo": "Adirm007/Soul-Paradise",
-  "version": "1.0.0",
-  "contentId": "world-v2-3d327c98f97ed3467af25f7eff005625d193e230814ded52811aad288188c929",
+  "version": "1.1.0",
+  "contentId": "world-v2-f0daca78e960045b7739e56744c86fd360de0e331e32df5b1eab4a4cabbf0281",
   "cardId": "5e5a9c3186ad39deea26777f36e889b83c3c9b795689148e6ec59b1bc83e0c1c",
   "files": {
     "engine.js": {
-      "bytes": 1770683,
-      "sha256": "f150d8cab3d3c8763e735587fe5cc0d1d14021d5edb1d38950c567a9fb226c2f"
+      "bytes": 2131841,
+      "sha256": "08a0acbe378e54c4cad014b4aa7c2989058f303ae2f97566bb74e6cf11462ee6"
     },
     "engine.wasm": {
       "bytes": 688280,
       "sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765"
     },
     "runtime.js": {
-      "bytes": 30562,
-      "sha256": "f91945b6e23c8a31ee913161a79c667ed77c84b17b3bd61ed627a9df70dc37d0"
+      "bytes": 31637,
+      "sha256": "400bb4d1d618bd2b0114b0944307808e88a58eb82809e40e907ffac87b63588c"
     },
     "art-79543d57c02516be473b24477ca74c8e56e3e6692d5dbd50babc2665a12e7b5e.png": {
       "bytes": 344928,
@@ -62,15 +62,105 @@
       "sha256": "6a15f47dec17cd850b6add560e8a6f0845aa829d9dee547494659814694dce02",
       "target": "map/scene-assets/kits/B1033/maps/stonewood.png"
     },
-    "art-ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c.png": {
-      "bytes": 2710914,
-      "sha256": "ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c",
+    "art-a5880ffe1b247b78c0110dcca582bd73a641d41531836436a64f274a46e539fb.png": {
+      "bytes": 1865858,
+      "sha256": "a5880ffe1b247b78c0110dcca582bd73a641d41531836436a64f274a46e539fb",
       "target": "map/characters/traveler-dialogue.png"
+    },
+    "art-4870095c18e7ca6b1a786747f3b5df0412f6a04c3f346929bf9994f5faa6128f.png": {
+      "bytes": 1190073,
+      "sha256": "4870095c18e7ca6b1a786747f3b5df0412f6a04c3f346929bf9994f5faa6128f",
+      "target": "map/characters/traveler-portrait.png"
+    },
+    "art-71fe1fc6cc5389af3ea1c243657e752fd97aa57f451fa954a95c94118af63c91.png": {
+      "bytes": 215788,
+      "sha256": "71fe1fc6cc5389af3ea1c243657e752fd97aa57f451fa954a95c94118af63c91",
+      "target": "map/characters/knight.png"
+    },
+    "art-6fb4f09b6c9b688b42bc683dbbd84813fabee52a4b9c7d75631b0a8d79273208.png": {
+      "bytes": 217463,
+      "sha256": "6fb4f09b6c9b688b42bc683dbbd84813fabee52a4b9c7d75631b0a8d79273208",
+      "target": "map/characters/bard.png"
+    },
+    "art-38b5d98240e345c33634cfacd94b3bbf99fe932924135e768208466577e01a88.png": {
+      "bytes": 205579,
+      "sha256": "38b5d98240e345c33634cfacd94b3bbf99fe932924135e768208466577e01a88",
+      "target": "map/characters/shepherd.png"
+    },
+    "art-1991f4dd876f8325def4c8a7399ee2e129734eb745557ecd05b912f885b2f08a.png": {
+      "bytes": 223323,
+      "sha256": "1991f4dd876f8325def4c8a7399ee2e129734eb745557ecd05b912f885b2f08a",
+      "target": "map/characters/witch.png"
+    },
+    "art-c237bc27981557d3bfe642dd5113a089f2cab821d582736441905abb2ef634ff.png": {
+      "bytes": 215067,
+      "sha256": "c237bc27981557d3bfe642dd5113a089f2cab821d582736441905abb2ef634ff",
+      "target": "map/characters/captain.png"
+    },
+    "art-a9bcc717367e03f9a5a4e0de027dcf5b66d8d6ea9c3174648ed325c4539c35e2.png": {
+      "bytes": 224905,
+      "sha256": "a9bcc717367e03f9a5a4e0de027dcf5b66d8d6ea9c3174648ed325c4539c35e2",
+      "target": "map/characters/expanded/cablewatch.png"
+    },
+    "art-a7643a3c16154cda9f286a6285c9fb6469e4cc76cd085f294c52bbd8d5a4c6b0.png": {
+      "bytes": 209674,
+      "sha256": "a7643a3c16154cda9f286a6285c9fb6469e4cc76cd085f294c52bbd8d5a4c6b0",
+      "target": "map/characters/expanded/velvet.png"
+    },
+    "art-e45476339b8190cba375c295d42627e157b20c55056aff7e0a17fb1a95b2c26d.png": {
+      "bytes": 207235,
+      "sha256": "e45476339b8190cba375c295d42627e157b20c55056aff7e0a17fb1a95b2c26d",
+      "target": "map/characters/expanded/warder.png"
+    },
+    "art-421703ef741e830ed650d53f8ab68a7ff7f8016af9403aea0f21dd140dbb8324.png": {
+      "bytes": 1260511,
+      "sha256": "421703ef741e830ed650d53f8ab68a7ff7f8016af9403aea0f21dd140dbb8324",
+      "target": "map/characters/portraits/traveler_m2-portrait.png"
+    },
+    "art-21a2f042d84dd8b785b774b70778c7ae4ec47f1460cde548d0f42dc0673730fe.png": {
+      "bytes": 2063817,
+      "sha256": "21a2f042d84dd8b785b774b70778c7ae4ec47f1460cde548d0f42dc0673730fe",
+      "target": "map/characters/portraits/traveler_m2-dialogue.png"
+    },
+    "art-f53e7a2dfdb3bbbc1f3281236cd6350a7578e039aac1381e497a1b1899563059.png": {
+      "bytes": 1301856,
+      "sha256": "f53e7a2dfdb3bbbc1f3281236cd6350a7578e039aac1381e497a1b1899563059",
+      "target": "map/characters/portraits/traveler_m3-portrait.png"
+    },
+    "art-110f85fb9e2120d70ba3f768b4cfa5697af3425ba0e0d88d11eee9f441907322.png": {
+      "bytes": 2095185,
+      "sha256": "110f85fb9e2120d70ba3f768b4cfa5697af3425ba0e0d88d11eee9f441907322",
+      "target": "map/characters/portraits/traveler_m3-dialogue.png"
+    },
+    "art-9630d4a3bd8b257c9c11fcbde1f716ecdc3b89c61cd5af2e411e677c56272d00.png": {
+      "bytes": 1279371,
+      "sha256": "9630d4a3bd8b257c9c11fcbde1f716ecdc3b89c61cd5af2e411e677c56272d00",
+      "target": "map/characters/portraits/traveler_f1-portrait.png"
+    },
+    "art-2a61ba1e1009cd99b6702e9f8f2c3d1713391618b43a1ebcfcd9f8be381de57b.png": {
+      "bytes": 1931861,
+      "sha256": "2a61ba1e1009cd99b6702e9f8f2c3d1713391618b43a1ebcfcd9f8be381de57b",
+      "target": "map/characters/portraits/traveler_f1-dialogue.png"
     },
     "art-05383adececaf7c6450f95caa38690609df141d91a9fbdcf2d1b6c67615bc0f9.png": {
       "bytes": 2884005,
       "sha256": "05383adececaf7c6450f95caa38690609df141d91a9fbdcf2d1b6c67615bc0f9",
-      "target": "map/characters/traveler-portrait.png"
+      "target": "map/characters/portraits/traveler_f2-portrait.png"
+    },
+    "art-ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c.png": {
+      "bytes": 2710914,
+      "sha256": "ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c",
+      "target": "map/characters/portraits/traveler_f2-dialogue.png"
+    },
+    "art-ff19a631d69b424456c93a1ada843abdba59554ee4864574461ef7b9d7f06b71.png": {
+      "bytes": 1322426,
+      "sha256": "ff19a631d69b424456c93a1ada843abdba59554ee4864574461ef7b9d7f06b71",
+      "target": "map/characters/portraits/traveler_f3-portrait.png"
+    },
+    "art-d83f3ac6e3900e4195dee1e91a5955c5d74b02acf489c9bbdfbb536f02ba3c9d.png": {
+      "bytes": 2035958,
+      "sha256": "d83f3ac6e3900e4195dee1e91a5955c5d74b02acf489c9bbdfbb536f02ba3c9d",
+      "target": "map/characters/portraits/traveler_f3-dialogue.png"
     },
     "art-1a1ecc6f01547821ca323a68080aa32e168c3b8717b8a20ec1b210720ef7f96f.png": {
       "bytes": 1204379,
@@ -103,8 +193,8 @@
       "target": "map/artisan.png"
     },
     "map.bin": {
-      "bytes": 5270326,
-      "sha256": "9208a14cda430ea9749ba3f6ac7b7cac8f13644384557cdcafe751ab99f17254"
+      "bytes": 31074952,
+      "sha256": "bbdbbcbfd52b28e807fa7e0ccf494f570219dbaf5a6b9448811c4a951d221a85"
     }
   }
 }

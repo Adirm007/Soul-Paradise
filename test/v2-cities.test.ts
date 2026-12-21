@@ -49,6 +49,10 @@ test('从每个开局点实际走遍 121 区段、362 座建筑与 34 处房产�
         if(front.solid)assert.deepEqual(front.door.outside,{...front.at,z:front.at.z+Math.round(Math.cos(front.yaw))});
         rooms++;
         assert.equal(scene.room?.id,front.door.room);
+        const room=scene.room!,base=room.surfaces[0]!;
+        assert.ok(base.x1-base.x0>=12 && base.z1-base.z0>=10,room.id);
+        assert.ok(room.subRooms.length>=2 && room.corridors.length && room.partitions.length,room.id);
+        assert.ok(room.partitions.some(w=>w.openings.some(o=>o.width>=2)),room.id);
         assert.deepEqual(scene.at,front.door.inside);
         assert.equal(inside.where.building,front.id);
         const levels=new Map([[0,inside]]);

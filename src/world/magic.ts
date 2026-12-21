@@ -67,7 +67,7 @@ export function castAction(t:FieldTurn){
   demand(!observed&&!w.tags.includes('watched_origin'),'有人正在直视施法点。');
   const mul=w.civic?Math.min(.4,spell.civicMul):1;
   demand(mul>0&&Number.isFinite(tier.sanity)&&tier.anomaly<=5,'失效的施法资料。');
-  const cost=Math.max(1,Math.ceil(tier.sanity*(1+tier.anomaly*.25)*mod(t,'sorceryDrain',1)*Math.max(.2,1-skill(t,'occult')*.02)));
+  const cost=Math.max(1,Math.ceil(tier.sanity*(1+tier.anomaly*.25)*mod(t,'sorceryDrain',1)*Math.max(.2,1-skill(t,'occult')*.02))-mod(t,'castRelief'));
   demand(s.pc.sanity.cur>=cost,'理智不足，无法维持这次解释。');
   const power=tier.power*mul,range=tier.range*mul;
   const target=f.active?f.foes.find(x=>!op.target||x.id===op.target||x.kind===op.target):undefined,cell=f.board.find(x=>x.id===target?.cell);
@@ -80,7 +80,7 @@ export function castAction(t:FieldTurn){
   mind(s,cost);
   m.last=spell.id;m.lastPower=power;m.range=range;
   m.stability=Math.max(.1,1-tier.anomaly*.035-(s.pc.sanity.cur<=15 ? .32 : 0))*mul;
-  emit(t,'cast',spell.name+'。理智减少 '+cost+'。',{id:spell.id,power,range,stability:m.stability,origin:light});
+  emit(t,'cast',spell.name+'。理智减少 '+cost+'。',{id:spell.id,tier:level,power,range,stability:m.stability,origin:light});
   if(w.civic&&(w.tags.includes('seen_entering')||witnesses)){
     monitor(t,'cast');
     m.heat+=level;emit(t,'inquisition',m.heat>=6?'监察员正在申请拘捕令。':'有人将暗室的出入记录递给了监察员。',{attention:m.heat});

@@ -1,0 +1,23 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.arena",
+  "name": "烬炉斗坑",
+  "version": 1,
+  "items": [
+    {"id":"itm.bell_of_pact","name":"血契铃","category":"tool","price":[1800,2400],"stackable":true,"tags":["companion"],"effects":[{"op":"use_item","params":{"featPoints":1}}],"description":"为任一同伴敲响，获得一点心得。"}
+  ],
+  "depth": {
+    "arenaMilestones": [
+      {"id":"solo.3","line":"solo","wins":3,"name":"御寒剂与耐火剂各两瓶","loot":[{"kind":"item","id":"vial.cold","n":2},{"kind":"item","id":"vial.heat","n":2}]},
+      {"id":"solo.10","line":"solo","wins":10,"name":"二阶铭片两枚","loot":[{"kind":"fragment","power":2},{"kind":"fragment","power":2}]},
+      {"id":"solo.30","line":"solo","wins":30,"name":"火候签两张","loot":[{"kind":"item","id":"itm.temper_slip","n":2}]},
+      {"id":"solo.50","line":"solo","wins":50,"name":"刻名笔","repeatAfter":100,"loot":[{"kind":"item","id":"itm.engrave_pen","n":1}]},
+      {"id":"solo.100","line":"solo","wins":100,"name":"深暗罗盘与秘境图","loot":[{"kind":"item","id":"itm.dark_compass","n":1},{"kind":"item","id":"itm.delve_map","n":1}]},
+      {"id":"ward.3","line":"ward","wins":3,"name":"改材券","loot":[{"kind":"item","id":"itm.remat_common","n":1}]},
+      {"id":"ward.10","line":"ward","wins":10,"name":"高阶改材券","loot":[{"kind":"item","id":"itm.remat_any","n":1}]},
+      {"id":"ward.30","line":"ward","wins":30,"name":"名匠校准具","loot":[{"kind":"item","id":"itm.calibrator","n":1}]},
+      {"id":"ward.50","line":"ward","wins":50,"name":"血契铃","repeatAfter":100,"loot":[{"kind":"item","id":"itm.bell_of_pact","n":1}]},
+      {"id":"ward.100","line":"ward","wins":100,"name":"魂琉璃锭三枚与黑海骨锭一枚","loot":[{"kind":"ingot","material":"mat.soul_glass","n":3},{"kind":"ingot","material":"mat.leviathan_bone","n":1}]}
+    ]
+  }
+}

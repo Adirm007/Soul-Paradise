@@ -1,5 +1,5 @@
-import {emitLight,studio,around,sides,tau,localHour,lightingPreset,motion} from './materials.js'
-import {put,pipe,icicles,plume} from './props.js'
+import {emitLight,studio,around,sides,tau,localHour,lightingPreset,motion,detail} from './materials.js'
+import {put,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
 
 function whiteFurnace(k,ctx) {
   const z=-9,hot=ctx.heatOn!==false
@@ -21,7 +21,7 @@ function whiteFurnace(k,ctx) {
         k.rod('feed',[0,15,3.76],[0,17.7,1.92],.21)
         k.cylinder('feed',0,13.4,4.37,.23,.23,4.8,8)
         k.cylinder('hoist',0,15.81,4.37,.34,.36,.21,8)
-        if(hot)k.ball('steam',0,16.2,4.37,.32,.47,.31)
+        reliefCap(k,0,15.91,4.37,.84,hot)
       }
       if(i%2 && i!==1 && i!==15) {
         pipe(k,[0,1,6.72],[0,7,6.72],.41)
@@ -36,19 +36,22 @@ function whiteFurnace(k,ctx) {
     pipe(k,[s*8.24,13.5,z],[s*8.24,16,-17.1],.73)
     pipe(k,[s*6.2,.45,z],[s*6.2,.45,-1.2],.47,'returnPipe')
     k.box('hoist',s*1.4,1.72,-1.31,.51,3.44,1.4)
-    put(k,'pressure',s*2.89,2.36,-2.09,1.8)
+    k.add('pipes',{x:s*3.1,y:1.36,z:-2.76,scale:1.09,lights:false})
+    k.add('boiler',{x:s*4.84,z:-3.41,scale:1.14,lights:false,remap:hot?{}:{cinder:'soot'}})
+    snowLine(k,[s*4,4.65,z],[s*8.24,4.65,z],.73)
+    if(hot) emitLight(ctx,{id:'boiler'+s,kind:'fire',position:[s*4.84,1.04,-2.12],color:0xff782a,intensity:1.15,distance:5.5,pool:2.28})
     put(k,'lamp',s*1.42,3.46,-1.26)
   }
   k.box('hoist',0,1.61,-1.55,2.8,3.22,.58)
   k.box('feed',0,3.23,-1.21,3.34,.27,1.2)
-  k.box('oxblood',0,1.36,-1.22,2.2,2.72,.16)
+  k.add('doorFrame',{w:2.47,h:3.05,z:-1.05,mat:'iron',trim:'lacquer',remap:{wood:'lacquer'}})
   k.rod('feed',[0,5.32,-4],[0,5.32,-1.87],.67)
   put(k,'handwheel',0,3.79,-1.32,2.85)
   put(k,'sunSeal',0,11.45,-4.86,1.73)
   if(hot) {
-    plume(k,ctx,'column',0,19,z,3.4)
-    for(const s of sides)plume(k,ctx,'waste'+s,s*4.37,15.9,z,1.1)
-    emitLight(ctx,{id:'whiteHearth',position:[0,6,-2.4],color:0xffc077,intensity:7,distance:9,pulse:.18,frequency:2.1})
+    emitLight(ctx,{id:'whiteHearth',kind:'fire',position:[0,5.98,-2.48],color:0xffb365,intensity:1.37,distance:9,pool:3.9})
+  } else {
+    icicles(k,0,3.17,-.62,3.2,7)
   }
 }
 
@@ -66,16 +69,18 @@ function cableStation(k,ctx) {
         k.rod('hoist',[s*5.6,3*i,z],[s*7.7,3*i+3,z],.14)
       }
       k.box('hoist',s*5.6,6,z,.43,12,.43)
-      k.box('hoist',0,11.66,z,16.8,.67,.7)
-      k.box('bank',0,12.1,z,17,.27,.85)
+      if(s<0) {
+        k.box('hoist',0,11.66,z,16.8,.67,.7)
+        k.box('bank',0,12.1,z,17,.27,.85)
+      }
     }
     k.box('hoist',s*6.6,11.43,-7.7,2.7,.77,13.3)
     k.box('blueRoof',s*6.6,11.9,-7.7,3.19,.19,13.5)
     k.box('oxblood',s*6.56,1.87,-6.74,3.8,3.74,6.6)
-    k.box('blueRoof',s*6.56,3.88,-6.74,4.4,.39,7)
-    k.box('lampwick',s*6.56,2,-3.36,2.46,1.28,.14)
-    for(let i=-1;i<=1;i++)k.box('hoist',s*6.56+i*.62,2,-3.25,.09,1.43,.14)
-    put(k,'cableReel',s*6.56,.26,-1.67,1.7)
+    k.at(s*6.56,3.74,-6.74,()=>lodgeRoof(k,4.36,7.12,1.74))
+    k.add('glassWindow',{x:s*6.56,y:1.34,z:-3.32,w:2.46,h:1.32,remap:{light:'paper'},lights:false})
+    k.add('winch',{x:s*6.56,z:-1.26,scale:.69})
+    emitLight(ctx,{id:'ticket'+s,position:[s*6.55,2,-2.84],kind:'lamp',color:0xffb15f,intensity:.61,distance:5.8,pool:2.44})
     put(k,'bell',s*4.8,9.29,-1.77,2)
     k.rod('feed',[s*4.8,10.84,-1.77],[s*4.8,11.54,-1.77],.095)
     put(k,'brake',s*3.89,0,-2)
@@ -92,26 +97,22 @@ function cableStation(k,ctx) {
   }
   const h=localHour(ctx.timeOfDay,ctx)
   const running=ctx.cableRunning??(h>=10 && h<22 && !['storm','blizzard'].includes(ctx.weather?.kind??ctx.weather))
-  const drawBasket=s=>{
-    for(const d of sides) {
-      s.box('feed',d*1.48,0,0,.48,.54,1.42)
-      for(const e of sides)s.rod('hoist',[d*1.48,0,0],[d*1.91,-2.17,e*1.27],.103)
-      s.box('hoist',0,d*1.45-3.59,0,4.36,.24,3.07)
-      s.box('oxblood',0,-4.36,d*1.39,4.05,1,.15)
-      for(const e of sides)s.box('feed',d*1.95,-3.5,e*1.32,.15,2.7,.15)
-      s.box('floe',d*2,-3.13,0,.07,1.51,2.7)
-    }
-    s.box('bank',0,-1.95,0,4.17,.17,2.92)
-    put(s,'postBag',-1,-4.87,0,1.54)
-    put(s,'soulRack',.78,-4.87,0)
-    put(s,'lamp',0,-4.45,1.5,.75)
+  // 车轮轴沿 X，滚动方向与两道 Z 向承索一致。两车反相停靠。
+  for(const s of sides) {
+    const drawBasket=t=>t.at(0,-3.49,0,()=>{
+      t.add('cableCar',{mat:'lacquer',lights:false})
+      t.box('bank',0,2.394,0,3.07,.1,1.78)
+      t.box('paper',0,1.63,0,2.77,.79,.24)
+      for(const p of sides) t.box('brass',1.41*p,.57,.92,.079,.63,.07)
+    },tau/4)
+    const pivot=[s*1.48,9.09,-7.7]
+    if(running && k.lod>=2) motion(k,ctx,'basket'+s,pivot,drawBasket,t=>({z:s*4.12*Math.cos(.26*t)}))
+    else k.at(pivot[0],pivot[1],pivot[2]+s*4.12,drawBasket)
   }
-  if(running && k.lod>=2) motion(k,ctx,'basket',[0,9.08,-8.52],drawBasket,t=>({z:5.26*Math.sin(.26*t)}))
-  else k.at(0,9.08,-8.52+(running?0:5.26),()=>drawBasket(k))
   k.contact(0,0,-8,18,15)
 }
 
-function gallery(k) {
+function gallery(k,ctx) {
   // X 桥面，中央梯口向 +Z 敞开。铆钉板穿接抛物线下弦与上拱。
   k.box('hoist',0,-.31,-4,19.9,.5,8)
   for(let i=0;i<40;i++)k.box('barkSeal',i*.5-9.75,-.06,-4,.477,.12,7.93)
@@ -120,7 +121,11 @@ function gallery(k) {
       k.box('underIce',s*9,-3.8,z,1.8,8.2,1.55)
       k.box('hoist',s*9,2.6,z,.44,6,.5)
       k.rod('hoist',[s*9,5.63,z],[s*9,5.63,-4],.21)
-      put(k,'lamp',s*9,5.64,z,1.34)
+      const side=z<-1?1:-1
+      detail(k,'street.lampPost.wall',{x:s*9,y:2.56,z:z+side*.25,yaw:side>0?0:tau/2},
+        ()=>put(k,'lamp',s*9,2.37,z+side*.49,.83))
+      emitLight(ctx,{id:'bridge'+s+'_'+side,position:[s*9,2.82,z+side*.91],kind:'lamp',
+        color:0xffaf55,intensity:.92,distance:7.4,pool:3.15,drop:2.78})
     }
     const span=x=>1-x*x/81
     for(let i=-9;i<9;i++){
@@ -136,34 +141,77 @@ function gallery(k) {
     pipe(k,[-9.7,-.57,z],[9.7,-.57,z],.275,z<-1?'returnPipe':'feed')
     icicles(k,0,-.68,z,18,31)
   }
-  for(const s of sides) k.rod('hoist',[s*9,5.63,-7.71],[s*9,5.63,-.29],.18)
+  for(const s of sides) snowLine(k,[s*9,5.63,-7.71],[s*9,5.63,-.29],.21)
+}
+
+// 石台、嵌盘和冰心依次露出雪面。环与辐在同一套十六分度上咬合。
+const dialDeck=.105
+function sunDial(k) {
+  k.cylinder('underIce',0,dialDeck-.165,0,7.73,7.98,.33,32,0x50677e)
+  k.cylinder('underIce',0,.08,0,4.73,4.81,.08,32,0x233955)
+  k.cylinder('floe',0,.123,0,1.4,1.45,.042,32)
+  for(const r of [1.43,4.65,7.28])k.ring('feed',0,.103,0,r,.095,tau/4)
+  around(32,(x,z,a,i)=>k.at(0,0,0,()=>{
+    k.box('underIce',0,.061,7.6,1.46,.16,.42,0,0,0,i%4?0x758595:0x425772)
+    if(i%2) {
+      if(k.lod) k.box('brass',0,.122,4.31,.074,.036,.29)
+      return
+    }
+    // 方铜条转过 45 度，露出两条受光不同的棱面。
+    const major=i%8===0
+    const width=major?.16:.119
+    k.box('brass',0,dialDeck,3.04,width,width,3.23,0,0,tau/8)
+    k.box('brass',0,.155,major?3.87:4.22,.25,.054,.25,0,tau/8)
+    if(major) k.box('brass',0,.118,7.03,.24,.052,.29,0,tau/8)
+  },a))
+}
+
+function sunBrazier(k,hot) {
+  k.cylinder('underIce',0,.12,0,.55,.62,.24,8)
+  k.cylinder('hoist',0,.51,0,.31,.43,.66,8)
+  k.cylinder('brass',0,.81,0,.43,.32,.13,8)
+  k.cylinder('feed',0,1,0,.62,.36,.31,8)
+  k.cylinder(hot?'cinder':'bank',0,1.16,0,.52,.48,.07,8)
+  if(hot)for(const x of [-.24,0,.22]) k.cylinder('lampwick',x,1.27,x*.45,.014,.103,x?.24:.4,5)
 }
 
 function seats(k,ctx){
   const beam=lightingPreset(ctx.timeOfDay,ctx).shaft
-  k.cylinder('underIce',0,-.166,-8,7.72,7.98,.33,32)
-  for(const r of [1.4,4.65,7.34])k.ring('feed',0,0,-8,r,.045,tau/4)
+  const hot=ctx.heatOn!==false
+  k.at(0,0,-8,sunDial)
+  for(const s of sides) {
+    k.add('gasLamp',{x:s*6.87,y:dialDeck,z:-8,lights:false})
+    emitLight(ctx,{id:'ring'+s,position:[s*6.87,dialDeck+2.46,-8],color:0xffba67,intensity:1.02,distance:8,pool:3.4})
+  }
   around(16,(x,d,a,i)=>{
-    k.at(0,0,-8,()=>{
-      k.box('brass',0,.012,3,.072,.024,2.59)
-      if(i%4===0)return
-      for(const p of sides)k.box('hoist',p*.76,.29,5.93,.11,.58,.64)
-      for(let j=-1;j<=1;j++)k.box('barkSeal',0,.59,5.93+j*.26,2.04,.13,.24)
-      pipe(k,[-1.19,.89,6.39],[1.19,.89,6.39],.13)
-      if(beam && i%2) {
-        k.cylinder('barkSeal',.32,.5,4.13,.39,.39,.12)
-        for(const p of sides) k.box('hoist',.32+p*.25,.24,4.13,.1,.48,.34)
+    if(i%4===0)return
+    k.at(0,dialDeck,-8,()=>{
+      if(i===6 || i===10) {
+        k.at(0,0,5.93,()=>sunBrazier(k,hot))
+        if(hot) emitLight(ctx,{id:'hearth'+i,kind:'fire',position:[x*5.93,dialDeck+1.38,-8+d*5.93],
+          color:0xff913b,intensity:.56,distance:4.2,pool:1.68,drop:1.38})
+        return
+      }
+      detail(k,'street.bench',{z:5.93,yaw:tau/2,w:1.9},()=>{
+        for(const p of sides){
+          k.box('hoist',p*.76,.29,5.93,.11,.58,.64)
+          k.rod('hoist',[p*.76,.49,6.2],[p*.76,.89,6.39],.052)
+        }
+        for(let j=-1;j<=1;j++)k.box('barkSeal',0,.59,5.93+j*.26,1.91,.13,.24)
+      })
+      pipe(k,[-1.11,.89,6.39],[1.11,.89,6.39],.13)
+      snowLine(k,[-1.11,.89,6.39],[1.11,.89,6.39],.13)
+      if(beam && i%4===1) {
+        k.cylinder('barkSeal',.62,.5,5.02,.29,.29,.12)
+        for(const p of sides) k.box('hoist',.62+p*.17,.24,5.02,.1,.48,.31)
+        if(k.lod)put(k,'kettle',.62,.56,5.02,.47)
       }
     },a)
   })
   if(beam) {
-    // 留出透明中心和人物剪影。外圈低密度剖光线与向下飘动的冰尘分层。
-    motion(k,ctx,'shaft',[0,0,-8],s=>{
-      s.cylinder('steam',0,23.55,0,2.83,3.13,47,24)
-      around(22,(x,z,a,i)=>s.rod('steam',[x*3.1,.08,z*3.1],[x*2.84,47,z*2.84],i%3? .025:.065))
-      if(k.lod===2)around(47,(x,z,a,i)=>s.ball('daylight',x*(1+i%3),.3+(i*3.47)%19,z*(1+i%3),.036,.062,.037))
-    },t=>({yaw:t*.031}))
-    emitLight(ctx,{id:'noon',position:[0,5,-8],color:0xfff8df,intensity:21,distance:10,pulse:0,frequency:0})
+    // 5.5 米光束止于冰心。按较短的有效落差计光，避免高挂窗光的平方增益冲白冰面。
+    emitLight(ctx,{id:'noon',kind:'window',shaft:true,direction:[0,-1,.12],position:[0,5.6,-8.655],
+      color:0xffedc2,intensity:1.9,distance:8.6,drop:3.35,pool:2.75})
   }
 }
 

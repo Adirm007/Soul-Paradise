@@ -215,6 +215,7 @@ import { registerS3, withApprenticeships } from './life-sim.ts';
 import { registerS4, atlas, validateAtlas, starts, cityManifest } from './cities/registry.ts';
 import { settlementData, withSettlements } from './cities/settlement.ts';
 
+import { depthModules } from './depth-bus.ts';
 const extensionRoot=fileURLToPath(new URL('../../content/extensions/',import.meta.url));
 function extensions(dir:string) {
   return existsSync(dir)?readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile() && /\.json$/i.test(e.name))
@@ -229,6 +230,14 @@ function loadPack(file:string,registry:WorldRegistry) {
     throw new Error('世界扩展包格式或版本错误 '+file);
   for (const [group,rows] of Object.entries(p)) {
     if (['format','id','name','version'].includes(group)) continue;
+    if (group==='depth' && rows && typeof rows==='object' && !Array.isArray(rows)) {
+      for (const [bucket,defs] of Object.entries(rows)) {
+        const keys=Array.isArray(defs)?defs.map(x=>x?.id):Object.keys(defs as object);
+        if (!/^[a-z][a-zA-Z0-9_]*$/.test(bucket)||keys.some(x=>typeof x!=='string'||!isValidId(x))||new Set(keys).size!==keys.length)
+          throw new Error(file+' 重复或无效编号 depth.'+bucket);
+      }
+      continue;
+    }
     if (!Object.hasOwn(registry,group) || !Array.isArray(rows)) throw new Error(file+' 数据组无效 '+group);
     const ids=new Set<unknown>();
     for (const row of rows) {
@@ -250,6 +259,7 @@ export function buildWorldRegistry(dir=extensionRoot): WorldRegistry {
   registerS2(reg);
   registerS4(reg);
   registerS3(reg);
+  for (const mod of depthModules) mod.register(reg);
   const ids=new Set<string>();
   for (const file of extensions(dir)) {
     const pack=loadPack(file,reg);

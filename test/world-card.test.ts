@@ -3,15 +3,34 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ejs from 'ejs';
 import { readPicture } from '../src/guest-png.ts';
-import { card, worldBook, cardFile, bookFile,pictureFile,pictureCard } from '../src/world/card.ts';
+import {createHash} from 'node:crypto';
+import {card,legacyFile,bridge} from '../st/legacy.mjs';
+import { worldBook, cardFile, bookFile,pictureFile,pictureCard } from '../src/world/card.ts';
 import { worldVersion } from '../src/world/edition.ts';
 import { WorldGame } from '../src/world/game.ts';
 import { worldRegistry } from '../src/world/components.ts';
 import { BOOK_FILE, blankStat, ejsEntries, parseReply, renderSegments, OP_SPECS, loreEntries, STAT_ENGINE, STAT_LIMIT_BYTES } from '../src/world/narrative-sync.ts';
 
-const read=(name:string)=>readFileSync(new URL('../tavern/world/'+name,import.meta.url),'utf8');
+const archive=(name:string)=>new URL('../tavern/world/'+name,import.meta.url);
+const read=(name:string)=>readFileSync(name===BOOK_FILE?archive(name):legacyFile(name),'utf8');
+
+test('已发行的历史回归件仍逐字节保持 12 月 20 日版本，封面、原书及卡内数据一致',()=>{
+  const hashes=[
+    [cardFile,'a1913ec381ac685276983f176e6d8989eacd6eabe4f4d853df80b78aa980e666'],
+    [bookFile,'50d38052454d5e845a8bfb671c53ba132a02f19eabc20fe18910de5aa68a91e5'],
+    [pictureFile,'87392315afc4650ac48b46d19634e5edb37bb9d5a1ff7cbd2441b097cfbe1b3b'],
+  ] as const;
+  for(const [file,hash] of hashes) assert.equal(createHash('sha256').update(readFileSync(archive(file))).digest('hex'),hash,file);
+  const old=JSON.parse(readFileSync(archive(cardFile),'utf8'));
+  const book=JSON.parse(readFileSync(archive(bookFile),'utf8')).entries;
+  assert.ok(readFileSync(archive(pictureFile)).equals(pictureCard(old)));
+  for(const entry of old.data.character_book.entries) assert.equal(entry.content,book[entry.id].content);
+  for(const [i,entry] of Object.entries(JSON.parse(read(BOOK_FILE)).entries)) assert.deepEqual(entry,book[i]);
+});
+
 test('夜历主卡、开局、随卡资料与实际注册表一致。脚本只指向新版服务，无固定试玩和私有路径',()=>{
-  assert.deepEqual(JSON.parse(read(cardFile)),card);
+  assert.ok(JSON.stringify(JSON.parse(read(cardFile)))===JSON.stringify(card),'兼容卡与源码不一致，运行 node st/legacy.mjs');
+  assert.equal(read('bridge.js'),bridge);
   assert.equal(card.spec,'chara_card_v2');
   assert.equal(card.spec_version,'2.0');
   const {data}=card;
@@ -59,8 +78,8 @@ test('夜历主卡、开局、随卡资料与实际注册表一致。脚本只�
 });
 
 test('PNG 和 JSON 使用完全相同的主卡与脚本文本。封面数据与发行卡面原稿一致',()=>{
-  const png=readFileSync(new URL('../tavern/world/'+pictureFile,import.meta.url));
-  assert.deepEqual(png,pictureCard());
+  const png=readFileSync(legacyFile(pictureFile));
+  assert.ok(png.equals(pictureCard(card)),pictureFile+' 与当前世界卡脚本不一致');
   const unpacked=readPicture(png,true);
   assert.ok(unpacked.card);
   assert.deepEqual(JSON.parse(Buffer.from(unpacked.card,'base64').toString('utf8')),card);

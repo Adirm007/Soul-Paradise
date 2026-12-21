@@ -720,6 +720,7 @@
   "buildings": [
     {
       "id": "blackwell.b.sanatorium",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 22, "mirror": false, "stair": "wing", "stairX": 6, "names": ["白帘接诊厅", "静养病房", "换药间", "问诊室", "药品库", "消毒间", "防眩疗养室", "夜班值守间"]},
       "name": "白帘静养院",
       "district": "blackwell.d.span3_whitecurtain",
       "kind": "medical",
@@ -747,6 +748,7 @@
     },
     {
       "id": "blackwell.b.anatomy_college",
+      "interiorPlan": {"archetype": "cloister", "width": 30, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "黑水解剖学院（大学）",
       "district": "blackwell.d.span6_anatomy",
       "kind": "school",
@@ -777,6 +779,7 @@
     },
     {
       "id": "blackwell.b.blackstone_tower",
+      "interiorPlan": {"archetype": "tower", "width": 30, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "公证总会黑石总楼",
       "district": "blackwell.d.span4_blackstone",
       "kind": "civic",
@@ -807,6 +810,7 @@
     },
     {
       "id": "blackwell.b.throat_altar",
+      "interiorPlan": {"archetype": "nave", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "喉契暗室",
       "district": "blackwell.d.span4_blackstone",
       "kind": "hidden",
@@ -836,6 +840,7 @@
     },
     {
       "id": "blackwell.b.judges_court",
+      "interiorPlan": {"archetype": "court", "width": 28, "depth": 22, "mirror": false, "stair": "return"},
       "name": "九桥法官庭",
       "district": "blackwell.d.span1_judges",
       "kind": "civic",
@@ -863,6 +868,7 @@
     },
     {
       "id": "blackwell.b.nobles_assembly",
+      "interiorPlan": {"archetype": "court", "width": 26, "depth": 22, "mirror": true, "stair": "return"},
       "name": "旧贵族议事厅",
       "district": "blackwell.d.span2_nobles",
       "kind": "civic",
@@ -886,6 +892,7 @@
     },
     {
       "id": "blackwell.b.book_street",
+      "interiorPlan": {"archetype": "exchange", "width": 30, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "旧书街（多店铺）",
       "district": "blackwell.d.span5_bookstreet",
       "kind": "commerce",
@@ -913,6 +920,7 @@
     },
     {
       "id": "blackwell.b.sealed_archive",
+      "interiorPlan": {"archetype": "archive", "width": 30, "depth": 22, "mirror": false, "stair": "return"},
       "name": "双层玻璃匣档案馆",
       "district": "blackwell.d.span5_bookstreet",
       "kind": "school",
@@ -941,6 +949,7 @@
     },
     {
       "id": "blackwell.b.arch_market",
+      "interiorPlan": {"archetype": "exchange", "width": 26, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "桥洞黑市",
       "district": "blackwell.d.arches_market",
       "kind": "blackmarket",
@@ -971,6 +980,7 @@
     },
     {
       "id": "blackwell.b.red_velvet_theater",
+      "interiorPlan": {"archetype": "theatre", "width": 32, "depth": 26, "mirror": false, "stair": "wing", "stairX": 6, "cellarX": -6, "names": ["红绒正厅", "舞台侧幕间", "换装室", "道具库", "衣帽间", "排演厅", "二层包厢", "灯控间", "地下牌厅", "密谈室"]},
       "name": "地下红绒大剧院",
       "district": "blackwell.d.red_velvet_under",
       "kind": "entertainment",
@@ -1003,6 +1013,7 @@
     },
     {
       "id": "blackwell.b.fogmoor_club",
+      "interiorPlan": {"archetype": "manor", "width": 30, "depth": 26, "mirror": true, "stair": "elbow"},
       "name": "雾沼俱乐部（牌局与轮盘）",
       "district": "blackwell.d.span2_nobles",
       "kind": "gambling",
@@ -1030,6 +1041,7 @@
     },
     {
       "id": "blackwell.b.detective_agency",
+      "interiorPlan": {"archetype": "archive", "width": 30, "depth": 26, "mirror": true, "stair": "return"},
       "name": "铜牌私家侦探社",
       "district": "blackwell.d.span7_lantern",
       "kind": "guild",
@@ -1057,6 +1069,7 @@
     },
     {
       "id": "blackwell.b.vampire_salon",
+      "interiorPlan": {"archetype": "manor", "width": 32, "depth": 24, "mirror": true, "stair": "return"},
       "name": "血族沙龙",
       "district": "blackwell.d.cliff_arcades",
       "kind": "hidden",
@@ -1086,6 +1099,7 @@
     },
     {
       "id": "blackwell.b.clocktower",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "尖顶钟楼",
       "district": "blackwell.d.clock_spire",
       "kind": "landmark",
@@ -1109,6 +1123,7 @@
     },
     {
       "id": "blackwell.b.relic_appraisal",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 12, "mirror": false, "portalCenters": [-4,3]},
       "name": "遗物鉴定所",
       "district": "blackwell.d.span8_market",
       "kind": "commerce",
@@ -1132,6 +1147,7 @@
     },
     {
       "id": "blackwell.b.lamplighters",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [4]},
       "name": "点灯工站",
       "district": "blackwell.d.span7_lantern",
       "kind": "utility",
@@ -1155,6 +1171,7 @@
     },
     {
       "id": "blackwell.b.fogmoor_inn",
+      "interiorPlan": {"archetype": "archive", "width": 32, "depth": 24, "mirror": false, "stair": "return"},
       "name": "雾沼旅馆",
       "district": "blackwell.d.span8_market",
       "kind": "lodging",
@@ -1182,6 +1199,7 @@
     },
     {
       "id": "blackwell.b.blackwater_press",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 10, "mirror": false, "portalCenters": [0]},
       "name": "《黑水纪事》",
       "district": "blackwell.d.span5_bookstreet",
       "kind": "civic",
@@ -1205,6 +1223,7 @@
     },
     {
       "id": "blackwell.b.post_office",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [2]},
       "name": "桥都邮局",
       "district": "blackwell.d.span8_market",
       "kind": "civic",
@@ -1228,6 +1247,7 @@
     },
     {
       "id": "blackwell.b.cold_parish",
+      "interiorPlan": {"archetype": "nave", "width": 22, "depth": 22, "mirror": true, "stair": "return"},
       "name": "冷清的白日教堂",
       "district": "blackwell.d.span9_oldspan",
       "kind": "religious",
@@ -1251,6 +1271,7 @@
     },
     {
       "id": "blackwell.b.coroner",
+      "interiorPlan": {"archetype": "ward", "width": 24, "depth": 20, "mirror": false, "stair": "return"},
       "name": "验尸所",
       "district": "blackwell.d.span6_anatomy",
       "kind": "medical",
@@ -1274,6 +1295,7 @@
     },
     {
       "id": "blackwell.b.tea_parlour",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-3,4]},
       "name": "雾中茶室",
       "district": "blackwell.d.span3_whitecurtain",
       "kind": "food",
@@ -1316,6 +1338,7 @@
     },
     {
       "id": "blackwell.b.rail_station",
+      "interiorPlan": {"archetype": "gallery", "width": 30, "depth": 24, "mirror": true, "stair": "return"},
       "name": "灰轨雾桥站",
       "district": "blackwell.d.gorge_gate",
       "kind": "transport",
@@ -1343,6 +1366,7 @@
     },
     {
       "id": "blackwell.b.tenth_arch_maw",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [0]},
       "name": "第十拱（会呼吸的骨肉拱）",
       "district": "blackwell.d.tenth_arch",
       "kind": "hidden",
@@ -1397,6 +1421,7 @@
     },
     {
       "id": "blackwell.b.gaslamp_mains",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "魂油集中供气总阀",
       "district": "blackwell.d.riverside_low",
       "kind": "utility",
@@ -1420,6 +1445,7 @@
     },
     {
       "id": "blackwell.b.spire_lamp_depot",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": true, "portalCenters": [-2]},
       "name": "钟尖点灯人换班室",
       "district": "blackwell.d.clock_spire",
       "kind": "civic",
@@ -1444,6 +1470,7 @@
     },
     {
       "id": "blackwell.b.belfry_coffee_house",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 14, "mirror": true, "portalCenters": [-2]},
       "name": "钟下雾夜咖啡屋",
       "district": "blackwell.d.clock_spire",
       "kind": "food",
@@ -1467,6 +1494,7 @@
     },
     {
       "id": "blackwell.b.barrister_chambers",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-4,2]},
       "name": "法官桥诉状代书楼",
       "district": "blackwell.d.span1_judges",
       "kind": "civic",
@@ -1490,6 +1518,7 @@
     },
     {
       "id": "blackwell.b.gavel_tea_room",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-3]},
       "name": "法槌雾茶馆",
       "district": "blackwell.d.span1_judges",
       "kind": "food",
@@ -1513,6 +1542,7 @@
     },
     {
       "id": "blackwell.b.silk_milliner",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-2,4]},
       "name": "贵族桥礼帽手套行",
       "district": "blackwell.d.span2_nobles",
       "kind": "commerce",
@@ -1536,6 +1566,7 @@
     },
     {
       "id": "blackwell.b.linen_apothecary",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 12, "mirror": false, "portalCenters": [-4,4]},
       "name": "白帘安神药房",
       "district": "blackwell.d.span3_whitecurtain",
       "kind": "medical",
@@ -1560,6 +1591,7 @@
     },
     {
       "id": "blackwell.b.seal_engraver",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-4]},
       "name": "黑石火漆印章铺",
       "district": "blackwell.d.span4_blackstone",
       "kind": "commerce",
@@ -1583,6 +1615,7 @@
     },
     {
       "id": "blackwell.b.gorge_coach_inn",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 22, "mirror": true, "stair": "return"},
       "name": "峡口篷车驿舍",
       "district": "blackwell.d.gorge_gate",
       "kind": "lodging",
@@ -1607,6 +1640,7 @@
     },
     {
       "id": "blackwell.b.gate_oil_store",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [0]},
       "name": "峡谷城门灯油行",
       "district": "blackwell.d.gorge_gate",
       "kind": "commerce",
@@ -1631,6 +1665,7 @@
     },
     {
       "id": "blackwell.b.surgical_cutler",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-2,3]},
       "name": "解剖刀与器皿铺",
       "district": "blackwell.d.span6_anatomy",
       "kind": "commerce",
@@ -1655,6 +1690,7 @@
     },
     {
       "id": "blackwell.b.fog_tobacco_pub",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": true, "portalCenters": [-2,2]},
       "name": "雾灯烟斗酒馆",
       "district": "blackwell.d.span7_lantern",
       "kind": "food",
@@ -1678,6 +1714,7 @@
     },
     {
       "id": "blackwell.b.oldspan_chandler",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-2,2]},
       "name": "老九桥防潮灯铺",
       "district": "blackwell.d.span9_oldspan",
       "kind": "commerce",
@@ -1701,6 +1738,7 @@
     },
     {
       "id": "blackwell.b.bridge_soup_stall",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-4,2]},
       "name": "桥墩热汤粥棚",
       "district": "blackwell.d.span9_oldspan",
       "kind": "food",
@@ -1725,6 +1763,7 @@
     },
     {
       "id": "blackwell.b.pawn_vault_arch",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-2,4]},
       "name": "拱腹匿名当铺",
       "district": "blackwell.d.arches_market",
       "kind": "commerce",
@@ -1749,6 +1788,7 @@
     },
     {
       "id": "blackwell.b.velvet_wine_bar",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-4,3]},
       "name": "红绒幕间酒廊",
       "district": "blackwell.d.red_velvet_under",
       "kind": "food",
@@ -1772,6 +1812,7 @@
     },
     {
       "id": "blackwell.b.mask_costume_shop",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [2]},
       "name": "剧场假面戏服坊",
       "district": "blackwell.d.red_velvet_under",
       "kind": "commerce",
@@ -1795,6 +1836,7 @@
     },
     {
       "id": "blackwell.b.ferryman_boathouse",
+      "interiorPlan": {"archetype": "quay", "width": 24, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "黑水渡船屋",
       "district": "blackwell.d.riverside_low",
       "kind": "transport",
@@ -1819,6 +1861,7 @@
     },
     {
       "id": "blackwell.b.arch_watch_shack",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": true, "portalCenters": [3]},
       "name": "第十拱水位观测亭",
       "district": "blackwell.d.tenth_arch",
       "kind": "civic",
@@ -1842,6 +1885,7 @@
     },
     {
       "id": "blackwell.b.deep_oil_shelter",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-3]},
       "name": "拱底应急提灯站",
       "district": "blackwell.d.tenth_arch",
       "kind": "commerce",
@@ -1867,6 +1911,7 @@
   "properties": [
     {
       "id": "blackwell.p.arch_garret",
+      "interiorPlan": {"archetype": "court", "width": 24, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "拱下阁楼",
       "city": "blackwell",
       "district": "blackwell.d.arches_market",
@@ -1901,6 +1946,7 @@
     },
     {
       "id": "blackwell.p.cliff_apartment",
+      "interiorPlan": {"archetype": "archive", "width": 26, "depth": 20, "mirror": true, "stair": "wing"},
       "name": "峭壁公寓",
       "city": "blackwell",
       "district": "blackwell.d.cliff_arcades",
@@ -1935,6 +1981,7 @@
     },
     {
       "id": "blackwell.p.bridge_rowhouse",
+      "interiorPlan": {"archetype": "nave", "width": 26, "depth": 20, "mirror": false, "stair": "return"},
       "name": "桥面联排",
       "city": "blackwell",
       "district": "blackwell.d.span5_bookstreet",
@@ -1969,6 +2016,7 @@
     },
     {
       "id": "blackwell.p.manor_lease",
+      "interiorPlan": {"archetype": "cloister", "width": 32, "depth": 28, "mirror": false, "stair": "return"},
       "name": "古族庄园（长租或买断）",
       "city": "blackwell",
       "district": "blackwell.d.cliff_arcades",

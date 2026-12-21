@@ -1,0 +1,422 @@
+[
+  {
+    "path": "web/world/characters/catalog.js",
+    "bytes": 8432,
+    "sha256": "8ec722090eaca56ead0c5f85b726128e916993ea9cb523c5c7dd148a01a9dbf9"
+  },
+  {
+    "path": "web/world/characters/motion.js",
+    "bytes": 8710,
+    "sha256": "f498ac78f664132481a7d849ca3546c027148ff2074213913bab7051122a9799"
+  },
+  {
+    "path": "web/world/characters/equipment.png",
+    "bytes": 6008,
+    "sha256": "d8e42f3dcb3b369a5928aa4bd28d04458df1ddd3e6b8e02c000bfbfd51f15e3b"
+  },
+  {
+    "path": "web/world/characters/creatures.png",
+    "bytes": 32163,
+    "sha256": "df368cc37d0690d9999b6f9b8d854a3f6030c8e7bc2f1b2cb2206f3d5b413717"
+  },
+  {
+    "path": "web/world/characters/traveler.png",
+    "bytes": 156051,
+    "sha256": "610234bc368935c5f1f7818ff1fde355a2579a314809b984148d22398a174110"
+  },
+  {
+    "path": "web/world/characters/traveler-dialogue.png",
+    "bytes": 1865858,
+    "sha256": "a5880ffe1b247b78c0110dcca582bd73a641d41531836436a64f274a46e539fb"
+  },
+  {
+    "path": "web/world/characters/traveler-portrait.png",
+    "bytes": 1190073,
+    "sha256": "4870095c18e7ca6b1a786747f3b5df0412f6a04c3f346929bf9994f5faa6128f"
+  },
+  {
+    "path": "web/world/characters/traveler_m1.png",
+    "bytes": 156051,
+    "sha256": "610234bc368935c5f1f7818ff1fde355a2579a314809b984148d22398a174110"
+  },
+  {
+    "path": "web/world/characters/traveler_m2.png",
+    "bytes": 154441,
+    "sha256": "cfcbeb866a0a8d7acb46ac6fe2a68cbdb081d49f3eb9aae1bd9b982b42ac2b09"
+  },
+  {
+    "path": "web/world/characters/traveler_m3.png",
+    "bytes": 164266,
+    "sha256": "1bfaf1c7c97ff620dc8673c4cabd201a8312bed02724dd63628dc9179fa1480b"
+  },
+  {
+    "path": "web/world/characters/traveler_f1.png",
+    "bytes": 177759,
+    "sha256": "4e320aff8449e82e5d98ceff3093ff0be56922d8d73193720fb71cef4fc9e8d1"
+  },
+  {
+    "path": "web/world/characters/traveler_f2.png",
+    "bytes": 168615,
+    "sha256": "8e559cbd190d5fb1fda7538cf8de93f42f975458eab09af63a68e5b7f41c9865"
+  },
+  {
+    "path": "web/world/characters/traveler_f3.png",
+    "bytes": 184035,
+    "sha256": "1d5b8e79871e9da0e601b25560df69382b9f1a12bc6ec3a811aca46f73faec95"
+  },
+  {
+    "path": "web/world/characters/courier.png",
+    "bytes": 172915,
+    "sha256": "c2baf53879741a34c2fcb50a4934304eb654d2bb19bfd241f5a2efad7e909239"
+  },
+  {
+    "path": "web/world/characters/lamplighter.png",
+    "bytes": 166638,
+    "sha256": "1b9fbd8431ee7428b9203a8cd73d6f60aa2e5706b0ef6d6795f15d84af3c74c9"
+  },
+  {
+    "path": "web/world/characters/baker.png",
+    "bytes": 179008,
+    "sha256": "ee2dd0a44eb1df563e2d6cd60a417ec2c8ff40a6d4ba79da73aafdbabd178172"
+  },
+  {
+    "path": "web/world/characters/porter.png",
+    "bytes": 165067,
+    "sha256": "e744cddd84cd72bba9ed9418616fab4504cd9c11fc13425198a2d7d465fc2954"
+  },
+  {
+    "path": "web/world/characters/tailor.png",
+    "bytes": 185340,
+    "sha256": "3292f0dfeba6e0ce8431894d089dd15724e6b9f31aa5bc353cab6a95fe2985ef"
+  },
+  {
+    "path": "web/world/characters/ranger.png",
+    "bytes": 193811,
+    "sha256": "6a555c37151f91455f126e1ca22b5e7a48835494c2ef758be9d7bc2967c17277"
+  },
+  {
+    "path": "web/world/characters/fisher.png",
+    "bytes": 198154,
+    "sha256": "c4334d75f50416a25adb0a61e3b999f79b76e6601c008847a49941a6053ff687"
+  },
+  {
+    "path": "web/world/characters/smith.png",
+    "bytes": 188388,
+    "sha256": "f1d2ee0b21ea546ace9c94369f108ee8f4437d14280a7aa93584731c716b8544"
+  },
+  {
+    "path": "web/world/characters/granny.png",
+    "bytes": 159915,
+    "sha256": "35449a696922afec6675f28883512104e199339567a4814d0d6a2547effa01be"
+  },
+  {
+    "path": "web/world/characters/adventurer.png",
+    "bytes": 171522,
+    "sha256": "be76693047a2f0e320702e4266ab33dabbe9636db3876bb4e4e345ff80a2da0f"
+  },
+  {
+    "path": "web/world/characters/child.png",
+    "bytes": 146006,
+    "sha256": "b0db28b6e2e169107f5284b5c1389c27c4d4cf0dac9634cbeaf2e919eed0e43d"
+  },
+  {
+    "path": "web/world/characters/apothecary.png",
+    "bytes": 189871,
+    "sha256": "3f5213930ecb40ba3ab0ae12d8542c642a70f5edbd17730ffeb3ae4f02782392"
+  },
+  {
+    "path": "web/world/characters/knight.png",
+    "bytes": 215788,
+    "sha256": "71fe1fc6cc5389af3ea1c243657e752fd97aa57f451fa954a95c94118af63c91"
+  },
+  {
+    "path": "web/world/characters/priest.png",
+    "bytes": 178231,
+    "sha256": "7d692613c4be4d505e6142b43cb586f04bcb72e1acf0a7658c255fbc43329769"
+  },
+  {
+    "path": "web/world/characters/hunter.png",
+    "bytes": 193203,
+    "sha256": "b8d8f5bdb70593897a123647a0d7b445170fd55d45e3c65a2265a79beb3e5624"
+  },
+  {
+    "path": "web/world/characters/server.png",
+    "bytes": 182301,
+    "sha256": "d52f6014f15bc903aef4c8309f774110febce81b9053a37ffbe1843cfeb5e17d"
+  },
+  {
+    "path": "web/world/characters/merchant.png",
+    "bytes": 186942,
+    "sha256": "502b54b7c17d3b2d0daf16f5f25c6eddd047a953bdca2521e64c315bc981460d"
+  },
+  {
+    "path": "web/world/characters/surveyor.png",
+    "bytes": 172201,
+    "sha256": "9ce824e874d118726840b92c8d570702c7d49b1a422ad84b7c2d3cf66af5c507"
+  },
+  {
+    "path": "web/world/characters/clerk.png",
+    "bytes": 168129,
+    "sha256": "30baf40a7651f4383e3f682af680d32768fe58fc2a0f04f20ebe3bc6740d04e0"
+  },
+  {
+    "path": "web/world/characters/custodian.png",
+    "bytes": 179636,
+    "sha256": "740e4286cd6d9f72aeb41120ceeb0fad51077fc60fda9f1f864c2542a2ec4830"
+  },
+  {
+    "path": "web/world/characters/florist.png",
+    "bytes": 198628,
+    "sha256": "313bb5857dbfc5f0564c00d68544083908c1e2904bbf50137c8aa0e6fa109913"
+  },
+  {
+    "path": "web/world/characters/bard.png",
+    "bytes": 217463,
+    "sha256": "6fb4f09b6c9b688b42bc683dbbd84813fabee52a4b9c7d75631b0a8d79273208"
+  },
+  {
+    "path": "web/world/characters/shepherd.png",
+    "bytes": 205579,
+    "sha256": "38b5d98240e345c33634cfacd94b3bbf99fe932924135e768208466577e01a88"
+  },
+  {
+    "path": "web/world/characters/sailor.png",
+    "bytes": 195056,
+    "sha256": "1d95294e4b3db57d7bcf3cb02e211124618a5a111ec2725780d3f9e49caa053c"
+  },
+  {
+    "path": "web/world/characters/miner.png",
+    "bytes": 181623,
+    "sha256": "63a68955ddd56742915df418f40398f5fba59d4c9eb21433d82e5f3c0b8f7744"
+  },
+  {
+    "path": "web/world/characters/scholar.png",
+    "bytes": 158918,
+    "sha256": "0a54ea946ee7a9dbd2425a111f8c07d4278d2f61d0226ea1d8fadc900185416e"
+  },
+  {
+    "path": "web/world/characters/witch.png",
+    "bytes": 223323,
+    "sha256": "1991f4dd876f8325def4c8a7399ee2e129734eb745557ecd05b912f885b2f08a"
+  },
+  {
+    "path": "web/world/characters/falconer.png",
+    "bytes": 184469,
+    "sha256": "d9bff413f38c47cece05aad043077f7d7fef06bd111cf662bf18c0ca93e2ee54"
+  },
+  {
+    "path": "web/world/characters/ferryman.png",
+    "bytes": 171625,
+    "sha256": "eb8de63208c112e06ffbb7a0b8ce83d5a46ce4823dd8eb7a17556cfb2c7398a0"
+  },
+  {
+    "path": "web/world/characters/miller.png",
+    "bytes": 178790,
+    "sha256": "f8644a83f1a3bdf95925a2d7c67d052aaad894d9c6013199f1fd6ff625d0e7d2"
+  },
+  {
+    "path": "web/world/characters/tinker.png",
+    "bytes": 187408,
+    "sha256": "929cbda52cd29ba68314fc8ec2b9ee579020fabe2614a38a8c733816b43ec739"
+  },
+  {
+    "path": "web/world/characters/captain.png",
+    "bytes": 215067,
+    "sha256": "c237bc27981557d3bfe642dd5113a089f2cab821d582736441905abb2ef634ff"
+  },
+  {
+    "path": "web/world/characters/expanded/sundial.png",
+    "bytes": 181981,
+    "sha256": "e1118ea93ad32686587ba9bef98dfb1e002f8e54393a54d87b390c562dab5ec0"
+  },
+  {
+    "path": "web/world/characters/expanded/inspector.png",
+    "bytes": 164139,
+    "sha256": "a586fa41e6649dac4ed771f796331fbbcf1e99b6a593c9705562dc5e5e1162a9"
+  },
+  {
+    "path": "web/world/characters/expanded/bellguard.png",
+    "bytes": 188240,
+    "sha256": "8c37b50a9d0278ce5dae4615d932d0df704b5711d85f2c091db43dedcff7c04d"
+  },
+  {
+    "path": "web/world/characters/expanded/navigator.png",
+    "bytes": 193242,
+    "sha256": "e6839b9eff3d02aab8deda1fcf07bd774cdc8cc5f3b8e64c1cabb28e17241060"
+  },
+  {
+    "path": "web/world/characters/expanded/salvager.png",
+    "bytes": 183306,
+    "sha256": "f6bf81b082e8f19c36b7428e3913239c91470e6e0290ef2a4941e9effe46b9d9"
+  },
+  {
+    "path": "web/world/characters/expanded/soupkeeper.png",
+    "bytes": 164677,
+    "sha256": "8dade2817681940c69ff7cdd5258ed24bf5839188385be401753c25cbb06af47"
+  },
+  {
+    "path": "web/world/characters/expanded/cablewatch.png",
+    "bytes": 224905,
+    "sha256": "a9bcc717367e03f9a5a4e0de027dcf5b66d8d6ea9c3174648ed325c4539c35e2"
+  },
+  {
+    "path": "web/world/characters/expanded/glassblower.png",
+    "bytes": 181173,
+    "sha256": "3144b71948ac1b5147f9a4e07e895a67cb7d6eb11ee13345277d0c95e3ceaf0c"
+  },
+  {
+    "path": "web/world/characters/expanded/kilnhand.png",
+    "bytes": 186741,
+    "sha256": "c7c582e362f191003daa39c083fa46aa0ddac73e2371fb2ed71bc08cf855ef30"
+  },
+  {
+    "path": "web/world/characters/expanded/perfumer.png",
+    "bytes": 187131,
+    "sha256": "bb463670b83f65a3e160c953706de167e54f4b145a6c87817d87fd5039ee8746"
+  },
+  {
+    "path": "web/world/characters/expanded/shadowreader.png",
+    "bytes": 178402,
+    "sha256": "0344cd8196910776cdcbca51ed58a408dc949202c4aa1ff05e87e5ac9b4002cd"
+  },
+  {
+    "path": "web/world/characters/expanded/notary.png",
+    "bytes": 172492,
+    "sha256": "e751a2eccd7478b44b60ca76a79082192880e851023170756ff5666e76c671db"
+  },
+  {
+    "path": "web/world/characters/expanded/velvet.png",
+    "bytes": 209674,
+    "sha256": "a7643a3c16154cda9f286a6285c9fb6469e4cc76cd085f294c52bbd8d5a4c6b0"
+  },
+  {
+    "path": "web/world/characters/expanded/anatomist.png",
+    "bytes": 164940,
+    "sha256": "f00f9a132f360beab3ad3a0b79317499d605e08c9d9acfb5c330cbdb2edf3154"
+  },
+  {
+    "path": "web/world/characters/expanded/liftwright.png",
+    "bytes": 163699,
+    "sha256": "006d72aff88867262e9232eb7d15ca1adde7458733f616bbbad843b003b30e8a"
+  },
+  {
+    "path": "web/world/characters/expanded/raildispatch.png",
+    "bytes": 178787,
+    "sha256": "f783edc8c693c58cb33dd7aa62382ff3823ee9c9e6a260612efa0d8440aff218"
+  },
+  {
+    "path": "web/world/characters/expanded/warder.png",
+    "bytes": 207235,
+    "sha256": "e45476339b8190cba375c295d42627e157b20c55056aff7e0a17fb1a95b2c26d"
+  },
+  {
+    "path": "web/world/characters/expanded/tramguide.png",
+    "bytes": 161269,
+    "sha256": "ee88b5fcb8702a2a70d0b1b200c8557476f4c3b30124a0d753ae38501b30baff"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_hare.png",
+    "bytes": 21262,
+    "sha256": "7fbf10750b4580a14e045a97565cfa1a37c7c409206bcd65a554eb20e20b8e59"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_goat.png",
+    "bytes": 27594,
+    "sha256": "c24c0bf0b6b558c6849944837896042d2fcb13e1f6a547ae4d0b134b3b930007"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_horse.png",
+    "bytes": 29755,
+    "sha256": "6eb59be7d3ad68d4adacd086fcfbc7a1506ac0dd1837a9c2f12aee079c7f5553"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_bees.png",
+    "bytes": 25432,
+    "sha256": "7f83f784638c615d4ba567f1f184cb2794e39c429a34a58e8caf4c13165b84d0"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_hound.png",
+    "bytes": 25679,
+    "sha256": "8491f41a20adf41d2c8579eddf1d5dfcd073d8beaf9fc19c8e1983ee33dcd732"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_stag.png",
+    "bytes": 28867,
+    "sha256": "b20bf57bbc99d70147b6a5fc63a8e10b833d19bda07197d56f1e9f9a7f66692f"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_mastiff.png",
+    "bytes": 24675,
+    "sha256": "c66125165a68bfad7701c2d0824b03f7744a4e375305b8ab31b157dcffc80210"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_sabertooth.png",
+    "bytes": 25354,
+    "sha256": "710a9d3115d54fcfa7f96051b7cb72df5a7d55933a5bc5ad7098dc849a58fb49"
+  },
+  {
+    "path": "web/world/characters/expanded/revived_dawnbird.png",
+    "bytes": 30023,
+    "sha256": "a0044e430826fafdbf3d4bf41bc3c6dd1b0e9d0a8f360382d7026b339b2dff7d"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m1-portrait.png",
+    "bytes": 1190073,
+    "sha256": "4870095c18e7ca6b1a786747f3b5df0412f6a04c3f346929bf9994f5faa6128f"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m1-dialogue.png",
+    "bytes": 1865858,
+    "sha256": "a5880ffe1b247b78c0110dcca582bd73a641d41531836436a64f274a46e539fb"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m2-portrait.png",
+    "bytes": 1260511,
+    "sha256": "421703ef741e830ed650d53f8ab68a7ff7f8016af9403aea0f21dd140dbb8324"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m2-dialogue.png",
+    "bytes": 2063817,
+    "sha256": "21a2f042d84dd8b785b774b70778c7ae4ec47f1460cde548d0f42dc0673730fe"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m3-portrait.png",
+    "bytes": 1301856,
+    "sha256": "f53e7a2dfdb3bbbc1f3281236cd6350a7578e039aac1381e497a1b1899563059"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_m3-dialogue.png",
+    "bytes": 2095185,
+    "sha256": "110f85fb9e2120d70ba3f768b4cfa5697af3425ba0e0d88d11eee9f441907322"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f1-portrait.png",
+    "bytes": 1279371,
+    "sha256": "9630d4a3bd8b257c9c11fcbde1f716ecdc3b89c61cd5af2e411e677c56272d00"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f1-dialogue.png",
+    "bytes": 1931861,
+    "sha256": "2a61ba1e1009cd99b6702e9f8f2c3d1713391618b43a1ebcfcd9f8be381de57b"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f2-portrait.png",
+    "bytes": 2884005,
+    "sha256": "05383adececaf7c6450f95caa38690609df141d91a9fbdcf2d1b6c67615bc0f9"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f2-dialogue.png",
+    "bytes": 2710914,
+    "sha256": "ea4fefa46601e5c079cbb5afc84a6a443427dc7dd6a16db73bce83072765ac3c"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f3-portrait.png",
+    "bytes": 1322426,
+    "sha256": "ff19a631d69b424456c93a1ada843abdba59554ee4864574461ef7b9d7f06b71"
+  },
+  {
+    "path": "web/world/characters/portraits/traveler_f3-dialogue.png",
+    "bytes": 2035958,
+    "sha256": "d83f3ac6e3900e4195dee1e91a5955c5d74b02acf489c9bbdfbb536f02ba3c9d"
+  }
+]

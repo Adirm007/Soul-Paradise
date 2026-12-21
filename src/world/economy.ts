@@ -122,10 +122,16 @@ export function contract(d:Desk,kind:string,summary:string,extra:Partial<Paper>=
   const c={id:mark(d,'ct'),kind,summary,...extra}
   d.s.economy.contracts.push(c);return c
 }
+import { serviceTerms } from './standing.ts'
+export function terms(d:Desk,kind:'shop'|'finance'|'notary'){
+  const term=serviceTerms(d.s,d.city,kind)
+  check(term.ok,term.why??'请到当地公证所查询通缉与信誉') // gate:G7
+  return term.mul??1
+}
 export function borrow(d:Desk,amount:number,days:number,kind:string,throat=false,security?:string){
   const a=d.s.economy
   check(!a.debts.some(x=>x.overdue||x.throat),'先清偿逾期或喉契欠款')
-  const zhan=Math.ceil(pos(amount)*(throat?credit.throat:credit.loan).multiplier), due=d.now+days*DAY
+  const zhan=Math.ceil(pos(amount)*(1+((throat?credit.throat:credit.loan).multiplier-1)*terms(d,'finance'))), due=d.now+days*DAY
   const c=contract(d,kind,(throat?'喉契，违约窒息。':'')+'应还'+zhan+'厘'+(security?' · 抵押'+security:''),{due})
   a.debts.push({id:c.id,kind,creditor:at(d,'notary').id,zhan,due,throat,...(security?{security}:{})})
   note(d,c.summary+'，到期段 '+due,'loan',{id:c.id},true)
@@ -145,11 +151,13 @@ export function debtClock(d:Desk){
       note(d,'喉契 '+b.id+' 逾期，无形的喉锁令你当场窒息。','death',{id:b.id},true)
     }else if(!b.security){
       b.zhan+=Math.ceil(b.zhan*credit.lateRate)
-      note(d,'债务 '+b.id+' 逾期，公证所加收'+(credit.lateRate===0.1?'一成':credit.lateRate*100+'%')+'违约金，结清前暂停授信。','loan',{},true)
+      note(d,'债务 '+b.id+' 逾期，公证所加收'+(credit.lateRate===0.1?'一成':credit.lateRate*100+'%')+'违约金，结清前暂停授信。','loan',{breach:true},true)
     }
   }
 }
 export function applyEconomy(d:Desk){
+  if(d.o.op==='sign'||d.o.op==='bill')terms(d,'notary')
+  if(d.o.op==='exchange')terms(d,'finance')
   const {o,s}=d,{economy:a,pack:p}=s
   const action=o.op==='bill'?o.action:o.op
   if(action==='exchange'){
@@ -172,7 +180,7 @@ export function applyEconomy(d:Desk){
   if(action==='issue'){
     const dest=live(d.r.cities.get(ask(o.to))),li=pos(o.amount)
     check(dest.id!==d.city&&dest.buildings.some(b=>!b.retired&&b.facilities.includes('notary')),'指定另一处可兑付的公证所城市')
-    pay(d,li+Math.ceil(li*billTerms.issueRate),'汇票本金与签发费',true)
+    pay(d,li+Math.ceil(li*billTerms.issueRate*terms(d,'finance')),'汇票本金与签发费',true)
     const bill={id:mark(d,'bill'),zhan:li,payableAt:dest.id,issuer}
     a.bills.push(bill);note(d,bill.id+' · '+dest.name+'公证所见票支付'+li+'厘','trade',bill)
   }else if(action==='cash'){

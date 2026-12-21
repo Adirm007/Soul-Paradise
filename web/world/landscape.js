@@ -1,8 +1,48 @@
 import {stableCode} from './scene-assets/layout.js';
 
+// 地区的地面决定优势群落，少数岔路通往相邻生态带。规则端与画面共用这个纯函数。
+// 只读本次布局编号，天气、来回切换观察层、插灯或加载模型都不会重新抽样。
+const belts={
+  forest:['forest','fen','forest','ruin','fen','ridge','reef','ice'],
+  clay:['clay','ruin','clay','slate','reef','clay','ridge','fen'],
+  slate:['slate','ice','ridge','slate','ice','reef','ridge','ruin'],
+};
+export function wildBiome(layout,ground) {
+  const choices=Object.hasOwn(belts,ground)?belts[ground]:belts.forest;
+  return choices[(stableCode(layout)>>>11)%choices.length];
+}
+
 // 这里只画不可到达的山形、树冠与天际线，不画人物、开口、路标或光源标记。
 // 每幅遮罩首尾相接。转镜只移动取景框，时段、季候和天气只参与着色。
-const cache=new WeakMap(),palettes=new WeakMap();
+const cache=new WeakMap(),palettes=new WeakMap(),backdrops=new WeakMap();
+
+// 简图不依赖 WebGL。立体图复用 stage 已绘制的这一帧，不再重做一次全景或从 DOM 猜测画布。
+export function skyBackdrop(stage,T) {
+  let map,previous;
+  function dispose() {
+    stage.background=null;
+    map?.dispose();
+    map=previous=undefined;
+  }
+  function update(frame) {
+    const field=backdrops.get(frame);
+    if(!field) {dispose();return;}
+    if(field.stamp===previous && map?.image===field.canvas) return;
+    if(!map || map.image!==field.canvas || map.userData.width!==field.canvas.width ||
+      map.userData.height!==field.canvas.height) {
+      dispose();
+      map=new T.CanvasTexture(field.canvas);
+      map.userData.width=field.canvas.width;map.userData.height=field.canvas.height;
+      map.colorSpace=T.SRGBColorSpace;
+      map.generateMipmaps=false;
+      map.minFilter=map.magFilter=T.LinearFilter;
+      stage.background=map;
+    }
+    map.needsUpdate=true;
+    previous=field.stamp;
+  }
+  return {update,dispose};
+}
 const tau=Math.PI*2;
 const clamp=t=>Math.min(1,Math.max(0,t));
 const blend=(a,b,t)=>a+(b-a)*t;
@@ -23,6 +63,17 @@ const hours=[
   [1,   0x1c234c,0xd97578,0xff9165,0x716b9f,0x3f385f,0x995f70],
 ];
 const night=[0,0x0a1230,0x465580,0xb9d5ff,0x7186b9,0x213753,0x48567a];
+// 天顶、近地与水雾用同一组冷暖关系，局部暖色仍只来自现场光源。
+const midnight={
+  forest:[0x071833,0x34566c,0x255660,0x405f72],
+  clay:[0x231938,0x906052,0x58445b,0x815968],
+  slate:[0x0d122b,0x4e4566,0x28334d,0x534d6c],
+  ice:[0x102448,0x739fc1,0x448091,0x82a7c3],
+  reef:[0x061d38,0x417e95,0x15617c,0x508098],
+  fen:[0x091d32,0x3c665e,0x275142,0x49726b],
+  ruin:[0x160e35,0x634883,0x374577,0x635c8d],
+  ridge:[0x111a36,0x555e85,0x364e6a,0x627095],
+};
 const tones=['top','low','key','shade','water','fog'];
 const seasonTint={spring:0xc7e5ae,summer:0xffda76,autumn:0xe18746,winter:0xc0dcff};
 function weatherOf(scene,visible) {
@@ -69,6 +120,12 @@ function lightAt(scene) {
     c=tint(c,day?(name==='key'?0xd9e6ff:0x808fa8):0x424861,cloud*.55);
     result[name]=tint(c,day?0xc5c7d9:0x677490,mist*.57);
   }
+  if(outside && !day && scene.frame?.kind==='wild' && scene.wilderness) {
+    result.biome=wildBiome(scene.frame.layout,scene.ground);
+    const colors=midnight[result.biome];
+    for(const [i,k] of ['top','low','water','fog'].entries())
+      result[k]=tint(result[k],colors[i],.75-.24*cloud);
+  }
   if(!outside) {
     result.top=allowed?0x221d2c:0x070916;
     result.low=allowed?0x494052:0x191d31;
@@ -104,22 +161,27 @@ function sheet(w,h) {
 function panorama(seed,town,ground) {
   let n=seed;
   const rand=()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296);
-  const width=2816,height=264;
+  const width=4096,height=336;
   const layers=[];
-  for(let j=0;j<5;j++) {
+  for(let j=0;j<3;j++) {
     const mask=sheet(width,height),ctx=mask.getContext('2d');
     const peaks=[];
-    const waves=Array.from({length:8},(_,i)=>[Math.round(3*1.8**i)+j,rand()*tau,(13+rand()*8)*.62**i]);
+    // 大峰、折脊、林冠三道不同频率的闭合山势。周期取整数，跨北转镜无接缝。
+    const waves=Array.from({length:8},(_,i)=>[Math.round((4+2*j)*1.84**i),rand()*tau,(15+rand()*11)*.59**i]);
     const rect=(x,y,w,h)=>ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
     ctx.fillStyle='#fff';
     for(let x=0;x<width;x++) {
-      const y=height*(.27+j*.109)+waves.reduce((v,[k,p,a])=>v+a*Math.sin(tau*x*k/width+p),0);
+      const flat=['reef','fen'].includes(ground),cut=['ice','ridge','slate'].includes(ground);
+      const y=height*(.213+j*.165+(flat?.12:0))+waves.reduce((v,[k,p,a],i)=>{
+        const s=Math.sin(tau*x*k/width+p);
+        return v+a*(flat?.46:cut?1.18:1)*(i<3 && j<2?1.74*Math.abs(s)-1:s);
+      },0);
       peaks.push(y);
       rect(x,y,1,height);
     }
-    for(let i=0;i<width/(town?9:5);i++) {
+    for(let i=0;i<width/(j===0?17:town?9:5);i++) {
       const col=Math.floor(rand()*width),y=peaks[col];
-      const h=(4+j*4)*(rand()+.54);
+      const h=(3+j*10)*(rand()+.54);
       const roof=rand(),spire=rand(),slate=ground==='slate';
       for(const x of [col,col+(col<width/2?width:-width)]) {
         if(town && j>0 && roof>.25) {
@@ -130,7 +192,11 @@ function panorama(seed,town,ground) {
             rect(x+r*.2,y-h-r,2,r*1.2);
             if(spire>.96) rect(x-r*.16,y-h-r*1.64,2,r*1.5);
           }
-        } else if(ground==='forest'||town||spire>.78) {
+        } else if(ground==='ruin' && spire>.63) {
+          rect(x-2,y-h,4,h+6);
+          rect(x-3,y-h+1,6,3);
+          if(roof>.8) rect(x-2,y-h-4,2,4);
+        } else if(['forest','fen','ice'].includes(ground)||town||spire>.9) {
           // 针叶簇两侧的主枝错开，树梢斜度按世界方位固定。
           const lean=(roof-.42)*h*.23,rows=4+Math.floor(roof*4);
           rect(x,y-h*.69,1+j*.24,h*.72+3);
@@ -157,6 +223,21 @@ function panorama(seed,town,ground) {
         }
       }
     }
+    // 山坳有浅薄一线逆光，山脚先融入雾带。浮动的雾线随山势弯折，避免整屏水平色条。
+    ctx.globalCompositeOperation='destination-out';
+    for(let x=0;x<width;x+=2) {
+      const y=peaks[x];
+      const slope=(peaks[wrap(x+7,width)]-peaks[wrap(x-7,width)])/14;
+      ctx.fillStyle='rgba(0,0,0,'+clamp(.074+slope*.066)+')';
+      rect(x,y+1,2,7+Math.abs(slope)*14);
+    }
+    ctx.globalCompositeOperation='destination-in';
+    const veil=ctx.createLinearGradient(0,0,0,height);
+    const edge=.21+.165*j;
+    veil.addColorStop(0,'#fff');veil.addColorStop(edge,'#fff');
+    veil.addColorStop(edge+.11,'#ffffffc9');veil.addColorStop(edge+.27,'#ffffff17');
+    veil.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=veil;ctx.fillRect(0,0,width,height);
     layers.push(mask);
   }
   const flecks=Array.from({length:490},()=>[rand(),rand(),rand()]);
@@ -196,7 +277,7 @@ export function horizon(canvas,scene,frame) {
   const key=sky.outside?stableCode(JSON.stringify([scene.frame?.scene,scene.frame?.layout,scene.area,ground,town])):null;
   let field=cache.get(canvas);
   if(!field || field.key!==key) {
-    field=key===null?{key}:{key,...panorama(key,town,ground)};
+    field=key===null?{key}:{key,...panorama(key,town,sky.biome??ground)};
     cache.set(canvas,field);
     canvas.dataset.horizon=key===null?'closed':key.toString(16);
   }
@@ -204,8 +285,10 @@ export function horizon(canvas,scene,frame) {
   const lateral=center.x*Math.cos(angle)-center.z*Math.sin(angle);
   const depth=center.x*Math.sin(angle)+center.z*Math.cos(angle);
   const shift=sky.outside?[Math.round(heading*800),Math.round(lateral*6),Math.round(depth*2),Math.round(lens*80)]:[];
-  const stamp=[W,H,low,...shift,sky.top,sky.low,sky.fog,sky.key,sky.season,sky.day,
+  const stamp=[key,W,H,low,...shift,sky.top,sky.low,sky.fog,sky.key,sky.season,sky.day,
     ...sky.dir,sky.cloud,sky.mist].join('/');
+  field.canvas=canvas;
+  backdrops.set(frame,field);
   if(field.stamp===stamp && canvas.width===W && canvas.height===H) return;
   field.stamp=stamp;
   if(canvas.width!==W) canvas.width=W;
@@ -216,25 +299,34 @@ export function horizon(canvas,scene,frame) {
   gradient.addColorStop(.66,css(tint(sky.top,0x171a29,.4)));gradient.addColorStop(1,'#0b0c19');
   ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
   if(!sky.outside) return;
-  const arc=1.59-lens*.31;
+  const arc=Math.max(.72,Math.min(1.72,2*Math.atan(.34*W/H)+.31-lens*.14));
   skyLight(ctx,W,H,sky,heading,arc,field,low);
   const {tile,layers}=field;
   if(tile.width!==W) tile.width=W;
   if(tile.height!==H) tile.height=H;
   const mask=tile.getContext('2d');
-  for(const j of low?[0,2,4]:[0,1,2,3,4]) {
+  const valley=tint(sky.fog,sky.low,.38);
+  const shoulder=tint(sky.top,0x090f20,sky.day?.32:.57);
+  for(let j=0;j<layers.length;j++) {
     const layer=layers[j],width=layer.width;
     const length=width*arc/tau;
-    const start=wrap(-heading*width/tau-length*.5+lateral*(.9+j*.72),width);
+    const start=wrap(-heading*width/tau-length*.5+lateral*[.55,1.67,4.34][j],width);
     const first=Math.min(width-start,length);
-    const offset=H*.014*Math.sin(depth*.044+j);
+    const offset=H*(.012*Math.sin(depth*.044+j)+(.018+.019*j)*lens);
     mask.clearRect(0,0,W,H);
     mask.drawImage(layer,start,0,first,layer.height,0,offset,W*first/length,H);
     if(first<length) mask.drawImage(layer,0,0,length-first,layer.height,W*first/length,offset,W*(1-first/length),H);
-    mask.globalCompositeOperation='source-in';
-    mask.fillStyle=css(tint(sky.fog,tint(sky.top,0x0b0d21,.68),.15+.16*j));
-    mask.fillRect(0,0,W,H);mask.globalCompositeOperation='source-over';
-    ctx.globalAlpha=(.47+.12*j)*(1-sky.mist*(.83-.13*j));
+    // 保留原遮罩内的坡向细节，三层的山脚色趋向当帧的雾色。
+    mask.globalCompositeOperation='source-atop';
+    const fog=mask.createLinearGradient(0,0,0,H);
+    const ridge=tint(valley,shoulder,[.38,.68,.94][j]);
+    const crest=.20+j*.165;
+    fog.addColorStop(0,css(ridge));fog.addColorStop(crest,css(ridge));
+    fog.addColorStop(crest+.17,css(tint(ridge,valley,.48)));
+    fog.addColorStop(1,css(valley));
+    mask.fillStyle=fog;mask.fillRect(0,0,W,H);
+    mask.globalCompositeOperation='source-over';
+    ctx.globalAlpha=(.65+.16*j)*(1-sky.mist*(.7-.13*j));
     ctx.drawImage(tile,0,0);
   }
   ctx.globalAlpha=1;

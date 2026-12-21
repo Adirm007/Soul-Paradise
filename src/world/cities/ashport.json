@@ -676,6 +676,7 @@
   "buildings": [
     {
       "id": "ashport.b.great_lighthouse",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 28, "mirror": false, "stair": "return", "names": ["塔心值守厅", "透镜转机室", "铁骨门厅", "绞盘间", "储油间", "远望台", "信旗阁"]},
       "name": "七十米铁骨大灯塔",
       "district": "ashport.d.lighthouse_cliff",
       "kind": "landmark",
@@ -703,6 +704,7 @@
     },
     {
       "id": "ashport.b.lighthouse_furnace",
+      "interiorPlan": {"archetype": "forge", "width": 30, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "灯塔底舱白炉与油仓",
       "district": "ashport.d.lighthouse_cliff",
       "kind": "industry",
@@ -752,6 +754,7 @@
     },
     {
       "id": "ashport.b.bridge_canteen",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "桥头食堂",
       "district": "ashport.d.bridge_west",
       "kind": "food",
@@ -780,6 +783,7 @@
     },
     {
       "id": "ashport.b.customs_tower",
+      "interiorPlan": {"archetype": "tower", "width": 28, "depth": 26, "mirror": true, "stair": "wing"},
       "name": "关税大楼（远洋公会总部）",
       "district": "ashport.d.customs_row",
       "kind": "guild",
@@ -810,6 +814,7 @@
     },
     {
       "id": "ashport.b.chart_vault",
+      "interiorPlan": {"archetype": "archive", "width": 26, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "海图铁库",
       "district": "ashport.d.customs_row",
       "kind": "hidden",
@@ -837,6 +842,7 @@
     },
     {
       "id": "ashport.b.merchant_council",
+      "interiorPlan": {"archetype": "court", "width": 26, "depth": 20, "mirror": true, "stair": "wing"},
       "name": "海商议会",
       "district": "ashport.d.merchant_terrace",
       "kind": "civic",
@@ -860,6 +866,7 @@
     },
     {
       "id": "ashport.b.drydock_one",
+      "interiorPlan": {"archetype": "quay", "width": 22, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "一号干船坞",
       "district": "ashport.d.dry_docks",
       "kind": "landmark",
@@ -885,6 +892,7 @@
     },
     {
       "id": "ashport.b.gear_shipworks",
+      "interiorPlan": {"archetype": "forge", "width": 24, "depth": 20, "mirror": false, "stair": "wing"},
       "name": "齿轮行会船坞分会",
       "district": "ashport.d.shipyard",
       "kind": "industry",
@@ -910,6 +918,7 @@
     },
     {
       "id": "ashport.b.fish_hall",
+      "interiorPlan": {"archetype": "quay", "width": 24, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "海鲜集市大棚",
       "district": "ashport.d.fish_market",
       "kind": "commerce",
@@ -933,6 +942,7 @@
     },
     {
       "id": "ashport.b.anchor_tavern",
+      "interiorPlan": {"archetype": "quay", "width": 28, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "锚链酒馆（接单板）",
       "district": "ashport.d.sailors_row",
       "kind": "food",
@@ -963,6 +973,7 @@
     },
     {
       "id": "ashport.b.voyage_exchange",
+      "interiorPlan": {"archetype": "exchange", "width": 32, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "航运赌约交易所",
       "district": "ashport.d.customs_row",
       "kind": "gambling",
@@ -990,6 +1001,7 @@
     },
     {
       "id": "ashport.b.bilge_dice",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": true, "portalCenters": [1]},
       "name": "底舱骰屋",
       "district": "ashport.d.bilge_slums",
       "kind": "gambling",
@@ -1013,6 +1025,7 @@
     },
     {
       "id": "ashport.b.notary_quay",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "码头公证所",
       "district": "ashport.d.customs_row",
       "kind": "civic",
@@ -1041,6 +1054,7 @@
     },
     {
       "id": "ashport.b.quay_appraiser",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "码头遗物鉴定行",
       "district": "ashport.d.warehouses",
       "kind": "commerce",
@@ -1068,6 +1082,7 @@
     },
     {
       "id": "ashport.b.smugglers_cove",
+      "interiorPlan": {"archetype": "lodge", "width": 24, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "走私湾",
       "district": "ashport.d.breakwater",
       "kind": "blackmarket",
@@ -1091,6 +1106,7 @@
     },
     {
       "id": "ashport.b.blind_tide_hold",
+      "interiorPlan": {"archetype": "archive", "width": 32, "depth": 24, "mirror": false, "stair": "wing"},
       "name": "盲潮底舱（死结密室）",
       "district": "ashport.d.bilge_slums",
       "kind": "hidden",
@@ -1121,6 +1137,7 @@
     },
     {
       "id": "ashport.b.salvage_divers",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 24, "mirror": false, "stair": "return"},
       "name": "海栖打捞行",
       "district": "ashport.d.salvage_beach",
       "kind": "guild",
@@ -1144,6 +1161,7 @@
     },
     {
       "id": "ashport.b.navigation_school",
+      "interiorPlan": {"archetype": "nave", "width": 32, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "航海学堂",
       "district": "ashport.d.merchant_terrace",
       "kind": "school",
@@ -1171,6 +1189,7 @@
     },
     {
       "id": "ashport.b.tidewatch_inn",
+      "interiorPlan": {"archetype": "quay", "width": 32, "depth": 24, "mirror": true, "stair": "wing", "names": ["潮灯前厅", "寄包舱", "船员餐厅", "咸风茶座", "观潮上房", "吊床客舱"]},
       "name": "望潮旅馆",
       "district": "ashport.d.sailors_row",
       "kind": "lodging",
@@ -1198,6 +1217,7 @@
     },
     {
       "id": "ashport.b.tide_press",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-4,2]},
       "name": "《潮汐航讯》报社",
       "district": "ashport.d.customs_row",
       "kind": "civic",
@@ -1221,6 +1241,7 @@
     },
     {
       "id": "ashport.b.post_office",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-3,3]},
       "name": "港口邮局",
       "district": "ashport.d.warehouses",
       "kind": "civic",
@@ -1244,6 +1265,7 @@
     },
     {
       "id": "ashport.b.parish_church",
+      "interiorPlan": {"archetype": "gallery", "width": 22, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "白日教区教堂",
       "district": "ashport.d.parish_slope",
       "kind": "religious",
@@ -1267,6 +1289,7 @@
     },
     {
       "id": "ashport.b.watch_house",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": true, "portalCenters": [0]},
       "name": "港口警备队",
       "district": "ashport.d.bridge_west",
       "kind": "civic",
@@ -1290,6 +1313,7 @@
     },
     {
       "id": "ashport.b.harbor_arms",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 12, "mirror": false, "portalCenters": [4]},
       "name": "港口枪铺",
       "district": "ashport.d.sailors_row",
       "kind": "commerce",
@@ -1313,6 +1337,7 @@
     },
     {
       "id": "ashport.b.brine_bath",
+      "interiorPlan": {"archetype": "lodge", "width": 24, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "热盐汤屋",
       "district": "ashport.d.fish_market",
       "kind": "entertainment",
@@ -1336,6 +1361,7 @@
     },
     {
       "id": "ashport.b.shanty_hall",
+      "interiorPlan": {"archetype": "theatre", "width": 32, "depth": 26, "mirror": false, "stair": "wing"},
       "name": "水手歌舞厅",
       "district": "ashport.d.sailors_row",
       "kind": "entertainment",
@@ -1382,6 +1408,7 @@
     },
     {
       "id": "ashport.b.east_bridge_toll",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-2,2]},
       "name": "东桥税检值房",
       "district": "ashport.d.east_bridge",
       "kind": "civic",
@@ -1405,6 +1432,7 @@
     },
     {
       "id": "ashport.b.east_bridge_oil",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 12, "mirror": false, "portalCenters": [-4,2]},
       "name": "桥头封盏灯油铺",
       "district": "ashport.d.east_bridge",
       "kind": "commerce",
@@ -1428,6 +1456,7 @@
     },
     {
       "id": "ashport.b.east_bridge_shelter",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-4]},
       "name": "明暗界候潮茶棚",
       "district": "ashport.d.east_bridge",
       "kind": "food",
@@ -1451,6 +1480,7 @@
     },
     {
       "id": "ashport.b.quayside_chandler",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-4,3]},
       "name": "西头船具油布铺",
       "district": "ashport.d.bridge_west",
       "kind": "commerce",
@@ -1475,6 +1505,7 @@
     },
     {
       "id": "ashport.b.lens_workshop",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-4]},
       "name": "崖顶透镜修配室",
       "district": "ashport.d.lighthouse_cliff",
       "kind": "industry",
@@ -1498,6 +1529,7 @@
     },
     {
       "id": "ashport.b.stair_tea_stall",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 14, "mirror": false, "portalCenters": [-4,4]},
       "name": "湿阶热鱼汤摊",
       "district": "ashport.d.cliff_stairs",
       "kind": "food",
@@ -1521,6 +1553,7 @@
     },
     {
       "id": "ashport.b.rope_mender",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": false, "portalCenters": [0]},
       "name": "崖壁缆绳织补铺",
       "district": "ashport.d.cliff_stairs",
       "kind": "commerce",
@@ -1544,6 +1577,7 @@
     },
     {
       "id": "ashport.b.rivet_smithy",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-3,2]},
       "name": "船体铆钉铁匠铺",
       "district": "ashport.d.shipyard",
       "kind": "industry",
@@ -1568,6 +1602,7 @@
     },
     {
       "id": "ashport.b.keel_canteen",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-2,3]},
       "name": "船坞夜班饭棚",
       "district": "ashport.d.shipyard",
       "kind": "food",
@@ -1591,6 +1626,7 @@
     },
     {
       "id": "ashport.b.jetty_watch",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 10, "mirror": true, "portalCenters": [3]},
       "name": "黑堤守潮哨所",
       "district": "ashport.d.breakwater",
       "kind": "civic",
@@ -1614,6 +1650,7 @@
     },
     {
       "id": "ashport.b.tide_shrine",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-3]},
       "name": "沉锚小石龛",
       "district": "ashport.d.breakwater",
       "kind": "religious",
@@ -1637,6 +1674,7 @@
     },
     {
       "id": "ashport.b.tar_apothecary",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 12, "mirror": false, "portalCenters": [-2,4]},
       "name": "焦油草药杂货铺",
       "district": "ashport.d.bilge_slums",
       "kind": "medical",
@@ -1660,6 +1698,7 @@
     },
     {
       "id": "ashport.b.seaman_hospice",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 24, "mirror": false, "stair": "wing"},
       "name": "海员伤病救护所",
       "district": "ashport.d.parish_slope",
       "kind": "medical",
@@ -1683,6 +1722,7 @@
     },
     {
       "id": "ashport.b.bell_bookshop",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-3,4]},
       "name": "钟坪航海旧书铺",
       "district": "ashport.d.parish_slope",
       "kind": "commerce",
@@ -1706,6 +1746,7 @@
     },
     {
       "id": "ashport.b.driftwood_yard",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "漂流物分拣仓",
       "district": "ashport.d.salvage_beach",
       "kind": "commerce",
@@ -1729,6 +1770,7 @@
     },
     {
       "id": "ashport.b.beach_lamp_hut",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-3,3]},
       "name": "浅滩引灯茶寮",
       "district": "ashport.d.salvage_beach",
       "kind": "food",
@@ -1755,6 +1797,7 @@
   "properties": [
     {
       "id": "ashport.p.net_loft",
+      "interiorPlan": {"archetype": "quay", "width": 24, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "网棚阁楼（只租）",
       "city": "ashport",
       "district": "ashport.d.fish_market",
@@ -1782,6 +1825,7 @@
     },
     {
       "id": "ashport.p.houseboat",
+      "interiorPlan": {"archetype": "gallery", "width": 24, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "船屋",
       "city": "ashport",
       "district": "ashport.d.dry_docks",
@@ -1816,6 +1860,7 @@
     },
     {
       "id": "ashport.p.cliff_cottage",
+      "interiorPlan": {"archetype": "lodge", "width": 24, "depth": 20, "mirror": false, "stair": "wing"},
       "name": "崖边小屋",
       "city": "ashport",
       "district": "ashport.d.cliff_stairs",
@@ -1850,6 +1895,7 @@
     },
     {
       "id": "ashport.p.quay_rowhouse",
+      "interiorPlan": {"archetype": "archive", "width": 26, "depth": 20, "mirror": false, "stair": "wing"},
       "name": "码头联排",
       "city": "ashport",
       "district": "ashport.d.warehouses",
@@ -1884,6 +1930,7 @@
     },
     {
       "id": "ashport.p.merchant_villa",
+      "interiorPlan": {"archetype": "exchange", "width": 30, "depth": 28, "mirror": false, "stair": "elbow"},
       "name": "海商别墅",
       "city": "ashport",
       "district": "ashport.d.merchant_terrace",

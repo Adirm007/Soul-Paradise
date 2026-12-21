@@ -689,7 +689,8 @@ export function fieldbook(ui) {
 
 import {cityTravel,openingPanel,tacticalBoard} from './journey.js';
 import {lifeCounter} from './rooms.js';
-import {dialogueArt} from './characters/catalog.js';
+import {dialogueArt,artOf} from './characters/catalog.js';
+import {depthChapters,depthMenu,depthKey,depthAction,depthPanel} from './depth-panels.js';
 import {mapPortrait} from './visitors.js';
 
 // 页签固定可达；领域菜单只决定此刻能提交哪些事务。扩展包的新动作仍能在“全部行动”里办理。
@@ -702,7 +703,8 @@ const chapters={
   frontier:['聚落与开拓','camp frontier outpost handover plant unplant explore annex'],
   pack:['随身与伤势','use_item strengthen collect_box'],combat:['战术与火器','fight combat attack heavy shoot fire reload unload dry equip guard stance swap protect step aim raise shade light throw_lamp call feed drag bandage metal ring stop_train scare mask follow sit flee detour retreat scout claim'],
   magic:['黑暗魔法','cast'],relic:['遗物与鉴定','use_relic relic_bind appraise appraise_relic salvage_relic'],
-  faith:['神祇与调查','pray divine respond convert second_faith investigate'],all:['全部行动','']
+  faith:['神祇与调查','pray divine respond convert second_faith investigate'],
+  ...Object.fromEntries(Object.entries(depthChapters).map(([key,label])=>[key,[label,'']])),all:['全部行动','']
 };
 const vocabulary={
   city:'城内',wild:'城外',settlement:'小聚落',interior:'室内',road:'途中',sea:'海上',none:'无',yes:'是',no:'否',
@@ -736,11 +738,14 @@ const vocabulary={
 const numbers=new Set('slot amount n terms aim face count index cell origin tier ticks x y z floor stake number days nights due share oil medical minutes depth zhan'.split(' '));
 const byOp=new Map(Object.entries(chapters).flatMap(([key,[,ops]])=>ops.split(' ').map(op=>[op,key])));
 function chapterOf({op}) {
+  const chapter=depthKey(op);
+  if(chapter) return chapter;
   if(op.op==='city' && ['discover','visit','depart','return','relief'].includes(op.action)) return 'frontier';
   return byOp.get(op.op)??'all';
 }
 const formatAmount=li=>Number.isFinite(li)?(li/100).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 盏':'—';
 export function actionForm(v,entry) {
+  if(entry.depthChapter||depthKey(entry.op)) return depthAction(v,entry);
   const {node,line,button,send,name,s1}=v;
   const {id,label,detail,op,fields={}}=entry;
   const form=node('form',null,'order-form');
@@ -789,11 +794,13 @@ export function actionForm(v,entry) {
 export function nightBook(ui) {
   const {node,line,button,heading,group,row,choose,get,send,confirm,modal}=ui;
   let active='life',query='',person;
+  const profile=()=>travelerProfile(ui);
+  const profileButton=()=>button('旅人资料 · 更换外观',profile,{profile:'traveler'});
   const open=key=>{active=key;query='';choose('world');};
   function context() {
     const game=get(),s=game.statData,c=game.cityScene,catalog=ui.catalog();
     const s1=game.s1View??game.views?.s1??{},s2=game.s2View??game.views?.s2??{},s3=game.s3View??game.views?.s3??{};
-    const menu=(game.acts??s._acts??[]).filter(a=>a.op?.op);
+    const menu=depthMenu(game,(game.acts??s._acts??[]).filter(a=>a.op?.op));
     const addresses=new Map(catalog.cities?.find(x=>x.id===c?.cityId)?.addresses?.map(a=>[a.id,a])??[]);
     for(const a of c?.addresses??[]) addresses.set(a.id,{...addresses.get(a.id),...a});
     for(const d of c?.doors??[]) addresses.set(d.id,{...addresses.get(d.id),...d});
@@ -847,7 +854,7 @@ export function nightBook(ui) {
       if(rows.length>6) {const label=node('label','找门牌或服务');label.append(find);list.append(label);}
       find.oninput=paint;paint();list.append(results);parent.append(list);
     }
-    const v={...ui,s,s1,s2,s3,c,game,catalog,menu,amount:formatAmount,format,name,entries,open,details,record,reach,actions};
+    const v={...ui,s,s1,s2,s3,c,game,catalog,menu,profile,amount:formatAmount,format,name,entries,open,details,record,reach,actions};
     return v;
   }
 
@@ -872,7 +879,7 @@ export function nightBook(ui) {
       const expression=p.expression??'neutral';
       profile.dataset.expression=expression;
       const art=dialogueArt(p.art,expression);
-      const portrait=mapPortrait(node,p);
+      const portrait=mapPortrait(node,artOf(p.art)?{...p,guest:false}:p);
       if(art?.portrait) {
         const img=node('img',null,'speaker-portrait');img.alt=p.name;img.src=art.portrait;
         img.onerror=()=>{img.onerror=null;img.src=dialogueArt(p.art,'neutral').portrait;};profile.append(img);
@@ -893,7 +900,8 @@ export function nightBook(ui) {
   function search(text='') {query=text;active='all';choose('world');document.querySelector('#opSearch')?.focus();}
   function inspect(id) {
     const v=context();
-    if(id==='player') return open('pack');
+    if(id==='player') return profile();
+    if(!v.c && v.s.party.some(p=>p.id===id)) return open('retinue');
     if(v.s1.combat?.foes?.some(f=>f.id===id)) return open('combat');
     person=id;choose('objects');
   }
@@ -903,6 +911,7 @@ export function nightBook(ui) {
     if(tab==='here') {
       pending(parent,v);
       if(s1.combat?.active) return combatPage(parent,v);
+      parent.append(group(profileButton(),button('角色与修习',()=>open('character'),{section:'character'})));
       const offers=['estate','school','casino','services','money','life','guild','travel','faith','news','frontier'];
       const bar=node('div',null,'counter-links');
       for(const key of offers) {
@@ -915,12 +924,19 @@ export function nightBook(ui) {
         const local=node('div',null,'actions');
         for(const [key,kinds] of Object.entries({school:['school'],casino:['casino','arena'],money:['notary','bank'],news:['press'],travel:['dock','station','tram','post']}))
           if(use.some(k=>kinds.includes(k))) local.append(button(chapters[key][0],()=>open(key),{},'primary'));
+        const trade=use.some(k=>['workshop','appraisal','shop_arms','shop_herbs','inn','canteen'].includes(k));
+        if(trade) local.append(button('锻造与调剂',()=>open('forge')));
+        if(use.some(k=>['arena','tavern','jobboard'].includes(k))) local.append(button('委托与斗坑',()=>open('commissions')));
+        if(site?.shellKit==='shellResidence') local.append(button('产业与声名',()=>open('enterprise')));
         if(site?.shellKit==='shellResidence') local.append(button('看房与地契',()=>open('estate'),{},'primary'));
         if(use.length) local.append(button('店内办理',()=>open('services')));
         for(const [part,text] of Object.entries(c.details??{})) parent.append(line(v.name(part)+' · '+text,'meta'));
         parent.append(local,cityTravel('city',v));
       }
-      if(!c) actions(parent,entries('frontier'));
+      if(!c) {
+        parent.append(group(button('永夜秘境',()=>open('delve'),{section:'delve'}),button('同伴与战术',()=>open('retinue'),{section:'retinue'})));
+        actions(parent,entries('frontier'));
+      }
       const services=details('生活、信仰与城务');services.append(bar);parent.append(services);
       return;
     }
@@ -934,7 +950,10 @@ export function nightBook(ui) {
       const rail=node('div',null,'chapter-rail');
       rail.append(select,button('总览',()=>index(v)));parent.append(rail);
     }
-    if(key==='all') {
+    if(key==='people'||key==='pack') parent.append(group(profileButton(),button('同伴与战术',()=>open('retinue'))));
+    if(key==='pack') parent.append(group(button('角色与修习',()=>open('character')),button('锻造与调剂',()=>open('forge'))));
+    if(Object.hasOwn(depthChapters,key)) parent.append(depthPanel(v,key));
+    else if(key==='all') {
       const find=node('input');find.id='opSearch';find.type='search';find.ariaLabel='查找现场行动';find.value=query;
       const label=node('label','按动作、人物或地点查找');label.append(find);
       const list=node('div');
@@ -953,18 +972,20 @@ export function nightBook(ui) {
   }
   function index(v=context()) {
     const links=node('div',null,'counter-links');
+    const ledger=node('div',null,'counter-links depth-links');
     for(const [key,[label]] of Object.entries(chapters)) {
-      const count=key==='all'?v.menu.length:v.entries(key).length;
-      links.append(button(label+(count?' · '+count:''),()=>{ui.close();open(key);},{section:key}));
+      const count=key==='all'?v.menu.length:Object.hasOwn(depthChapters,key)?
+        v.menu.filter(e=>(depthKey(e.op)??e.depthChapter)===key).length:v.entries(key).length;
+      (Object.hasOwn(depthChapters,key)?ledger:links).append(button(label+(count?' · '+count:''),()=>{ui.close();open(key);},{section:key}));
     }
-    modal('旅程总览',links);
+    modal('旅程总览',profileButton(),ledger,links);
   }
-  return {render,open,inspect,search,index,pending:parent=>pending(parent,context())};
+  return {render,open,inspect,profile,search,index,pending:parent=>pending(parent,context())};
 }
 
 function combatPage(parent,v) {
   const {line,heading,name,actions,entries,record,group,button,open,s,s1}=v;
-  parent.append(tacticalBoard(v),group(...['magic','faith','relic','pack'].map(k=>button(chapters[k][0],()=>open(k)))));
+  parent.append(tacticalBoard(v),group(...['magic','faith','relic','pack','retinue','forge','delve'].map(k=>button(chapters[k][0],()=>open(k)))));
   const arms=s1.arms??{};
   parent.append(heading('武器 · '+name(arms.weapon)),line('枪声会引来追兵。受潮和磨损会增加哑火风险，装填前核对弹种。','meta'));
   for(const w of s.pack.weapons) {

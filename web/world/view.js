@@ -4,11 +4,23 @@ import { figure,releaseFigures } from './figures.js';
 import { makeDeck,makeLinks,makeMark,rise } from './geometry.js';
 import { partCenter,touchSurfaces } from './scene-catalog.js';
 import { createLibrary,detailFor,recordCost } from './scene-assets/library.js';
-import { releaseTerrain } from './terrain.js';
-import { lightRig,focusPass } from './lighting.js';
-import { atmosphere } from './weather.js';
+import { releaseTerrain,foreground } from './terrain.js';
+import { lightRig } from './lighting.js';
+import { atmosphere,weatherLook } from './weather.js';
+import { skyBackdrop } from './landscape.js';
+import { riverSurface } from './water.js';
 import { faceBox,poseFor,pos } from './render-clock.js';
 import { axes,contains } from './scene-assets/layout.js';
+import { inkAt } from './atlas.js';
+import { createHD2D,qualityFor,qualityLevels } from './hd2d/pipeline.js';
+import { hd2dCamera,frameCamera } from './hd2d/camera.js';
+import { adoptWater } from './hd2d/water.js';
+import { lookFor } from './hd2d/look.js';
+import { fitSun } from './hd2d/lights.js';
+import { litSpriteMaterial } from './hd2d/sprite.js';
+import { chainCompile } from './hd2d/volume.js';
+
+export { createHD2D,qualityFor,hd2dCamera,frameCamera,adoptWater };
 
 const displayed=new WeakMap(),keys=new WeakMap();
 export function inspectView(canvas,points) {return displayed.get(canvas)?.(points)??null;}
@@ -18,6 +30,26 @@ const visible=node=>{
   return true;
 };
 const clamp=t=>Math.max(0,Math.min(1,t));
+
+// 只有走到侧渡的已知连接时才装配该处的水面。桥长由两个岸沿之间的格数决定，
+// 不从楼层种子反推隐蔽支路。熄灯、仅有界灯或尚未公开两端时沿用原来的局部投影。
+function riverView(scene) {
+  if(!scene.wilderness || !scene.here.lit || scene.here.source==='stake' || !scene.here.outdoor) return scene;
+  const link=scene.space.links.find(l=>l.from==='inlet' && (l.to==='islet'||l.to==='bank'));
+  if(!link || link.path.length<3) return scene;
+  const a=link.path[1],b=link.path.at(-2),x=(a.x+b.x)*.5,z=(a.z+b.z)*.5;
+  const width=Math.abs(a.x-b.x)+1,depth=Math.abs(a.z-b.z)+1;
+  const crossing={x,y:a.y,z,kind:'bridge',width,depth};
+  const flow={north:'east',east:'south',south:'west',west:'north'}[link.side];
+  const main=scene.wilderness.stream;
+  // 侧渡两岸不会投影主桥。按入口轴和眼前的渡口对齐水道中线，保留两端各 16 格雾岸，
+  // 避免踏上桥板、切回完整河道时水纹与岸线整体滑动。只补水面，不补主桥或另一岸的落脚点。
+  const stream=main?{...main,crossing}:{
+    x:width===1?x/2:x,y:a.y-2,z:depth===1?z/2:z,bed:a.y-4,
+    width:width===1?Math.abs(x)+33:width,depth:depth===1?Math.abs(z)+33:depth,flow,crossing,
+  };
+  return {...scene,wilderness:{...scene.wilderness,stream}};
+}
 
 // 不随脚步、时间和相机重新生成整片。仅对已交付的可见几何、遮挡关系和实体状态取键。
 function siteKey(snapshot) {
@@ -37,7 +69,8 @@ function siteKey(snapshot) {
     here.id,here.lit,here.source,here.outdoor,here.settled,state.on,scene.ground,space.deck,landscape,frame?.abutments,outlet,
     light && [light.item,light.on,light.at,light.lift],scene.wilderness?.anchor,scene.shelter,
     scene.trouble?.active,scene.trouble?.foe?.phase,scene.services?.map(s=>s.kind),
-    scene.calendar?.season,frame?.chunks?.[0]?.size,
+    scene.calendar?.season,frame?.kind==='wild' && scene.calendar?.season==='winter' && weather?.snow>.44,
+    frame?.chunks?.[0]?.size,
     scene.exits.map(e=>[e.id,e.exit,e.side,e.gate,e.open,e.locked]),scene.remains?.map(d=>[d.id,d.point])]);
   keys.set(snapshot,key);
   return key;
@@ -49,7 +82,8 @@ function apertures(renderer,camera) {
   const max=32,points=Array.from({length:max},()=>new T.Vector4());
   const size=new T.Vector2(),p=new T.Vector3();
   const lift=new Float32Array(max),axes=new T.Vector4();
-  const count={value:0},ink={value:0},uniforms={spHoles:{value:points},spCount:count,spBodies:ink,
+  const lens=new T.Vector4();
+  const count={value:0},ink={value:0},uniforms={spLens:{value:lens},spHoles:{value:points},spCount:count,spBodies:ink,
     spHeights:{value:lift},spAxes:{value:axes},spGallery:{value:.8}};
   const screen=/* glsl */`
     uniform vec4 spHoles[32];
@@ -59,32 +93,63 @@ function apertures(renderer,camera) {
     uniform float spHeights[32];
     uniform vec4 spAxes;
     uniform float spGallery;
+    // spHoles.z 是线性视深。用各自的深度还原相机竖轴坐标，再旋回世界高度。
+    uniform vec4 spLens;
+    float spHeight(vec4 at,float z) {
+      float v=(gl_FragCoord.y-spLens.z)*z-(at.y-spLens.z)*at.z;
+      return v*spAxes.x+(at.z-z)*spAxes.y;
+    }
+    float spGrain() {
+      return fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
+    }
     void spCut() {
       if(spSection==0) return;
       // 剖面只作用在相机的颜色通道。深度阴影、天气和规则仍使用完整楼板。
       if(spSection==3) discard;
+      float z=spLens.x/(spLens.y-gl_FragCoord.z*spAxes.z);
+      float px=spAxes.w*spHoles[0].z;
+      if((spSection==9 || spSection==10) && spBodies>0) {
+        float height=spHeight(spHoles[0],z)+spHeights[0];
+        float dz=spHoles[0].z-z;
+        vec2 delta=(gl_FragCoord.xy-spHoles[0].xy)*px;
+        if(spSection==9) {
+          // 顶板、岸坡和桥面碎屑取同一个屏幕样本。净空以下不切同层栏杆和踏面。
+          if(height<=1.68 || dz<=0.) return;
+          float r=length((delta-vec2(0.,.32))/vec2(4.94,3.62));
+          float clear=(1.-smoothstep(.61,1.,r))*smoothstep(0.,.83,dz);
+          if(spGrain()<clear) discard;
+        } else if(height>1.35 && dz>0.) {
+          // 野地实崖、塔和树冠按前距逐渐让出视野。扣掉立面高度贡献，保留对岸轮廓。
+          float front=dz-(height-spHeights[0])*spAxes.y;
+          float nearWeight=smoothstep(2.,10.,dz);
+          float halfH=spLens.z*px;
+          vec2 radius=mix(vec2(4.,3.08),max(vec2(9.,6.6),vec2(2.18,1.5)*halfH),nearWeight);
+          float r=length((delta-vec2(0.,.45))/radius);
+          float clear=smoothstep(.85,2.25,front)*smoothstep(1.35,2.21,height);
+          if(spGrain()<clear*(1.-smoothstep(.62,1.15,r))) discard;
+        }
+      }
       if(spSection==6 && spBodies>0) {
-        float dz=(spHoles[0].z-gl_FragCoord.z)*spAxes.z;
-        float h=(gl_FragCoord.y-spHoles[0].y)*spAxes.x+dz*spAxes.y+spHeights[0];
+        float h=spHeight(spHoles[0],z)+spHeights[0];
         if(h>0.036) discard;
       }
       if((spSection==5 || spSection==8) && spBodies>0) {
-        // 桥面仍留可辨的板纹，净开的窗口只围住下方人物和落点。两侧扶手只走下方局部遮挡。
-        vec2 delta=(gl_FragCoord.xy-spHoles[0].xy)*spAxes.w;
-        float dz=(spHoles[0].z-gl_FragCoord.z)*spAxes.z;
-        float h=delta.y*spAxes.x/spAxes.w+dz*spAxes.y+spHeights[0];
+        // 仅城镇上层桥跨局部让视。低于净空的铺面不能再落到通用人物圆窗。
+        vec2 delta=(gl_FragCoord.xy-spHoles[0].xy)*px;
+        float dz=spHoles[0].z-z;
+        float h=spHeight(spHoles[0],z)+spHeights[0];
+        if(spSection==8 && h<1.7) return;
         float front=dz-(h-spHeights[0])*spAxes.y;
         float clear=smoothstep(-0.23,1.88,front)*(1.0-smoothstep(8.75,13.2,front));
         clear*=1.0-smoothstep(1.67,4.76,abs(delta.x));
         clear*=1.0-smoothstep(1.16,2.68,delta.y);
         clear*=smoothstep(.038,.83,h);
         if(spSection==8) clear*=.76*(1.0-smoothstep(.66,2.15,abs(delta.x)));
-        float grain=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-        if(grain<clear) discard;
+        if(spGrain()<clear) discard;
       }
       if((spSection==2 || spSection==4) && spBodies>0) {
-        float front=(spHoles[0].z-gl_FragCoord.z)*spAxes.z;
-        float height=(gl_FragCoord.y-spHoles[0].y)*spAxes.x+front*spAxes.y+spHeights[0];
+        float front=spHoles[0].z-z;
+        float height=spHeight(spHoles[0],z)+spHeights[0];
         // 梁架只剖到人物前方，远侧阶口、转台、后檐和承重券连在一起。
         if(height>0.69 && (spSection==2 || front-(height-spHeights[0])*spAxes.y>spGallery)) discard;
       }
@@ -93,82 +158,90 @@ function apertures(renderer,camera) {
         vec4 at=spHoles[i];
         vec2 delta=gl_FragCoord.xy-at.xy;
         if(spSection==7 && i<spBodies) {
-          vec2 offset=abs(delta)*spAxes.w;
-          float front=(at.z-gl_FragCoord.z)*spAxes.z;
+          vec2 offset=abs(delta)*spAxes.w*at.z;
+          float front=at.z-z;
           float cloth=(1.0-smoothstep(.72,2.35,offset.x))*(1.0-smoothstep(.90,1.87,offset.y));
-          if(front>.025 && cloth>0.0 &&
-            fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<cloth) discard;
+          if(front>.025 && spGrain()<cloth) discard;
         }
         vec2 mask=delta;
         if(i<spBodies) mask.x*=1.54;
         float d2=dot(mask,mask)*at.w*at.w;
         if(d2>=edge) continue;
-        // 正交相机的纵向像素差与景深差换回真实高度，脚下同层的石面和桥板不参与切除。
-        float dz=(at.z-gl_FragCoord.z)*spAxes.z;
-        float h=delta.y*spAxes.x+dz*spAxes.y+spHeights[i];
-        if(i==0 && abs(h)<0.065 && abs(dz)<1.36 && abs(delta.x)*spAxes.w<0.69) return;
+        float dz=at.z-z;
+        float h=spHeight(at,z)+spHeights[i];
+        if(i==0 && abs(h)<0.065 && abs(dz)<1.36 && abs(delta.x)*px<0.69) return;
         // 画稿沿脚点竖直放置。背后的窗框、坡面和灯座不因自身高度较高而被掏穿。
         if(dz-(h-spHeights[i])*spAxes.y<=0.015 || h<0.038) continue;
         edge=d2;
         if(edge<0.52) discard;
       }
-      if(edge<1.0) {
-        float grain=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-        if(grain>smoothstep(0.52,1.0,edge)) discard;
-      }
+      if(edge<1.0 && spGrain()>smoothstep(0.52,1.0,edge)) discard;
     }
   `;
-  function update(guards,frame,scale) {
+  function update(guards) {
     renderer.getDrawingBufferSize(size);
     count.value=ink.value=0;
-    const px=frame.h/(size.y*scale);
+    const px=2/(size.y*camera.projectionMatrix.elements[5]);
+    lens.set(camera.near*camera.far,camera.far,size.y*.5,0);
     axes.set(camera.matrixWorld.elements[5]*px,camera.matrixWorld.elements[9],camera.far-camera.near,px);
     for(const q of guards) {
-      p.copy(q).project(camera);
+      p.copy(q).applyMatrix4(camera.matrixWorldInverse);
+      const z=-p.z;
+      if(z<=camera.near || z>=camera.far) continue;
+      p.applyMatrix4(camera.projectionMatrix);
       const x=(p.x+1)*.5*size.x,y=(p.y+1)*.5*size.y;
-      const radius=(q.aperture??.72)*scale*size.y/frame.h;
+      const radius=(q.aperture??.72)/(z*px);
       if(x<-radius || y<-radius || x>size.x+radius || y>size.y+radius) continue;
       lift[count.value]=q.lift??0;
       if(q.body) ink.value++;
-      points[count.value++].set(x,y,(p.z+1)*.5,1/radius);
+      points[count.value++].set(x,y,z,1/radius);
       if(count.value===max) break;
     }
   }
   function cut(x,y,d,w,h,interactive=false,span=0) {
     const a=Math.floor(x*size.x/w)+.5,b=size.y-Math.floor(y*size.y/h)-.5;
-    if(span && ink.value) {
-      const at=points[0],depth=(at.z-d)*axes.z;
-      const height=(b-at.y)*axes.x+depth*axes.y+lift[0];
+    const z=lens.x/(lens.y-d*axes.z),px=axes.w*points[0].z;
+    const heightAt=(q,i)=>((b-lens.z)*z-(q.y-lens.z)*q.z)*axes.x+(q.z-z)*axes.y+lift[i];
+    const smooth=(lo,hi,z)=>{const t=clamp((z-lo)/(hi-lo));return t*t*(3-2*t);};
+    const grain=52.982*((Math.floor(a)*.06711056+Math.floor(b)*.00583715)%1)%1;
+    if(span===9 && ink.value) {
+      const at=points[0];
+      if(heightAt(at,0)<=1.68 || z>=at.z) return false;
+      const r=Math.hypot((a-at.x)*px/4.94,((b-at.y)*px-.32)/3.62);
+      if(grain<(1-smooth(.61,1,r))*smooth(0,.83,at.z-z)) return true;
+    } else if(span && ink.value) {
+      const at=points[0],depth=at.z-z;
+      const height=heightAt(at,0);
+      if(span===8 && height<1.7) return false;
       const front=depth-(height-lift[0])*axes.y;
-      const smooth=(lo,hi,z)=>{const t=clamp((z-lo)/(hi-lo));return t*t*(3-2*t);};
-      const deck=span===8?.76*(1-smooth(.66,2.15,Math.abs((a-at.x)*axes.w))):1;
+      const deck=span===8?.76*(1-smooth(.66,2.15,Math.abs((a-at.x)*px))):1;
       const clear=deck*smooth(-.23,1.88,front)*(1-smooth(8.75,13.2,front))*
-        (1-smooth(1.67,4.76,Math.abs((a-at.x)*axes.w)))*
-        (1-smooth(1.16,2.68,(b-at.y)*axes.w))*smooth(.038,.83,height);
-      const grain=52.982*((Math.floor(a)*.06711056+Math.floor(b)*.00583715)%1);
-      if(grain%1<clear) return true;
+        (1-smooth(1.67,4.76,Math.abs((a-at.x)*px)))*
+        (1-smooth(1.16,2.68,(b-at.y)*px))*smooth(.038,.83,height);
+      if(grain<clear) return true;
     }
     let edge=1;
     for(let i=0;i<(interactive?ink.value:count.value);i++) {
-      const q=points[i],dx=a-q.x,dy=b-q.y,dz=(q.z-d)*axes.z;
+      const q=points[i],dx=a-q.x,dy=b-q.y,dz=q.z-z;
       const mx=i<ink.value?dx*1.54:dx;
       const d2=(mx*mx+dy*dy)*q.w*q.w;
       if(d2>=edge) continue;
-      const height=dy*axes.x+dz*axes.y+lift[i];
-      if(i===0 && Math.abs(height)<.065 && Math.abs(dz)<1.36 && Math.abs(dx)*axes.w<.69) return false;
+      const height=heightAt(q,i);
+      if(i===0 && Math.abs(height)<.065 && Math.abs(dz)<1.36 && Math.abs(dx)*px<.69) return false;
       if(dz-(height-lift[i])*axes.y<=.015 || height<.038) continue;
       edge=d2;
       if(edge<.52) return true;
     }
     if(edge>=1) return false;
-    const t=(edge-.52)/.48,grain=52.982*((Math.floor(a)*.06711056+Math.floor(b)*.00583715)%1);
-    return grain%1>t*t*(3-2*t);
+    return grain>smooth(.52,1,edge);
   }
   function bind(original,interactive,mode) {
     if(original.sectionMaterial) return original.sectionMaterial(mode,interactive?ink:count);
     const ghost=original.clone();
+    // StandardMaterial.copy 会重置 defines，GLB 的 UV、顶点 AO 和檐脚分带必须沿用。
+    if(original.defines) ghost.defines={...original.defines};
     const key=original.customProgramCacheKey();
-    ghost.customProgramCacheKey=()=>key+'/sp-cut-4';
+    ghost.customProgramCacheKey=()=>key+'/sp-cut-7';
     ghost.onBeforeCompile=(shader,renderer)=>{
       original.onBeforeCompile.call(ghost,shader,renderer);
       Object.assign(shader.uniforms,uniforms);
@@ -206,51 +279,65 @@ function fade(root,mode,pool,aperture) {
   });
 }
 
-// 人物始终只有一张面向镜头的透明画稿。光沿原像素的有墨边界着色，不扩张可点面积。
+// 竖直精灵按同一投影平面做有墨像素拾取。保留逐阶截断的脚影和本场逐灯遮挡查询。
 function paperLight(sprite) {
-  const material=sprite.material.clone();
-  const edge=new T.Vector3(),source=new T.Color(),key=new T.Color();
-  const terms={spRimPixel:{value:edge},spRimTint:{value:source},spShade:{value:key}};
-  // 鞋边保留暗部。迎光描边只在有墨处着色，透明通道与命中图始终不动。
-  material.customProgramCacheKey=()=> 'sp-actor-rim-3';
-  sprite.userData.upright=true;
-  material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,terms);
-    // 正交相机下只修正深度，屏幕上的轮廓、宽高与脚点不变。近看时高窗仍在头发后。
-    shader.vertexShader=shader.vertexShader.replace('mvPosition.xy += rotatedPosition;',`
-      mvPosition.xy += rotatedPosition;
-      mvPosition.z += rotatedPosition.y * viewMatrix[1].z / max(.1,viewMatrix[1].y);
-    `);
-    shader.fragmentShader='uniform vec3 spRimPixel,spRimTint,spShade;\n'+shader.fragmentShader
-      .replace('outgoingLight = diffuseColor.rgb;',/* glsl */`
-        vec2 spUV=vMapUv;
-        float spAlpha=texture2D(map,spUV+spRimPixel.xy).a;
-        float spSide=clamp(0.5+(spUV.x-0.5)*spRimPixel.z,0.0,1.0);
-        vec3 spWarm=spRimTint*(0.16*spSide+0.57*(1.0-spAlpha));
-        float spHigh=smoothstep(0.06,0.54,spUV.y);
-        vec3 spGround=mix(vec3(.76,.735,.75),vec3(1.0),spHigh);
-        outgoingLight=diffuseColor.rgb*(spShade*spGround+spWarm)+spWarm*(.035+.038*spHigh);
-      `);
-  };
+  const material=litSpriteMaterial(sprite.material.map);
+  material.alphaTest=sprite.material.alphaTest;
+  const {hdLight,hdRim,hdTexel,hdRimDir}=material.userData.hd2d;
+  const origin=new T.Vector3(),dir=new T.Vector3(),delta=new T.Vector3(),right=new T.Vector3();
+  const wick=new T.Vector3();
+  // 只让手灯画稿中明亮的金色像素超过辉光阈值。
+  chainCompile(material,'field-wick',shader=>{
+    shader.uniforms.spWick={value:wick};
+    shader.fragmentShader='uniform vec3 spWick;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      #ifdef USE_MAP
+        vec2 d=(vMapUv-spWick.xy)/hdTexel*spWick.z;
+        float core=step(0.0001,spWick.z)*(1.0-smoothstep(.3,1.,length(d)));
+        outgoingLight+=vec3(4.9,2.25,.48)*core*smoothstep(.4,.9,diffuseColor.r)*smoothstep(.18,.7,diffuseColor.g);
+      #endif
+      #include <opaque_fragment>`);
+  });
   sprite.material=material;
-  function update(cel,lit,local,frame,right,feet,underRoof) {
+  sprite.raycast=function({ray,camera,near,far},hits) {
+    if(!camera) return;
+    origin.setFromMatrixPosition(sprite.matrixWorld);
+    right.setFromMatrixColumn(camera.matrixWorld,0);
+    dir.set(-right.z,0,right.x);
+    const den=dir.dot(ray.direction);
+    if(Math.abs(den)<1e-6) return;
+    const distance=delta.subVectors(origin,ray.origin).dot(dir)/den;
+    if(distance<near || distance>far) return;
+    ray.at(distance,delta).sub(origin);
+    const u=sprite.center.x+delta.dot(right)/sprite.scale.x;
+    const v=sprite.center.y+delta.y*Math.max(.5,camera.matrixWorld.elements[5])/sprite.scale.y;
+    if(inkAt(sprite.userData.cel,u,1-v,sprite.userData.flip))
+      hits.push({object:sprite,point:delta.clone().add(origin),distance,uv:new T.Vector2(u,v)});
+  };
+  function update(cel,direct,local,frame,axis,feet,shelter,hero) {
     if(sprite.material!==material) {
       material.map=sprite.material.map;
       sprite.material=material;
     }
-    const s=frame.sky;
-    const bright=frame.snapshot.scene.here.lit;
-    key.setScalar(!bright?.44:lit?1.01:local?.79:s.outside?.67:.76);
-    key.lerp(new T.Color(lit?s.key:s.shade),bright?.17:.09);
-    if(!underRoof && s.rain) key.multiplyScalar(1-.084*s.rain);
-    const side=local?Math.sign((local.source.p.x-feet.x)*right.x+(local.source.p.z-feet.z)*right.z):Math.sign(
-      s.dir[0]*right.x+s.dir[2]*right.z);
-    const inkSide=sprite.userData.flip?-side:side;
-    edge.set(inkSide/cel.w,.84/cel.h,inkSide*2.3);
+    const s=frame.sky,bright=frame.snapshot.scene.here.lit;
+    const key=hdLight.value,rim=hdRim.value;
+    key.setScalar(!bright?.32:direct && s.sun?.94:local?.72:s.outside?.49:.62);
+    key.lerp(rim.set(direct?s.key:s.shade),bright?.32:.09);
+    if(!shelter && s.rain) key.multiplyScalar(1-.1*s.rain);
     if(local) {
-      source.copy(local.source.color).multiplyScalar(Math.min(1.39,.78*local.power));
-      key.r+=source.r*.14;key.g+=source.g*.14;key.b+=source.b*.14;
-    } else source.set(lit?s.key:s.shade).multiplyScalar(!bright?0:lit?.82:.31);
+      const reach=Math.min(1,local.power);
+      rim.copy(local.source.color);
+      key.r+=rim.r*reach*.43;key.g+=rim.g*reach*.37;key.b+=rim.b*reach*.35;
+      rim.multiplyScalar(.13+.45*reach);
+      delta.subVectors(local.source.p,feet);delta.y-=.92;
+    } else {
+      delta.fromArray(s.dir);
+      rim.set(s.key).multiplyScalar(!bright?0:direct?.19:.08);
+    }
+    hdRimDir.value.set(delta.dot(axis)*(sprite.userData.flip?-1:1),delta.y).normalize();
+    hdTexel.value.set(1/cel.w,1/cel.h);
+    const hand=hero && frame.snapshot.state.on && cel.gear?.find(g=>g.index>=0 && g.index<6);
+    if(hand) wick.set(hand.point[0]/cel.w,1-hand.point[1]/cel.h,1/Math.max(2,.1*cel.h));
+    else wick.set(0,0,0);
   }
   return {material,update};
 }
@@ -328,8 +415,9 @@ function addActor(root,env,mark,selectable) {
     const direct=lights.directAt(torso);
     const local=lights.litBy(torso,p);
     right.setFromMatrixColumn(camera.matrixWorld,0);
-    ink.update(sample.cel,direct,local,frame,right,feet,!exposed);
-    shadow.update(sample.cel,ink.material.map,feet,right,direct && lights.dir,local,support,lift);
+    ink.update(sample.cel,direct,local,frame,right,feet,!exposed,hero);
+    const sunlight=direct && (frame.sky.sun || !local || local.power<.28);
+    shadow.update(sample.cel,ink.material.map,feet,right,sunlight && lights.dir,local,support,lift);
     contact.visible=!!support && support.kind!=='rung' && sample.motion!=='climb';
     if(contact.visible) {
       // 靴底压影的长轴随二维人物的肩线转，踏面不足时收回到原矩形。
@@ -344,17 +432,19 @@ function addActor(root,env,mark,selectable) {
         within(p.z,support.z,(support.depth-d)/2));
     }
   }
-  return {mark,unit,ink,pose,shadeBody,readShade:()=>({contact:contact.visible?contact.position.toArray():null,
+  return {mark,unit,ink,pose,shadeBody,anchor:feet,readShade:()=>({contact:contact.visible?contact.position.toArray():null,
       cast:shadow.read()}),get sheet(){return body.sprite.userData.cel.sheet;},
     get sample(){return sample;},get exposed(){return exposed;}};
 }
 
 export function createView(canvas,context) {
-  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
-  const stage=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,128);
+  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:false});
+  const stage=new T.Scene(),camera=hd2dCamera();
   const ray=new T.Raycaster();
   const library=createLibrary(canvas),ghosts=new Map(),aperture=apertures(renderer,camera);
-  const focus=focusPass(renderer),origin=new T.Vector3();
+  const origin=new T.Vector3(),aimPoint=new T.Vector3(),focus=new T.Vector3();
+  const sky=skyBackdrop(stage,T);
+  let hd,look,water,leaves,sun,ambient,lastShadow,reflection;
   const sections=[],interactive=[],occupants=[],tokens=[],obstacles=[];
   const guards=[],bounds=new Map(),hiddenPlates=[];
   let key,root,live,env,light,air,hint,viewport,actorsKey,perspective,detail,scale,lastSight;
@@ -377,6 +467,8 @@ export function createView(canvas,context) {
     sequence++;
     flushMaterials();
     clearActors();
+    water?.dispose();
+    water=leaves=sun=ambient=reflection=lastShadow=undefined;
     for(const p of obstacles) if(p.userData.faded) fade(p,false,ghosts);
     for(const mat of ghosts.values()) if(next) deferred.push(mat);else mat.dispose();
     ghosts.clear();
@@ -393,25 +485,79 @@ export function createView(canvas,context) {
     const crossing=scene.frame?.kind==='transit';
     const combat=!!frame.data.cells.length;
     const open=scene.here.outdoor && !crossing && !combat;
-    const tilt=combat?.71:open?.485-.081*lens:.597-.148*lens;
-    const c=point(center,open?1.42-.56*lens:.73+.10*lens);
+    const near=combat?Math.min(.51,lens):lens;
+    // 探索视宽沿用原有步行尺度，在焦平面换算为透视相机的距离。
     const width=combat?9.8:crossing?12.1:open?19.6:16;
     const height=combat?8.2:crossing?9.7:open?14.85:12.5;
-    const near=combat?Math.min(.51,lens):lens;
-    scale=Math.min(w/(width+(6.2-width)*near),h/(height+(5.3-height)*near));
-    const offset=w<560?-.036*(1-near)*w:0;
-    const left=(-w/2-offset)/scale,top=(h/2+(w<560?12:-2))/scale;
-    Object.assign(camera,{left,right:left+w/scale,top,bottom:top-h/scale});
-    camera.position.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt))
-      .multiplyScalar(44).add(c);
-    camera.lookAt(c);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    const halfH=.5*Math.max(height+(5.3-height)*near,(width+(6.2-width)*near)*h/w);
+    aimPoint.copy(point(center,open?1.62-.72*lens:.73+.1*lens));
+    frameCamera(camera,{mode:combat?'battle':scene.here.outdoor?'street':'room',
+      angle,lens:near,aim:aimPoint,halfH,w,h,ms:frame.ms,reduced:frame.reduced});
+    scale=h/(2*camera.userData.hd2d.now.halfH);
+  }
+  function preset(frame) {
+    const s=frame.sky,{scene}=frame.snapshot;
+    const wild=scene.frame?.kind==='wild' && !s.day;
+    const id=s.day?s.p<.2?'dawn':s.p>.79?'dusk':'noon':wild?'eternalNight':'cityNight';
+    return weatherLook(lookFor({id,sky:s.top,fog:s.fog},{
+      room:!scene.here.outdoor,lit:scene.here.lit?'lit':'pitch',weather:scene.weather?.kind,
+      time:s.day?id:'night',wild
+    }),frame);
+  }
+  // 保留逐灯遮挡、窗孔投影和点灯时序。水面取同一份实时灯位，灯芯只在 HDR 通道发光。
+  function prepareLight() {
+    sun=stage.children.find(o=>o.isDirectionalLight);
+    ambient=stage.children.find(o=>o.isHemisphereLight);
+    Object.assign(sun.shadow,{normalBias:.02,bias:-.0002,radius:3});
+    reflection=light.entries.map(entry=>{
+      const lamp={position:new T.Vector3(),color:entry.color,intensity:0};
+      if(entry.kind==='stake') {
+        // 局部受光和足点仍由 litTiles 判定。只在原灯芯处提供高亮像素。
+        const core=new T.Mesh(new T.CylinderGeometry(.031,.052,.104,7),
+          new T.MeshBasicMaterial({color:new T.Color(10,5.6,1.55),toneMapped:false}));
+        core.position.copy(entry.p);
+        core.raycast=()=>{};core.userData.temporary=true;
+        entry.core=core;root.add(core);
+      }
+      return lamp;
+    });
+  }
+  function daylight(frame,pose) {
+    light.update(frame,camera,pose);
+    const s=frame.sky;
+    ambient.intensity=Math.min(ambient.intensity,look.ambient);
+    const moon=s.outside && !s.day;
+    sun.castShadow=s.sun || moon;
+    if(moon) sun.intensity=((s.biome && s.biome!=='ice'?1.38:1.25)-.55*s.cloud)*(1-.28*s.mist);
+    if(sun.castShadow) {
+      const stamp=[frame.angle,scale,frame.w,frame.h,camera.userData.hd2d.now.elevation,...s.dir].join('/');
+      if(lastShadow?.stamp!==stamp || lastShadow.center.distanceToSquared(aimPoint)>.42) {
+        fitSun(sun,camera,aimPoint,{ground:focus.y-.9,mapSize:detail.shadow,dir:light.dir,reach:1.9});
+        lastShadow={stamp,center:aimPoint.clone(),position:sun.position.clone(),target:sun.target.position.clone()};
+        renderer.shadowMap.needsUpdate=true;
+      } else {
+        sun.position.copy(lastShadow.position);sun.target.position.copy(lastShadow.target);
+      }
+    } else lastShadow=undefined;
+    if(stage.fog) {
+      // 远坡的淡出距离相对焦平面，避免变焦时露出谷底接缝。
+      const distance=camera.position.distanceTo(aimPoint);
+      stage.fog.near=distance+Math.max(3,(s.biome?5:7)-s.mist*3);
+      stage.fog.far=stage.fog.near+(s.biome?19:17)-s.mist*4;
+    }
+    for(const [i,entry] of light.entries.entries()) {
+      const lamp=reflection[i];
+      lamp.position.copy(entry.p).add(origin);
+      // HD 水面倒影没有同层格遮罩，桩灯只走经过 spSeat 的地表通道。
+      lamp.intensity=entry.kind==='stake'?0:entry.intensity*4.8;
+      entry.halo.visible=false;
+      for(const flare of entry.flares??[]) flare.visible=false;
+    }
   }
   // 细栏杆可能穿过两条射线中间。将组件包围盒投影到相机的右、上、深度三轴，
   // 只给覆盖已知目标的候选件挂切片材质。实际遮挡由片元深度决定。
   const relative=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3(),forward=new T.Vector3();
-  function obscures(o,targets) {
+  function obscures(o,targets,margin=0,minHeight=.031) {
     const b=bounds.get(o);
     if(!b) return false;
     const {center,half}=b;
@@ -419,18 +565,30 @@ export function createView(canvas,context) {
     const w=extent(right),h=extent(up),d=extent(forward);
     return targets.some(p=>{
       relative.subVectors(center,p);
-      const radius=p.radius??.42;
-      return relative.y+half.y>-(p.lift??0)+.031 && relative.dot(forward)+d>-.12-(p.lift??0)*forward.y &&
-        Math.abs(relative.dot(right))<w+radius && Math.abs(relative.dot(up))<h+radius;
+      const front=relative.dot(forward);
+      if(relative.y+half.y<=-(p.lift??0)+minHeight || front+d<=-.12-(p.lift??0)*forward.y) return false;
+      sight.subVectors(camera.position,p);
+      const depth=sight.dot(forward);
+      if(depth<camera.near || front-d>=depth) return false;
+      const radius=(margin || p.radius || .42)*Math.max(.2,1+(d-front)/depth);
+      // 透视下，保护点到相机的连线会向画心收拢。按包围盒的前后半深扩张投影。
+      const overlaps=(axis,halfSize)=>{
+        const slope=sight.dot(axis)/depth;
+        return Math.abs(relative.dot(axis)-slope*front)<halfSize+radius+Math.abs(slope)*d;
+      };
+      return overlaps(right,w) && overlaps(up,h);
     });
   }
-  // 投影包围框的空角经常罩住旁边的人。整栋剖面只看人物到正交镜头的实射线。
+  const sight=new T.Vector3();
+  // 整栋剖面只看人物到镜头的实际射线。
   // 把脚下至肩头的线段扩到箱体上测试，不能错切在人物斜后方的另一栋楼。
   function cutsSight(box,p) {
-    let from=.035,to=24;
+    sight.subVectors(camera.position,p);
+    let from=.035,to=sight.length();
+    sight.normalize();
     for(const axis of ['x','z','y']) {
       const radius=box.half[axis]+(axis==='y'?(p.body?.94:.32):(p.body?.44:.28));
-      const delta=box.center[axis]-p[axis],speed=forward[axis];
+      const delta=box.center[axis]-p[axis],speed=sight[axis];
       if(Math.abs(speed)<.00001) {
         if(Math.abs(delta)>radius) return false;
         continue;
@@ -464,12 +622,16 @@ export function createView(canvas,context) {
       gallery=Math.min(gallery,-3.84+4.64*t*t*(3-2*t));
     }
     aperture.uniforms.spGallery.value=gallery;
+    // 桥板厚度以米计，脚点与桥面标高则以级计。逐跨判定，走到桥头时立即更新。
+    const under=span=>(span.y-player.y)*rise-(span.thickness??.25)>1.7 && contains(span,player);
+    const canopy=env.kind==='wild'?env.decks.filter(under):[];
     const turn=Math.round(angle*36),zoom=Math.round(frame.lens*10);
-    const state=[turn,zoom,frame.orbiting,hint && pos(hint),walking?.index,
-      walking?Math.floor(walking.progress*3):pos(player),!!frame.cue?.fallen].join('/');
+    const state=[turn,zoom,scale,frame.w,frame.h,frame.orbiting,hint && pos(hint),walking?.index,
+      walking?Math.floor(walking.progress*3):pos(player),!!frame.cue?.fallen,...env.spans.map(under),
+      ...canopy.map(p=>p.deck)].join('/');
     if(state===lastSight) {
       if(walking && guards[0]) guards[0].copy(world(player,.91));
-      aperture.update(guards,frame,scale);
+      aperture.update(guards);
       return;
     }
     lastSight=state;
@@ -533,12 +695,15 @@ export function createView(canvas,context) {
       if(!scene.trouble?.active && q.distanceToSquared(guards[0])<3.81) guards.push(q);
     }
     targets.push(...bodies);
-    aperture.update(guards,frame,scale);
+    aperture.update(guards);
     const faded=[],nearHouses=new Set();
     hiddenPlates.length=0;
+    hiddenPlates.push(...canopy);
     // 当整面街屋位于人物和镜头之间时，在一条连续的窗台线收住。屋后不生成室内陈设。
     // 身旁的出口仅局部让出路标，远处的出口不能连带剖开整排房屋。
     const foot=world(player);
+    const wildFront=env.kind==='wild' && scene.here.outdoor && env.allowed;
+    const eyeLine=[guards[0]],wideRadius=Math.max(10.5,1.26*frame.h/scale);
     for(const part of obstacles) {
       const cut=part.userData.cutaway;
       if(cut?.kind!=='facade' || nearHouses.has(cut.id)) continue;
@@ -552,12 +717,23 @@ export function createView(canvas,context) {
     for(const part of obstacles) {
       const meta=part.userData.worldPick;
       const cut=part.userData.cutaway;
+      const component=part.userData.component?.part;
       let mode=0;
-      if(cut?.kind==='ceiling') {
+      if(canopy.length && (part.userData.terrainDetail || component==='grade' || component==='apron')) {
+        mode=9;
+      } else if(wildFront && (component==='ridge' || component==='monument' || component==='skyline' ||
+        component==='grove') && obscures(part,eyeLine,wideRadius,1.35)) {
+        mode=10;
+      } else if(cut?.kind==='ceiling') {
         mode=cut.planes?.some(keepsArcade)?4:3;
         if(cut.planes) hiddenPlates.push(...cut.planes);
-      } else if(cut?.kind==='span' && cut.span.y-player.y>5.4) {
-        if(!cut.profile || cut.profile==='deck') {
+      } else if(cut?.kind==='span' && under(cut.span)) {
+        if(env.kind==='wild' && cut.profile) {
+          // 溪谷两桥重叠时整座上桥按覆层退隐，避免把低桥和栏杆圈在网点里。
+          // 模式 3 只剔除颜色片元，梁、券、端枕仍完整投影、挡雨。
+          mode=3;
+          if(cut.profile==='deck') hiddenPlates.push(cut.span);
+        } else if(!cut.profile || cut.profile==='deck') {
           mode=cut.profile?8:5;
           if(!hiddenPlates.includes(cut.span)) {
             if(cut.profile) hiddenPlates.unshift(cut.span);
@@ -577,7 +753,9 @@ export function createView(canvas,context) {
         if(x*forward.x+z*forward.z>.22) mode=2;
       } else if(cut?.kind==='column' && cut.x*forward.x+cut.z*forward.z>0 && obscures(part,targets)) mode=2;
       else if((cut?.kind==='facade' || cut?.kind==='portal') && nearHouses.has(cut.id)) mode=2;
-      if(!mode && (!meta?.part || meta.part!==selected?.id) && obscures(part,meta?bodies:targets)) mode=1;
+      // 过桥和踏入引道时，严禁通用遮挡再次把同层桥板、栏杆、桥头座切开。
+      if(!mode && !(cut?.kind==='span' && cut.profile) &&
+        (!meta?.part || meta.part!==selected?.id) && obscures(part,meta?bodies:targets)) mode=1;
       fade(part,mode,ghosts,aperture);
       if(mode) faded.push(part.name || meta?.role || '通路');
     }
@@ -591,7 +769,7 @@ export function createView(canvas,context) {
     root=group(stage);
     root.position.copy(origin);
     const add=(o,target)=>{o.userData.worldPick=target;interactive.push(o);};
-    makeDeck(root,space,frame.angle,scene,add,art,sections);
+    makeDeck(root,space,frame.angle,riverView(scene),add,art,sections);
     env=art.environment;
     // 黑暗与桩灯只在已交付的触摸面上承接脚影。避免向环境缓存补入隐蔽的楼面。
     if(!env.allowed) env={...env,layer:touchSurfaces(space).map(p=>({...p,kind:p.part}))};
@@ -612,7 +790,12 @@ export function createView(canvas,context) {
     }
     canvas.dataset.remains=String(drops.size);
     light=lightRig(stage,root,renderer,snapshot,art,env);
-    air=atmosphere(root,env,scene,detail,light,aperture);
+    prepareLight();
+    if(hd.supported && env.stream) {
+      water=adoptWater(root,hd.layers.water,{shared:hd.shared,look});
+    }
+    air=atmosphere(root,env,scene,detail,light,aperture,hd);
+    leaves=foreground(stage,art,env,scene);
     stage.updateMatrixWorld();
     obstacles.push(...new Set([...sections,...interactive.filter(p=>{
       const meta=p.userData.worldPick;
@@ -627,7 +810,7 @@ export function createView(canvas,context) {
     const refresh=frame.refresh;
     art.commit(()=>{
       if(sequence!==current || context.isContextLost() || canvas.hidden) return;
-      key=undefined;refresh();
+      key=undefined;refresh?.();
     });
     renderer.shadowMap.needsUpdate=true;
   }
@@ -681,14 +864,33 @@ export function createView(canvas,context) {
     const v=world(p,lift).project(camera);
     return {x:(v.x+1)*viewport.w/2,y:(1-v.y)*viewport.h/2,depth:v.z};
   }
+  function spriteBox(actor) {
+    const {unit,sample:{cel}}=actor;
+    const s=unit.userData.sprite;
+    const p=s.getWorldPosition(new T.Vector3());
+    const dy=s.scale.y/Math.max(.5,camera.matrixWorld.elements[5]);
+    const bottom=p.clone();bottom.y-=s.center.y*dy;
+    p.y+=(1-s.center.y)*dy;
+    bottom.project(camera);p.project(camera);
+    const height=(p.y-bottom.y)*viewport.h*.5;
+    return {height,center:{x:(1+p.x)*viewport.w*.5,y:(1-p.y)*viewport.h*.5+height*cel.base}};
+  }
   function faceZones() {
-    return occupants.filter(a=>a.unit.visible).map(({mark,sample:{cel}})=>
-      faceBox(project(mark.role==='player'?viewport.player:mark,mark.lift??0),cel,cel.height*scale*camera.zoom));
+    return occupants.filter(a=>a.unit.visible).map(actor=>{
+      const {height,center}=spriteBox(actor);
+      return faceBox(center,actor.sample.cel,height);
+    });
   }
   // 上下两条可走面投在同一像素时，透过让视口选中下层。只用于已公开的落脚候选。
   function cutSurface(x,y,depth,tile) {
     const plate=tile && hiddenPlates.find(p=>p.y===tile.y && contains(p,tile));
+    if(tile && env.onSpan(tile)) {
+      if(!plate) return false;
+      if(env.kind==='wild') return true;
+    }
     if(plate && !env.spans.includes(plate)) {
+      if(env.kind==='wild' && env.decks.includes(plate))
+        return aperture.cut(x,y,(depth+1)*.5,viewport.w,viewport.h,false,9);
       if(!keepsArcade(plate)) return true;
       const q=world(tile).sub(world(viewport.player));
       if(q.y>.69 && q.x*forward.x+q.z*forward.z>aperture.uniforms.spGallery.value) return true;
@@ -700,17 +902,27 @@ export function createView(canvas,context) {
     viewport=frame;
     const {w,h,near,quality,level}=frame;
     const setup=detailFor(w,near,!!data.cells.length,quality);
-    const ratio=Math.min(devicePixelRatio,setup.pixels)*(level>=4?.8:1);
+    const tier=qualityFor(frame);
+    if(hd?.quality!==tier) {
+      if(hd) {reset();hd.dispose();}
+      hd=createHD2D(renderer,{quality:tier});
+      perspective=undefined;
+    }
+    const ratio=Math.min(devicePixelRatio,setup.pixels,qualityLevels[tier].ratio)*(level>=4?.8:1);
     const screen=[w,h,ratio].join('/');
     if(screen!==perspective) {
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(w,h,false);
+      hd.resize(w,h,ratio);
       perspective=screen;
     }
+    setup.shadow=tier==='compact'?1024:2048;
+    look=preset(frame);
+    hd.setPreset(look);
+    sky.update(frame);
     renderer.info.autoReset=false;renderer.info.reset();
     renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap;
     aim(frame);
     const geometry=siteKey(snapshot);
+    focus.copy(point(frame.world??frame.center,.9));
     if(key!==geometry || setup.id!==detail?.id || setup.compact!==detail?.compact) {
       detail=setup;build(frame);key=geometry;
     }
@@ -728,25 +940,41 @@ export function createView(canvas,context) {
     if(frame.hint) hint.position.copy(point(frame.hint));
     for(const actor of occupants) actor.pose(frame);
     const pose=occupants[0].sample;
-    light.update(frame,camera,pose);
+    daylight(frame,pose);
     for(const actor of occupants) actor.shadeBody(frame,camera,light);
     cutaway(frame);
-    // 近景让出人物时，灯桩的灯芯与光晕同时隐退，四周的地面仍接收同一盏灯的暖光。
-    for(const entry of light.entries) if(entry.flares) {
-      const p=relative.copy(entry.p).add(origin).project(camera);
-      const hidden=aperture.cut((p.x+1)*.5*w,(1-p.y)*.5*h,(p.z+1)*.5,w,h,true);
-      entry.halo.visible=entry.active && !hidden;
-      for(const flare of entry.flares) flare.visible=entry.halo.visible;
+    for(const entry of light.entries) if(entry.core) {
+      // 铜罩的原件包含不透明内胆。将亮芯沿原投影射线移至灯罩表面，
+      // 仍受人物与前景深度遮挡。光源和点选坐标保持在真实灯芯处。
+      const p=relative.copy(entry.p).add(origin);
+      entry.core.position.copy(entry.p).addScaledVector(sight.subVectors(camera.position,p).normalize(),.145);
+      p.project(camera);
+      entry.core.visible=entry.active && !aperture.cut((p.x+1)*.5*w,(1-p.y)*.5*h,(p.z+1)*.5,w,h,true);
     }
-    const weather=air.update(frame,camera,renderer);
+    leaves?.update(frame,camera,faceZones());
+    const weather=air.update(frame,camera,renderer,look);
+    if(water) {
+      water.sync();
+      riverSurface(hd.layers.water,env.stream,look,frame.sky,camera.position.distanceTo(aimPoint));
+    }
     if(canvas.dataset.pose!==String(pose.cel.pose)) canvas.dataset.pose=String(pose.cel.pose);
     if(canvas.dataset.face!==pose.face) canvas.dataset.face=pose.face;
     if(canvas.dataset.action!==pose.motion) canvas.dataset.action=pose.motion;
-    const targets=focus.render(stage,camera,detail.focus && env.allowed && level<4,guards,scale);
+    const feet=point(frame.player);
+    const sharp=occupants.filter(a=>a.unit.visible && (a.mark.role==='player' ||
+      a.anchor.distanceToSquared(feet)<36)).map(actor=>({
+        point:world(actor.mark.role==='player'?frame.player:actor.mark,actor.mark.lift??0),
+        height:actor.sample.cel.height
+      }));
+    if(frame.hint) sharp.push({point:world(frame.hint),height:.75});
+    const stats=hd.render(stage,camera,{seconds:frame.reduced?0:frame.ms*.001,
+      focus,sharp,ground:focus.y-.9,sun,lamps:reflection,reduced:frame.reduced});
+    // targets 仍记录全档移轴焦带是否启用，独立统计实际执行的管线通道。
+    const targets=Number(hd.supported && hd.quality!=='compact' && look.dof.tilt>0);
     flushMaterials();
     if(!displayed.has(canvas)) displayed.set(canvas,inspect);
     const cost=recordCost(canvas,renderer,{...library.usage(),targets,actors:occupants.length,
-      ...activeChunks,water:weather.water});
+      ...activeChunks,water:weather.water,passes:stats.passes,waterMeshes:water?.count??0,tier});
     return {...cost,...weather,face:pose.face,pose:pose.cel.pose};
   }
   // 联验时从真实场景取坐标，平时不把整套人物、墙体和命中射线抄进 DOM。
@@ -754,12 +982,17 @@ export function createView(canvas,context) {
     if(!viewport || !root) return null;
     const {data,snapshot,walking,sky,player}=viewport;
     const {scene}=snapshot;
+    // 按物种计数，一棵树拆成树皮、叶簇等多个材质槽时只计一次。
+    const nature={};
+    for(const node of sections) if(node.name.startsWith('nature.') && node.children[0]?.isInstancedMesh)
+      nature[node.name]=node.children[0].count;
     return {origin:origin.toArray(),focus:viewport.center,world:viewport.world,scale,
       projection:points.map(p=>project(p,p.lift)),
       faces:faceZones(),directions:interactive.filter(o=>o.userData.guide).map(o=>({
         foot:pos(o.userData.guide),visible:o.visible,...project(o.userData.guide,.058),
       })),
-      viewWidth:(camera.right-camera.left)/camera.zoom,
+      viewWidth:viewport.w/scale,fov:camera.fov,quality:hd.quality,hd2d:hd.supported,
+      nature,biome:sky.biome,waterMeshes:water?.count??0,wetness:look.wetness,snowCover:look.snowCover,
       layout:scene.frame?.layout,section:scene.frame?.section,
       sun:sky.sun,direction:light.dir.toArray(),day:!!sky.day,season:sky.season,
       wet:sky.wet,snow:sky.snow,wind:[sky.windX,sky.windZ],
@@ -768,13 +1001,14 @@ export function createView(canvas,context) {
       remains:interactive.filter(o=>o.userData.worldPick.drop).map(o=>({
         id:o.userData.worldPick.drop,...project({x:o.position.x,y:o.position.y/rise,z:o.position.z},.23),
       })),
-      active:light.entries.filter(e=>e.active).map(e=>({kind:e.kind,p:e.p.toArray(),radius:e.radius})),
+      active:light.entries.filter(e=>e.active).map(e=>({kind:e.kind,p:e.p.toArray(),radius:e.radius,
+        pool:e.kind==='stake'?look.stakePool:undefined})),
       actors:occupants.filter(a=>a.unit.visible).map(actor=>{
         const {mark,sample:{cel,face,motion}}=actor;
         const p=mark.role==='player'?player:mark;
         return {id:mark.id,role:mark.role,pose:cel.pose,face,motion,art:cel.art,
           exposed:actor.exposed,foot:pos(p),pixel:project(p),isSprite:actor.unit.userData.sprite.isSprite,
-          displayHeight:Math.abs(actor.unit.userData.sprite.scale.y)*scale*camera.zoom,shade:actor.readShade(),
+          displayHeight:spriteBox(actor).height,shade:actor.readShade(),
           box:[cel.w,cel.h,cel.foot,cel.base,cel.height,mark.lift]};
       }),
       targets:scene.space.tiles.map(p=>({key:p.key,...project(p)})),
@@ -783,8 +1017,9 @@ export function createView(canvas,context) {
       moving:!!walking,route:walking?.motion,shadows:!!sky.sun,resources:library.usage(),...activeChunks};
   }
   function suspend() {
-    reset();library.clear();focus.release();releaseFigures();
-    viewport=perspective=undefined;displayed.delete(canvas);
+    reset();library.clear();sky.dispose();hd?.dispose();hd=look=undefined;releaseFigures();
+    Object.assign(camera.userData.hd2d,{mode:null,now:null,from:null});
+    viewport=perspective=detail=activeChunks=undefined;displayed.delete(canvas);
     for(const k of ['light','sight','cutaway','remains','surface','foot','footPixel','detail','worldFoot',
       'moving','pose','face','action','weather','sense','season','phase','quality','level']) delete canvas.dataset[k];
     renderer.renderLists.dispose();

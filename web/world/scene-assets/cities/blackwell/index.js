@@ -9,6 +9,8 @@ export { materials, lightingPreset } from './materials.js'
 export { props } from './props.js'
 export { buildInfill } from './facades.js'
 export const rendersFurniture=true
+// 峡谷的通路仍由共用道路装配。石基、渡口缺口和唯一水面交给本城。
+export const ownsStreetBed=true
 
 export const cityId='blackwell'
 export const hooks=Object.create(null)
@@ -59,32 +61,47 @@ const shells={
   deep_oil_shelter:'shellShop'
 }
 const details={
-  nobles_assembly:['scales',0,0,-2.24,1], clocktower:['tideClock',2,.96,-1.19,.82],
-  relic_appraisal:['reliquary',0,0,-2.41,.98], lamplighters:['soulLamp',.61,0,-.61,.86],
-  blackwater_press:['rareBooks',-1.42,1.61,-1.21,.76], post_office:['letterBox',2.76,0,-1.14,.94],
+  nobles_assembly:['scales',0,0,-2.24,1], clocktower:['tideClock',0,0,-1.63,.89],
+  relic_appraisal:['reliquary',0,0,-2.41,.98], lamplighters:['gasLamp',0,0,-1.72,.78],
+  blackwater_press:['rareBooks',0,.91,-1.76,.76], post_office:['letterBox',.06,0,-1.29,.94],
   cold_parish:['candelabra',0,1.43,-2.16,.93], coroner:['scalpelCase',0,.98,-.81,.92],
   tea_parlour:['tea',0,1.12,-1.77,1], tenth_arch_maw:['skeleton',0,1.43,-2.22,.99],
-  gaslamp_mains:['valve',2,.96,-1.23,.71],
-  spire_lamp_depot:['soulLamp',2,0,-1,.82], belfry_coffee_house:['tea',0,1.12,-1.77,1],
+  gaslamp_mains:['valve',0,.96,-1.53,.71],
+  spire_lamp_depot:['gasLamp',0,0,-1.52,.82], belfry_coffee_house:['tea',0,1.12,-1.77,1],
   barrister_chambers:['scales',0,0,-2.24,.94], gavel_tea_room:['tea',0,1.12,-1.77,.96],
-  silk_milliner:['coatRack',2.1,0,-.9,.86], linen_apothecary:['draught',0,.98,-.81,.94],
+  silk_milliner:['coatRack',0,0,-1.49,.86], linen_apothecary:['draught',0,.98,-.81,.94],
   seal_engraver:['sealPress',0,1.05,-1.1,.78], gorge_coach_inn:['handBell',0,1.12,-1.77,.92],
-  gate_oil_store:['shadeLamp',0,1.05,-1.1,.72], surgical_cutler:['scalpelCase',2,.96,-1.18,.9],
+  gate_oil_store:['shadeLamp',0,1.05,-1.1,.72], surgical_cutler:['scalpelCase',0,.96,-1.58,.9],
   fog_tobacco_pub:['wine',0,1.12,-1.77,.95], oldspan_chandler:['shadeLamp',0,1.05,-1.1,.72],
   bridge_soup_stall:['tea',0,1.12,-1.77,.94], pawn_vault_arch:['safe',0,0,-2.4,.88],
   velvet_wine_bar:['wine',0,1.12,-1.77,.96], mask_costume_shop:['operaGlass',0,1.05,-1.1,.92],
-  ferryman_boathouse:['bollard',0,0,-.9,1.05], arch_watch_shack:['gauge',2,0,-1,.95],
-  deep_oil_shelter:['soulLamp',2.1,0,-.9,.78]
+  ferryman_boathouse:['bollard',0,0,-.9,1.05], arch_watch_shack:['gauge',0,0,-1.41,.95],
+  deep_oil_shelter:['gasLamp',0,0,-1.52,.78]
 }
 for (const [key,shell] of Object.entries(shells)) {
   const id='mdl.'+cityId+'.'+key+'.i.main'
   hooks[id]={id,shell,doorZ:2,build(k,ctx={}){
-    const [w,,d]=cityPartDimensions[shell]
+    if(ctx.room) return interiors.build(k,{...ctx,cityId,id,hookId:id})
+    const [w,h,d]=cityPartDimensions[shell]
     const [name,x,y,z,scale]=details[key]
+    const p=paint(k,{...ctx,id})
     k.withTransform({scale:[6/w,1,4/d]},()=>{
-      k.add(shell,{seed:ctx.seed})
-      prop(paint(k,{...ctx,id}),name,x,y,z,scale)
+      k.add(shell,{seed:ctx.seed,tier:2})
+      // 后墙窗下已有两侧柜台。专属道具立于中间柜台或直接落地。
+      if(y) k.add('table',{x,y:0,z,scale:[1.06,y/.9,1.08]})
+      prop(p,name,x,y,z,scale)
     })
+    // 房壳归一到 6×4 米后，窗心位于宽度的 26.6%。灯光用实际室内坐标。
+    for(const side of [-1,1]){
+      p.light('fanlight'+side,[side*1.596,h-.97,-1.74],p.phase.lit?0xa9bcdf:0xdbecff,.46,6,0,1,
+        {kind:'window',direction:[.19,-1,.82],shaft:true,drop:2.43,pool:1.4})
+    }
+    p.model('interior.wallLamp',{x:-2.68,y:1.79,z:.39,yaw:Math.PI/2,lights:false},
+      ()=>p.cyl('gas',0,.41,.19,.096,.137,.26,8))
+    p.light('sconce',[-2.32,2.18,.39],0xffc283,.63,4.8,0,1,{kind:'room',pool:1.92})
+    if(shell!=='shellWarehouse'&&shell!=='shellWorkshop'){
+      p.model('interior.rug.1',{z:1.14,w:1.47,d:1.4,h:.021},()=>p.box('claret',0,.01,0,1.45,.02,1.41))
+    }
   }}
 }
 export const zones=Object.freeze(Object.fromEntries(

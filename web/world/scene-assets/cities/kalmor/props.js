@@ -23,24 +23,55 @@ export function flume(k,a,b,r=.17) {
     k.rod(i%3?'axle':'cog',q(i*.314),q(i*.314+.057),r*1.19)
   }
 }
-export function fumes(k,ctx,id,x,y,z,r=1,steam=false) {
-  if(!k.lod)return
-  motion(k,ctx,id,[x,y,z],s=>{
-    for(let i=0;i<4+k.lod*2;i++){
-      const w=r*(.38+i*.131)
-      s.ball(steam?'glass':'sootCloud',r*(i*.12+i*i*.04),r*i*.64,Math.sin(i)*.31*r,w*1.19,w,w)
-    }
-  },t=>({scale:[1+.06*Math.sin(t),1+.12*Math.sin(1.31*t+x),1],yaw:.15*Math.sin(.77*t+x)}))
+// 热源的闪烁由灯光管线统一生成。火焰几何只用于开放坩埚。
+export function heat(ctx,id,x,y,z,pool=3.3,intensity=1.3) {
+  emitLight(ctx,{id,kind:'fire',position:[x,y,z],color:0xff7025,intensity,
+    distance:pool*2.15,pool,drop:y})
 }
 export function fire(k,ctx,id,x,y,z,r=1){
-  k.ball('hotCrust',x,y,z,r,.18*r,r)
+  k.cylinder('hotCrust',x,y,z,r,r*.9,.14*r,10)
+  k.cylinder('magma',x,y+.08*r,z,r*.82,r*.86,.045*r,10)
   motion(k,ctx,id,[x,y,z],s=>{
     around(k.lod===2?9:4,(u,v,a,i)=>{
-      const h=r*(1+.51*Math.cos(3*a))
-      s.cylinder(i%2?'magma':'amber',u*r*.53,h*.37,v*r*.53,.022,r*.28,h,5)
+      const h=r*(.74+.38*Math.cos(3*a))
+      s.cylinder(i%2?'magma':'amber',u*r*.53,h*.5,v*r*.53,.022,r*.25,h,5)
     })
   },t=>({scale:[1,.87+.21*Math.sin(8*t+x)+.095*Math.cos(17*t),1],yaw:.15*t}))
-  emitLight(ctx,{id,position:[x,y+r,z],color:0xff601d,intensity:3.6*r,distance:5+r,pulse:.24,frequency:8})
+  heat(ctx,id,x,y+r,z,2.25+r*1.4,.7+r*.6)
+}
+
+// 嵌入炉壁的铸铁闸门。两侧砌石承托弧顶，金白色内芯从炉栅后透出。
+export function throat(k,ctx,id,x,y,z,scale=1) {
+  k.at(x,y,z,()=>{
+    k.box('flue',0,1,-.15,2.6,2.05,.33)
+    k.box('hotCrust',0,.94,.03,2.09,1.85,.12)
+    k.box('oxide',0,.98,.109,1.78,1.49,.056)
+    for(let i=-3;i<3;i++){
+      const h=1.16-.23*Math.abs(i+.5)+.09*Math.sin(i*4)
+      k.box('hotMetal',i*.26+.13,.39+h/2,.146,.21,h,.032)
+    }
+    k.box('magma',0,.54,.164,.81,.13,.018)
+    k.add('arch',{z:.21,w:2.83,h:2.28,d:.49,mat:'basalt',remap:{granite:'iron'}})
+    for(let i=-3;i<=3;i++){
+      const h=1.74-i*i*.044
+      k.box('cast',i*.26,.22+h/2,.245,.094,h,.16)
+    }
+    k.box('cast',0,.33,.35,2.19,.18,.12)
+    k.box('seam',0,.17,.34,2.51,.26,.98)
+    k.box('hotCrust',0,.315,.48,1.88,.064,.56)
+    for(const s of sides){
+      k.rod('cog',[s*.92,.33,.37],[s*.92,.33,.455],.075)
+      k.ring('axle',s*1.14,.97,.54,.135,.035)
+    }
+  },0,scale)
+  heat(ctx,id,x,y+scale,z+scale*.91,3+scale,1.52)
+}
+
+export function chain(k,x,top,z,length) {
+  const count=Math.ceil(length/.16)
+  k.rod('cast',[x,top,z],[x,top-length,z],.024)
+  if(k.lod===2)for(let i=0;i<count;i++)
+    k.ring(i%4?'cast':'seam',x,top-(i+.5)*length/count,z,.086,.021,0,i%2*tau/4)
 }
 
 function base(k,w,h,d,mat='cast'){
@@ -56,10 +87,27 @@ function retort(k,r,mat){
   k.cylinder(mat,0,r*.67,0,r,r*.76,r*1.35,10)
   k.ring('cast',0,r*1.35,0,r,.055,tau/4)
 }
+export function tankard(k,x,y,z,yaw=0) {
+  k.at(x,y,z,()=>{
+    k.cylinder('clinker',0,.16,0,.127,.145,.32,10)
+    k.cylinder('resin',0,.322,0,.112,.112,.01,10)
+    k.ring('axle',0,.317,0,.123,.016,tau/4)
+    k.ring('cog',.15,.17,0,.081,.022)
+  },yaw)
+}
+
+export function flagon(k,x,y,z,mat='patina') {
+  k.cylinder(mat,x,y+.142,z,.17,.137,.284,10)
+  k.cylinder(mat,x,y+.336,z,.063,.17,.104,10)
+  k.cylinder('axle',x,y+.445,z,.078,.06,.12,10)
+  k.ring('axle',x-.157,y+.27,z,.093,.022)
+  k.cylinder('resin',x,y+.523,z,.053,.05,.05,8)
+}
+
 export const props={
   blowPipe(k){
     k.rod('cast',[-.99,.54,0],[.69,.19,0],.041)
-    k.ball('magma',.74,.19,0,.22,.17,.17)
+    k.rod('magma',[.64,.2,0],[.91,.153,0],.159)
     k.rod('resin',[-.89,.52,0],[-.53,.44,0],.086)
   },
   annealer(k){
@@ -218,8 +266,20 @@ export const props={
     base(k,.73,.51,.52,'resin')
     k.box('cast',0,.73,0,.52,.48,.45)
     k.box('cast',0,.98,0,1.18,.24,.62)
-    k.rod('cast',[.47,.98,0],[.91,1.02,0],.127)
-    k.box('magma',.19,1.13,0,.64,.074,.18)
+    k.box('axle',0,.53,0,.76,.097,.59)
+    for(let i=0;i<5;i++)k.box('cast',.63+i*.077,.98+i*.01,0,.095,.2-i*.034,.53-i*.093)
+    for(const s of sides)k.box('cast',s*.32,.83,0,.17,.31,.44,0,0,-s*.58)
+    for(const z of [-.21,.21])k.rod('cast',[-.32,.55,z],[-.32,.64,z],.055)
+    // 砧上坯料的两头结皮，中段仍红热。
+    k.box('oxide',.16,1.143,0,.72,.086,.18)
+    for(const s of sides)k.box('hotCrust',.16+s*.31,1.144,0,.112,.089,.19)
+    k.box('hotMetal',.18,1.182,0,.29,.026,.102)
+    k.box('hotMetal',.16,1.153,.09,.19,.036,.009)
+    for(const s of sides) {
+      k.rod('cast',[-.17,1.14,s*.111],[-.41,1.14,-s*.018],.025)
+      k.rod('axle',[-.41,1.14,-s*.018],[-.81,1.14,-s*.12],.028)
+    }
+    k.cylinder('cog',-.38,1.14,0,.042,.042,.082,8)
   },
   tongs(k){
     for(const s of sides){
@@ -236,7 +296,12 @@ export const props={
   railSignal(k){
     k.box('cast',0,1.21,0,.19,2.42,.21)
     k.box('axle',.46,2.26,0,1.29,.24,.16,0,0,.37)
-    for(const s of sides)k.ball(s>0?'magma':'opal',0,1.69+s*.31,.17,.17,.17,.1)
+    for(const s of sides){
+      const y=1.69+s*.31
+      k.rod('cast',[0,y,0],[0,y,.21],.21)
+      k.rod(s>0?'magma':'opal',[0,y,.21],[0,y,.25],.142)
+      k.box('cast',0,y+.2,.23,.46,.044,.39,.2)
+    }
   },
   punchClock(k){
     base(k,1.19,1.44,.65)
@@ -481,16 +546,31 @@ export const props={
     put(k,'gloves',.52,0,.26,.77)
   },
   sootTrough(k) {
-    base(k,1.93,.63,.87,'clinker')
-    k.box('water',0,.65,0,1.75,.09,.68)
-    put(k,'ashBroom',-.68,.64,0,.77)
+    base(k,1.93,.63,.87,'resin')
+    k.box('flue',0,.65,0,1.75,.06,.68)
+    for(const s of sides){
+      k.box('axle',0,.702,s*.363,1.86,.143,.07)
+      k.box('axle',s*.894,.702,0,.07,.143,.68)
+      k.box('cast',s*.67,.72,0,.36,.126,.67)
+    }
+    // 铜灰斗、筛网和搭在槽边的擦布。
+    for(let j=-3;j<=3;j++)k.rod('cast',[j*.126,.699,-.34],[j*.126,.699,.34],.022)
+    k.cylinder('clinker',.23,.718,.04,.116,.252,.07,7)
+    k.cylinder('copper',-.59,.836,.04,.19,.129,.11,9)
+    k.cylinder('flue',-.59,.89,.04,.17,.17,.012,9)
+    k.rod('resin',[-.43,.86,.04],[-.05,.822,.13],.033)
+    k.box('wine',.67,.802,.17,.3,.058,.72)
+    k.box('wine',.67,.659,.5,.3,.252,.059)
   },
   mugShelf(k) {
     posts(k,1.79,1.99)
     for(let i=0;i<3;i++){
       k.box('resin',0,.19+i*.61,0,1.79,.11,.69)
-      put(k,'mugs',0,.26+i*.61,0,.94)
     }
+    put(k,'mugs',-.12,.245,0,.89)
+    for(const x of [-.47,.12,.57])flagon(k,x,.855,0,x>0?'wine':'patina')
+    tankard(k,-.54,1.465,.08)
+    for(let j=0;j<4;j++)k.cylinder('bone',.34,1.51+j*.074,0,.23,.16,.09,10)
   },
   shutter(k){
     posts(k,1.96,2.13)

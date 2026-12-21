@@ -49,21 +49,33 @@ test('一百张完整地图逐门往返。每处入口、家具正面、人物�
         }
         assert.equal(position(space.foot),key);
       };
+      // 双桥和回环允许从任意一端进入。每条连接都要实走去回，每块楼面只展开一次。
+      const visited=new Set<string>(),crossed=new Set<typeof space.links[number]>();
       const visit=(d:Deck)=>{
+        visited.add(d.id);
         const start=space.foot;
         assert.equal(d.id,atDeck(space)?.id);
         for (const m of d.marks??[]) {reach(m.front);faces++;}
         for (const item of d.layout.items) {reach(cell(d,...footprint(item).front));faces++;}
-        for (const l of space.links.filter(l=>l.from===d.id)) {
-          reach(l.path.at(-1)!);
-          visit(space.decks.find(c=>c.id===l.to)!);
-          reach(l.path[0]!);
+        for (const l of space.links) {
+          if(crossed.has(l)||l.from!==d.id&&l.to!==d.id) continue;
+          crossed.add(l);
+          const forward=l.from===d.id,next=forward?l.to:l.from;
+          const path=forward?l.path:[...l.path].reverse();
+          reach(path[0]!);
+          reach(path.at(-1)!);
+          assert.equal(atDeck(space)?.id,next);
+          if(!visited.has(next)) visit(space.decks.find(c=>c.id===next)!);
+          reach(path.at(-1)!);
+          reach(path[0]!);
           assert.equal(d.id,atDeck(space)?.id);
         }
         reach(start);
       };
       const start=space.foot;
       visit(space.decks[0]!);
+      assert.equal(crossed.size,space.links.length);
+      assert.deepEqual(visited,new Set(space.decks.map(d=>d.id)));
       assert.equal(space.seen.length,space.decks.length);
       const doors=new Set<string>();
       for(const {route,from} of routesFrom(map,site.id)) {

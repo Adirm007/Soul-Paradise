@@ -1,6 +1,6 @@
 import { half, sides, kit } from './materials.js'
 import { prop } from './props.js'
-import { rails, steam } from './landmarks.js'
+import { rails } from './landmarks.js'
 
 // 所有窗以楼层底为零、外墙皮为 z=0。弧券与铆钉尽量沿用钢梁、砌块的实例批次。
 function lintel({b},mat,x0,y0,x1,y1,z,h,d) {
@@ -99,12 +99,38 @@ function mineLanternBay(g,glass,detail) {
 
 const mineBays=[cavernKeystoneBay,bellSlitBay,pressureOriel,mineLanternBay]
 function mineBay(g,kind,x,y,z,yaw,glass,front=false,scale=1) {
-  g.at(x,y,z,()=>mineBays[kind](g,glass,g.fine&&front),yaw,[scale,1,scale])
+  g.at(x,y,z,()=>{
+    if(!g.k.hasModel('arch.glassWindow.t2'))return mineBays[kind](g,glass,g.fine&&front)
+    const {b,k}=g
+    const ore=glass==='quartz'
+    const remap={stone:'weatheredStone',light:front?(ore?'crystal':'light'):'darkWood'}
+    if(kind===2 && front) {
+      pressureOriel(g,glass,g.fine)
+      return
+    }
+    b('coal',0,1.69,.034,1.68,2.06,.126)
+    k.add('glassWindow',{y:.73,z:.228,remap,lights:false})
+    b('ashlar',0,.65,.21,1.94,.2,.63)
+    if(!front)return
+    k.add('arch',{w:2.23,h:3.14,d:.47,z:.21,mat:'granite'})
+    if(kind===1){
+      for(let i=0;i<5;i++)b('bell',0,1.96+i*.17,.46,1.37,.092,.24,.48)
+      b('lip',0,1.74,.47,.081,1.89,.1)
+    }else if(kind===3) {
+      b('web',0,2.95,.66,.15,.14,1.07)
+      prop(g,'chainLamp',0,2.9,1.1,.72)
+    }else b('rivet',0,2.99,.49,.27,.32,.13,0,0,Math.PI/4)
+  },yaw,[scale,1,scale])
 }
 
 // 屋面起点是原屋板上皮，屋板高度仍然传给原有轨道、风管、招牌和角楼。
 function dripRoof(g,w,d,h) {
-  const {b}=g
+  const {b,k}=g
+  if(k.hasModel('arch.hipRoof.t2')){
+    k.add('hipRoof',{z:-d/2,y:h-.03,w:w+.86,d:d+.73,h:2.27,lights:false})
+    for(const s of sides)k.add('chimney',{x:s*w*.33,y:h+.51,z:-d*.66,scale:.42,remap:{brick:'granite'}})
+    return
+  }
   for(let i=0;i<3;i++) {
     const width=w*(.96-.18*i),depth=d*(.94-.17*i)
     b(i===1?'shale':'coal',0,h+.24+i*.55,-d/2,width,.54,depth)
@@ -124,6 +150,12 @@ function dripRoof(g,w,d,h) {
 
 function ribBarrel(g,w,d,h) {
   const {b}=g
+  if(g.k.hasModel('arch.pitchedRoof.t2')){
+    g.k.add('pitchedRoof',{y:h-.035,z:-d/2,w:w+.87,h:2.54,d:d+.61,remap:{tile:'slate'}})
+    for(const s of sides)g.detail('arch.dormer',{x:s*w*.232,y:h+.38,z:-d*.12,scale:1.32},
+      ()=>b('oxide',0,.52,0,1.3,1.04,1.2))
+    return
+  }
   const radius=w*.49,rise=Math.min(2.64,w*.2),n=g.fine?12:8
   for(let i=0;i<n;i++) {
     const a=i*Math.PI/n,u=(i+1)*Math.PI/n
@@ -144,6 +176,10 @@ function resonanceDome(g,w,d,h) {
   const {b,c,at}=g
   const r=Math.min(w,d)*.43,z=-d/2,rise=r*.78
   c('oxide',0,h+.38,z,r,r+.21,.84,12)
+  if(g.k.hasModel('arch.dome.mornhall')){
+    g.k.add('dome',{city:'mornhall',z,y:h+.74,w:2*r,h:rise,d:2*r,remap:{daylight:'copperPatina',marble:'bronze'}})
+    return
+  }
   const rings=g.fine?6:4
   for(let j=0;j<rings;j++){
     const a=j*half/rings,u=(j+1)*half/rings
@@ -183,7 +219,7 @@ function hoistParapet(g,w,d,h) {
     b('steel',0,3.53,0,2.72,.26,2.72)
     g.c('bell',0,2.81,0,.32,.62,1.08,8)
     g.c('lip',0,2.24,0,.62,.76,.2,8)
-    g.c('oxide',0,4.11,0,.12,1.85,.98,4)
+    g.k.add('hipRoof',{y:3.61,scale:[.48,.44,.58],remap:{slate:'copperPatina'}})
     g.c('quartz',0,4.94,0,.02,.26,.95,5)
     b('flame',0,1.05,1.24,.51,.57,.11)
   })
@@ -194,7 +230,7 @@ function hoistParapet(g,w,d,h) {
   b('web',x,h+1.95,z+d*.36,.074,1.87,.076)
   b('rivet',x,h+1.11,z+d*.36,.54,.32,.31)
   b('web',0,h+.28,-d*.47,2.12,.56,1.82)
-  if(g.fine)prop(g,'cableReel',0,h+.56,-d*.47,1.21,half)
+  if(g.fine)g.k.add('winch',{y:h+.56,z:-d*.47,scale:.74})
   else b('bell',0,h+.94,-d*.47,1.6,.84,.94)
   for(const [ax,ay,az] of [[tx-.98,3.39,tz+.98],[x,2.94,z]]){
     const cable=u=>[ax*u,h+1.08+(ay-1.08)*u-.37*Math.sin(Math.PI*u),-d*.47+(az+d*.47)*u]
@@ -211,11 +247,42 @@ function mineStyle(key) {
   return [3,0]
 }
 
+function stonework(g,w,d,h,infill=false) {
+  const {k,b,detail}=g
+  // 收口压入实墙，檐口按两米一节分段。暗色勒脚仅沿墙走，不压门槛。
+  const n=Math.ceil(w/2.28), step=w/n
+  for(let i=0;i<n;i++){
+    const x=(i+.5)*step-w/2
+    detail('arch.eave.mornhall',{x,y:h-.27,z:.15,w:step},()=>b('bell',0,.18,0,step,.36,.31))
+  }
+  for(const s of sides) {
+    const x=s*(w/2-.22), span=(w-2.92)/2
+    b('coal',s*(1.46+span/2),.19,-.14,span,.38,.77)
+    b('shale',s*(1.46+span/2),.42,-.13,span,.115,.84)
+    for(let j=0;j<Math.ceil(h/2);j++){
+      const rise=h/Math.ceil(h/2)
+      detail('arch.quoin',{x,y:j*rise,z:-.05,h:rise,w:.66,d:.71},()=>b('ashlar',0,rise/2,0,.63,rise,.69))
+    }
+    detail('arch.cornice',{x:0,y:h-.27,z:s>0?-d:.025,w:w+.41,h:.21,d:.41},
+      ()=>b('ashlar',0,.1,0,w+.41,.2,.41))
+    if(!infill){
+      detail('street.lampPost.wall',{x:s*1.54,y:2.28,z:.005},()=>prop(g,'chainLamp',0,.98,.54,.7))
+      g.light([s*1.54,2.54,.65],0xffbf77,.66,6.76,{kind:'lamp',pool:2.84})
+    }
+  }
+  if(!infill && w>=9){
+    detail('street.shopSign.mornhall',{x:w*.414,y:2.76,z:-.02},
+      ()=>k.add('signboard',{scale:.88,y:-2.46}))
+  }
+  k.add('doorFrame',{z:infill?.17:-.36,w:2.78,h:3.08,d:.45,lights:false})
+}
+
 // 门洞的两侧实体分砌。背街照样压窗台、排水管和楼板端头。
 function hall(g,w,d,levels,mat,crest) {
   const {b,r,k,lod}=g, h=levels*3.8
   const [bay,roof]=mineStyle(g.buildingKey)
   k.contact(0,0,-d/2,w+1.8,d+1)
+  stonework(g,w,d,h)
   b('shale',0,-.52,-d/2,w+.5,1,d+.36)
   b(mat,0,h/2,-d/2-.54,w,h,d-1.08)
   b('pitwood',0,1.5,-1.04,2.7,3,.12)
@@ -227,7 +294,7 @@ function hall(g,w,d,levels,mat,crest) {
     b('shale',s*(w/2-.48),h/2,-.56,.89,h,1.06)
     if(lod) {
       r('oxide',[s*w/2,0,-d+.7],[s*w/2,h,-d+.7],.12)
-      prop(g,'chainLamp',s*1.92,3.38,-.13,.91)
+      b('pitwood',s*1.29,1.49,-.73,.16,2.98,.62)
     }
   }
   b('web',0,3.21,-.26,4.74,.31,.64)
@@ -250,7 +317,7 @@ function hall(g,w,d,levels,mat,crest) {
   if(g.buildingKey==='cart_derby')g.at(0,0,-3.8,()=>hoistParapet(g,w,d-3.8,h+.43))
   else mineRoofs[roof](g,w,d,h+.43)
   if(crest) prop(g,crest,0,h>5?4:h+.42,h>5?-.18:-.86,1.48)
-  g.light([0,2.35,.24])
+  if(levels>1)k.add('stainedWindow',{y:4.06,z:-.28,h:2.79,w:1.63,lights:false})
   return h+.43
 }
 
@@ -262,17 +329,19 @@ function bastion(g,x,h,d) {
 }
 function gallery(g,w,y){
   g.b('web',0,y,-.2,w,.26,1.56)
-  for(let i=0;i<=8;i++){
-    const x=(i/8-.5)*w
-    g.b('steel',x,y+.53,.52,.09,1.1,.1)
-    if(i%2===0)g.r('steel',[x,y,.52],[x,y-.98,-.59],.096)
+  const n=Math.ceil(w/4)
+  for(let i=0;i<n;i++){
+    const x=w*((i+.5)/n-.5)
+    g.k.add('railing',{x,y:y+.13,z:.52,w:w/n})
+    for(const s of sides)g.r('steel',[x+s*1.1,y,.52],[x+s*1.1,y-.98,-.59],.096)
   }
-  g.b('bell',0,y+1.06,.52,w,.11,.12)
 }
 function heat(g,x,y,d) {
   g.c('oxide',x,y+1.83,-d,.48,.69,3.7,8)
   for(const h of [.37,2,3.6]) g.c('rivet',x,y+h,-d,.72,.72,.22,8)
-  steam(g,x,y+3.86,-d)
+  g.c('coal',x,y+3.72,-d,.44,.44,.07,12)
+  for(const s of sides)g.r('steel',[x+s*.44,y+3.68,-d],[x+s*.44,y+4.12,-d],.037)
+  g.c('bell',x,y+4.19,-d,.21,.76,.23,12)
 }
 function canopy(g,w,y,mat){
   g.b(mat,0,y,-1.4,w,.23,4,.16)
@@ -643,6 +712,7 @@ export function buildInfill(k, lot = {}, ctx = {}) {
   k.contact(0, 0, -d / 2, w + 1.2, d + .8)
   b('shale', 0, .34, -d / 2, w + .36, .68, d + .28)
   b(wall, 0, h / 2, -d / 2 - .12, w, h, d - .24)
+  stonework(g,w,d,h,true)
 
   // 竖向钢肋、转角铆接柱与每层铁腰线
   for (const s of sides) {
@@ -672,10 +742,7 @@ export function buildInfill(k, lot = {}, ctx = {}) {
   for (const s of sides) {
     b('steel', s * 1.42, 1.46, .06, .24, 2.94, .28)
     b('steel', s * (w * .28), 2.86, .58, .12, .72, .12, -.55)
-    // 棚下暖光矿灯（盒体合批，零增绘制调用）
-    b('web', s * 2.4, 2.92, .96, .1, .52, .1)
-    b('flame', s * 2.4, 2.54, .96, .32, .42, .32)
-    b('bell', s * 2.4, 2.78, .96, .42, .12, .42)
+    prop(g,'chainLamp',s*2.4,3.12,1.03,.59)
   }
 
   // 同一条巷的工坊与工人住所共用矿窗构件，背面和转角也开窗。
@@ -697,8 +764,7 @@ export function buildInfill(k, lot = {}, ctx = {}) {
   if (stories >= 2) {
     const by = floorH + .04, bw = w * .72
     b('web', 0, by, .52, bw, .22, 1.24)
-    b('bell', 0, by + 1.02, 1.06, bw, .12, .12)
-    for (let i = -3; i <= 3; i++) b('steel', i * (bw / 7), by + .52, 1.06, .1, 1, .1)
+    for(const s of sides)k.add('railing',{x:s*bw/4,y:by+.11,z:1.06,w:bw/2})
   }
 
   b('shale',0,h+.27,-d/2,w+.56,.54,d+.34)

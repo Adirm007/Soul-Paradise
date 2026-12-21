@@ -3,115 +3,87 @@ import {studio, sides, tau, motion, slug} from './materials.js'
 const {cos,sin,PI}=Math
 const upright=PI/2
 
-// 日冕花窗。内外各一圈铅条，彩瓣交替向外仰。
+// 圆心为锚点，玻璃与铅条一体。只给主窗单独配光，避免重复的光柱。
 export function corona(k,ctx,x,y,z,size=1) {
-  const {at,b,o,s,r,lod}=studio(k,ctx)
-  at(x,y,z,()=>{
-    o('chalk',0,0,0,1.08,.12)
-    o('gilt',0,0,.1,.97,.042)
-    s('sun',0,0,0,.94,.94,.06)
-    for(let i=0;i<12;i++) {
-      const a=tau*i/12, u=cos(a),v=sin(a)
-      b(i%2?'stainedGlass':'sky',u*.63,v*.63,.1,.55,.23,.09,0,0,a)
-      if(lod) {
-        o('bronze',u*.69,v*.69,.17,.155,.018)
-        r('ink',[u*.29,v*.29,.14],[u*.95,v*.95,.14],.019)
-      }
-    }
-    o('gilt',0,0,.18,.32,.046)
-    s('sun',0,0,.2,.25,.25,.08)
-  },0,size)
+  const {o}=studio(k,ctx)
+  k.add('roseWindow',{x,y,z,scale:size,tier:3,lights:false,remap:{stone:'marble'}})
+  o('gilt',x,y,z+.03*size,1.036*size,.048*size)
 }
 
 function belfry(k,ctx) {
-  const {b,c,r,o,s,lod}=studio(k,ctx)
-  b('chalk',0,6.3,0,3.25,12.6,3.25)
-  for(const x of sides) for(const z of sides) {
-    b('honey',x*1.43,7,z*1.43,.64,14,.64)
-    c('chalk',x*1.43,14.9,z*1.43,.04,.45,2,6)
-    c('chalk',x*1.12,14.65,z*1.12,.19,.28,4)
-    if(lod) s('gilt',x*1.43,15.9,z*1.43,.12)
-  }
-  for(const y of [1,5.4,10.5,12.6,16.5]) {
-    b('ashlar',0,y,0,3.7,.36,3.7)
-    b('gilt',0,y+.23,0,3.55,.085,3.55)
-  }
-  for(const sign of sides) for(const y of [3.3,8.2]) {
-    b('ink',0,y,1.64*sign,1.65,3.2,.09)
-    for(const x of [-.5,0,.5]) {
-      b('sky',x,y,1.7*sign,.38,3,.07)
-      c('chalk',x,y+1.8,1.72*sign,0,.3,.69,4)
+  const {b,c,model}=studio(k,ctx)
+  b('pearl',0,6.3,0,3.25,12.6,3.25)
+  b('shadowStone',0,.26,0,3.57,.52,3.57)
+  for(const u of sides)for(const v of sides) {
+    b('limestone',u*1.43,6.7,v*1.43,.64,13.4,.64)
+    for(const j of [0,2,5,8,10,13,16,20,23]) {
+      b((j+u*v)%3?'ochreStone':'oatStone',u*1.43,.94+j*.495,v*1.43,.71,.48,.71)
     }
+    k.add('spire',{x:u*1.43,y:13.31,z:v*1.43,tier:3,scale:[.46,.62,.46]})
+    k.add('column',{x:u*1.13,y:12.53,z:v*1.13,r:.22,h:4,remap:{stone:'marble'}})
   }
-  c('bronze',0,15,0,.47,.86,1.63)
-  c('gilt',0,14.19,0,.86,1.05,.2)
-  s('ink',0,14,0,.19)
-  c('patina',0,20.8,0,.06,1.97,8.2,8)
-  for(let i=0;i<8;i++) {
-    const a=tau*i/8
-    r(i%2?'gilt':'chalk',[1.97*cos(a),16.65,1.97*sin(a)],[0,25,0],.069)
+  for(const y of [.5,5.23,10.54,12.57,16.5]) {
+    b('shadowStone',0,y-.27,0,3.57,.24,3.57)
+    b('ashlar',0,y,0,3.64,.34,3.64)
+    b('gilt',0,y+.21,0,3.53,.093,3.53)
+    model('arch.eave.alden',{y:y-.22,z:1.69,w:3.69,h:.39},
+      ()=>b('honey',0,y,1.74,3.68,.35,.32))
   }
-  s('gilt',0,25,0,.24)
-  o('gilt',0,25.92,0,.54,.07)
-  r('gilt',[0,25,0],[0,26.93,0],.065)
+  for(let j=0;j<4;j++)for(const y of [1.17,6.02]) {
+    const yaw=j*PI/2
+    k.add('stainedWindow',{x:1.71*sin(yaw),z:1.71*cos(yaw),y,yaw,w:1.69,h:3.65,tier:3,lights:false})
+  }
+  k.add('clockFace',{y:11.5,z:1.74,scale:.73})
+  k.add('giantBell',{y:12.82,scale:.78})
+  k.add('spire',{y:16.66,tier:3,scale:[1.97,1.71,1.97],remap:{stone:'marble'}})
+  c('gilt',0,27,0,.034,.18,.6,8)
 }
 
-// 扶壁越过侧廊托在高窗下，后殿用半圆列柱收束。
+// 双钟楼、侧廊、扶壁及铜绿穹顶。后殿单独下砌地基，避免伸出街区后悬空。
 function cathedral(k,ctx) {
-  const {b,c,o,r,s,at,lod}=studio(k,ctx)
-  k.contact(0,0,-9,21,20)
-  b('chalk',0,5.82,-8,9.5,11.64,16)
-  b('chalk',0,2.57,-8.5,16,5.14,14)
-  c('chalk',0,4.6,-15,4.53,4.53,9.2,16)
-  c('patina',0,10.08,-15,.65,4.9,1.77,16)
+  const {b,c,r,at,light,model}=studio(k,ctx)
+  k.contact(0,0,-9,19,20)
+  b('ashlar',0,-4.03,-8.2,16.4,8.12,16.5)
+  c('ashlar',0,-4.03,-15,4.82,4.94,8.12,16)
+  b('ivory',0,5.82,-8,9.5,11.64,16)
+  b('pearl',0,2.57,-8.5,16,5.14,14)
+  c('limestone',0,4.6,-15,4.53,4.53,9.2,16)
+  b('shadowStone',0,11.31,-8,9.8,.33,16.25)
+  k.add('dome',{y:9.16,z:-15,scale:[.8,.47,.8]})
+  k.add('pitchedRoof',{y:11.55,z:-8,yaw:PI/2,w:16.85,d:10.3,h:3.94,mat:'slate',tier:3})
   for(const sign of sides) {
     at(sign*6.17,0,-2.1,()=>belfry(k,ctx))
-    b('plum',sign*2.33,13.2,-8,5.86,.44,16.55,0,0,-sign*.63)
-    b('patina',sign*6.25,5.9,-8.5,4.3,.32,14.6,0,0,-sign*.44)
+    b('shadowStone',sign*6.1,4.94,-8.5,4.49,.29,14.27)
+    b('ashlar',sign*6.1,.38,-8.5,4.22,.76,14.12)
+    k.add('hipRoof',{x:sign*6.1,y:5.1,z:-8.5,w:4.84,d:14.62,h:1.65,mat:'copperPatina'})
     for(let i=0;i<5;i++) {
       const z=-3-i*2.83
-      b('ashlar',sign*8.45,3.5,z,1.1,7,.87)
-      c('chalk',sign*8.45,8,z,.09,.72,2.1,4)
-      r('chalk',[sign*8.45,6.5,z],[sign*4.75,10.7,z],.31)
-      r('honey',[sign*8.4,5.2,z],[sign*4.7,9.5,z],.17)
-      b('stainedGlass',sign*4.81,9.1,z-1,.13,3.47,1.15)
-      if(lod) {
-        b('gilt',sign*4.89,9.14,z-1,.05,3.44,.07)
-        b('ink',sign*8.03,2.89,z-1,.08,3.13,1.23)
-        for(let j=-1;j<=1;j++) b(j?'sky':'stainedGlass',sign*8.09,2.85,z-1+j*.4,.06,3,.34)
+      b('ashlar',sign*8.37,3.5,z,1.04,7,.89)
+      k.add('spire',{x:sign*8.37,y:6.91,z,tier:3,scale:[.61,.5,.61]})
+      r('chalk',[sign*8.37,6.5,z],[sign*4.75,10.7,z],.3)
+      r('honey',[sign*8.37,5.2,z],[sign*4.7,9.5,z],.17)
+      for(const [x,y] of [[4.85,7.13],[8.1,1.06]]) {
+        k.add('stainedWindow',{x:sign*x,y,z:z-1.31,yaw:sign*PI/2,w:1.54,h:3.79,tier:3,lights:false})
       }
     }
-    for(let i=0;i<3;i++) {
-      const x=sign*(2.12+.39*i)
-      c('chalk',x,2.45,.12,.17,.26,4.9)
-      r('gilt',[x,4.9,.12],[0,6.5+i*.38,.12],.105)
-    }
-    b('oak',sign*.97,2.26,.055,1.92,4.52,.11)
-    for(const y of [1,3.5]) b('bronze',sign*.98,y,.13,1.9,.2,.1)
-    o('gilt',sign*.26,2,.25,.17,.039)
+    model('street.lampPost.wall',{x:sign*3.66,y:2.47,z:.09,remap:{light:'paper'}},
+      ()=>b('sun',sign*3.66,2.73,.47,.24,.39,.25))
+    // 光心在灯罩前，避免灯光在近墙与柱头叠成一片。
+    light('portal.'+sign,[sign*3.66,2.54,1.25],0xffbc76,.43,5.8,0,1,
+      {kind:'lamp',pool:2.21,drop:1.62})
+    k.add('column',{x:sign*3.97,z:.19,h:11.53,r:.32,tier:3,remap:{stone:'sandstone'}})
+    b('shadowStone',sign*3.97,.22,.19,1.08,.44,1.09)
+    b('ashlar',sign*3.97,.49,.19,1.14,.12,1.14)
   }
-  for(let j=0;j<16;j++) {
-    const width=9.5*(16-j)/16
-    b('chalk',0,11.64+(j+.5)*.21,-8,width,.214,16)
-  }
-  for(const u of sides){
-    r('gilt',[u*4.86,11.67,.32],[0,15.19,.32],.115)
-    r('gilt',[u*4.86,11.67,-16.32],[0,15.19,-16.32],.115)
-  }
-  o('gilt',0,13.34,.15,.61,.087)
-  s('sun',0,13.33,.17,.39,.39,.093)
-  corona(k,ctx,0,9.7,.08,2.41)
-  for(let i=0;i<16;i++) {
-    const a=i*tau/16,x=cos(a),z=sin(a)
-    r('gilt',[4.28*x,14.3,-9+4.28*z],[3.09*x,17.26,-9+3.09*z],.087)
-    r('gilt',[3.09*x,17.26,-9+3.09*z],[0,18.57,-9],.077)
-    s('sun',4.28*x,14.3,-9+4.28*z,.13)
-  }
-  c('chalk',0,13.4,-9,4.3,4.55,1.93,16)
-  k.vault('glass',0,14.3,-9,4.29,4.28)
-  k.vault('stainedGlass',0,14.3,-9,4,3.6)
-  o('gilt',0,14.3,-9,4.29,.17,upright)
-  c('gilt',0,19.5,-9,.05,.83,2.23,8)
+  k.add('doorFrame',{z:.17,w:3.79,h:4.7,d:.39,tier:3,mat:'sandstone'})
+  k.add('stoneArchway',{city:'alden',z:.51,w:7.18,h:7.13,d:1.18})
+  k.add('stainedWindow',{y:4.41,z:.23,w:2.01,h:1.79,lights:false})
+  corona(k,ctx,0,9.38,.32,2.38)
+  light('rose',[0,9.38,.81],0xffbd9b,.51,12,0,1,
+    {kind:'window',shaft:true,direction:[.23,-1,.56],pool:3,drop:3.75})
+  c('chalk',0,13.36,-9,4.29,4.53,2.25,16)
+  k.add('dome',{y:14.36,z:-9,scale:[.756,1.01,.756],tier:3})
+  k.add('spire',{y:18.31,z:-9,tier:3,scale:[.86,.6,.86]})
 }
 
 // 地平式日晷。按当地太阳时展开经线，圆盘留出刻度与外围祭礼踏面。
@@ -126,7 +98,7 @@ function sundial(k,ctx) {
       const start=i%4?4.26:1.21
       r(i%4?'patina':'gilt',[x*start,1.134,z*start],[x*4.7,1.134,z*4.7],i%4?.027:.048)
       if(!(i%4)) {
-        s('sky',x*4.01,1.18,z*4.01,.16,.08,.16)
+        c('patina',x*4.01,1.18,z*4.01,.13,.16,.073,8)
         at(x*5.43, .86,z*5.43,()=>{
           // 早六到晚六，南侧俯看，刻字随半径旋转。
           const numeral=['VI','VII','VIII','IX','X','XI','XII','I','II','III','IV','V','VI'][6+i/4]
@@ -150,7 +122,7 @@ function sundial(k,ctx) {
       if(i>1)o('gilt',0,1.58,z,.24,.046,0,upright)
     }
     o('gilt',0,5.72,-3.87,.54,.074)
-    s('sun',0,5.72,-3.87,.27)
+    s('gilt',0,5.72,-3.87,.24)
     const hour=ctx.localHour??(typeof ctx.timeOfDay==='number'?ctx.timeOfDay:({dawn:6.5,dusk:17.5,day:12,noon:12})[ctx.timeOfDay])
     if(hour>=6 && hour<18 && !ctx.eternalNight && ctx.timeOfDay!=='eternal') {
       const t=(hour-12)*PI/12, a=Math.atan2(.67*sin(t),cos(t))
@@ -161,11 +133,11 @@ function sundial(k,ctx) {
 }
 
 function windmill(k,ctx) {
-  const {b,c,r,o,at,lod}=studio(k,ctx)
+  const {b,c,r,o,at,lod,model,light}=studio(k,ctx)
   at(0,0,-5,()=>{
     c('ashlar',0,1.25,0,4.5,5,2.5,12)
     c('butter',0,7.1,0,2.62,4.52,9.2,12)
-    c('plum',0,13.5,0,.42,3.53,3.9,12)
+    k.add('spire',{y:10.19,tier:2,scale:[3.11,1.08,3.11],remap:{tile:'terracotta',stone:'sandstone'}})
     for(const y of [3,6.1,9,11.68]) o('oak',0,y,0,4.5-(y-2.5)*.2,.17,upright)
     for(let i=0;i<12;i++) {
       const a=i*tau/12,x=sin(a),z=cos(a)
@@ -173,14 +145,19 @@ function windmill(k,ctx) {
       if(lod) {
         r('ink',[x*4.1,4.63,z*4.1],[x*5.17,6.03,z*5.17],.099)
         b('oak',x*4.46,6.04,z*4.46,2.46,.17,1.59,0,a)
-        b('oak',x*5.1,6.6,z*5.1,.11,1.1,.11)
-        b('sky',x*3.5,7.91,z*3.5,1,1.62,.12,0,a)
+        k.add('railing',{x:x*5.04,y:6.1,z:z*5.04,w:2.71,yaw:a})
+        if(i%2===0)k.add('glassWindow',{x:x*3.55,y:6.98,z:z*3.55,w:1.04,h:1.61,yaw:a,lights:false})
       }
     }
-    o('ink',0,7.1,0,5.1,.075,upright)
     r('ironwork',[0,11,0],[0,11,5.86],.46)
-    b('oak',0,1.5,4.91,2,3,.25)
+    k.add('doorFrame',{z:4.95,w:2.23,h:2.89,tier:3})
   })
+  for(const u of sides){
+    const x=u*1.62
+    model('street.lampPost.wall',{x,y:1.75,z:-.72,yaw:u*.34},
+      ()=>b('sun',x,2.01,-.26,.16,.32,.16))
+    light('mill.'+u,[x+u*.21,2.01,-.04],0xffc783,.56,4.8,0,1,{kind:'paper',pool:2.07})
+  }
   const speed=.22+Math.min(.38,Math.abs(Number(ctx.weather?.windX)||0)*.1)
   motion(k,ctx,'sails',[0,11,.87],(q,t)=>{
     const {b,r,o,s}=studio(q,ctx)
@@ -203,40 +180,21 @@ function windmill(k,ctx) {
   k.contact(0,0,-5,11,11)
 }
 
-export function steam(k,ctx,id,pivot) {
-  if(!(ctx.lod??k.lod??2))return
-  for(let i=0;i<3;i++) {
-    const drift=(t)=>((t*.24+i/3)%1)
-    const puff=(q,t)=>{
-      const {s}=studio(q,ctx)
-      const a=drift(t)
-      if(typeof ctx.motion==='function' && !ctx.reducedMotion) s('glass',0,0,0,.56,.66,.52)
-      else s('glass',a*.97,a*3.5,.27*sin(a*tau),.57,.66,.52)
-    }
-    motion(k,ctx,id+i,pivot,puff,(g,t)=>{
-      const a=drift(t), wind=Number.isFinite(ctx.weather?.windX)?ctx.weather.windX:.6
-      g.position.set(pivot[0]+a*wind*1.64,pivot[1]+3.5*a,pivot[2]+.27*sin(a*tau))
-      g.scale.setScalar(Math.max(.001,sin(a*PI)*(.54+1.14*a)))
-    })
-  }
-}
-
 function flour(k,ctx) {
-  const {b,c,r,s,o,lod}=studio(k,ctx)
+  const {b,c,r,s,o,lod,model}=studio(k,ctx)
   b('russet',0,3.3,-6,12,6.6,12)
+  b('sootTile',0,.27,-6,12.26,.54,12.24)
+  for(let i=-2;i<=2;i++)model('arch.cornice',{x:2.44*i,y:6.18,z:.15,w:2.44,h:.47},
+    ()=>b('ashlar',2.44*i,6.46,.09,2.44,.35,.4))
   for(let i=0;i<4;i++) {
     const z=-1.5-i*3
-    b('ink',0,6.99,z-1.41,12,.82,.24)
-    b('sky',0,7.39,z-1.26,12,1.6,.14,.18)
-    b('plum',0,7.39,z+.08,12.8,.23,3.34,.52)
+    k.add('pitchedRoof',{y:6.54,z,w:12.83,h:1.69,d:3.08,mat:'slate'})
     for(const u of sides) b('ironwork',u*6,3.65,z,.39,7.3,.36)
   }
   for(const u of sides) {
-    b('ink',u*4,3.6,.08,3.12,4.9,.12)
-    for(let i=0;i<4;i++) b('sky',u*4-.98+i*.66,3.63,.17,.58,4.7,.14)
-    c('russet',u*4.4,11.75,-9,.78,1.25,9.3,12)
-    for(let j=0;j<5;j++) c('ironwork',u*4.4,10+j*1.53,-9,1.15-j*.085,1.15-j*.085,.19)
-    steam(k,ctx,'chimney'+u,[u*4.4,16.38,-9])
+    for(const t of sides)k.add('glassWindow',{x:u*4+t*.77,y:1.09,z:.16,h:4.72,w:1.46,lights:false,remap:{light:'slate'}})
+    k.add('chimney',{x:u*4.4,y:6.64,z:-9,scale:[1.31,1.39,1.31]})
+    k.add('pipes',{x:u*4,y:.22,z:.65,w:3.1,h:2.64})
     c('copper',u*7.63,3.8,-6,1.46,1.46,6)
     s('copper',u*7.63,6.62,-6,1.46,.86,1.46)
     for(const y of [1,3,5]) o('ironwork',u*7.63,y,-6,1.48,.1,upright)
@@ -245,7 +203,8 @@ function flour(k,ctx) {
       r('bronze',[u*7.64,7,z],[u*4.9,9,z],.15)
     }
   }
-  b('oak',0,2,.08,3.43,4,.14)
+  k.add('doorFrame',{z:.14,w:3.47,h:4.06,mat:'granite'})
+  k.add('clockFace',{z:.18,y:5.4,scale:.78})
   o('gilt',0,5.4,.24,1,.15)
   for(let i=0;i<10;i++) b('brass',1.08*cos(i*tau/10),5.4+1.08*sin(i*tau/10),.24,.45,.18,.28,0,0,i*tau/10)
   k.contact(0,0,-6,18.6,13)
@@ -271,10 +230,7 @@ function gate(k,ctx,mark) {
   }
   b('chalk',0,8.5,-2,8,3,3.83)
   b('honey',0,9.8,-2,8.2,.38,4.2)
-  for(let i=0;i<17;i++) {
-    const a=i*PI/16
-    b('ashlar',3.17*cos(a),4.84+3.17*sin(a),-2,1.02,.69,4.26,0,0,a)
-  }
+  k.add('stoneArchway',{city:'alden',z:-2,w:8.8,h:8.68,d:4.24})
   for(let i=-7;i<=7;i++) {
     const foot=ctx.closed?.24:5.25
     b('ironwork',i*.33,(foot+8)/2,-2,.16,8-foot,.27)

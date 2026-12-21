@@ -1,19 +1,19 @@
 import { sides, half, kit } from './materials.js'
-import { prop } from './props.js'
+import { prop, shrub } from './props.js'
 import { irimoya } from './landmarks.js'
 
 // 木町的纸障子和港区的拱楣分开收口。小庇、雨链、风铃按檐口定位。
 export function shoji(g,w=2,h=2.24){
-  g.b('screen',0,h/2,0,w,h,.11)
-  const count=g.fine?6:3
-  for(let i=0;i<=count;i++)g.b('ink',w*(i/count-.5),h/2,.087,.048,h,.052)
-  for(let j=0;j<=4;j++)g.b('cedar',0,j*h/4,.11,w+.06,.062,.066)
+  g.model('interior.shoji',{w,h,remap:{shoji:g.ctx.room?'daylight':'paper'}},()=>{
+    g.b(g.ctx.room?'daylight':'screen',0,h/2,0,w,h,.11)
+    for(let i=0;i<=5;i++)g.b('ink',w*(i/5-.5),h/2,.087,.048,h,.052)
+    for(let j=0;j<=4;j++)g.b('cedar',0,j*h/4,.11,w+.06,.062,.066)
+  })
 }
-// 千本格子悬在纸屏外，雨庇下的竹帘只垂到上横档，窗台两端收进托木。
 function machiyaKoshiBay(g,w,warm) {
   const {b,fine}=g
-  b('ink',0,.92,.05,w,1.94,.21)
-  b(warm?'candle':'screen',0,.91,.17,w-.18,1.71,.08)
+  b('ink',0,.92,.025,w,1.94,.1)
+  g.k.add('paperWindow',{y:.052,z:.173,w:w-.09,h:1.76,remap:warm?{}:{paper:'shoji'},lights:false})
   const n=Math.max(6,Math.round(w/(fine?.143:.29)))
   for(let i=0;i<=n;i++){
     const x=(i/n-.5)*(w-.12)
@@ -38,7 +38,7 @@ function marumadoBay(g,w,warm) {
     b(j%3?'ink':'cedar',r*Math.cos(a),.91+r*Math.sin(a),.2,2*r*Math.tan(Math.PI/n)+.033,.159,.34,0,0,a+half)
     if(j<n/2){
       const u=(j+.5)*2/n
-      b(warm?'candle':'screen',0,.91+r*(u*2-1),.081,2*r*Math.sqrt(1-(2*u-1)**2),4*r/n+.004,.11)
+      b(warm?'screen':'mulberry',0,.91+r*(u*2-1),.081,2*r*Math.sqrt(1-(2*u-1)**2),4*r/n+.004,.11)
     }
   }
   for(const off of [-.33,.17]) {
@@ -56,7 +56,7 @@ function marumadoBay(g,w,warm) {
 function taishoArchedBay(g,warm=false) {
   const {b,fine}=g
   b('ink',0,1.07,0,1.83,2.12,.22)
-  b(warm?'candle':'screen',0,1.13,.145,1.53,1.87,.13)
+  b(warm?'screen':'mulberry',0,1.13,.145,1.53,1.87,.13)
   for(const s of sides){
     b('port',s*.99,1.15,.08,.27,1.91,.24)
     for(let i=0;i<4;i++)b(i%2?'port':'rice',s*.98,.41+i*.49,.16,.31,.42,.31)
@@ -72,7 +72,7 @@ function taishoArchedBay(g,warm=false) {
     b(i===(n-1)/2?'rice':i%2?'port':'rice',.98*dx,2.08+.98*dy,.16,3.2/n,i===(n-1)/2?.48:.31,.36,0,0,a+half)
     b('tramGreen',.79*dx,2.08+.79*dy,.27,2.61/n,.095,.156,0,0,a+half)
     const x=(2*i+1)/n-1,dyPane=.77*Math.sqrt(1-x*x)
-    b(i%3===0?'petal':i%3===1?'candle':'screen',x*.77,2.08+dyPane/2,.15,1.54/n+.005,dyPane,.142)
+    b(i%3===0?'petal':i%3===1?'screen':'mulberry',x*.77,2.08+dyPane/2,.15,1.54/n+.005,dyPane,.142)
     if(i%2)b('tramGreen',dx*.4,2.08+dy*.4,.31,.84,.048,.092,0,0,a)
   }
   b('goldLeaf',0,2.12,.36,.22,.22,.09,0,0,Math.PI/4)
@@ -105,84 +105,62 @@ function karahafu(g,w,y,z) {
   b('goldLeaf',0,y+.13,z+.29,.38,.38,.17,0,0,Math.PI/4)
 }
 
-function oniRidge(g,w,y,z){
-  for(const s of sides){
-    const x=s*w*.335
-    g.b('sumi',x,y+.25,z,.5,.66,.71)
-    for(const a of sides){
-      g.b('ridge',x,y+.62,z+a*.29,.32,.61,.22,a*.48)
-      g.b('goldLeaf',x+s*.27,y+.34,z+a*.14,.09,.098,.13,a*.21)
-    }
-  }
+// 御影石滴水座、锁链与侧挑招牌共用檐口坐标，避开门前的净宽。
+function shopSign(g,x,y,z){
+  g.model('street.shopSign.yoimi',{x,y,z,scale:.87},()=>{
+    g.b('ink',x,y+.31,z+.52,.13,.15,1.24)
+    g.b('vermilion',x,y-.13,z+.69,.14,.69,.82)
+    g.b('goldLeaf',x,y-.16,z+.69,.16,.08,.83)
+  })
 }
-
-function udatsu(g,w,d,h,rise){
-  const {b,fine}=g
-  for(const s of sides){
-    const x=s*(w/2-.12)
-    // 阶梯卯建随屋坡爬升，每道白墙均在街侧挑出一层瓦帽。
-    for(let i=0;i<4;i++){
-      const depth=d*(1-i*.22),top=h+.48+rise*(i/3)**1.7
-      b('rice',x,(h+top)/2-.24,-d/2,.36,top-h+.48,depth+.63)
-      b('sumi',x,top,-d/2,.58,.18,depth+.78)
-      b('ridge',x,top+.095,-d/2,.25,.081,depth+.84)
-    }
-    b('rice',x,h-.96,.12,.35,2.11,.44)
-    b('cedar',x,h-1.95,.12,.5,.22,.63)
-    const cx=s*(w/2-.54)
-    b('mirrored',cx,h*.49,.38,.044,h*.98,.044)
-    b('rain',cx,.18,.38,.61,.36,.59)
-    if(fine)for(let j=.41;j<h-.19;j+=.245)g.t('mirrored',cx,j,.38,.134,.024,0,Math.round(j/.245)%2*half)
-  }
-  b('mirrored',0,h,.32,w,.11,.16)
+function rainChain(g,x,h,z){
+  g.b('ashlar',x,.15,z,.44,.3,.51)
+  g.c('mirrored',x,h/2,z,.021,.027,h,8)
+  if(g.fine)for(let j=.42;j<h;j+=.236)g.t('mirrored',x,j,z,.127,.019,0,Math.round(j/.236)%2*half)
 }
 
 function timberRoof(g,w,d,h,formal,entryZ=.49) {
-  const rise=1.37+w*.046
-  g.at(0,0,-d*.5,()=>irimoya(g,w+.69,d+.25,h+.18,rise))
-  oniRidge(g,w+.69,h+.21+rise,-d/2)
+  const rise=1.37+w*.052
+  g.at(0,0,-d*.5,()=>irimoya(g,w+.92,d+.74,h+.09,rise))
+  // 城市变体的脊长约为屋宽三成。
+  g.model('arch.ridgeCap',{y:h+rise+.17,z:-d/2,w:(w+.92)*.33,h:.23,d:.49},
+    ()=>g.b('ridge',0,h+rise+.21,-d/2,w*.33,.21,.38))
   if(formal)karahafu(g,w,3.61,entryZ)
-  else udatsu(g,w,d,h,rise)
+  for(const s of sides)rainChain(g,s*(w/2-.31),h-.05,.23)
 }
 
-// 砖馆的孟莎顶有陡下坡、缓上坡和两道白石檐口，转角六面瞭望亭露在折线以上。
+// 屋顶六角瞭望亭以横向腰线和镂空铜窗收尾，钟塔的天际线独立。
 function mansard(g,w,d,h,side=1) {
   const {b,c,at}=g
-  b('rice',0,h+.12,-d/2,w+.86,.31,d+.54)
-  b('port',0,h+.94,-d/2,w-1.3,1.57,d-1.3)
-  for(const s of sides) {
-    b('tramGreen',0,h+1.01,-d/2+s*(d/2-.28),w+.32,.24,1.87,s*1.05)
-    b('tramGreen',s*(w/2-.28),h+1.01,-d/2,.24,1.87,d+.14,0,0,s*.52)
-    b('tramGreen',0,h+2.08,-d/2+s*(d*.25-.32),w-1.14,.24,Math.hypot(d/2-.62,.69),s*Math.atan2(.69,d/2-.62))
-    b('mirrored',0,h+1.8,-d/2+s*(d/2-.68),w-.93,.16,.23)
-    b('rice',s*(w/2-.62),h+1.78,-d/2,.28,.15,d-1.15)
-    for(let j=-3;j<=3;j++)b('mirrored',w*j*.13,h+1.07,-d/2+s*(d/2-.146),.077,.086,1.86,s*1.05)
-  }
-  for(let i=0;i<4;i++)b('tramGreen',0,h+1.78+i*.16,-d/2,w-1.21,.27,(d-1.31)*(1-i*.25))
-  b('mirrored',0,h+2.47,-d/2,w-1,.16,.33)
-  const x=side*(w/2-1.51),z=-d*.32
-  at(x,h-.54,z,()=>{
-    c('port',0,1.28,0,1.38,1.49,2.63,6)
-    c('rice',0,2.58,0,1.61,1.62,.23,6)
-    c('candle',0,3.28,0,1.2,1.21,1.28,6)
-    for(let j=0;j<6;j++)at(0,0,0,()=>{
-      b('tramGreen',0,3.32,1.21,.18,1.47,.21)
-      b('goldLeaf',0,3.9,1.21,.23,.16,.25)
-    },j*Math.PI/3)
-    c('rice',0,4.01,0,1.54,1.54,.18,6)
-    c('tramGreen',0,4.24,0,1.28,1.83,.31,6)
-    c('tramGreen',0,4.69,0,1.11,1.29,.62,6)
-    c('tramGreen',0,5.32,0,.24,1.12,.68,6)
-    c('goldLeaf',0,5.92,0,.061,.21,.72,6)
+  b('curb',0,h+.06,-d/2,w+.66,.22,d+.4)
+  g.k.add('pagodaRoof',{w:w+.81,h:2.29,d:d+.62,y:h+.13,z:-d/2,tier:2})
+  if(/clockshop|villa/.test(g.buildingKey))return
+  const x=side*(w/2-1.7),z=-d*.32
+  at(x,h-.14,z,()=>{
+    c('port',0,1,0,1.32,1.42,2,8)
+    c('curb',0,2.04,0,1.5,1.54,.21,8)
+    c('screen',0,2.71,0,1.15,1.15,1.16,8)
+    for(let j=0;j<8;j++)at(0,0,0,()=>{
+      b('tramGreen',0,2.72,1.16,.137,1.24,.18)
+      b('mirrored',0,2.87,1.13,.81,.054,.16)
+    },j*Math.PI/4)
+    c('curb',0,3.35,0,1.45,1.51,.19,8)
+    g.k.add('pagodaRoof',{w:3.82,h:1.78,d:3.82,y:3.41,tier:2})
+    c('goldLeaf',0,5.36,0,.031,.18,.6,8)
   })
 }
 
-function eaves(g,w,h,d=1.56){
-  g.b('sumi',0,h,-.86,w,.19,d,.21)
-  g.b('cedar',0,h-.19,d/2-.86,w+.12,.24,.16)
-  if(g.lod)for(let i=-Math.floor(w);i<=Math.floor(w);i++)
-    g.r('ridge',[i*.477,h+.31,-.86-d*.5],[i*.477,h-.05,-.86+d*.5],.083)
+function eaves(g,w,h,d=1.56,z=-.86){
+  const n=Math.max(2,Math.round(w/2))
+  for(let i=0;i<n;i++){
+    const x=w*((i+.5)/n-.5)
+    g.model('arch.eave.yoimi',{x,y:h-.25,z,w:w/n,h:.51,d},()=>{
+      g.b('sumi',x,h,z,w/n,.19,d,.21)
+      g.b('cedar',x,h-.19,z+d/2,w/n,.24,.16)
+    })
+  }
 }
+
 function row(g,w,d,levels,pillars='cedar',wall='rice'){
   const {b,c,at,k,lod}=g
   const round=/tea|matcha|ryokan|onsen|priest|shrine|torii|hermitage/.test(g.buildingKey)
@@ -191,7 +169,8 @@ function row(g,w,d,levels,pillars='cedar',wall='rice'){
   k.contact(0,0,-d/2,w+1,d+1)
   b('rain',0,-.24,-d/2,w+.46,.48,d+.36)
   b(pillars,0,.164,-d/2,w+.33,.328,d-.12)
-  b(wall,0,h*.5,-d/2-1.1,w,h,d-2.2)
+  b(wall,0,h*.5,-d/2-.99,w,h,d-1.98)
+  b('ink',0,.38,-d/2-.87,w+.22,.29,d-1.64)
   b('ink',0,h,-d/2,w+.4,.33,d-.1)
   const count=w>=13?5:3, bay=w/count
   for(let j=0;j<levels;j++){
@@ -208,6 +187,7 @@ function row(g,w,d,levels,pillars='cedar',wall='rice'){
     for(let i=0;i<count;i++){
       const x=(i-(count-1)/2)*bay
       if(j===0&&x===0){
+        k.add('doorFrame',{y:.21,z:-2.11,w:3.04,h:2.88,remap:{stone:'darkWood'},lights:false})
         for(const s of sides) {
           b('ink',s*.69,1.46,-2.03,1.35,2.86,.15)
           at(.69*s,.88,-1.93,()=>shoji(g,1.13,1.71))
@@ -229,6 +209,8 @@ function row(g,w,d,levels,pillars='cedar',wall='rice'){
     }
   }
   eaves(g,w+.62,3.18)
+  shopSign(g,-w*.33,2.68,-1.17)
+  if(lod&&levels>1)g.model('arch.windowBox',{x:w*.25,y:3.42,z:-.1,w:1.73},()=>g.b('cedar',w*.25,3.51,-.1,1.7,.32,.44))
   for(const s of sides){
     c(pillars,s*(w*.5-.16),1.58,-.22,.14,.16,3.16,8)
     prop(g,'crestLantern',s*(w*.5-.86),2.97,-.14,1.06)
@@ -238,23 +220,25 @@ function row(g,w,d,levels,pillars='cedar',wall='rice'){
     b('cedar',0,s===1?.079:.21,s===1?-.17:-.56,3.42,.15,.46)
   }
   timberRoof(g,w,d,h,formal)
-  g.light([w/2-.86,2.27,-.09],0xff8140,.83,4.8)
   return h
 }
 function redPort(g,w,d,levels){
   const {b,at,lod,k}=g,h=levels*4.16
   k.contact(0,0,-d/2,w+1,d+1)
   b('port',0,h/2,-d/2-.79,w,h,d-1.58)
+  k.add('doorFrame',{z:-1.69,y:.47,w:3.49,h:3.19,tier:2,lights:false})
+  shopSign(g,-w*.31,3.19,-1.31)
   b('rain',0,.27,-d/2,w+.34,.53,d)
   for(let j=0;j<levels;j++){
     const y=j*4.16
     for(const s of sides){
       const x=s*w*.267
       at(x,y+.53,-1.55,()=>taishoArchedBay(g,j===0))
-      at(x,y+.53,-d,()=>taishoArchedBay(g,j===0),Math.PI)
+      k.add('glassWindow',{x,y:y+.87,z:-d,yaw:Math.PI,w:1.89,h:2.46,tier:2,remap:{light:'daylight'},lights:false})
       for(const z of [-d*.38,-d*.73])at(s*w*.5,y+.53,z,()=>taishoArchedBay(g,j===0),s*half)
-      b('rice',s*(w*.5-.33),y+2.07,-1.48,.69,4.1,.46)
-      if(lod)for(let i=0;i<6;i++)b('rain',s*(w*.5-.33),y+i*.68+.24,-1.44,.74,.11,.61)
+      for(const part of [0,1])g.model('arch.quoin',{x:s*(w*.5-.29),y:y+part*2.04,z:-1.55,w:.69,h:2.05,d:.59},
+        ()=>b('curb',s*(w*.5-.29),y+1.02+part*2.04,-1.55,.69,2.04,.59))
+      if(lod&&j>0)g.model('arch.windowBox',{x,y:y+.16,z:-1.11},()=>b('cedar',x,y+.34,-1.11,1.59,.33,.43))
     }
     if(j)at(0,y+.53,-1.54,()=>taishoArchedBay(g,j===0))
     b('rice',0,y+4,-d/2-.57,w+.68,.33,d-.51)
@@ -269,7 +253,8 @@ function redPort(g,w,d,levels){
   prop(g,'furin',-1.45,3.57,-.16,1.31)
   prop(g,'prohibition',1.47,2.84,-1.31)
   mansard(g,w,d,h,/press|bakery|clockshop/.test(g.buildingKey)?-1:1)
-  g.light([0,3,-.41])
+  g.model('street.lampPost.wall',{x:1.58,y:2.53,z:-1.39},()=>prop(g,'furin',1.58,2.81,-1.31))
+  g.light([1.58,2.78,-.75],0xffb56f,.62,5.1,{kind:'lamp',pool:2.68})
   return h
 }
 function counter(g,x,item){
@@ -330,8 +315,7 @@ export const models={
   },
   public_sento(g){
     row(g,14,9,1,'ink')
-    g.c('port',5,5,-7,.57,.93,10,8)
-    g.c('rice',5,9.48,-7,.81,.81,.43,8)
+    g.k.add('chimney',{x:5,z:-7,scale:[.88,1.42,.88],lights:false})
     prop(g,'noren',0,2.95,-.26)
     prop(g,'hinokiTub',-4,.32,-.81,.76)
     prop(g,'cedarPail',4,.32,-.81)
@@ -353,7 +337,7 @@ export const models={
     const h=redPort(g,11,10,2)
     g.b('port',0,h+.31,-3.92,4.34,6.4,4.47)
     prop(g,'clock',0,h-.54,-1.62,2.23)
-    g.c('tramGreen',0,h+5.18,-3.91,.22,3.57,3.38,4)
+    g.k.add('pagodaRoof',{y:h+3.37,z:-3.91,w:5.93,h:3.5,d:5.76,tier:2})
     g.c('goldLeaf',0,h+7,-3.91,.04,.15,1.56)
     for(const s of sides)prop(g,'clockCase',s*3.31,.51,-.84)
   },
@@ -368,7 +352,7 @@ export const models={
     prop(g,'bladeRack',-3.5,.36,-.58,1.38)
     counter(g,3.74,'charcoal')
     prop(g,'bamboo',6.5,0,-2.73)
-    g.b('port',-3.11,3.91,-6,1.36,7.82,1.45)
+    g.k.add('chimney',{x:-3.11,z:-6,scale:[.76,1.12,.76],lights:false})
   },
   umbrella_shop(g){
     row(g,9,9,1,'wine')
@@ -423,12 +407,15 @@ export const models={
   },
   post_office(g){
     redPort(g,10,10,1)
+    g.k.add('redBrick',{tier:2,z:-12.21,yaw:Math.PI,scale:[1.52,1.13,1.17],lights:false})
+    g.k.add('balcony',{x:0,y:3.34,z:-14.78,yaw:Math.PI,w:3.61,lights:false})
     g.c('vermilion',3.31,1.31,-.74,.41,.44,1.92)
     g.b('ink',3.31,1.89,-.33,.51,.18,.081)
     g.c('wine',3.31,2.35,-.74,.33,.52,.21)
   },
   yokocho_izakaya(g){
-    row(g,10,8,2,'cedar','ink')
+    // 临海一层酒屋，门廊仍对正街，后檐退到晒场内侧。
+    row(g,10,6.6,1,'cedar','ink')
     counter(g,-3.18,'sake')
     counter(g,3.18,'charcoal')
     prop(g,'crestLantern',1.86,3,-.12,1.64)
@@ -449,7 +436,7 @@ export const models={
     redPort(g,16,15,2)
     for(const x of sides){
       g.c('rice',x*6.73,5,-6,1.72,1.85,10,8)
-      g.c('tramGreen',x*6.73,11.51,-6,.32,2.38,3.1,8)
+      g.k.add('pagodaRoof',{x:x*6.73,y:9.95,z:-6,w:4.82,d:4.71,h:3.1,tier:2})
       g.b('silk',x*6.73,7,-4.26,1.31,2.13,.18)
     }
     g.at(0,0,-1.91,()=>irimoya(g,7.26,4.26,4.14,1.5))
@@ -457,7 +444,8 @@ export const models={
   'p.onsen_annex'(g){
     bathhouse(g,10,1,true)
     prop(g,'sealedWell',-7,0,-4)
-    for(const x of [6.78,8.5])prop(g,'bamboo',x,0,-3)
+    // 汤屋侧院以矮植栽衔接雨链和石灯，保留通向后院的视线。
+    for(const s of sides)shrub(g,6.31+s*.52,0,-2.63+s*.38,2+s,.94)
     prop(g,'kasa',-6,0,-1.26)
   },
   harbor_fishcake(g){
@@ -492,7 +480,7 @@ export const models={
   },
   brick_bakery_yoimi(g){
     const h=redPort(g,12,10,2)
-    g.b('port',3.8,h+1.4,-7,1.4,4.2,1.4)
+    g.k.add('chimney',{x:3.8,y:h-.61,z:-7,scale:[.8,.6,.8],lights:false})
     for(let i=-3;i<=3;i++) g.b(i%2?'wine':'rice',i*1.3,3.55,.22,1.28,.16,1.7,.22)
     counter(g,-3.4,'sweets')
     counter(g,3.4,'sweets')
@@ -554,7 +542,7 @@ export const models={
     prop(g,'hinokiTub',-3.6,.34,-.82,.72)
     prop(g,'cedarPail',3.6,.34,-.82,1.12)
     prop(g,'bathStool',4.5,.34,-.82)
-    g.c('port',4.2,4.2,-6,.48,.76,8.4,8)
+    g.k.add('chimney',{x:4.2,z:-6,scale:[.78,1.2,.78],lights:false})
   },
   torii_amulet_stall(g){
     row(g,10,8,1,'vermilion','rice')
@@ -598,99 +586,133 @@ export const models={
   }
 }
 
+// 侧庇向空院出挑。两根外柱承托檐梁，撑木和铜包边跟随左右方向翻转。
+function quayAwning(g,width,front,side,reach,trim){
+  const span=front*.72
+  g.at(side*width/2,0,-front*.55,()=>{
+    g.model('arch.eave.yoimi',{z:reach*.49,y:2.52,w:span+.32,h:.53,d:reach+.13},
+      ()=>g.b('sumi',0,2.81,reach*.49,span+.32,.18,reach+.13,.23))
+    g.b(trim,0,2.53,reach-.12,span+.26,.18,.18)
+    g.b('mirrored',0,2.63,reach-.01,span+.32,.064,.092)
+    for(const s of sides){
+      const x=s*(span/2-.16)
+      g.b('ashlar',x,.19,reach-.12,.31,.38,.31)
+      g.b('cedar',x,1.39,reach-.12,.14,2.22,.14)
+      g.r(trim,[x,1.94,reach-.12],[x,2.68,reach-.86],.076)
+    }
+  },side*half)
+}
+
+// 南堤的街屋以浅进深铺面朝街，后场用矮石垣沿原地块收口，留出朝海的视线。
+function quayHouse(g,w,lot) {
+  const d=lot.solid.depth
+  // 东西两端和西内街的地块可能同号，另按位置错开面宽、檐高、雨搭与脊饰。
+  const bay=(lot.at.x>0?2:0)+(Math.abs(lot.at.x)<24?1:0)
+  const style=(bay+(lot.variant??0))%4
+  const [inset,depth,sy,side,trim]=[
+    [4.6,6.3,.94,-1,'cedar'],[5.1,5.9,1,1,'wine'],
+    [6.8,6.6,.87,-1,'ink'],[5.9,5.5,.91,-1,'cedar']
+  ][style]
+  const width=w-inset,front=Math.min(depth,d*.5)
+  const halfWidth=w/2,back=.16-d
+  g.b('ashlar',0,.055,-d/2,w+.68,.13,d)
+  g.b('rain',0,.28,back,w+.66,.36,.28)
+  g.b('curb',0,.49,back,w+.7,.08,.31)
+  for(const s of sides) {
+    const x=s*(halfWidth+.21)
+    g.b('rain',x,.28,(back+.14)/2,.24,.36,-back-.14)
+    g.b('curb',x,.49,(back+.155)/2,.27,.08,-back-.155)
+    g.b('cedar',s*(halfWidth-1.25),.45,-.15,2.99,.72,.24)
+    g.b('ink',s*(halfWidth-1.25),.85,-.15,3.04,.1,.31)
+  }
+  g.at(0,.12,0,()=>{
+    row(g,width,front,1,trim,style===2?'cedar':'rice')
+    quayAwning(g,width,front,side,inset*.5-.33,trim)
+    const apex=3.36+1.37+width*.052
+    if(style===1){
+      // 朝海老虎窗埋入瓦面，下槛藏在檐上，檐角保留屋脊。
+      const x=width*.13*side
+      g.model('arch.dormer',{x,y:apex-1.23,z:-front*.76,yaw:Math.PI,w:2.36,d:2.22,h:1.48},
+        ()=>g.k.add('pitchedRoof',{x,y:apex-.7,z:-front*.76,w:2.36,d:2.22,h:.81,lights:false}))
+    }else if(style===3){
+      const x=width*.27
+      g.k.add('chimney',{x,y:2.97,z:-front*.59,scale:[.48,.39,.43],tier:2,lights:false})
+    }else{
+      for(const s of sides){
+        const x=s*(width+.92)*.145
+        g.b('ridge',x,apex+.31,-front/2,.37,.53,.55)
+        g.c('mirrored',x,apex+.65,-front/2,.058,.19,.23,8)
+      }
+    }
+    if(style===2)g.at(0,0,-front,()=>eaves(g,width*.79,2.91,1.12,.29),Math.PI)
+  },0,[1,sy,1])
+}
+
 // 宵见商业级沿街连续街屋（和洋红砖商馆 / 黑瓦入母屋町屋双拼）：无缝补齐空余地块，不留超一屏空铺地。
 export function buildInfill(k,lot,ctx={}) {
   const g=kit(k,{...ctx,id:lot.id,hookId:lot.id})
-  const {b,c,at,lod,fine}=g
-  const w=Math.min(17.2,Math.max(10,(lot.solid?.width??18)-.8))
-  const d=Math.min(13.8,Math.max(8,(lot.solid?.depth??14)-.6))
-  const v=(lot.variant??0)%6
-  const dist=ctx.district??''
-  const brickZone=/concession|tram_terminus|pier_ocean/.test(dist) || (dist.includes('harbor_town') && v%2===0)
-
-  if(brickZone) {
-    // 大正和洋折衷红砖商馆：白石隅柱 + 拱窗 + 墨绿铜顶 + 条纹雨棚 + 煤气灯
-    const levels=Math.max(2,Math.min(3,lot.stories??2))
-    const h=levels*3.65
-    b('rain',0,.24,-d/2,w+.38,.48,d+.24)
-    b('port',0,h/2,-d/2-.45,w,h,d-.9)
+  const w=Math.min(17.2,lot.solid.width-.8),d=Math.min(13.8,lot.solid.depth-.6)
+  const v=(lot.variant??0)%6,dist=ctx.district??''
+  const brick=/concession|tram_terminus|pier_ocean/.test(dist)||dist.includes('harbor_town')&&v%2===0
+  const levels=lot.lowFront?1:Math.min(3,lot.stories??2)
+  g.buildingKey='infill'
+  if(dist.includes('harbor_town')&&lot.at.z>0) {
+    quayHouse(g,w,lot)
+    return
+  }
+  if(brick && levels>=2) {
+    // 两幢山花洋馆沿街错开，背立面补窗，转角的花槽悬在隅石之间。
     for(const s of sides) {
-      b('rice',s*(w/2-.24),h/2,-.88,.5,h,.42)
-      b('rice',s*(w/2-.24),h/2,-d+.2,.5,h,.42)
-    }
-    for(let f=0;f<levels;f++) {
-      const y=f*3.65
-      b('rice',0,y+3.52,-d/2-.42,w+.42,.26,d-.5)
-      const cols=w>=14?4:3
-      for(let i=0;i<cols;i++) {
-        const wx=(i-(cols-1)/2)*(w*.76/Math.max(1,cols-1))
-        if(f===0 && Math.abs(wx)<1.4) continue
-        at(wx,y+.45,-.865,()=>taishoArchedBay(g,(f+i+v)%3===0),0,.86)
-        if(lod)at(wx,y+.45,-d,()=>taishoArchedBay(g,i%2===0),Math.PI,.82)
-      }
-    }
-    for(const s of sides)for(let j=0;j<levels;j++)for(const z of [.33,.69])
-      at(s*w/2,.45+j*3.65,-d*z,()=>taishoArchedBay(g,j===0),s*half,.84)
-    // 门厅、绿色电车风格雨棚与折坡铜瓦顶
-    b('tramGreen',0,1.56,-.82,2.16,3.12,.22)
-    b('goldLeaf',0,1.45,-.68,.18,.68,.1)
-    b('tramGreen',0,3.26,.16,w*.78,.18,1.75,.2)
-    b('rice',0,3.34,-.25,w*.78,.12,.45,.2)
-    mansard(g,w,d,h,v%2?-1:1)
-    b('port',(v%2?1:-1)*w*.3,h+2.2,-d*.68,1.1,2.6,1.1)
-    if(lod) {
-      prop(g,'gasLight',(v%2?1:-1)*(w*.42),0,-.15,.85)
-      if(fine) prop(g,v%2?'rickshaw':'stationSign',(v%2?-1:1)*(w*.32),0,.25,.82)
+      const x=s*w*.249,h=levels*3.51+(s>0?.52:-.34)
+      g.at(x,0,s>0?-.42:0,()=>{
+        const width=w*.495
+        k.add('redBrick',{z:-d*.5-.38,tier:2,scale:[width/6,h/6,(d-.4)/4],lights:false})
+        g.b('ashlar',0,.18,-d/2,width,.36,d-.04)
+        for(const a of sides) {
+          for(let j=0;j<levels;j++)g.at(a*width*.24,j*3.24+.49,-d*.945,()=>taishoArchedBay(g,j===0),Math.PI,.76)
+          k.add('glassWindow',{x:a*width*.48,z:-.29*d,y:h*.52,h:1.66,w:1.23,yaw:a*half,lights:false,
+            remap:{light:'daylight'}})
+          g.model('arch.windowBox',{x:a*width*.292,y:h*.52-.47,z:-.55,w:1.8},
+            ()=>g.b('cedar',a*width*.292,h*.52-.29,-.55,1.71,.29,.47))
+        }
+        g.model('street.awning.stripe',{y:h*.409,z:-.58,w:width*.57,h:.89},
+          ()=>g.b('wine',0,h*.409,.02,width*.57,.16,1.47,.19))
+        g.k.add('gasLamp',{x:s*(width*.5-.71),z:.28,scale:.85,tier:2})
+      })
     }
     return
   }
-
-  // 和风黑瓦町屋联排（双开间高低错落，含木格栅、暖纸障子、二楼木栏、暖帘与纸灯笼）
-  const split=w>=14.5 && v%2===0
-  const halves=split?[[-w*.255,w*.48,lot.stories??2,0],[w*.255,w*.48,Math.max(1,(lot.stories??2)+(v%3===0?1:-1)),1]]:[[0,w,lot.stories??2,0]]
-  for(const [ox,mw,st,idx] of halves) {
-    const lv=Math.max(1,Math.min(3,st)),h=lv*3.25
-    const pillar=['cedar','ink','wine'][(v+idx)%3]
-    const wall=['rice','rice','rain'][(v+idx)%3]
-    at(ox,0,0,()=>{
-      b('rain',0,.24,-d/2,mw+.3,.48,d+.2)
-      b(wall,0,h/2,-d/2-.55,mw,h,d-1.1)
-      b('ink',0,h,-d/2,mw+.3,.28,d-.2)
-      const bays=mw>=11?4:mw>=7.5?3:2
-      const bay=mw/bays
-      for(let f=0;f<lv;f++) {
-        const y=f*3.25
-        for(let i=0;i<bays;i++) {
-          const bx=(i-(bays-1)/2)*bay
-          b(pillar,bx-bay/2,y+1.62,-1.05,.16,3.25,.22)
-          if(f===0 && i===Math.floor(bays/2)) {
-            b('ink',bx,1.38,-1.02,bay-.28,2.76,.16)
-            b('screen',bx,1.52,-.92,bay-.56,1.62,.1)
-          } else {
-            b(pillar,bx,y+1.6,-1.02,bay-.16,3.1,.28)
-            at(bx,y+.76,-.863,()=>timberBay(g,bay-.46,(v+idx)%3===2&&i%2===0,(f+i+v)%2===0))
-          }
-        }
-        b(pillar,mw/2,y+1.62,-1.05,.16,3.25,.22)
-        if(f>0) {
-          b('ink',0,y,-.42,mw+.24,.18,1.15)
-          b(pillar,0,y+.84,.08,mw,.09,.1)
-          for(let rx=-mw/2+.4;rx<=mw/2-.4;rx+=lod?.9:1.8) b(pillar,rx,y+.42,.08,.06,.82,.06)
-        }
-      }
-      if(lod)for(const s of sides)for(let j=0;j<lv;j++)
-        at(s*mw*.24,j*3.25+.72,-d,()=>timberBay(g,1.96,v%3===2,j===0),Math.PI)
-      // 小庇挑檐 + 暖帘 + 纸灯笼 + 入母屋黑瓦大顶
-      b('sumi',0,3.04,-.24,mw+.45,.18,1.65,.22)
-      b('cedar',0,2.88,.54,mw+.48,.16,.14)
-      timberRoof(g,mw,d,h,lv>=2&&v%3===2,.74)
-      if(lod) {
-        prop(g,'crestLantern',mw*.36,2.85,.42,.92)
-        prop(g,'noren',0,2.88,.36,.78)
-        if(fine && idx===0) prop(g,['kasa','bamboo','bonbori','stoneLight','cedarPail','strawBundle'][v],-mw*.38,0,.35,.85)
-      }
-    })
+  if(brick){
+    // 南列须保留低屋面，避免遮住街心与对面的高窗。
+    redPort(g,w,d,1)
+    return
   }
+  const split=w>=14.5&&v%2===0
+  const halves=split?[[-w*.253,w*.475,levels],[w*.253,w*.475,Math.max(1,levels-1)]]:[[0,w,levels]]
+  for(const [ox,mw,st] of halves)g.at(ox,0,0,()=>{
+    if(st===1) {
+      // 一层长屋使用整栋瓦屋，后巷补出格子窗，低檐前留出挂帘的雨廊。
+      const h=4.47
+      k.add('nagaya',{tier:2,z:-d/2,scale:[mw/6,h/3.2,d/3],lights:false})
+      g.b('ashlar',0,.15,-d/2,mw*.99,.3,d*.96)
+      for(const s of sides){
+        k.add('paperWindow',{x:s*mw*.28,y:1.07,z:-d*.858,w:mw*.27,h:1.74,yaw:Math.PI,lights:false})
+        k.add('paperWindow',{x:s*mw*.477,y:1.13,z:-d*.55,w:2.22,h:1.58,yaw:s*half,lights:false})
+      }
+      eaves(g,mw*.97,3.04,1.24,-.31)
+      // 连排装饰没有局部 addLight 回调，由套件在实例坐标解析灯位。
+      k.add('lantern',{x:-mw*.34,y:2.86,z:.22,scale:1.28,tier:2})
+      shopSign(g,mw*.39,2.7,-.46)
+    }else {
+      row(g,mw,d,st,['cedar','ink','wine'][v%3],v===5?'ashlar':'rice')
+      k.add('lantern',{x:1.71,y:2.94,z:.22,tier:2})
+    }
+    prop(g,'noren',0,2.78,.22,.73)
+    if(g.lod){
+      g.model('street.flowerBox',{x:-mw*.33,y:.02,z:.34,w:1.29},()=>prop(g,'cedarPail',-mw*.33,0,.33))
+      prop(g,['kasa','bamboo','bonbori','stoneLight','cedarPail','strawBundle'][v],mw*.32,0,.38,.81)
+    }
+  })
 }
 
 export function build(k,ctx){

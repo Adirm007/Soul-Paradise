@@ -1,0 +1,2377 @@
+{
+  "version": 1,
+  "kit": "interior",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "interior.chandelier.t2": {
+      "file": "chandelier.t2.glb",
+      "part": "chandelier",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        1.5,
+        2.0
+      ],
+      "anchor": "top-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "crystal",
+        "light",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1844
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            -1.12,
+            0
+          ],
+          "color": "#ffd093",
+          "distance": 8,
+          "intensity": 1.16,
+          "pool": 3.15,
+          "kind": "lamp"
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6f51388eea85b51072c21040c6cef3d5631f4f456e763c9c68c373e626411f2c"
+    },
+    "interior.fireplace.t2": {
+      "file": "fireplace.t2.glb",
+      "part": "fireplace",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        1.7,
+        1.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "cinder",
+        "granite",
+        "iron",
+        "light",
+        "marble",
+        "soot",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 1508
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.623,
+            0.567
+          ],
+          "color": "#ff863d",
+          "distance": 5.3,
+          "intensity": 1.12,
+          "pool": 2.2,
+          "kind": "fire"
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "ae92f9a01e1c680edd2e426885b5cc4b432a3d76538fe1acdbff2ac0b2a70971"
+    },
+    "interior.casinoTable.t2": {
+      "file": "casinoTable.t2.glb",
+      "part": "casinoTable",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.0,
+        0.95,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "lacquer",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1970
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "91eb6faeeddb6ae54f1ac37a337ff1935e414a920740d369fd112eb228fec083"
+    },
+    "interior.roulette.t2": {
+      "file": "roulette.t2.glb",
+      "part": "roulette",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.6,
+        1.2,
+        1.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "obsidian",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 2082
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "22b133793a2ad4712c5efaca607c77f268724f488363aee518575d8982c685aa"
+    },
+    "interior.lecture.t2": {
+      "file": "lecture.t2.glb",
+      "part": "lecture",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.0,
+        2.6,
+        5.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "parchment",
+        "plaster",
+        "slate",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 1260
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "1c245480df834cbec62dfb4ef252128c27c0fd29564355238d5e91927452ac49"
+    },
+    "interior.anatomy.t2": {
+      "file": "anatomy.t2.glb",
+      "part": "anatomy",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        1.4,
+        1.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bronze",
+        "copper",
+        "darkWood",
+        "iron",
+        "marble",
+        "slate"
+      ],
+      "triangles": {
+        "lod0": 1556
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "862ef6e4e1a23798b9c0031fc615895fabe02b9f51b3f7fecaf52366c3ee1e61"
+    },
+    "interior.cabinet.t2": {
+      "file": "cabinet.t2.glb",
+      "part": "cabinet",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        2.5,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "glass",
+        "marble",
+        "obsidian",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 2108
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4295dc928e977a59699a47f1d68d72d1cfe1a3ccc9e8e0c8a99ad8e58c3497a4"
+    },
+    "interior.bath.t2": {
+      "file": "bath.t2.glb",
+      "part": "bath",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.0,
+        0.9,
+        3.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "cedarWood",
+        "copper",
+        "glass",
+        "granite",
+        "marble",
+        "plaster",
+        "stone",
+        "water"
+      ],
+      "triangles": {
+        "lod0": 1612
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0511fcbee3f7ab4cfc8a22bd2c0741cdadbe8b9601eddd11afff2bf4872c9768"
+    },
+    "interior.bookcase.t2": {
+      "file": "bookcase.t2.glb",
+      "part": "bookcase",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        2.5,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1664
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "97300a97809c50e3c0cb38f5c3a28109e39ce0159f6f095f69692fcbc6dc1a2d"
+    },
+    "interior.piano.t2": {
+      "file": "piano.t2.glb",
+      "part": "piano",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        1.8,
+        2.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "copper",
+        "marble",
+        "obsidian"
+      ],
+      "triangles": {
+        "lod0": 2550
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "7e5ad06eba018dd50dbf97fdb6758444f6c60f6c489e11f240f72d3098125554"
+    },
+    "interior.chair.t2": {
+      "file": "chair.t2.glb",
+      "part": "chair",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.6,
+        1.1,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1582
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "cd48578988d35f246cc8950400457d56f5e6062f82764183fbe9f39f8508b2bb"
+    },
+    "interior.table.t2": {
+      "file": "table.t2.glb",
+      "part": "table",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.7,
+        0.9,
+        1.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 1480
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "476d84905f5974a8f805c459dfbf87e981f3b9daec114ec9541aff628a701854"
+    },
+    "interior.bed.t2": {
+      "file": "bed.t2.glb",
+      "part": "bed",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.6,
+        1.1,
+        2.2
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "parchment",
+        "plaster",
+        "velvet",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 1640
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e612cf506eab97509ddb32296efd808514bd663a33be649c04d195ab4f523c8d"
+    },
+    "interior.furniture.t2": {
+      "file": "furniture.t2.glb",
+      "part": "furniture",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.6,
+        1.1,
+        2.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "marble",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1934
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "f93f037d84fa3d0c189ac4d141dc7985c05677279aca1c21ea4e475930369280"
+    },
+    "interior.wardBed": {
+      "file": "wardBed.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.38568,
+        2.43,
+        2.21339
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "iron",
+        "marble",
+        "parchment",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 2912
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "fa67186b205299cf64d45959ec0548553e264c628b0a8a10545100811bfb1e3c"
+    },
+    "interior.shadeLamp": {
+      "file": "shadeLamp.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.63007,
+        1.804,
+        0.63007
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "light",
+        "paper"
+      ],
+      "triangles": {
+        "lod0": 1500
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            1.462,
+            0
+          ],
+          "color": "#ffcf8a",
+          "distance": 4.15,
+          "intensity": 0.66,
+          "pool": 1.54,
+          "kind": "lamp"
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "69260cf3134777ac62426a9b5a48bce3cbced6d98ba49c918b5d9a64912ba82e"
+    },
+    "interior.trolley": {
+      "file": "trolley.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.9,
+        1.13,
+        0.584
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "copper",
+        "copperPatina",
+        "iron",
+        "marble",
+        "obsidian",
+        "parchment",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1182
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "c043eb750cf86d48f7e6eb94985c739db2798e197256ff50e4a3a5c599fb7972"
+    },
+    "interior.curtain.1_2": {
+      "file": "curtain.1_2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.2,
+        2.33292,
+        0.2151
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "darkWood",
+        "parchment",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1416
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "acac8fb4fcb279c57fcc03e412421922e65023916931fad57521564ccdc56c09"
+    },
+    "interior.curtain.2_4": {
+      "file": "curtain.2_4.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        2.34288,
+        0.21511
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "darkWood",
+        "parchment",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 2528
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "238d12f4b7b10941f1e1c403b3d8cc87a986462aa19f843038709047162b50a3"
+    },
+    "interior.rug.1": {
+      "file": "rug.1.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.42,
+        0.039,
+        2.342
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "darkWood",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 174
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "a708b9b6fed7e44ea0d442e1e64bb10eb3f30558e97b7308bf264527caac942a"
+    },
+    "interior.rug.2": {
+      "file": "rug.2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.6,
+        0.039,
+        1.762
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 174
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4097d5207c204b84b790317f62f7273aa32bc8dc7fdb4a6f7399b29b10c957aa"
+    },
+    "interior.rug.3": {
+      "file": "rug.3.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.34,
+        0.039,
+        4.342
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "carpet",
+        "darkWood",
+        "lacquer",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 194
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d99ca0c51dd560df9dbfe61b993c52d417bbb14e89113f5820dab034eff3a5af"
+    },
+    "interior.mezzanine": {
+      "file": "mezzanine.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.0,
+        0.468,
+        2.432
+      ],
+      "anchor": "top-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 660
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "65f36e5a9e1e5b4e694a9c8d1cc7df6fed618057232252b4fff47fc3a3fdbdec"
+    },
+    "interior.baluster": {
+      "file": "baluster.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.174,
+        1.0,
+        0.174
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 884
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "793219fdd33158205fc5d12c8c2cbbfbe4835311bd3c1542fbd6f7432afae8cd"
+    },
+    "interior.shelfClutter": {
+      "file": "shelfClutter.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.13925,
+        0.405,
+        0.32941
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "copper",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "marble",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 678
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "26165e15221183501af39d50e3a778db129efa70520867a9ea8c9701a64e7931"
+    },
+    "interior.wallLamp": {
+      "file": "wallLamp.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.32607,
+        0.6555,
+        0.44404
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "darkWood",
+        "light",
+        "paper"
+      ],
+      "triangles": {
+        "lod0": 992
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.493,
+            0.268
+          ],
+          "color": "#ffd293",
+          "distance": 3.95,
+          "intensity": 0.61,
+          "pool": 1.32,
+          "kind": "lamp"
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4d5aa4ab63c03d3da9a5bf1aa5f1983003e46e6a23b14c0140ae1560e4f7d376"
+    },
+    "interior.candelabra": {
+      "file": "candelabra.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.602,
+        0.997,
+        0.31
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "light",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1348
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.814,
+            0
+          ],
+          "color": "#ffb569",
+          "distance": 2.98,
+          "intensity": 0.43,
+          "pool": 0.92,
+          "kind": "lamp"
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "8be9b340d593602dd78b381fadcfcb18b95d051c9419b2dee06067bbf641838f"
+    },
+    "interior.washstand": {
+      "file": "washstand.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.19,
+        1.225,
+        0.706
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "marble",
+        "parchment",
+        "plaster",
+        "water"
+      ],
+      "triangles": {
+        "lod0": 1562
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "f8ba29dc2bfe0dc8276bb17dbefa7cbde916fe301b18a9afef2f9fb0f06bf013"
+    },
+    "interior.medicineCabinet": {
+      "file": "medicineCabinet.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.14,
+        1.588,
+        0.485
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "glass",
+        "marble",
+        "obsidian",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 1194
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "66f056b0d12aae8ffcdbe71d92cabe68d27167dc815020c6721cc327ed60851c"
+    },
+    "interior.tatami": {
+      "file": "tatami.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.91,
+        0.065,
+        1.82
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "copperPatina",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 248
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d56f6873c0e77d11aa460183d557d13cb1663b2488dd312f034431f734bdcdb4"
+    },
+    "interior.shoji": {
+      "file": "shoji.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.2,
+        2.086,
+        0.1085
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "shoji"
+      ],
+      "triangles": {
+        "lod0": 560
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "a8b5f9e3015b01c7fda349952e61ac07083ccd9a5a6a6ebb56d4b1e849660371"
+    },
+    "interior.kotatsu": {
+      "file": "kotatsu.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.85856,
+        0.528,
+        1.44091
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "carpet",
+        "lacquer",
+        "marble"
+      ],
+      "triangles": {
+        "lod0": 636
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "b7cb606d4386c9a5c69b11beec8b5a0f2ab9cae5a9466590c15dfc44b7c6a20a"
+    },
+    "interior.shellShop.t2": {
+      "file": "shellShop.t2.glb",
+      "part": "shellShop",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.2,
+        3.4,
+        5.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "copper",
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "herringbone",
+        "marble",
+        "mortar",
+        "parchment",
+        "plaster",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2526
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9a3ceae429a9412f78ef34d07e752783a6001af7683351eed3bb0cf7aa4dd102"
+    },
+    "interior.shellTavern.t2": {
+      "file": "shellTavern.t2.glb",
+      "part": "shellTavern",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.4,
+        3.6,
+        6.4
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "brick",
+        "cedarWood",
+        "copper",
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "iron",
+        "marble",
+        "mortar",
+        "parchment",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2846
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "54af6feb40f736ccbd1fd432cbc12b33aeb6c3da5d9b9beb8b86f658426689cc"
+    },
+    "interior.shellResidence.t2": {
+      "file": "shellResidence.t2.glb",
+      "part": "shellResidence",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.8,
+        3.2,
+        5.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copper",
+        "copperPatina",
+        "daylight",
+        "herringbone",
+        "marble",
+        "mortar",
+        "parchment",
+        "plaster",
+        "velvet",
+        "wainscot",
+        "wallpaper"
+      ],
+      "triangles": {
+        "lod0": 2634
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "5890d76bcde3acb9b362997d770df20dee80ce9d8c67bfa391a83f138ff1d5e4"
+    },
+    "interior.shellOffice.t2": {
+      "file": "shellOffice.t2.glb",
+      "part": "shellOffice",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.4,
+        3.5,
+        5.8
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "marble",
+        "mortar",
+        "parchment",
+        "wainscot",
+        "wallpaper"
+      ],
+      "triangles": {
+        "lod0": 2292
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "03d3b26d78dcf733eb6b28bdd885f20866491408915183a41c2bc65b19e295d2"
+    },
+    "interior.shellWarehouse.t2": {
+      "file": "shellWarehouse.t2.glb",
+      "part": "shellWarehouse",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.8,
+        4.2,
+        7.2
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "cedarWood",
+        "copperPatina",
+        "daylight",
+        "iron",
+        "mortar",
+        "stone",
+        "wainscot",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2444
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "064eedfc474601a5098f6aaf29eaa6cd0ffa5216b880c69fa621772e8020dea4"
+    },
+    "interior.shellShrine.t2": {
+      "file": "shellShrine.t2.glb",
+      "part": "shellShrine",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.4,
+        4.2,
+        6.4
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "checkerMarble",
+        "copperPatina",
+        "crystal",
+        "gold",
+        "light",
+        "marble",
+        "mortar",
+        "plaster",
+        "stainedGlass",
+        "stone",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2580
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "327c14b66e48591c84c87c56ade11bf7ca2bf5c167ed785f88a030453cc1f2c6"
+    },
+    "interior.shellClinic.t2": {
+      "file": "shellClinic.t2.glb",
+      "part": "shellClinic",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.4,
+        3.4,
+        5.8
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "copper",
+        "copperPatina",
+        "daylight",
+        "marble",
+        "mortar",
+        "parchment",
+        "plaster",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2634
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e2f98a706349ba9e64bedac7067df6c377382ea2a7c820c380678b24a0a363f7"
+    },
+    "interior.shellGuild.t2": {
+      "file": "shellGuild.t2.glb",
+      "part": "shellGuild",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.6,
+        3.8,
+        6.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brick",
+        "bronze",
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "herringbone",
+        "mortar",
+        "parchment",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2292
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "cbe0b2f7267dd32573c1b75a02fa41469bcf46decb4c348d2848b27420908b05"
+    },
+    "interior.shellWorkshop.t2": {
+      "file": "shellWorkshop.t2.glb",
+      "part": "shellWorkshop",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.0,
+        3.8,
+        6.2
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brick",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "granite",
+        "iron",
+        "mortar",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2644
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "dd7ddfabc1e738988d34d2b142a9910fd20c7dd3d2fc22cc889bb0756d397887"
+    },
+    "interior.shellPress.t2": {
+      "file": "shellPress.t2.glb",
+      "part": "shellPress",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.8,
+        3.6,
+        6.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "copperPatina",
+        "darkWood",
+        "daylight",
+        "iron",
+        "mortar",
+        "parchment",
+        "stone",
+        "wainscot",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2408
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "31f675db9c40156a922df4ac2fb75e6b2b951b90b2c5ba4fc8351d4adc74d30e"
+    },
+    "interior.shellPost.t2": {
+      "file": "shellPost.t2.glb",
+      "part": "shellPost",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.4,
+        3.4,
+        5.8
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "copperPatina",
+        "daylight",
+        "lacquer",
+        "mortar",
+        "parchment",
+        "plaster",
+        "wainscot",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2292
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "b17c0a66f83ec68ec48833175e9271ec05b56c80365c90d99495284705ba9354"
+    },
+    "interior.shellBank.t2": {
+      "file": "shellBank.t2.glb",
+      "part": "shellBank",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.0,
+        3.8,
+        6.2
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "checkerMarble",
+        "copperPatina",
+        "darkWood",
+        "gold",
+        "granite",
+        "marble",
+        "mortar",
+        "parchment",
+        "stainedGlass",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 2480
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d88b32af7c04bd76bcd1fb11e3820e260fe45e90bb5e7af928558d7fb6f0a23f"
+    },
+    "interior.wall.stone": {
+      "file": "wall.stone.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        2.7,
+        0.24
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bronze",
+        "marble",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 476
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "028047177d6af3e2e8a7f745ac1b293dff5d4c960198a3d6451c59173db17001",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.wall.timber": {
+      "file": "wall.timber.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        2.7,
+        0.24
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 432
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6a396852fcc41087bfa2dc61a1f8a53d2fa9f355e716d74d6bdfe1670a53dfff",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.wall.gothic": {
+      "file": "wall.gothic.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        2.7,
+        0.24
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brass",
+        "granite"
+      ],
+      "triangles": {
+        "lod0": 532
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "2748946d92c20787aaaac45a457c8f60f9b61e7c7c097361f5a1da3d3a6e67cd",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.wall.shoji": {
+      "file": "wall.shoji.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.4,
+        2.7,
+        0.24
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "lacquer",
+        "shoji"
+      ],
+      "triangles": {
+        "lod0": 680
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "794f3cabf7d5e6b6ebc4bf33483048378de1de57a0b0e14d5974b324e5af5fbf",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.arch.stone": {
+      "file": "arch.stone.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.718,
+        2.7,
+        0.371
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bronze",
+        "copperPatina",
+        "marble",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 1124
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d54925f69a59488acff569429c5040eda335c463cbb1f1bec1ffe7e2f31d569a",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 3.2
+    },
+    "interior.arch.timber": {
+      "file": "arch.timber.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.718,
+        2.7,
+        0.365
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 708
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e2a0892c10472e493baef8fcd100366a935dd0f0dc1071689602c25f0c1f581d",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 3.2
+    },
+    "interior.arch.gothic": {
+      "file": "arch.gothic.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.718,
+        2.7,
+        0.371
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brass",
+        "copperPatina",
+        "granite"
+      ],
+      "triangles": {
+        "lod0": 1124
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9233b53103aca235a53a52e52189d0a1e254bdfcef7d8a74c8c4236852b60ef5",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 3.2
+    },
+    "interior.arch.shoji": {
+      "file": "arch.shoji.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.718,
+        2.7,
+        0.365
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "lacquer",
+        "shoji"
+      ],
+      "triangles": {
+        "lod0": 708
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "060420c63a8421cd02672582919ed12f2801c3344085bfa105123849b50ecadd",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 3.2
+    },
+    "interior.door": {
+      "file": "door.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.718,
+        2.7,
+        0.365
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 708
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "ad12388ba37f8d6993e780f579994f590ae8655e7a0be57467fe4b840109beaa",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 2.2
+    },
+    "interior.screen": {
+      "file": "screen.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.604,
+        2.7,
+        0.414
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "iron",
+        "lacquer",
+        "shoji"
+      ],
+      "triangles": {
+        "lod0": 1740
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d547bacabfb5b9973928392a6f94f1943fcc284abb3bbcb51584e25ca9c2f826",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "clearWidth": 2.2
+    },
+    "interior.colonnette": {
+      "file": "colonnette.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.44,
+        2.7,
+        0.44
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "marble",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 680
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "bb307cb59a48e4f3331abae812e253cfff071c40fc91247f403013c135c26420",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.carvedScreen": {
+      "file": "carvedScreen.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.91717,
+        1.96,
+        0.39581
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 1278
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "a7a1b2cfd2bff8458f181bc3428741208c907aeb5eb84d4b3af6451c3ffc329f",
+      "centerXZ": [
+        0.0,
+        0.150904
+      ]
+    },
+    "interior.stair.wing": {
+      "file": "stair.wing.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        0.15,
+        0.3
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 132
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4da1fc65a51b990e51e3e5437e4f4859e7c4fb92e97eb04cae4436bd2739f494",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.stair.return": {
+      "file": "stair.return.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        0.15,
+        0.3
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "stone"
+      ],
+      "triangles": {
+        "lod0": 144
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0e6edadc00ba5024a545ccc56d74fc11821786ee3e06b992c195e3e9c4ad2141",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.stair.elbow": {
+      "file": "stair.elbow.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        0.15,
+        0.3
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "copperPatina",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 132
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6a3a6f4352e708f99f4ecc6dca06cff26dd5cdf2f6268cf52500fbeba29f9839",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.stair.cellar": {
+      "file": "stair.cellar.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        0.15,
+        0.3
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "granite",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 132
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "076d004ae853e680315d38e82d6a6dede8c7d84904cf94c8faf6e024e7d83147",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.landing": {
+      "file": "landing.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        0.1498,
+        1.8
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "herringbone"
+      ],
+      "triangles": {
+        "lod0": 278
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "71e0cf1648a35d45c714fc3cb7ae8a97bf5c9d4f79597a09ae69db0b65425e82",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.handrail": {
+      "file": "handrail.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.5,
+        1.69,
+        0.124
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 676
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4f1d4aa461bb49ddd875a552c0a389ee965366fd9ccfb0b46bd30ac3c6d8c796",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.galleryRail": {
+      "file": "galleryRail.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        0.996,
+        0.124
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "darkWood"
+      ],
+      "triangles": {
+        "lod0": 676
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9fb48b94ad5d2813c00478ee7d67e851ae0507aeff74d54631e5040f71c99dd5",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.wellGuard": {
+      "file": "wellGuard.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        0.996,
+        0.124
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "copper",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 856
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "cf58a82c7cf2ecc07a09b29c4ab9389ee7b05bc28a80ab151af6b10f4516a86b",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.runner": {
+      "file": "runner.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.62,
+        0.026,
+        3.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "copperPatina",
+        "darkWood",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 168
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "745c9d3da2ffadab63748c3bb2746e9c6c1ec31b3293a93debc613cd316a4da8",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.hallPendant": {
+      "file": "hallPendant.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.38,
+        1.243,
+        1.19512
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "light",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1616
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.307,
+            0
+          ],
+          "color": "#ffd99a",
+          "distance": 8.4,
+          "intensity": 0.79,
+          "pool": 3.3,
+          "kind": "room",
+          "drop": 1.94
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "92480709422bbe8bf285405da029bc5dc7997126ba9ad1566d7c31a678abc939",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.sconce": {
+      "file": "sconce.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.40454,
+        0.842,
+        0.45727
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 436
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.326,
+            0.099
+          ],
+          "color": "#ffb75c",
+          "distance": 5.9,
+          "intensity": 0.56,
+          "pool": 1.8,
+          "kind": "room",
+          "drop": 1.49
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "fcd52cb16c3688189ed7517283a4d3e66357407e9cb068efe8f70d1c4e672adf",
+      "centerXZ": [
+        0.0,
+        -0.026365
+      ]
+    },
+    "interior.reception": {
+      "file": "reception.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.3,
+        1.45595,
+        1.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "herringbone",
+        "lacquer",
+        "paper",
+        "parchment",
+        "velvet",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 712
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0e5343ce62ea0d17fa5bcc8bb763f928d0cc98b4ffe52ec297eef07076bf3521",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.consultation": {
+      "file": "consultation.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.3,
+        1.494,
+        1.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "glass",
+        "marble",
+        "parchment",
+        "plaster",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 860
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "f7018b54db2b2262813e66673e845c3ea0441a2b2a599a65eec2a2ec3f0b0da6",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.refectory": {
+      "file": "refectory.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.241,
+        1.304,
+        1.04
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "carpet",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "light",
+        "marble",
+        "parchment",
+        "plaster"
+      ],
+      "triangles": {
+        "lod0": 1914
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "601b8388049e208f3b7a207f10e88cb4811bd502e0bf45f793b45e4fd83fa38a",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.apothecary": {
+      "file": "apothecary.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.213,
+        2.387,
+        0.77
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "marble",
+        "obsidian",
+        "parchment",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 1890
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "bb44a2360831a36fa795f758c5c1aaa89890c18ae14493438c21e77b242e970f",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.archive": {
+      "file": "archive.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.213,
+        2.387,
+        0.77
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "parchment",
+        "velvet",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 1634
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d7926706ea85d96f8c2d23c142878d6d784645feba0b4c46dfb16f1949f8e790",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.daybed": {
+      "file": "daybed.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.28086,
+        0.7475,
+        1.05886
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "carpet",
+        "cedarWood",
+        "darkWood",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1024
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "35d7977559162b4aadd8b21d9c18562fa047cd929a9aa9d3415c8cca9cf35a96",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.cedarBath": {
+      "file": "cedarBath.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.201,
+        0.958,
+        1.168
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "bronze",
+        "cedarWood",
+        "copper",
+        "plaster",
+        "water"
+      ],
+      "triangles": {
+        "lod0": 1404
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "2c38ea14dac61d72ed29ed9bce456e416891ebc750ca53befbfa523c0d07519e",
+      "centerXZ": [
+        0.0,
+        0.0005
+      ]
+    },
+    "interior.altar": {
+      "file": "altar.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.26,
+        2.134,
+        0.936
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "crystal",
+        "light",
+        "marble",
+        "plaster",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 1574
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            1.387,
+            0.327
+          ],
+          "color": "#ffe4a1",
+          "distance": 4.8,
+          "intensity": 0.49,
+          "pool": 1.46,
+          "kind": "room",
+          "drop": 1.31
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "facfcf60e83aa3b29ff6a004e23d5b7a0682c19ca2810bc1396ffa22de867982",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.hearth": {
+      "file": "hearth.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.101,
+        2.062,
+        1.026
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brick",
+        "bronze",
+        "cinder",
+        "copper",
+        "iron",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 1144
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.683,
+            0.535
+          ],
+          "color": "#ff7d3f",
+          "distance": 5.5,
+          "intensity": 1.17,
+          "pool": 2.2,
+          "kind": "fire",
+          "drop": 1.06
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d07e658e1f9da8a63c4d518a609574513fc0de1e35a38905f96965581dbd8d5d",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    },
+    "interior.displayShelf": {
+      "file": "displayShelf.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.421,
+        1.507,
+        0.33231
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "lacquer",
+        "marble",
+        "parchment",
+        "velvet",
+        "wainscot"
+      ],
+      "triangles": {
+        "lod0": 1878
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e80a6495e8dc093ef4ec69f1c886e5ea88f70ccda1e90f6fe1a35510cf4fe4f1",
+      "centerXZ": [
+        0.0,
+        0.026657
+      ]
+    },
+    "interior.pennant": {
+      "file": "pennant.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.15,
+        2.024,
+        0.122
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "carpet",
+        "parchment"
+      ],
+      "triangles": {
+        "lod0": 464
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "ed4f3200ce911a5b300047b5c608325f7d3eb938d516d258c190e60b089fed2d",
+      "centerXZ": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

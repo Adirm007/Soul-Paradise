@@ -381,18 +381,22 @@ export function stonework(env,warm=false) {
 function fringeFor(env,far) {
   if (env.fringe) return env.fringe;
   const {edges,column}=gridFor(env),fringe=new Map();
-  // 主视野内两个档位使用相同的坡度和外缘。仅在镜头以外缩短背坡。
-  const radius=far?9:11;
+  // 野地视宽约 26 格，站在边上的透视斜视能看到原先第 11 格外的谷底。
+  // 用同一张角点表把坡脚延伸到近景之外，避免另挂一圈与土坡错缝的竖墙。
+  const wild=env.kind==='wild';
+  const radius=wild?17:far?9:11;
   const water=env.stream;
   const heights=new Map();
   for (const edge of edges) {
     const {x,z,p,stair}=edge;
     if (stair || column(p.x,p.z).some(q=>q.y<p.y)) continue;
     for(let u=-radius;u<=radius;u++) for(let v=-radius;v<=radius;v++) {
-      const a=x+u,b=z+v,dist=Math.hypot(a-p.x,b-p.z);
-      if (dist>radius+.45 || column(a,b).length || water && contains(water,{x:a,z:b},-.001)) continue;
+      const a=x+u,b=z+v,dist2=(a-p.x)**2+(b-p.z)**2;
+      if (dist2>(radius+.45)**2) continue;
       const key=a+','+b,prior=fringe.get(key);
+      const dist=Math.sqrt(dist2);
       if (prior && (prior.distance<dist || prior.distance===dist && prior.level<=p.y)) continue;
+      if (!prior && (column(a,b).length || water && contains(water,{x:a,z:b},-.001))) continue;
       fringe.set(key,{x:a,z:b,level:p.y,distance:dist});
     }
   }
@@ -405,7 +409,7 @@ function fringeFor(env,far) {
       for (const p of column(a,b)) floor=Math.min(floor,p.y*rise-(env.kind==='wild'?0:.069));
       if (t) {
         nearest=Math.min(nearest,t.distance);
-        const wild=env.kind==='wild',r=Math.max(0,t.distance-1.42);
+        const r=Math.max(0,t.distance-1.42);
         const u=x+env.origin.x,v=z+env.origin.z;
         const wave=.18*Math.sin(u*1.89+v*.52)+.23*Math.cos(v*1.33-u*.36);
         const shoulder=wild?(r*.128-wave*Math.min(.77,r*.29)):.092+r*.126;
@@ -427,7 +431,11 @@ function fringeFor(env,far) {
     // 隐到地平线下的背坡收为连续斜面。桥下和溪岸仍由水位、岸砖确定，不能压成边框。
     if(nearest>5.48 && !Number.isFinite(floor) && !(water && contains(water,{x,z},1))) {
       const t=Math.min(1,(nearest-5.48)/(radius-6.24));
-      h+=(env.base+.045-h)*t*t*(3-2*t);
+      const u=x+env.origin.x,v=z+env.origin.z;
+      // 打散与格轴平行的落差线。坡顶、坡脚的扰动都归零，只有侧裙穿过谷底雾面。
+      const bend=wild?.31*Math.sin(u*.51-v*.48)+.25*Math.cos(v*.73+u*.32):0;
+      const s=t+bend*t*(1-t);
+      h+=(env.base+.045-h)*s*s*(3-2*s);
     }
     heights.set(key,h);
     return h;
@@ -482,7 +490,8 @@ function banking(env,ground,far) {
   for (const t of fringe.values()) {
     const {x,z,corners:[a,b,c,d]}=t;
     const seed=grain(env.origin,x,z),points=[[x-.5,a,z-.5],[x-.5,b,z+.5],[x+.5,c,z+.5],[x+.5,d,z-.5]];
-    if(t.slope<.81) earth.patch(points);
+    // 背坡延续原土纹理。只在真正的断层上切换立面岩纹，避免陡缓交界逐格跳色。
+    if(t.slope<(wild && t.distance>5.1?1.18:.81)) earth.patch(points);
     else {
       // 陡坡在水平方向上不足一格，用四瓣断岩接齐四个真实标高，纹理沿立面展开。
       const h=(a+b+c+d)/4,center=[x+(seed%9-4)*.032,h+t.slope*.069,z+((seed>>5)%9-4)*.032];
@@ -502,7 +511,9 @@ function banking(env,ground,far) {
     for (const [i,[dx,dz]] of [[-1,0],[0,1],[1,0],[0,-1]].entries()) {
       if (fringe.has((x+dx)+','+(z+dz))) continue;
       const q=points[i],r=points[(i+1)%4];
-      rocky.quad(q,r,[r[0],env.base,r[2]],[q[0],env.base,q[2]],rockColors[seed%4],dx?'x':'z',.72);
+      // 水岸和缺口的侧裙从坡面共边向下咬入河床及谷底，不在水线或底板处留缝。
+      const foot=wild?env.base-.16:env.base;
+      rocky.quad(q,r,[r[0],foot,r[2]],[q[0],foot,q[2]],rockColors[seed%4],dx?'x':'z',.72);
       if(channel) quay(q,r,dx,dz,seed);
     }
   }
@@ -532,7 +543,7 @@ function banking(env,ground,far) {
   }
   const xs=env.springs.map(s=>s.x),zs=env.springs.map(s=>s.z);
   const lo=Math.min(...xs),hi=Math.max(...xs),back=Math.min(...zs),front=Math.max(...zs);
-  // 斜率 .81 的两边共边共雾。原先只有陡格随谷底减去 alpha，逆光会在土格间露出黑菱形。
+  // 陡缓坡共边共雾，只有独立的远端谷底随雾淡出。
   rocky.finish(root);
   const basin=skin(env.origin,wild?'cliff':'stone');
   if (xs.length) basin.flat((lo+hi)/2,env.base,(back+front)/2,hi-lo+72,front-back+72,wild?'#26242b':'#342e35');
@@ -1022,6 +1033,14 @@ function escarpment(env,ridge,ground) {
       return [point(u,a,y-drop*(.4+((code>>>5)%9)/15)),point(u,b,y-drop*(.4+((code>>>9)%8)/14))];
     };
     let previous=run.map(p=>contour(p,0,0));
+    if(k===0) {
+      // 与最下排岩壁用完全相同的端点。底盖沉入谷底，避免与独立雾面共面闪烁。
+      for(const pair of previous) for(const p of pair) p[1]=env.base-.16;
+      for(let j=1;j<previous.length;j++) {
+        const [a,b]=previous[j-1],[c,d]=previous[j];
+        mesh.quad(a,b,d,c,tint[run[j].code%4],'y',.73);
+      }
+    }
     for(let i=0;i<n;i++) for(const f of [.26,.91,1]) {
       const row=run.map(p=>contour(p,i,f));
       const edge=f===1,cap=i===n-1 && edge;

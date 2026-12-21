@@ -88,6 +88,7 @@ export function wilderness(s:State,kit:Library,view:View,frame:Frame,lit:boolean
   if(deck) hosts.add(deck);
   const cliffs=lit && !local && deck!=='hut'?(space.barriers??[]).filter(b=>b.kind==='cliff' && b.deck &&
     hosts.has(b.deck)).map(({x,y,z,width,depth,height,side})=>({x,y,z,width,depth,height,side})):[];
-  return {name,scope:plantScope(name),retained,bridge,stream,landmark,cliffs,anchor:marker(s,kit,view,lit),
+  const visibleSeats=lit&&!local?(s.map.sites[s.at]!.nodeSeats??[]).filter(x=>x.deck===deck):[];
+  return {nodeSeats:visibleSeats,name,scope:plantScope(name),retained,bridge,stream,landmark,cliffs,anchor:marker(s,kit,view,lit),
     reason:'reason' in plan?plan.reason:null,action:'action' in plan?plan.action:null,preview:'preview' in plan?plan.preview:null};
 }

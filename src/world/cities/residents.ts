@@ -1,10 +1,12 @@
-import { residentArt } from '../appearance.ts'
+import { matchesOrigin, publicRole, residentArt, specialities, type ResidentArt } from '../appearance.ts'
 import { randomFrom } from '../../furniture.ts'
 import type { WorldRegistry, StatData } from '../contracts.ts'
-import type { Atlas, Ledger } from './types.ts'
+import type { Atlas, Block, Ledger, Owner } from './types.ts'
 import type { Housing } from '../estate.ts'
 import { foot, minuteOf, owner, wrap } from './types.ts'
-import { cityInterior, roomFoot } from '../interior.ts'
+import { cityInterior, roomSlab, roomStandingMargin } from '../interior.ts'
+import { cityFronts } from '../doors.ts'
+import { streetSteps, type TownAtlas } from '../town-layout.ts'
 
 const names:Record<string,string[]> = {
   continental:['伊莱 安娜 雷米 塞西尔 罗莎 戴维 莫妮卡 雷蒙 贝拉 路易斯 艾丽 莉娜 皮埃尔 马修 艾达 里奥 黛西 艾伦 维拉 约瑟 诺拉 塞缪尔 芙洛 海伦 奥托 伊莎 米娅 凯恩 瑞秋 戈登',
@@ -23,6 +25,85 @@ const trades:Record<string,string[]> = {
 }
 type Shift={start:number;task:string;district:string;building:string|null}
 export type Citizen=StatData['present'][number]&{lineage:string|null;art:string;deity:string|null;schedule:Shift[]}
+// 两班巡街原本按编号排在最前面，种族权重又按连续编号分段，几乎只看得到人类。
+// 在原班表上调班。保留每个人的编号、姓名、种族、血统和信仰，街区和室内岗位总数不变。
+const streetTrades:Record<string,ResidentArt[]>={
+  alden:['courier','priest','miller','baker','knight','captain','shepherd','merchant'],
+  ashport:['sailor','porter','fisher','ferryman','merchant','surveyor','tinker','server'],
+  velk:['hunter','ranger','shepherd','falconer','apothecary','porter','baker','miner'],
+  kalmor:['smith','tinker','lamplighter','clerk','miner','surveyor','captain','custodian'],
+  sylvane:['florist','ranger','scholar','apothecary','witch','falconer','hunter','tailor'],
+  blackwell:['scholar','bard','tailor','knight','clerk','custodian','witch','server'],
+  mornhall:['miner','porter','smith','tinker','lamplighter','captain','surveyor','merchant'],
+  yoimi:['tailor','priest','courier','ferryman','florist','fisher','bard','server']
+}
+const neighbors:ResidentArt[]=['granny','child','adventurer','merchant','courier','lamplighter']
+function cultureOf(city:TownAtlas,reg:WorldRegistry){
+  if(!city.generated)return city.id
+  return city.cultureCityId??[...reg.cities.values()].find(c=>!(c as Atlas).generated&&
+    (c as Atlas).architectureStyle===city.architectureStyle)?.id??city.id
+}
+function dressCity(city:Atlas,reg:WorldRegistry,people:Citizen[]){
+  const culture=cultureOf(city,reg)
+  const local=specialities.filter(job=>job.culture===culture)
+  const roll=randomFrom('outfits/'+city.id)
+  const count=city.districts.length
+  const posts=people.map(c=>c.schedule.find(shift=>shift.task==='工作')!)
+  const services=new Map(city.buildings.filter(b=>!b.retired).map(b=>[b.id,b.facilities]))
+  const districtServices=new Map(city.districts.map(d=>[d.id,new Set(city.buildings
+    .filter(b=>b.district===d.id&&!b.retired).flatMap(b=>b.facilities))]))
+  const roster=people.slice()
+  const assigned=new Map<number,ResidentArt>()
+  // 两班分别选本地专业人员。优先安排去本行的街区；小聚落没有专门门面时仍可巡街。
+  for(let shift=0;shift<2;shift++){
+    for(const job of local){
+      const slots=posts.flatMap((post,i)=>i>=count*shift&&i<count*(shift+1)&&!assigned.has(i)?[i]:[])
+      const available=roster.flatMap((p,i)=>!assigned.has(i)&&matchesOrigin(job,p)?[i]:[])
+      if(!slots.length||!available.length)continue
+      const near=slots.filter(i=>job.services.some(service=>districtServices.get(posts[i]!.district)?.has(service)))
+      const options=near.length?near:slots
+      const post=options[roll(options.length)]!,worker=available[roll(available.length)]!
+      const prior=roster[post]!
+      roster[post]=roster[worker]!
+      roster[worker]=prior
+      assigned.set(post,job.art)
+    }
+  }
+  const uniforms=[...new Set([...(streetTrades[culture]??[]),...neighbors])]
+  const onStreet=new Set<ResidentArt>()
+  const duties=people.map(({schedule,role})=>({schedule,role}))
+  const worn=new Map<string,Set<string>>()
+  roster.forEach((person,index)=>{
+    const {building,district}=posts[index]!
+    const key=building??district
+    const used=worn.get(key)??new Set<string>()
+    const origin={culture,race:person.race,lineage:person.lineage}
+    let art=assigned.get(index)
+    if(!art&&building){
+      const servicesHere=services.get(building)??[]
+      const specialist=local.find(job=>matchesOrigin(job,person)&&!used.has(job.art)&&
+        job.services.some(service=>servicesHere.includes(service)))
+      art=specialist?.art
+    }
+    if(!art&&!building){
+      // 先让本地常见职业轮流露面，同街区的两班也尽量错开。
+      const options=uniforms.filter(a=>!used.has(a))
+      const fresh=options.filter(a=>!onStreet.has(a))
+      const pool=fresh.length?fresh:options
+      if(pool.length){
+        art=pool[roll(pool.length)]!
+        onStreet.add(art)
+      }
+    }
+    const duty=duties[index]!
+    person.schedule=duty.schedule
+    person.role=art?publicRole(art):duty.role
+    person.art=art??residentArt(person.id,person.role,undefined,used,origin)
+    used.add(person.art)
+    worn.set(key,used)
+  })
+}
+
 export function cityResidents(city:Atlas,reg:WorldRegistry):Citizen[]{
   const roll=randomFrom('citizens/'+city.id)
   const pick=<T>(pool:T[])=>pool[roll(pool.length)]!
@@ -35,7 +116,7 @@ export function cityResidents(city:Atlas,reg:WorldRegistry):Citizen[]{
   const temples=byService('temple'),meals=byService('meal','canteen')
   const weights=Object.entries(races).filter(([,w])=>Number(w)>0),total=weights.reduce((n,[,w])=>n+w!,0)
   const offset=roll(first.length*surnames.length)
-  return Array.from({length:named},(_,i)=>{
+  const people:Citizen[]=Array.from({length:named},(_,i)=>{
     const id='npc.r.'+city.id+'.'+String(i+1).padStart(4,'0')
     const serial=offset+i*17
     const parts=[first[serial%first.length]!,surnames[Math.floor(serial/first.length)%surnames.length]!]
@@ -71,10 +152,97 @@ export function cityResidents(city:Atlas,reg:WorldRegistry):Citizen[]{
       eat(12);add(765,'工作',duty,workplace);add(1035,'收工',duty);eat(18);add(1140,'散步',home.id);add(1290,'睡觉',home.id)
     }
     schedule.sort((a,b)=>a.start-b.start)
-    return {id,name,race,lineage,role,art:residentArt(id,role),schedule,attitude:streetBeat?roll(6):roll(11)-5,
+    return {id,name,race,lineage,role,art:'',schedule,attitude:streetBeat?roll(6):roll(11)-5,
       expression:'neutral',talkable:true,secretTag:null,deity:deities?.length?pick(deities):null}
   })
+  dressCity(city,reg,people)
+  return people
 }
+type Spot=ReturnType<typeof foot>
+
+function roomSpots(place:Owner,count:number){
+  const room=cityInterior(place),floor=room.surfaces[0]!
+  const fronts=[...room.zones,...room.slots].map(p=>p.front).filter(p=>p.y===floor.y)
+  const stairs=room.stairs.flatMap(l=>[l.path[0]!,l.path.at(-1)!]).filter(p=>p.y===floor.y)
+  const roll=randomFrom('gather/'+place.id)
+  const margin=roomStandingMargin(place)
+  const spots:Spot[]=[]
+  // 剖切墙内留出靴沿和半身宽。小开间的半格也要重新检查门柱、家具和操作面。
+  function available(p:Spot){
+    if(p.x<floor.x0+.75||p.x>floor.x1-.75||p.z<floor.z0+.75||p.z>floor.z1-.75)return false
+    const offset=Math.abs(p.x-room.door.x)
+    if(offset<.75||offset<1.6&&p.z>=room.door.z-1.6)return false
+    if(fronts.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<.7))return false
+    if(stairs.some(q=>Math.abs(p.x-q.x)<=1&&Math.abs(p.z-q.z)<=1))return false
+    return roomSlab(room,p,margin)
+  }
+  // 月之宿低案北侧的干板与脚点等高，西侧榻榻米会盖住接触影。
+  if(place.id==='yoimi.b.ryokan_moon'){
+    const boards=foot(3,0,1)
+    if(available(boards))spots.push(boards)
+  }
+  function fill(step:number,inset:number,spacing:number[]){
+    const points:{p:Spot;order:number}[]=[]
+    for(let x=floor.x0+inset;x<floor.x1;x+=step)for(let z=floor.z0+inset;z<floor.z1;z+=step){
+      const p=foot(x,floor.y,z)
+      if(!available(p))continue
+      // 靠后墙有高柜，小屋优先使用服务台两旁的开阔地。
+      points.push({p,order:roll(1000)+(z<Math.min(0,floor.z0+4)?1200:0)})
+    }
+    points.sort((a,b)=>a.order-b.order)
+    for(const gap of spacing)for(const {p} of points){
+      if(spots.length>=count)return
+      if(spots.some(q=>Math.hypot(p.x-q.x,(p.z-q.z)*.67)<gap))continue
+      spots.push(p)
+    }
+  }
+  fill(1,1,[2.4,1.48,.97,.66])
+  if(spots.length<count){
+    // 整格与内缩后的半格只差四分之一米，混排会重合。高峰时整间改用同一套半格。
+    spots.length=0
+    fill(.5,.75,[1.48,.97,.6,.48,.33])
+  }
+  return spots
+}
+
+function streetSpots(city:Atlas,d:Block,count:number){
+  const {doors,infill}=cityFronts(city,d)
+  const fronts=doors.map(b=>b.door?.outside??b.at)
+  const solids=[...doors,...infill].map(b=>b.solid)
+  const flights=streetSteps(d).map(({path,width})=>{
+    const a=path[0]!,b=path.at(-1)!
+    return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,halfX:Math.abs(a.x-b.x)/2||width/2,halfZ:Math.abs(a.z-b.z)/2||width/2}
+  })
+  const roll=randomFrom('street/'+d.id)
+  const banks:Spot[][]=[[],[]]
+  const end=Math.min(24,Math.floor(d.width/2)-1)
+  // 沿两侧路肩分散，保留十字街心、门前通道和台阶。窄桥只在足够宽的桥面或桥头候选。
+  for(let x=-end;x<=end;x++){
+    if(Math.abs(x)<5)continue
+    for(const z of [-4,-3,3,4]){
+      if(Math.abs(z)>d.depth/2-1||d.neck&&Math.abs(x)<=d.neck.halfLength&&Math.abs(z)>d.neck.halfWidth-.5)continue
+      if(fronts.some(p=>Math.abs(x-p.x)<1.5&&Math.abs(z-p.z)<=3))continue
+      if(solids.some(b=>b&&Math.abs(x-b.x)<b.width/2+.5&&Math.abs(z-b.z)<b.depth/2+.5))continue
+      if(flights.some(f=>Math.abs(x-f.x)<=f.halfX+.5&&Math.abs(z-f.z)<=f.halfZ+.5))continue
+      banks[Number(z>0)]!.push(foot(x,0,z))
+    }
+  }
+  // 先在街心可见范围内选点，再向两头延伸。门牌不变时，行人不会随镜头重新洗牌。
+  const rows=banks.map(bank=>bank.map(p=>({p,order:roll(1000)+Math.max(0,Math.abs(p.x)-12)*100}))
+    .sort((a,b)=>a.order-b.order))
+  const spots:Spot[]=[]
+  let side=roll(2)
+  for(const gap of [3.2,2,1]){
+    for(let misses=0;misses<2&&spots.length<count;side=1-side){
+      const next=rows[side]!.find(({p})=>spots.every(q=>
+        (gap<=2||Math.abs(p.x-q.x)>=2)&&Math.hypot(p.x-q.x,p.z-q.z)>=gap))
+      if(next){spots.push(next.p);misses=0}
+      else misses++
+    }
+  }
+  return spots
+}
+
 export function presentAt(city:Atlas,reg:WorldRegistry,s:Ledger){
   const time=minuteOf(city,s.cities?.tick??0),visit=s.cities?.visit
   const alarm=(s.cities?.effects[city.id+'.alarm']??0)>(s.cities?.tick??0)
@@ -96,38 +264,20 @@ export function presentAt(city:Atlas,reg:WorldRegistry,s:Ledger){
     visitors.push({id,name,race,role:'租客',attitude:0,expression:'neutral',talkable:true,secretTag:null})
   }
   for(const visitor of visitors)if(!party.has(visitor.id)&&!lost.has(visitor.id)){
-    people.push({...visitor,art:residentArt(visitor.id,visitor.role),lineage:null,deity:null,task:'居住'})
+    people.push({...visitor,art:residentArt(visitor.id,visitor.role,undefined,[],{
+      culture:cultureOf(city,reg),race:visitor.race,lineage:null}),lineage:null,deity:null,task:'居住'})
   }
-  // 室内先留出门、梯口与办理位置。按门牌确定站位顺序，优先让不同深度的人错开。
-  const d=city.districts.find(d=>d.id===visit?.district)
-  const place=owner(city,visit?.owner)
-  const spots:ReturnType<typeof foot>[]=[]
-  if(place&&people.length){
-    const room=cityInterior(place),floor=room.surfaces[0]!
-    const reserved=[room.door,...room.zones.map(z=>z.front),...room.slots.map(p=>p.front),
-      ...room.stairs.flatMap(l=>[l.path[0]!,l.path.at(-1)!])]
-    const roll=randomFrom('gather/'+place.id)
-    const points:{p:ReturnType<typeof foot>;order:number}[]=[]
-    for(let x=floor.x0+1;x<floor.x1;x++)for(let z=floor.z0+1;z<=floor.z1;z++){
-      const p=foot(x,0,z)
-      if(!x||!roomFoot(room,p)||reserved.some(q=>!q.y&&q.x===x&&q.z===z))continue
-      points.push({p,order:roll(1000)+(z===floor.z1||z<=floor.z0+3?1200:0)})
-    }
-    points.sort((a,b)=>a.order-b.order)
-    for(const spacing of [2.4,1.48,.97]){
-      for(const {p} of points){
-        if(spots.length>=people.length)break
-        if(spots.some(q=>Math.hypot(p.x-q.x,(p.z-q.z)*.67)<spacing))continue
-        spots.push(p)
-      }
-    }
-    // 小开间可能有排队的人，使用尚未分配的合法点，再按半格间隔加密。
-    for(const {p} of points)if(!spots.includes(p))spots.push(p)
-    if(spots.length<people.length)for(const {p} of points){
-      const q=foot(p.x+.45,0,p.z-.45)
-      if(roomFoot(room,q))spots.push(q)
-    }
-  }
-  const at=(i:number)=>spots[i%spots.length]??foot((i%20)*1.5-14,0,d?.neck?1.4:Math.floor(i/20)*1.2+2)
-  return people.map((person,i)=>({...person,at:at(i)}))
+  if(!visit||!people.length)return []
+  const d=city.districts.find(d=>d.id===visit.district)!
+  const place=owner(city,visit.owner)
+  const count=people.length
+  const spots=place?roomSpots(place,count+3):streetSpots(city,d,count+3)
+  // 只把紧贴主角或挡住其身前的人移到备用位，其余人保持原位。
+  const clear=(p:Spot)=>p.y!==visit.at.y||Math.abs(p.x-visit.at.x)>=1.5||
+    p.z<visit.at.z-1||p.z>visit.at.z+(place?1.5:3)
+  const spare=spots.slice(count).filter(clear)
+  return people.map((person,i)=>{
+    const p=spots[i%spots.length]!
+    return {...person,at:clear(p)?p:spare.shift()??p}
+  })
 }

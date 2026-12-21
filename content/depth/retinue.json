@@ -1,0 +1,36 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.retinue",
+  "name": "同行与驻守",
+  "version": 1,
+  "depth": {
+    "tacticPresets": [
+      {"id":"vanguard","name":"前锋","rules":[{"when":[{"self":"hp","lt":30}],"do":{"act":"guard","target":"pc"}},{"when":[{"foeDist":"le","n":1}],"do":{"act":"attack","pick":"nearest"}},{"when":[{"always":true}],"do":{"act":"hold"}}]},
+      {"id":"marksman","name":"射手","rules":[{"when":[{"ammo":0}],"do":{"act":"reload"}},{"when":[{"self":"stamina","lt":2}],"do":{"act":"guard","target":"pc"}},{"when":[{"foeDist":"ge","n":2}],"do":{"act":"shoot","pick":"weakest"}},{"when":[{"foeDist":"le","n":1}],"do":{"act":"retreat"}},{"when":[{"always":true}],"do":{"act":"hold"}}]},
+      {"id":"lampbearer","name":"持灯手","rules":[{"when":[{"pcBand":["breaking","nightmare"]}],"do":{"act":"raise_lamp"}},{"when":[{"pcBand":["breaking","nightmare"]}],"do":{"act":"call_name","target":"pc"}},{"when":[{"foeDist":"le","n":1}],"do":{"act":"guard","target":"pc"}},{"when":[{"always":true}],"do":{"act":"hold"}}]},
+      {"id":"medic","name":"医护","rules":[{"when":[{"ally":"any","hpLt":40}],"do":{"act":"bandage","target":"any"}},{"when":[{"foeDist":"le","n":1}],"do":{"act":"guard","target":"pc"}},{"when":[{"always":true}],"do":{"act":"hold"}}]},
+      {"id":"scout","name":"斥候","rules":[{"when":[{"self":"stamina","lt":2}],"do":{"act":"guard","target":"pc"}},{"when":[{"foeCount":3}],"do":{"act":"retreat"}},{"when":[{"foeDist":"le","n":1}],"do":{"act":"attack","pick":"nearest"}},{"when":[{"always":true}],"do":{"act":"hold"}}]}
+    ],
+    "contracts": [
+      {"id":"short","days":3,"mul":1},
+      {"id":"week","days":7,"mul":0.9},
+      {"id":"season","days":30,"mul":0.75}
+    ],
+    "posts": [
+      {"id":"shopkeeper","name":"店长"},
+      {"id":"farmer","name":"农夫"},
+      {"id":"rancher","name":"牧人"},
+      {"id":"artisan","name":"工匠"},
+      {"id":"guard","name":"守卫"},
+      {"id":"cook","name":"厨师"},
+      {"id":"breeder","name":"种畜"}
+    ],
+    "hirelings": [
+      {"id":"hire.vanguard","role":"vanguard","name":"灯路前锋","level":4},
+      {"id":"hire.marksman","role":"marksman","name":"灯路射手","level":6},
+      {"id":"hire.lampbearer","role":"lampbearer","name":"灯路持灯手","level":3},
+      {"id":"hire.medic","role":"medic","name":"灯路医护","level":7},
+      {"id":"hire.scout","role":"scout","name":"灯路斥候","level":1}
+    ]
+  }
+}

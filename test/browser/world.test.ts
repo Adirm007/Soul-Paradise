@@ -12,10 +12,10 @@ import { clickReturnFlight, pointAt, askStudio, reader, studio } from '../fixtur
 
 async function enter(t:TestContext,width=1366,flat=false,seed='冷杉之下',model?:{url:string;model:string},expected:RegExp[] = []) {
   const server=await startWorld({port:0,file:':memory:',seed,...(model?{model}:{})});
-  t.after(()=>server.close());
-  const browser=await chromium.launch({channel:process.env.SOUL_BROWSER||'chrome',
+  let browser:Awaited<ReturnType<typeof chromium.launch>>|undefined;
+  t.after(async()=>{await browser?.close();await server.close();});
+  browser=await chromium.launch({channel:process.env.SOUL_BROWSER||'chrome',
     args:flat?['--disable-webgl']:['--enable-unsafe-swiftshader']});
-  t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width,height:width>600?800:844},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
   if(/实地对峙/.test(t.name)) await filmPage(page,t,[2,6],'combat','standalone',seed);
   if(/直接点中梯级|挡住物件|正常动效/.test(t.name)) await filmPage(page,t,[1,6],'treads','standalone',seed);

@@ -22,7 +22,7 @@ import { sceneRef } from './scene.ts';
 
 import { ledgerSchema, worldEdition } from './edition.ts';
 import { cityCatalog, registryDigest, scopedRegistry } from './components.ts';
-import { exportStatData, opBus, worldActs } from './simulation.ts';
+import { exportStatData, opBus, worldActs, stakeQuote } from './simulation.ts';
 import { citySpace } from './scene-space.ts';
 import { s1View } from './expedition.ts';
 import { s2View } from './newspaper.ts';
@@ -43,13 +43,14 @@ function replyOps(value:unknown):WorldOp[] {
   if (!Array.isArray(value) || !value.every(validOp)) throw new GameError('invalid_ops');
   return value.map(cleanOp);
 }
+import { depthPreview, depthView } from './depth-bus.ts';
 function publicState(s:State,kit:Library) {
   const reg=scopedRegistry(s.v2);
   const acts=worldActs(s.v2,kit,reg);
   const statData=exportStatData(s,kit,reg,acts);
   const cityScene=citySpace(s,reg);
   const nativeMap=!cityVisit(s.v2) && s.v2.where.zone!=='opening';
-  return {rev:s.v2.rev,baseRev:s.v2.base,statData,acts,cityScene,nativeMap,
+  return {rev:s.v2.rev,baseRev:s.v2.base,statData,acts,cityScene,nativeMap,depthView:depthView(s.v2,reg,s.seed,stakeQuote(s,kit)),
     s1View:s1View(s.v2,reg),s2View:s2View(s.v2,reg),s3View:s3View(s.v2,reg)};
 }
 export function worldStory(s:State,kit:Library,last:Turn|undefined,line:string) {
@@ -553,6 +554,12 @@ export class WorldGame extends Session<WorldLedger,Page> {
     if (!this.branches(ref.saveId).some(b=>b.branchId===ref.branchId)) throw new GameError('unknown_branch',404);
     const fields=(...keys:string[])=>Object.keys(input).every(k=>
       ['op','saveId','branchId','expectedVersion',...keys].includes(k));
+    if(input.op==='depthPreview') {
+      const snap=this.ledger.snapshot(ref);
+      if(input.expectedVersion!==undefined&&expected()!==snap.version) throw new GameError('stale_version',409);
+      if(!validOp(input.depthOp)) throw new GameError('invalid_action');
+      return depthPreview(snap.v2,scopedRegistry(snap.v2),cleanOp(input.depthOp),snap.seed,stakeQuote(snap,this.ledger.kit));
+    }
     if(input.op==='guestPreview' || input.op==='witness') {
       const snap=this.ledger.snapshot(ref);
       if (snap.version!==expected()) throw new GameError('stale_version',409);

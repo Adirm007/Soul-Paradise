@@ -2,14 +2,14 @@
 import {getLightingPreset} from '../../city-kit-base.js'
 
 export const materials = Object.freeze({
-  oxblood:{base:'lacquer',tint:0xb7a6ba},     // 松脂红漆
+  oxblood:{base:'lacquer',tint:0xffb69f},     // 松脂红漆
   barkSeal:{base:'cedarWood',tint:0xc4bfbf},
   underIce:{base:'granite',tint:0x839bbb},
   blueRoof:{base:'snowRoof',tint:0xc5e3ff},
   rime:{base:'frost',tint:0xd3edff},
   floe:{base:'ice',tint:0x8fc9ff},
-  steam:{base:'glass',tint:0xebffff},
-  feed:{base:'copper',tint:0xffd591},
+  panel:{base:'wainscot',tint:0xe9ae89},
+  feed:{base:'copper',tint:0xffdfaf},
   returnPipe:{base:'copperPatina',tint:0x98dada},
   hoist:{base:'iron',tint:0x899fce},
   enamel:{base:'marble',tint:0xecffff},
@@ -37,9 +37,15 @@ export function studio(raw,ctx={}) {
   return k
 }
 
-export function emitLight(ctx,source) {
+// 扩展件统一走清单。异步资源尚未到达和离线缺件时保留同尺寸轮廓。
+export function detail(k,id,options,fallback) {
+  if(!k.hasModel(id)) return fallback()
+  k.addModel(id,{...options,lights:false})
+}
+
+export function emitLight(ctx,{kind='lamp',direction,shaft=false,drop,pool,...source}) {
   const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
-  if(typeof register==='function')register({...source,id:ctx.id+'.'+source.id})
+  if(typeof register==='function')register({...source,kind,direction,shaft,drop,pool,id:ctx.id+'.'+source.id})
 }
 
 export function motion(k,ctx,id,pivot,draw,pose) {
@@ -78,14 +84,39 @@ export function localHour(time,ctx={}) {
   return ({night:0,cityNight:0,dawn:8,day:10,noon:12,dusk:15.5,scattered:10,velkNoonBeam:12,kalmorAshDay:12})[t]??12
 }
 
+const climates={
+  dawn:  {sky:0x9dbed5,fog:0x829ab4,key:0xffdebb,keyIntensity:.89,dir:[-.86,.47,.22],ambient:0x9cbde2},
+  noon:  {sky:0xb8d3e7,fog:0x94b4ce,key:0xe8f3ff,keyIntensity:1.13,dir:[-.38,.91,.27],ambient:0xa0c1e9},
+  velkNoonBeam:{sky:0xc1dfee,fog:0xa8c9e0,key:0xfff2d4,keyIntensity:1.84,dir:[.01,1,-.12],ambient:0x93b6e0,fogNear:22},
+  dusk:  {sky:0xa28eab,fog:0x766b8e,key:0xffb684,keyIntensity:.78,dir:[.82,.41,.36],ambient:0x999fda},
+  cityNight:{sky:0x101c38,fog:0x1b3456,key:0x90bdf7,keyIntensity:.59,dir:[-.54,.76,.36],ambient:0x5c85bf}
+}
+
 export function lightingPreset(timeOfDay,ctx={}) {
-  if(ctx.civic===false || timeOfDay==='eternal'||timeOfDay==='eternalNight')return {...getLightingPreset('eternalNight')}
   const h=localHour(timeOfDay,ctx)
-  if(h<8 || h>=16) return {...getLightingPreset('cityNight'),sky:0x101d39,fog:0x203251,
-    key:0x86bbf3,ambient:0x324a71,lampBoost:1.35}
-  if(h>=11 && h<13 && ctx.beam!==false) return {...getLightingPreset('velkNoonBeam'),dir:[0,1,0],fogNear:22,keyIntensity:1.84}
-  const dawn=h<9,dusk=h>=15
-  return {...getLightingPreset(dawn?'dawn':dusk?'dusk':'noon'),sky:dawn?0x96b4d6:dusk?0x8c94ad:0xb4c7d8,
-    key:dusk?0xe8d3d6:0xd2e6f9,keyIntensity:dawn? .45:dusk? .37:.56,ambient:0x97aac5,
-    fog:dawn?0x819db8:dusk?0x736f88:0x9fb9d0,ambientIntensity:dusk? .5:.67,lampBoost:dawn||dusk? .84:.55,shaft:false}
+  const eternal=ctx.civic===false || timeOfDay==='eternal'||timeOfDay==='eternalNight'
+  const beam=!eternal && h>=11 && h<13 && ctx.beam!==false
+  const id=eternal?'eternalNight':h<8 || h>=16?'cityNight':beam?'velkNoonBeam':h<9?'dawn':h>=15?'dusk':'noon'
+  const night=eternal || id==='cityNight',dusk=id==='dusk',dawn=id==='dawn'
+  const room=!!ctx.room,dark=room && ['pitch','dark'].includes(ctx.lit??ctx.light)
+  const ambient=room?(dark?.12:.29):eternal?.2:night?.41:beam?.79:dawn?.64:dusk?.54:.74
+  const lampGain=room?(dark?.64:.87):night?1.1:dusk?.78:dawn?.54:beam?.28:.37
+  const hd2d={
+    ambient,lampGain,exposure:room?(dark?1.12:.99):night?1.21:beam?.92:dusk?1.06:dawn?1.02:.97,
+    bloom:{threshold:room?1.06:1.12,knee:.55,intensity:room?.45:night?.57:beam?.31:dusk?.46:.35,
+      tint:room||night?[1,.79,.54]:[.93,.96,1],mix:.49,haze:night?.29:.2},
+    grade:{shadows:room?[.89,.95,1.09]:night?[.76,.93,1.22]:[.82,.95,1.16],
+      highlights:room||dusk||night?[1.12,1,.84]:[1.05,1,.95],balance:room?.16:.08,
+      contrast:night?1.11:1.06,saturation:room?1.05:1.11,vignette:room?.32:night?.31:.22,grain:.009},
+    fog:{density:room?.004:night?.018:beam?.007:dusk?.014:.01,falloff:room?0:night?.24:.13,inscatter:room?.14:.29},
+    ao:{radius:room?.55:.73,intensity:room?.94:1.03,power:1.55},
+    particles:room?['dust']:['snow'],shafts:room?(dark?.04:.13):beam?.18:night?.043:dusk?.055:.032,
+    rim:room?.39:night?.61:.26,water:{deep:'#10323e',shallow:'#7fb7a8'}
+  }
+  // 飘雪开启时共享着色器默认覆雪 .85。井底晒台受暖管伴热，雪留在街面和压石外侧。
+  if(!room && ctx.district==='velk.d.well_floor') {
+    const cold=ctx.heatOn===false || ['snow','blizzard'].includes(ctx.weather?.kind??ctx.weather)
+    hd2d.snowCover=(beam?.12:.23)+(cold?.1:0)
+  }
+  return {...getLightingPreset(id),...climates[id],ambientIntensity:ambient,lampBoost:lampGain,shaft:beam&&!room,hd2d}
 }

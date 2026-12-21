@@ -3,6 +3,19 @@ import {createHash,randomUUID} from './engine/portable.mjs';
 // 内网 HTTP 酒馆也能使用与 HTTPS 相同的存档键和一次性地图票据。
 const digest=text=>createHash('sha256').update(text).digest('hex');
 
+// 只有 EJS 兼容卡带精简账本。用同一批协议动词拦住直接操作、展开的 act 和二次确认。
+// 正式单卡走下方的完整引擎，不应受此限制。
+export function miniEngineBridge(script,verbs) {
+  const start='function settle(S,op,R) {';
+  if(!script.includes(start)) throw Error('找不到兼容卡的结算入口');
+  const checks=[
+    JSON.stringify(verbs)+'.includes(op.op)',
+    "(op.op==='appraise'&&op.uid)",
+    "(op.op==='use_item'&&(op.actor||op.skill||op.q!=null||op.item==='itm.molt'))",
+  ];
+  return script.replace(start,()=>start+"\n      if("+checks.join('||')+") return no('需连接本地服务');");
+}
+
 // 助手脚本常驻。地图可关闭，聊天收据和地图始终交同一份浏览器 SQLite 账本。
 export function startBridge({request,mountMap,checkUpdates,version,dispose,parseReply,hashOps,withMapPrompt,autoOpen=false,setStat=()=>{}}) {
   if(typeof getChatMessages!=='function' || typeof eventOn!=='function' || typeof tavern_events==='undefined')
@@ -484,6 +497,18 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
   }
   /** 地图上的操作：插入或合并一条〔地图〕旅人动作消息，不自动生成（3.7）。 */
   async function mapAction(info) {
+    // 重开聊天和原生回复均从当前 swipe 的锚点取父修订。只更新它的快照，不改正文或动作数。
+    if(info?.silent===true || info?.text==='') {
+      requireChat();
+      if(!Number.isSafeInteger(info.rev) || info.statData?._rev!==info.rev ||
+         info.statData._schema!==SCHEMA || info.statData._mode!=='linked') throw Error('invalid_stat_data');
+      const last=anchorBefore(history(),Infinity);
+      if(last) {
+        if(last.mark.rev!==info.baseRev && last.mark.rev!==info.rev) throw Error('stale_version');
+        await setMark(last.item.message_id,last.item.swipe_id,{...last.mark,rev:info.rev},info.statData);
+      }
+      return writeStat(info.statData);
+    }
     if(!info?.text) return;
     requireChat();
     const text=String(info.text).slice(0,300);

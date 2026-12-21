@@ -1,5 +1,5 @@
 import { inkBounds,tokenFrame } from './sprites.js';
-import { drawing,frameAt,prepareArt } from './atlas.js';
+import { drawing,frameAt,prepareArt,sampleActor } from './atlas.js';
 import {loadCity} from './scene-catalog.js';
 import {cityTargets} from './scene-assets/layout.js';
 import {artOf} from './characters/catalog.js';
@@ -49,6 +49,15 @@ function tooltipPosition(x,y,w,h,tw,th,faces) {
   return best;
 }
 
+// 两份名册共用人物编号。已登记的精灵优先于旧档遗留的照片标记。
+function castArt(snapshot,p,actor) {
+  const member=snapshot.depthView?.members?.find(m=>m.id===p.id);
+  const art=artOf(member?.species)??artOf(p.art)??artOf(member?.art)??artOf(actor?.art);
+  const guest=!art && !!(p.guest||p.picture||actor?.guest||actor?.picture||actor?.role==='ally');
+  const action=art??(guest?'guest':'adventurer');
+  return {art:guest?null:action,action,picture:guest&&!!(actor?.picture??p.picture??p.guest)};
+}
+
 // 经纬由交战格提供。旧野地按格号找落点，独立的遭遇场才以旅人的脚点作原点。
 function combatCast(snapshot,player) {
   const f=(snapshot.s1View??snapshot.views?.s1)?.combat;
@@ -67,10 +76,10 @@ function combatCast(snapshot,player) {
     const at=cell(foe.cell);
     if(!at) continue;
     const wing=['wing','ray'].includes(foe.art);
-    enemies.push({...at,id:foe.id,key:foe.id,role:'foe',action:wing?'ray':'herd',name:foe.name??foe.kind,
+    enemies.push({...at,id:foe.id,key:foe.id,role:'foe',action:artOf(foe.art)??(wing?'ray':'herd'),name:foe.name??foe.kind,
       direction:face(at,player),guard:true,lift:wing?1.1:0});
   }
-  return {cells,enemies,friend:id=>cell(f.friends[id])};
+  return {cells,enemies,friend:id=>cell(f.friends?.[id])};
 }
 
 function occupants(snapshot) {
@@ -86,24 +95,34 @@ function occupants(snapshot) {
     if(f&&engagement) return [];
     if (f && foe?.phase==='won') return [];
     const direction=face(m,f && active?player:m.front);
-    const action=f?(m.art==='wing'?'ray':'herd'):m.role==='person'?m.art:null;
+    const action=f?artOf(m.art)??(m.art==='wing'?'ray':'herd'):m.role==='person'?artOf(m.art)??m.art:null;
     return [{...m,id:actorKey(m,scene),action,direction,lift:action==='ray'?1.14:0}];
   });
   for (const p of scene.actors??[]) {
     const direction=face(p,p.front);
     const person=scene.party?.find(a=>a.id===p.person);
-    marks.push({...p,id:p.person,direction,lift:0,action:p.art??'guest',distress:!!person?.distress});
+    const who=snapshot.statData?.party?.find(a=>a.id===p.person)??person??{id:p.person};
+    marks.push({...p,id:p.person,direction,lift:0,...castArt(snapshot,who,p),distress:!!person?.distress});
+  }
+  // 复育同伴可能只在新账本。野外沿用当前层已经照亮的落脚点，战斗格优先。
+  for(const p of snapshot.statData?.party??[]) {
+    const actor=marks.find(m=>m.person===p.id);
+    let at=engagement?.friend(p.id);
+    if(actor) {
+      if(at) Object.assign(actor,at);
+      Object.assign(actor,castArt(snapshot,p,actor));
+      continue;
+    }
+    if(!at && !engagement && scene.here.lit && space.deck && !scene.party?.some(a=>a.id===p.id)) {
+      const dist=t=>Math.hypot(t.x-player.x,t.z-player.z);
+      at=space.tiles.filter(t=>t.y===player.y&&dist(t)>=1&&dist(t)<=4&&
+        !marks.some(m=>pos(m)===pos(t))&&!space.parts.some(m=>m.front?.key===t.key))
+        .sort((a,b)=>Math.abs(dist(a)-2)-Math.abs(dist(b)-2))[0];
+    }
+    if(at) marks.push({...at,id:p.id,person:p.id,name:p.name,role:'ally',lift:0,direction:face(at,player),...castArt(snapshot,p)});
   }
   if(engagement) {
     marks.push(...engagement.enemies);
-    for(const p of snapshot.statData.party) {
-      const at=engagement.friend(p.id);
-      if(!at) continue;
-      const actor=marks.find(m=>m.person===p.id);
-      if(actor) Object.assign(actor,at);
-      else marks.push({...at,id:p.id,person:p.id,name:p.name,role:'ally',lift:0,direction:face(at,player),
-        action:p.guest?'guest':artOf(p.art)??'adventurer',art:p.guest?null:p.art??'adventurer',picture:!!p.guest});
-    }
     return {player,marks,direction:engagement.enemies.length?face(player,engagement.enemies[0]):0,
       cells:engagement.cells,hero:{role:'player',id:'player',action:'player',name:snapshot.statData.pc.name||'旅人',lift:0}};
   }
@@ -185,7 +204,7 @@ export async function startStage(onSelect,fetchPicture) {
   const clock=createRenderClock(stage,paint);
   const quality=preference('quality',['auto','standard','compact','coarse'],signal,refresh);
   const cityCanvas=$('cityView'),planView=citySketch(flat);
-  let city,assets,cityWalk,waitingAssets=false,loading=0;
+  let city,assets,cityWalk,cityLayer,waitingAssets=false,loading=0;
   const labels=$('doorLabels'),survey=$('survey');
   let wide=false,labelPoints=[];
   const motion=preference('motion',['auto','reduced'],signal,refresh);
@@ -289,9 +308,17 @@ export async function startStage(onSelect,fetchPicture) {
     if(current.cityScene) {
       const point=cityWalk?.sample(ms);
       if(!point || reduced) cityWalk=undefined;
-      const player=cityWalk?point.at:current.cityScene.at;
-      return {snapshot:current,data,world:player,player,cityWalk:cityWalk?point:null,assets,wide,
-        ms,turn,angle,lens,near,w,h,level,quality:qualityFor(),preference:quality(),reduced,faces,portraitRevision};
+      const c=current.cityScene,player=cityWalk?point.at:c.at;
+      // 走到梯井再切地下剖面。模型只按整层装配，不能每升一级就重建整条街。
+      const floor=c.room?Math.floor(player.y/3):data.ground.gallery?c.floor:0;
+      if(floor===c.floor) cityLayer=null;
+      else if(cityLayer?.snapshot.cityScene.floor!==floor) {
+        const cityScene={...c,floor};
+        cityLayer={snapshot:{...current,cityScene},data:{...data,ground:cityGround(cityScene)}};
+      }
+      return {snapshot:cityLayer?.snapshot??current,data:cityLayer?.data??data,world:player,player,cityWalk:cityWalk?point:null,assets,wide,
+        ms,turn,angle,lens,near,w,h,level,quality:qualityFor(),preference:quality(),reduced,faces,portraitRevision,
+        refresh:clock.invalidate};
     }
     const walking=walkAt(travel,ms);
     if(travel && !walking) settle(ms);
@@ -483,6 +510,8 @@ export async function startStage(onSelect,fetchPicture) {
     }
     if(object?.person) {
       const person=scene.party?.find(p=>p.id===object.person);
+      if(!person && current.statData?.party?.some(p=>p.id===object.person))
+        return {...object,citizen:object.person,name:current.statData.party.find(p=>p.id===object.person).name};
       return person && {...object,name:signature(scene,person)+(person.distress?' · 正在求助':'')};
     }
     if(object?.drop) {
@@ -569,7 +598,7 @@ export async function startStage(onSelect,fetchPicture) {
     screen.addEventListener('pointerleave',()=>{tooltip.hidden=true;},{signal});
   }
   function loadPortraits(snapshot,marks) {
-    const photos=marks.filter(m=>m.role==='ally' && !m.art),live=new Set();
+    const photos=marks.filter(m=>m.role==='ally' && m.action==='guest' && !artOf(m.art)),live=new Set();
     for(const m of photos) {
       const key=JSON.stringify([snapshot.saveId,snapshot.branchId,snapshot.scene.frame?.layout,m.person,m.picture,m.name]);
       live.add(key);
@@ -597,11 +626,18 @@ export async function startStage(onSelect,fetchPicture) {
     show(snapshot,moving=false,action) {
       if(closed) return;
       settle(clock.now(),true);
-      const before=current,origin=data,ms=clock.now();
-      const committed=moving && before && before.saveId===snapshot.saveId && before.branchId===snapshot.branchId &&
+      const before=current,origin=data,ms=clock.now(),ongoing=cityWalk;
+      const avatar=artOf('player');
+      const changedAvatar=stage.dataset.avatar!==avatar;
+      if(changedAvatar) {
+        stage.dataset.avatar=avatar;
+        portraitRevision++;
+        faces.delete('player');
+      }
+      const committed=!changedAvatar && moving && before && before.saveId===snapshot.saveId && before.branchId===snapshot.branchId &&
         before.state.version+1===snapshot.state.version;
       const sequence=++loading;
-      current=snapshot;hint=null;cityWalk=null;waitingAssets=false;
+      current=snapshot;hint=null;cityWalk=cityLayer=null;waitingAssets=false;
       survey.hidden=!snapshot.cityScene||!!snapshot.cityScene.room||!!snapshot.s1View?.combat?.active;
       if(survey.hidden||before?.cityScene?.district!==snapshot.cityScene?.district) surveyMode(false);
       labels.replaceChildren();labelPoints=[];
@@ -620,7 +656,7 @@ export async function startStage(onSelect,fetchPicture) {
         }
         faces.clear();tooltip.hidden=true;cue=blend=undefined;
         if(before?.cityScene?.cityId!==snapshot.cityScene.cityId) assets=null;
-        if(committed && !limited()) cityWalk=cityPathMotion(before.cityScene,snapshot.cityScene,ms,action);
+        if(committed && !limited()) cityWalk=cityPathMotion(before.cityScene,snapshot.cityScene,ms,action,data.ground,ongoing);
         // 装配异步完成前提供同投影简图，旧请求不能把玩家送回上一城。
         if(!assets && !snapshot.cityScene.generated) {
           waitingAssets=true;
@@ -672,12 +708,15 @@ export async function startStage(onSelect,fetchPicture) {
       return end;
     },
     focus(point) {hint=point;refresh();},
-    step(x,z) {
+    step(x,z,repeat=false) {
       if(!current || travel) return;
       const {space,frame}=current.scene;
       const a=turn*quarter,dx=Math.round(x*Math.cos(a)+z*Math.sin(a)),dz=Math.round(-x*Math.sin(a)+z*Math.cos(a));
       if(current.cityScene) {
+        // 按住方向键不能让系统连发抢在动画前面提交整段路。新按键仍可转向。
+        if(repeat && cityWalk) return;
         const {x,y,z}=current.cityScene.at;
+        // 原样传回上一踏面的高度和小数坐标。寻路按进深判级，三跑折梯在转台自动换向。
         return {cityOp:{op:'city',action:'walk',x:x+dx,y,z:z+dz},name:'步行'};
       }
       if(space.transit?.kind==='ladder' && z) {
@@ -697,49 +736,179 @@ export async function startStage(onSelect,fetchPicture) {
 function cityActors(snapshot) {
   const {cityScene:c,statData:s}=snapshot;
   const engagement=combatCast(snapshot,c.at),active=!!engagement;
+  // cityView 将角色组抬高 35 mm。贴地精灵只留 15 mm，接触影再高 12 mm。
+  const grounded=.015-.035;
   const roster=new Map();
   for(const p of [...s.present,...c.residents,...s.party]) roster.set(p.id,{...roster.get(p.id),...p});
   const marks=[];
-  let beside=0;
+  const ground=cityGround(c);
+  // 避开同层家具、隔墙与门洞。梯级上沿已知踏步站开，不把全队叠到旅人脚下。
+  const beside=()=>{
+    const {x,y,z}=c.at,room=c.room;
+    const free=q=>!marks.some(p=>Math.abs(p.y-q.y)<1&&Math.hypot(p.x-q.x,p.z-q.z)<1);
+    if(!ground.slabs.some(s=>s.y===y)) {
+      const distance=p=>Math.hypot(p.x-x,p.y-y,p.z-z);
+      const step=ground.treads.flatMap(t=>[t.a,t.b]).filter(p=>distance(p)>=1&&free(p))
+        .sort((p,q)=>distance(p)-distance(q))[0];
+      if(step) return step;
+    }
+    const solids=room?[]:[...c.doors,...c.infill??[]].map(d=>d.solid).filter(Boolean);
+    const slab=ground.slabs.find(t=>t.y===y)??ground.slabs[0];
+    const h=slab?.y??y;
+    for(let r=1;r<=6;r++) for(let dz=-r;dz<=r;dz++) for(let dx=-r;dx<=r;dx++) {
+      if(Math.max(Math.abs(dx),Math.abs(dz))!==r) continue;
+      const a=x+dx,b=z+dz;
+      if(!ground.slabs.some(t=>t.y===h&&a>t.x0&&a<t.x1&&b>t.z0&&b<t.z1)) continue;
+      if(room?.solids.some(t=>t.y===h&&Math.abs(t.x-a)<t.halfX+.3&&Math.abs(t.z-b)<t.halfZ+.3)) continue;
+      if(room?.slots.some(({at})=>at.y===h&&Math.hypot(at.x-a,at.z-b)<1)) continue;
+      if(room?.stairs.some(t=>t.path.some(p=>Math.hypot(p.x-a,p.z-b)<1))) continue;
+      if(room?.partitions?.some(w=>w.y===h&&Math.abs((w.axis==='x'?b:a)-w.at)<1.2&&
+        w.openings.some(o=>Math.abs((w.axis==='x'?a:b)-o.center)<o.width/2+.25))) continue;
+      if(solids.some(t=>Math.abs(t.x-a)<t.width/2+.3&&Math.abs(t.z-b)<t.depth/2+.3)) continue;
+      const point={x:a,y:h,z:b};
+      if(free(point)) return point;
+    }
+    return c.at;
+  };
   for(const p of roster.values()) {
     const actor=snapshot.scene.actors?.find(a=>a.person===p.id);
-    const art=artOf(p.art??actor?.art);
-    const at=engagement?.friend(p.id)??p.at??{x:c.at.x+((beside++%2)?1:-1),y:c.at.y,z:c.at.z+Math.floor((beside-1)/2)};
-    const guest=!!(p.guest||actor?.picture);
-    marks.push({...at,id:p.id,person:p.id,role:guest?'ally':'person',name:p.name,action:guest?'guest':art??'adventurer',
-      art:guest?null:art,picture:actor?.picture??guest,direction:face(at,c.at),lift:0,guard:!!active});
+    const sprite=castArt(snapshot,p,actor);
+    const at=engagement?.friend(p.id)??p.at??beside();
+    marks.push({...at,id:p.id,person:p.id,role:sprite.art?'person':'ally',name:p.name,...sprite,
+      direction:face(at,c.at),lift:grounded,guard:!!active});
   }
   if(engagement) marks.push(...engagement.enemies);
-  return {player:c.at,hero:{id:'player',name:s.pc.name||'旅人',role:'player',action:'player',lift:0,guard:!!active},
+  return {player:c.at,ground,hero:{id:'player',name:s.pc.name||'旅人',role:'player',action:'player',lift:grounded,guard:!!active},
     marks,cells:engagement?.cells??[]};
 }
 
+// 只收现场下发的承载面。两种视图共用这些面，框景、家具和灯光不会参与地面求交。
+function cityGround(c) {
+  const {room,at}=c;
+  const floor=Math.min(0,Math.floor(c.floor));
+  // 廊台之间由吊笼连接，隔着楼板不能步行到另一个停靠层。
+  const gallery=!room && c.galleries?.find(g=>g.y===at.y && Math.abs(at.x)<=g.width/2 && Math.abs(at.z)<=g.depth/2);
+  const {width,depth}=gallery||c;
+  const slabs=room?room.surfaces.filter(s=>floor<0?s.floor===floor:s.floor>=0):
+    [{y:gallery?.y??0,x0:-width/2,x1:width/2,z0:-depth/2,z1:depth/2}];
+  const treads=[];
+  function flight({path,width=2,folded,kind},lanes=false) {
+    for(let i=1;i<path.length;i++) {
+      const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
+      const length=Math.hypot(dx,dz);
+      if(!length) continue;
+      // 街阶横向按米分道。跨区道只取中心线，折梯每一跑各占 1.8 米。
+      treads.push({a,b,length,ux:dx/length,uz:dz/length,width:folded?1.8:width,
+        side:lanes?(dx?'z':'x'):null,ramp:kind==='ramp'});
+    }
+  }
+  if(room) {
+    for(const s of room.stairs) if(s.from===floor||s.to===floor) flight(s);
+  } else if(!gallery) {
+    for(const s of c.streetSteps??[]) flight(s,true);
+    for(const r of c.roads) if(r.kind==='stairs'||r.kind==='ramp') flight(r);
+  }
+  function pick(origin,dir) {
+    let nearest=Infinity,point;
+    for(const {a,b,length,ux,uz,width,side,ramp} of treads) {
+      // 沿该段建立局部纵轴，在斜坡或水平踏面上解射线参数。踏鼻的立面也归本级。
+      const ox=origin.x-a.x,oz=origin.z-a.z;
+      const start=ox*ux+oz*uz,speed=dir.x*ux+dir.z*uz;
+      const grade=ramp?(b.y-a.y)/length:0;
+      const t=((ramp?a.y:b.y)+grade*start-origin.y)/(dir.y-grade*speed);
+      const along=start+t*speed;
+      const across=d=>(ox+dir.x*d)*uz-(oz+dir.z*d)*ux;
+      let hit=Infinity;
+      if(t>=0 && t<nearest && along>=-1e-6 && along<=length+1e-6 && Math.abs(across(t))<=width/2) hit=t;
+      if(!ramp && a.y!==b.y && speed) {
+        const front=-start/speed,y=origin.y+dir.y*front;
+        if(front>=0 && front<hit && front<nearest && y>=Math.min(a.y,b.y) && y<=Math.max(a.y,b.y) &&
+            Math.abs(across(front))<=width/2) hit=front;
+      }
+      if(hit===Infinity) continue;
+      nearest=hit;
+      point=(ramp||a.y===b.y)&&along<length/2?a:b;
+      if(side) {
+        const lane=Math.round(origin[side]+dir[side]*hit);
+        point={...point,[side]:Math.max(Math.ceil(a[side]-width/2),Math.min(Math.floor(a[side]+width/2),lane))};
+      }
+    }
+    // 下行石阶替代街面，不能再让同一位置的零高平面挡住它。室内按实际楼板开口透选下层梯级。
+    if(point&&!room) return point;
+    for(const slab of slabs) {
+      const {x0,x1,y,z0,z1}=slab,t=(y-origin.y)/dir.y;
+      if(!(t>=0 && t<nearest)) continue;
+      const x=origin.x+t*dir.x,z=origin.z+t*dir.z;
+      if(x<x0 || x>x1 || z<z0 || z>z1) continue;
+      if(room?.stairs.some(({path})=>{
+        const a=path[0],b=path.at(-1);
+        return a.y===y && a.y>b.y && Math.abs(x-a.x)<=1 && z<=a.z && z>=b.z;
+      })) continue;
+      point={x:Math.round(x),y,z:Math.round(z)};
+      nearest=t;
+    }
+    return point;
+  }
+  const top=Math.max(...slabs.map(s=>s.y),...treads.map(t=>t.b.y))+1;
+  return {pick,slabs,treads,gallery,top};
+}
+
 // S4 已验算每一段高程和转角。按路长而非节点数量取得帧位置，吊笼与楼梯不会跨层跳帧。
-function cityPathMotion(previous,next,ms,action) {
+function cityPathMotion(previous,next,ms,action,ground,ongoing) {
   if(previous?.cityId!==next.cityId || previous.building!==next.building ||
-     !['walk','stairs','stop','go'].includes(action?.op?.action) || next.path.length<2) return;
+     !['walk','stairs','stop','go'].includes(action?.op?.action)) return;
   const path=next.path;
+  const crossing=previous.district!==next.district;
   let length=0;
   const legs=[];
+  function append(a,b,direction) {
+    const size=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+    if(!size) return;
+    legs.push({a,b,size,direction,start:length});length+=size;
+  }
+  // 连续输入的第二次回执可能在上一步落地前到达，保留余下的梯级，避免从逻辑终点起跳。
+  const tail=ongoing?.sample(ms);
+  if(tail) {
+    const local=p=>crossing?{x:p.x+previous.center.x-next.center.x,y:p.y+previous.center.y-next.center.y,
+      z:p.z+previous.center.z-next.center.z}:p;
+    let a=local(tail.at);
+    for(const leg of ongoing.legs.slice(tail.index)) {
+      const b=local(leg.b);
+      append(a,b,leg.direction);a=b;
+    }
+  }
   for(let i=1;i<path.length;i++) {
-    const a=path[i-1],b=path[i],size=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-    if(!size) continue;
-    legs.push({a,b,size,start:length});length+=size;
+    const a=path[i-1],b=path[i],direction=face(a,b);
+    // 同一踏面往返都在同一道踏鼻处升降。斜坡与吊笼仍沿原始三维线段插值。
+    if(a.y!==b.y && (a.x!==b.x || a.z!==b.z)) {
+      const matches=(p,q,side)=>Math.abs(p.y-q.y)<1e-5 && (side==='x'||Math.abs(p.x-q.x)<1e-5) &&
+        (side==='z'||Math.abs(p.z-q.z)<1e-5);
+      const step=ground.treads.find(t=>!t.ramp && (
+        matches(a,t.a,t.side)&&matches(b,t.b,t.side) || matches(a,t.b,t.side)&&matches(b,t.a,t.side)));
+      if(step) {
+        const corner=matches(a,step.a,step.side)?{...a,y:b.y}:{...b,y:a.y};
+        append(a,corner,direction);append(corner,b,direction);continue;
+      }
+    }
+    append(a,b,direction);
   }
   if(!length) return;
   const duration=Math.min(2350,Math.max(185,length*110));
-  return {sample(now){
-    const distance=length*(now-ms)/duration;
-    if(distance>=length) return;
-    const leg=legs.find(p=>p.start+p.size>=distance)??legs.at(-1);
-    return {distance,direction:face(leg.a,leg.b),at:mix(leg.a,leg.b,clamp((distance-leg.start)/leg.size)),
-      from:previous.district!==next.district?previous:undefined};
+  const from=crossing?previous:tail?.from;
+  return {legs,sample(now){
+    const t=clamp((now-ms)/duration);
+    if(t===1) return;
+    const distance=length*t;
+    const index=legs.findIndex(p=>p.start+p.size>=distance),leg=legs[index];
+    const fraction=clamp((distance-leg.start)/leg.size);
+    const vertical=leg.a.x===leg.b.x&&leg.a.z===leg.b.z;
+    return {index,from,distance,direction:leg.direction,at:mix(leg.a,leg.b,vertical?smooth(fraction):fraction)};
   }};
 }
 
 function citySketch(canvas) {
   const pen=canvas.getContext('2d');
-  let scale,angle,w,h,center,targets=[];
+  let scale,angle,w,h,center,ground,targets=[];
   function project(p) {
     const dx=p.x-center.x,dz=p.z-center.z;
     return {x:w/2+scale*(dx*Math.cos(angle)-dz*Math.sin(angle)),
@@ -747,22 +916,24 @@ function citySketch(canvas) {
   }
   function draw(snapshot,data,frame) {
     const c=snapshot.cityScene;
+    ground=data.ground;
     w=frame.w;h=frame.h;angle=frame.turn*quarter;center=frame.wide?{x:0,y:c.at.y,z:0}:frame.player;
     if(canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
     pen.fillStyle='#10131e';pen.fillRect(0,0,w,h);
     scale=Math.min(w,h)*(1+frame.lens)/(c.room?(c.room.door.z===2?9:20):29);
     if(frame.wide) scale=.85*(frame.turn%2?Math.min(w/c.depth,h/c.width):Math.min(w/c.width,h/c.depth));
-    function base(x,z,width,depth,color) {
+    function base(x,z,width,depth,color,yaw=0) {
       const p=project({x,z});
-      pen.save();pen.translate(p.x,p.y);pen.rotate(angle);pen.fillStyle=color;
+      pen.save();pen.translate(p.x,p.y);pen.rotate(angle-yaw);pen.fillStyle=color;
       pen.fillRect(-width*scale/2,-depth*scale/2,width*scale,depth*scale);
       pen.restore();
     }
     if(c.room) {
-      const f=c.room.surfaces.find(s=>s.y===c.at.y);
-      if(f) base((f.x0+f.x1)/2,(f.z0+f.z1)/2,f.x1-f.x0,f.z1-f.z0,'#393e51');
-      for(const t of c.room.solids) if(t.y===c.at.y) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
-    } else if(c.at.y) base(0,0,28,6,'#4b5060');
+      for(const f of ground.slabs) {
+        base((f.x0+f.x1)/2,(f.z0+f.z1)/2,f.x1-f.x0,f.z1-f.z0,f.y>0?'#555d74':'#393e51');
+        for(const t of c.room.solids) if(t.y===f.y) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
+      }
+    } else if(ground.gallery) base(0,0,ground.gallery.width,ground.gallery.depth,'#4b5060');
     else {
       base(0,0,c.width,c.depth,'#323946');
       if(c.neck) for(const sign of [-1,1]) {
@@ -772,23 +943,45 @@ function citySketch(canvas) {
       for(const {solid:b} of c.infill??[]) if(b) base(b.x,b.z,b.width,b.depth,'#4c464a');
       for(const {solid:b} of c.doors) if(b) base(b.x,b.z,b.width,b.depth,'#675954');
     }
-    targets=data.cells.length?data.cells.map(point=>({point,tactical:point.tactical,name:String(point.tactical)})):cityTargets(c);
-    for(const p of data.marks) if(p.y===c.at.y) targets.push({point:p,citizen:p.id,tactical:p.tactical,name:p.name});
-    targets.push({point:frame.player,citizen:'player',name:data.hero.name});
+    for(const {a,b,length,ux,uz,width,ramp} of ground.treads) {
+      const yaw=Math.atan2(ux,uz);
+      base((a.x+b.x)/2,(a.z+b.z)/2,width,length,b.y<0?'#504842':'#80705d',yaw);
+      if(!ramp && a.y!==b.y) base(a.x,a.z,width,Math.min(length/3,1.4/scale),'#efcb92',yaw);
+    }
+    targets=data.cells.length?data.cells.map(point=>({point,tactical:point.tactical,name:String(point.tactical)})):
+      cityTargets(c).filter(t=>t.cityOp.action!=='stairs'||c.at.y===3*c.floor);
+    for(const p of data.marks) if(p.y===c.at.y || c.room&&Math.floor(p.y/3)===Math.floor(c.at.y/3)) targets.push({point:p,citizen:p.id,tactical:p.tactical,name:p.name,mark:p});
+    targets.push({point:frame.player,citizen:'player',name:data.hero.name,mark:data.hero});
     pen.font='13px sans-serif';pen.textAlign='center';
     for(const t of targets) {
       const {x,y}=project(t.point);
       pen.fillStyle=t.citizen==='player'?'#fff':t.citizen?'#efcbb0':'#aacbff';
       pen.beginPath();pen.arc(x,y,t.citizen?6:4,0,2*Math.PI);pen.fill();
-      if(!t.citizen||t.citizen==='player') {pen.strokeStyle='#10131e';pen.lineWidth=3;pen.strokeText(t.name,x,y-12);pen.fillText(t.name,x,y-12);}
+      let labelY=y-12;
+      if(!frame.wide && t.mark && artOf(t.mark.action)) {
+        const {cel}=sampleActor(t.mark.action,{id:t.citizen,yaw:t.mark.direction??0,azimuth:angle,
+          lit:t.citizen==='player'&&snapshot.statData?.pack?.lamp?.lit,reduced:true});
+        const tile=drawing(cel);
+        if(tile) {
+          const h=Math.min(72,Math.max(32,Math.round(cel.height*scale))),w=Math.round(h*cel.w/cel.h);
+          pen.imageSmoothingEnabled=false;
+          pen.drawImage(tile,Math.round(x-w*cel.foot),Math.round(y-h*cel.base),w,h);
+          labelY-=h*.7;
+        }
+      }
+      if(!t.citizen||t.citizen==='player') {pen.strokeStyle='#10131e';pen.lineWidth=3;pen.strokeText(t.name,x,labelY);pen.fillText(t.name,x,labelY);}
     }
   }
   function pick(x,y) {
-    const near=targets.findLast(t=>{const p=project(t.point);return Math.hypot(p.x-x,p.y-y)<14;});
+    const near=targets.findLast(t=>{
+      const p=project(t.point),marker=t.cityOp?.action==='stairs'||t.cityOp?.action==='go';
+      return Math.hypot(p.x-x,p.y-y)<(marker?7:14);
+    });
     if(near) return near;
     const dx=(x-w/2)/scale,dz=(y-h/2)/scale;
-    return {name:'走到这里',cityOp:{op:'city',action:'walk',x:Math.round(center.x+dx*Math.cos(angle)+dz*Math.sin(angle)),
-      z:Math.round(center.z-dx*Math.sin(angle)+dz*Math.cos(angle)),y:center.y}};
+    const origin={x:center.x+dx*Math.cos(angle)+dz*Math.sin(angle),y:ground.top,z:center.z-dx*Math.sin(angle)+dz*Math.cos(angle)};
+    const at=ground.pick(origin,{x:0,y:-1,z:0})??{x:Math.round(origin.x),y:center.y,z:Math.round(origin.z)};
+    return {name:'走到这里',cityOp:{op:'city',action:'walk',...at}};
   }
-  return {draw,project,pick,faceZones:()=>[],suspend(){targets=[];}};
+  return {draw,project,pick,faceZones:()=>[],suspend(){targets=[];ground=null;}};
 }

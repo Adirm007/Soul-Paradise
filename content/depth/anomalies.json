@@ -1,0 +1,22 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.anomalies",
+  "name": "异常敌群",
+  "version": 1,
+  "depth": {
+    "anomalies": [
+      {"id":"ano.split_voice","prefix":"裂声的","tag":"split_voice","mods":{"noise":2},"effect":"每招噪声 +2，引来同层敌人"},
+      {"id":"ano.lamp_eater","prefix":"噬灯的","tag":"lamp_eater","mods":{"oilOnHit":-2},"effect":"命中熄去两段灯油"},
+      {"id":"ano.mirror","prefix":"照镜的","tag":"mirror","mods":{"firstReflect":0.5},"effect":"首次受击反弹一半伤害"},
+      {"id":"ano.hollow","prefix":"空壳的","tag":"hollow","mods":{"hp":0.5,"speed":-1},"effect":"生命 +50%，速度 -1"},
+      {"id":"ano.swift","prefix":"疾行的","tag":"swift","mods":{"speed":1,"move":1},"effect":"速度 +1，每回合多走一格"},
+      {"id":"ano.corrode","prefix":"蚀骨的","tag":"corrode","mods":{"corrode":2},"effect":"命中增加 2 点夜蚀"},
+      {"id":"ano.mask","prefix":"戴面的","tag":"mask","mods":{"revealAt":2},"effect":"伪作居民，走近两格显形"},
+      {"id":"ano.brood","prefix":"孵群的","tag":"brood","mods":{"summonPeriod":4},"effect":"每四回合孵出一只同种一阶幼体，不计入初始敌人"},
+      {"id":"ano.heavy","prefix":"承重的","tag":"heavy","mods":{"guard":3,"immovable":1},"effect":"格挡 +3，免疫击退"},
+      {"id":"ano.whisper","prefix":"低语的","tag":"whisper","mods":{"partySanity":-1},"effect":"全队每回合理智 -1"},
+      {"id":"ano.flee","prefix":"惜命的","tag":"flee","mods":{"fleeBelow":0.3,"pursuitLoot":1},"effect":"生命低于三成逃走，追杀掉落 +1"},
+      {"id":"ano.old","prefix":"百年的","tag":"old","mods":{"darkAge":2,"score":0.1},"effect":"有效暗龄 +2，掉落品阶分 +0.1"}
+    ]
+  }
+}

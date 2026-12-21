@@ -9,6 +9,52 @@ function spokes({r,t,o},x,y,z,d) {
   o('lip',x,y,z,.105,.105,.1)
   for(let i=0;i<6;i++) r('steel',[x,y,z],[x+d*Math.cos(i*Math.PI/3),y+d*Math.sin(i*Math.PI/3),z],.035)
 }
+// 岩石由底面起算，手工替身保留分面和收分，便于低档与流式换装。
+export function rock(g,id,x,y,z,w,h,d,yaw=0) {
+  const cliff=id.startsWith('cliff')
+  const remap=id==='cliff.2'?{sandstone:'granite',thatch:'basalt'}:
+    cliff?{leaf:'basalt',moss:'slate'}:id==='rock.l'?{leaf:'basalt'}:undefined
+  g.detail('nature.'+id,{x,y,z,w,h,d,yaw,remap},()=>{
+    g.at(0,0,0,()=>g.c(cliff?'shale':'coal',0,h*.5,0,.36,.54,h,6),0,[w,1,d])
+  })
+}
+export function geode(g,x,y,z,size=1,lit=true) {
+  rock(g,'rock.m',x,y,z,1.32*size,.51*size,1.02*size,.43)
+  g.at(x,y,z,()=>{
+    for(const [dx,dz,h,tilt] of [[-.3,0,.77,.25],[0,-.12,1.29,-.09],[.26,.08,.74,-.37],[-.07,.22,.52,.29]]) {
+      const end=[dx-h*Math.sin(tilt),.28+h,dz]
+      g.r('vein',[dx,.21,dz],end,.14)
+      g.c('quartz',end[0],end[1]+.11,dz,.009,.145,.24,5)
+    }
+  },0,size)
+  if(lit)g.light([x,y+size*1.05,z+.24],0x74dfff,.93,6.6,{kind:'crystal',drop:size,pool:2.7})
+}
+export function bench(g,x,y,z,yaw=0) {
+  g.detail('street.bench',{x,y,z,yaw},()=>{
+    g.b('pitwood',0,.45,0,2,.13,.66)
+    g.b('bunk',0,.8,-.31,2,.32,.1)
+    for(const s of sides)g.b('web',s*.82,.22,0,.13,.44,.56)
+  })
+}
+export function bollard(g,x,y,z) {
+  g.detail('street.bollard',{x,y,z},()=>{
+    g.c('web',0,.46,0,.135,.21,.92,8)
+    g.c('bell',0,.91,0,.19,.19,.09,8)
+  })
+}
+export function board(g,x,y,z,yaw=0) {
+  g.detail('street.noticeBoard',{x,y,z,yaw},()=>prop(g,'shiftBoard',0,0,0,.88))
+}
+export function streetLight(g,x,y,z,stone=false) {
+  if(stone)g.detail('street.stoneLantern',{x,y,z},()=>{
+    g.c('ashlar',0,.5,0,.22,.38,1,8)
+    prop(g,'pitLamp',0,1,0)
+  })
+  else g.k.add('gasLamp',{x,y,z,lights:false})
+  const drop=stone?1.342:2.46
+  g.light([x,y+drop,z],stone?0xffc47e:0xffb96d,stone?.68:.93,stone?6:9,
+    {kind:'lamp',drop,pool:stone?2.48:3.7})
+}
 export const props = {
   pitLamp({t,c,b}) {
     c('flame',0,.41,0,.19,.2,.47)
@@ -20,7 +66,8 @@ export const props = {
     for(let i=0;i<5;i++) g.t('steel',0,-i*.17,0,.12,.027,0,i%2*half)
     prop(g,'pitLamp',0,-1.6,0)
   },
-  oreTruck({b,c,o,t,r}) {
+  oreTruck(g) {
+    const {b,c,t,r}=g
     b('web',0,.53,0,2.4,.2,1.38)
     for(const s of sides){
       b('pitwood',0,.99,s*.72,2.38,.86,.13,-s*.16)
@@ -30,7 +77,13 @@ export const props = {
         b('bell',x,1,s*.81,.09,.92,.08,-s*.16)
       }
       r('web',[s*.8,.31,-.7],[s*.8,.31,.7],.1)
-      o('shale',.47*s,1.34,0,.61,.36,.63)
+      rock(g,'rock.s',.47*s,1.01,0,1.15,.66,1.18,s*.31)
+      for(const dx of [-.8,.8]) {
+        t('bell',dx,.31,s*.71,.12,.034)
+        for(let j=0;j<4;j++) b('web',dx,.31,s*.68,.041,.49,.058,0,0,j*Math.PI/4)
+      }
+      b('steel',0,.61,s*.78,2.48,.08,.09)
+      b('bell',0,1.44,s*.83,2.46,.08,.09)
       c('quartz',s*.72,1.56,.17,.04,.21,.55,5)
     }
   },
@@ -58,7 +111,7 @@ export const props = {
   signal({b,c,o}) {
     c('web',0,1.59,0,.086,.12,3.18)
     b('web',0,2.71,0,.65,1.48,.37)
-    o('flame',0,2.36,.22,.23,.23,.13)
+    b('flame',0,2.36,.22,.33,.33,.13,0,0,Math.PI/4)
     o('warning',0,3.07,.22,.23,.23,.13)
     b('bell',0,3.44,.22,.77,.12,.81)
   },
@@ -71,12 +124,9 @@ export const props = {
     }
     t('lip',0,1.43,0,.11,.023)
   },
-  oreCrate({b,c}) {
-    b('bunk',0,.26,0,1.28,.52,.83)
-    for(const s of sides){
-      b('web',s*.44,.26,0,.08,.55,.86)
-      c('quartz',s*.31,.58,0,.09,.32,.49,5)
-    }
+  oreCrate(g) {
+    g.k.add('crates',{scale:[.71,.49,.6]})
+    for(const s of sides) g.c('quartz',s*.29,.73,0,.04,.17,.4,5)
   },
   coreSamples({b,r}) {
     b('pitwood',0,.06,0,1.64,.12,1)
@@ -102,7 +152,7 @@ export const props = {
   },
   respirator({o,b,c}) {
     o('pitwood',0,.3,0,.37,.31,.3)
-    for(const x of sides) o('sootGlass',x*.14,.41,.26,.13,.11,.07)
+    for(const x of sides) b('sootGlass',x*.14,.41,.26,.21,.16,.06)
     c('steel',0,.14,.31,.16,.15,.17,8)
     b('web',0,.26,-.26,.42,.1,.24)
   },
@@ -113,11 +163,11 @@ export const props = {
       if((i+j)%4) b(j===2?'warning':'chalk',i*.31,j*.47-.16,.13,.2,.28,.04)
     }
   },
-  routeChart({b,path,o}) {
+  routeChart({b,path}) {
     b('felt',0,.95,0,3,1.9,.11)
     for(const s of sides){
       path('lip',.026,[-1.3,.88,.08],[-.37,1+s*.55,.08],[.53,1,.08],[1.28,1-s*.41,.08])
-      o('flame',-.37,1+s*.55,.1,.07,.07,.04)
+      b('flame',-.37,1+s*.55,.1,.11,.11,.04,0,0,Math.PI/4)
     }
   },
   punchClock(g) {
@@ -236,6 +286,17 @@ export const props = {
   bathSalts({c,o}) {
     c('pitwood',0,.17,0,.34,.23,.34)
     for(let i=-1;i<=1;i++) o('salt',i*.16,.36,0,.14,.13,.17)
+  },
+  chimeLantern({c,t,b}) {
+    c('web',0,.48,0,.28,.47,.96,8)
+    for(const y of [.12,.87]) c('bell',0,y,0,.49-y*.18,.49-y*.18,.082,8)
+    c('grating',0,.99,0,.41,.28,.15,8)
+    c('ember',0,1.25,0,.11,.18,.42,6)
+    for(const x of sides)for(const z of sides)
+      b('web',x*.196,1.26,z*.196,.052,.5,.052)
+    c('oxide',0,1.56,0,.12,.46,.19,8)
+    t('bell',0,1.47,0,.41,.028,half)
+    c('rivet',0,1.69,0,.04,.11,.13,8)
   },
   hoodedBrazier({c,t,b}) {
     c('web',0,.58,0,.33,.54,1.16,8)

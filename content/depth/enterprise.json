@@ -1,0 +1,37 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.enterprise",
+  "name": "白炉与街市",
+  "version": 1,
+  "items": [
+    {"id":"prod.bottle","name":"薄玻璃瓶","category":"material","price":[32,40],"stackable":true,"effects":[],"tags":["bottle"],"description":"薄玻璃瓶"},
+    {"id":"prod.shade","name":"白炉灯罩","category":"lamp","price":[115,144],"stackable":true,"effects":[],"tags":["lamp"],"description":"白炉灯罩"}
+  ],
+  "homeMods": [
+    {"id":"mod.storefront","name":"临街铺面","cost":3500,"ticks":8,"slots":1,"effect":{"storefront":true}},
+    {"id":"mod.display_case","name":"锁玻璃陈列柜","cost":1400,"ticks":4,"slots":1,"effect":{"displayCase":true}},
+    {"id":"mod.furnace_small","name":"小型白炉","cost":4200,"ticks":8,"slots":1,"effect":{"furnace":true}},
+    {"id":"mod.gallery","name":"街坊陈列馆","cost":5200,"ticks":10,"slots":1,"effect":{"gallery":true}}
+  ],
+  "depth": {
+    "specialties": [
+      {"id":"arms","name":"武具","tags":["weapon","armor","ammo","arms"]},
+      {"id":"lamp","name":"灯具","tags":["lamp","wick","oil"]},
+      {"id":"herb","name":"药材","tags":["herb","medicine"]},
+      {"id":"food","name":"料理","tags":["dish","food","drink"]},
+      {"id":"antique","name":"古物","tags":["antique","relic","specimen","rubbing","fossil"]},
+      {"id":"general","name":"杂货","tags":["general","tool","material","seed","ore"]}
+    ],
+    "keeperFeats": [
+      {"id":"regular","name":"熟客","customers":1},
+      {"id":"bargain","name":"议价","price":0.05},
+      {"id":"accounts","name":"账房","perTrade":10}
+    ],
+    "workshopRecipes": [
+      {"id":"ingot","name":"冶锭","input":"itm.ore.*","n":1,"li":20,"output":"itm.ingot.*","amount":1,"ticks":2,"jug":0},
+      {"id":"bottle","name":"吹瓶","input":"itm.salvage_sand","n":1,"li":10,"output":"prod.bottle","amount":2,"ticks":1,"jug":0},
+      {"id":"shade","name":"灯罩","input":"itm.salvage_sand","n":2,"li":20,"output":"prod.shade","amount":1,"ticks":2,"jug":0},
+      {"id":"seal","name":"装管","input":null,"n":0,"li":5,"output":null,"amount":1,"ticks":1,"jug":100}
+    ]
+  }
+}

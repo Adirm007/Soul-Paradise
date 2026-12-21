@@ -13,6 +13,8 @@
 //    无需修改引擎核心代码。
 // ============================================================================
 
+import type { DepthCatalog, DepthPackData } from './depth-types.ts'; // +修订（E2 玩法拓展）
+
 // ===== 基础开放类型 =====
 export type EntityId = string;
 export type NationId = string;
@@ -755,6 +757,9 @@ export interface StatData {
     clockCity: CityId;
     light: SkyLight;
     weather: { kind: string; intensity: number; indoor: boolean };
+    // +修订（E2 玩法拓展）
+    almanac?: { today: string; tomorrow: string; label: string };
+    tide?: boolean;
   };
   where: {
     zone: string;
@@ -795,14 +800,36 @@ export interface StatData {
     licenses: EntityId[];
     rep: Record<OrgId, number>;
     expression: Expression;
+    // +修订（E2 玩法拓展）
+    avatar?: import('./appearance.ts').AvatarKey;
+    affinity?: string[];
+    attrs?: Record<string, number>;
+    temper?: Record<string, number>;
+    featPoints?: number;
+    feats?: EntityId[];
+    pendingFeats?: EntityId[];
+    nightmark?: { value: number; marks: EntityId[]; heir: boolean };
+    fame?: number;
+    credit?: number;
+    wanted?: Record<CityId, number>;
   };
   pack: {
     zhan: Li;
     coins: Record<string, number>;
     jug: { stored: Li; capacity: Li };
     lamp: { kind: EntityId; oilTicks: number; lit: boolean };
-    weapons: { id: EntityId; loaded: number; ammo: Record<EntityId, number>; damp: boolean }[];
-    items: { id: EntityId; n: number }[];
+    weapons: { id: EntityId; uid?: string; loaded: number; ammo: Record<EntityId, number>; damp: boolean }[];
+    // +修订（E2 玩法拓展）
+    gear?: {
+      uid: string;
+      name: string;
+      quality: string;
+      seal: string;
+      affixes: string[];
+      insight: number;
+      holder: string | null;
+    }[];
+    items: { id: EntityId; n: number; q?:number; darkAge?:number }[];
     relics: { id: EntityId; usedToday: boolean; appraised: boolean; fake?: boolean }[];
   };
   assets: {
@@ -813,8 +840,9 @@ export interface StatData {
     bets: { id: EntityId; game: EntityId; target: string; zhan: Li }[];
     courses: { id: EntityId; attended: number; of: number; exam?: string }[];
   };
-  party: { id: EntityId; name: string; race: RaceId; band: SanityBand; mood: string; expression: Expression }[];
+  party: { id: EntityId; name: string; art?: string; race: RaceId; band: SanityBand; mood: string; expression: Expression }[];
   present: {
+    art?: string;
     id: EntityId;
     name: string;
     role: string;
@@ -834,6 +862,8 @@ export interface StatData {
   hooks: Hook[];
   verdict: Verdict[];
   pending: PendingConfirm[];
+  // +修订（E2 玩法拓展）
+  depth?: Record<string, unknown>;
 }
 
 export interface IngestRequest {
@@ -858,6 +888,7 @@ export interface IngestResult {
 export interface V2State {
   version: number;
   rev: number;
+  depthVersion?: number; // +修订（E2 玩法拓展）
   race?: Record<string, unknown>;
   arms?: Record<string, unknown>;
   combat?: Record<string, unknown>;
@@ -917,6 +948,7 @@ export interface WorldRegistry {
   casinoGames: Map<EntityId, CasinoGame>;
   facilities: Map<EntityId, FacilityServiceDef>;
   jobs: Map<EntityId, Job>;
+  depth: DepthCatalog; // +修订（E2 玩法拓展）
 }
 
 /** 供玩家/作者后续追加或覆写任意内容的数据包（纯 JSON，无须改动引擎代码）。 */
@@ -955,6 +987,44 @@ export interface ContentExtensionPack {
   casinoGames?: CasinoGame[];
   facilities?: FacilityServiceDef[];
   jobs?: Job[];
+  depth?: Partial<DepthPackData>; // +修订（E2 玩法拓展）
+}
+
+// +修订（E2 玩法拓展）
+export function createEmptyDepthCatalog(): DepthCatalog {
+  return {
+    attrs: new Map(),
+    raceAttrs: new Map(),
+    xpTable: new Map(),
+    skillGroups: new Map(),
+    almanacGroups: new Map(),
+    trainers: new Map(),
+    feats: new Map(),
+    remnantSkills: new Map(),
+    qualities: new Map(),
+    materials: new Map(),
+    affixes: new Map(),
+    relicAffixes: new Map(),
+    forgeSites: new Map(),
+    recipes: new Map(),
+    nightmarks: new Map(),
+    biomes: new Map(),
+    traps: new Map(),
+    laws: new Map(),
+    cityEvents: new Map(),
+    landmarks: new Map(),
+    anomalies: new Map(),
+    commissionFamilies: new Map(),
+    arenaMilestones: new Map(),
+    gatherYields: new Map(),
+    reviveTable: new Map(),
+    crops: new Map(),
+    livestock: new Map(),
+    specialties: new Map(),
+    keeperFeats: new Map(),
+    workshopRecipes: new Map(),
+    tacticPresets: new Map(),
+  };
 }
 
 export function createEmptyRegistry(version = 1): WorldRegistry {
@@ -990,6 +1060,7 @@ export function createEmptyRegistry(version = 1): WorldRegistry {
     casinoGames: new Map(),
     facilities: new Map(),
     jobs: new Map(),
+    depth: createEmptyDepthCatalog(), // +修订（E2 玩法拓展）
   };
 }
 
@@ -1047,6 +1118,26 @@ export function mergeContentPack(reg: WorldRegistry, pack: Partial<ContentExtens
   mergeMap(reg.casinoGames, pack.casinoGames);
   mergeMap(reg.facilities, pack.facilities);
   mergeMap(reg.jobs, pack.jobs);
+  // +修订（E2 玩法拓展）
+  if (pack.depth) {
+    for (const [bucket, entries] of Object.entries(pack.depth)) {
+      if (!entries) continue;
+      let target = reg.depth[bucket];
+      if (!target) {
+        target = new Map();
+        reg.depth[bucket] = target;
+      }
+      if (Array.isArray(entries)) {
+        for (const item of entries) {
+          if (item && typeof item.id === 'string' && item.id) target.set(item.id, structuredClone(item));
+        }
+      } else if (typeof entries === 'object') {
+        for (const [id, def] of Object.entries(entries)) {
+          if (id && def && typeof def === 'object') target.set(id, structuredClone({ id, ...def }));
+        }
+      }
+    }
+  }
   return reg;
 }
 

@@ -1,6 +1,4 @@
 import { cityPartDimensions } from '../../city-kit-base.js'
-import { paint } from './materials.js'
-import { prop } from './props.js'
 import * as districts from './districts.js'
 import * as landmarks from './landmarks.js'
 import * as facades from './facades.js'
@@ -9,6 +7,7 @@ export { materials, lightingPreset } from './materials.js'
 export { props } from './props.js'
 export { buildInfill } from './facades.js'
 export const rendersFurniture=true
+export const ownsStreetBed=true
 
 export const cityId='sylvane'
 export const hooks=Object.create(null)
@@ -85,12 +84,7 @@ const details={
 for (const [key,shell] of Object.entries(shells)) {
   const id='mdl.'+cityId+'.'+key+'.i.main'
   hooks[id]={id,shell,doorZ:2,build(k,ctx={}){
-    const [w,,d]=cityPartDimensions[shell]
-    const [name,x,y,z,scale]=details[key]
-    k.withTransform({scale:[6/w,1,4/d]},()=>{
-      k.add(shell,{seed:ctx.seed})
-      prop(paint(k,{...ctx,id}),name,x,y,z,scale)
-    })
+    interiors.smallRoom(k,{...ctx,id},shell,cityPartDimensions[shell],details[key])
   }}
 }
 export const zones=Object.freeze(Object.fromEntries(

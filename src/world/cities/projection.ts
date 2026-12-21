@@ -1,7 +1,8 @@
 import { primaryRoomId, type StatData, type V2State, type WorldRegistry } from '../contracts.ts'
 import { cityFronts } from '../doors.ts'
 import { cityGateways, localRoads } from '../town.ts'
-import { cityInterior } from '../interior.ts'
+import { streetSteps } from '../town-layout.ts'
+import { cityInterior, roomSpan } from '../interior.ts'
 import { atlas } from './registry.ts'
 import { advanceWeather, conditions } from './rules.ts'
 import { presentAt } from './residents.ts'
@@ -35,11 +36,14 @@ export function projectCityScene(state:V2State,reg:WorldRegistry){
   const r=withSettlements(s,reg),city=atlas(r,v.city),d=block(city,v.district)
   const place=owner(city,v.owner),fronts=cityFronts(city,d)
   const room=place?cityInterior(place):null
+  // 分室只供现场定位和剖切。门牌、地契和叙事仍引用原来的 .i.main。
+  const area=room&&[...room.corridors,...room.subRooms].find(b=>b.y===v.at.y&&
+    v.at.x>=b.x0&&v.at.x<=b.x1&&v.at.z>=b.z0&&v.at.z<=b.z1)
   const home=(s.housing?.homes as Record<string,{slots:Record<string,number>}>|undefined)?.[v.owner??'']
   const furniture=Object.entries(home?.slots??{}).flatMap(([mod,index])=>{
-    const def=r.homeMods.get(mod)
-    const slots=room?.slots.filter(p=>p.index>=index&&p.index<index+(def?.slots??1))
-    return slots?.length?[{mod,name:def?.name??mod,slots}]:[]
+    const def=r.homeMods.get(mod),count=def?.slots??1
+    if(!room||!roomSpan(room,index,count))return []
+    return [{mod,name:def?.name??mod,slots:room.slots.slice(index-1,index-1+count)}]
   })
   const c=conditions(city,s,v,s.cities!.tick)
   const local=s.settlements?.byId[city.id]
@@ -53,8 +57,9 @@ export function projectCityScene(state:V2State,reg:WorldRegistry){
     districtName:d.name,role:d.role,level:d.level,center:d.center,width:d.width,depth:d.depth,
     neck:d.neck,stops:d.stops,span:d.span,localHour:c.localMinuteOfDay/60,beaconOn:c.lighthouse,
     galleries:d.stops?.slice(1).map(y=>({y,width:28,depth:6,clearance:5.6})),
-    assets:city.assetManifestPath,at:v.at,path:v.path,previousPath:v.previousPath,via:v.via,room,furniture,floor:v.at.y/3,building:v.owner,
-    gates:cityGateways(city,d),roads:localRoads(city,d),residents:presentAt(city,r,s),
+    assets:city.assetManifestPath,at:v.at,path:v.path,previousPath:v.previousPath,via:v.via,room,area:area??null,
+    furniture,floor:v.at.y/3,building:v.owner,
+    gates:cityGateways(city,d),roads:localRoads(city,d),streetSteps:room?[]:streetSteps(d),residents:presentAt(city,r,s),
     map:city.districts.map(({id,name,level,center,adj,width,depth})=>({id,name,level,center,adj,width,depth})),
     addresses:cityAddresses(city),
     crisis:local&&!local.solved?local.crisis:null,ruined:local?.ruined??false,

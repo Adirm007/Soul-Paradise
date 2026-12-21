@@ -150,23 +150,62 @@ function signContract(t:Turn,b:Societies,kind:string) {
   if(kind==='will') for(const older of b.contracts) if(older.kind===kind && older.status==='live') older.status='superseded'
   b.contracts.push(c);announce(t,'contract',summary,t.city,{id:c.id})
 }
+import { commissionsModule, type Commission } from './commissions.ts'
+import { delveModule } from './delve.ts'
+export function completeGuildOrder(s:Ledger,r:WorldRegistry,w:{order:string;org:string}) {
+  const g=r.orgs.get(w.org) as Guild|undefined, b=guildBook(s)
+  const order=g?.orders?.find(o=>o.id===w.order)
+  if (!g||!order) return
+  b.career[order.job]=(b.career[order.job]??0)+1
+  for (const q of g.stories??[]) if(g.chains.includes(q.id)) {
+    const n=b.chains[q.id]??0
+    if(q.steps[n]!==order.id)continue
+    b.chains[q.id]=n+1
+    if(n+1===q.steps.length) {license(s,q.grant);if(g.watch)b.warrants=0}
+  }
+}
+function guildCommission(t:Turn,c:Commission,action:string) {
+  const result=commissionsModule.resolve(t.s,t.r,{op:'commission',action,id:c.id,org:c.org},
+    {tick:t.tick,seed:t.seed,rev:t.s.rev})
+  requireFact(result.verdict.ok,result.verdict.why??'请在委托簿核对 1 张有效底单。') // gate:G5
+  Object.assign(t.s,result.state)
+  t.hooks.push(...result.hooks)
+}
 function beginWork(t:Turn,g:Guild,b:Societies) {
   const order=g.orders?.find(v=>v.id===t.op.order && g.jobs.includes(v.id))
-  requireFact(order,'没有这张委托单。')
-  const skill=b.career[order.job]??0
-  const rank=guildRank(t.s,t.r,g).rank+Number(t.r.races.get(t.s.pc.race)?.mods.jobStartRankBonus??0)
-  requireFact(rank>=0 && rank+Math.floor(skill/3)>=order.rank,'尚未获得该档委托的担保。')
-  const contract=b.contracts.find(x=>x.kind==='share' && x.status==='live' && (!t.op.contract || x.id===t.op.contract))
-  if(occupations[order.kind]) requireFact(contract,'出城前须公证免责、分账与残魂归属。')
-  requireFact(!b.work.some(w=>w.order===order.id),'此单已在履行。')
-  const id='work.s2.'+(++b.serial),due=t.tick+(occupations[order.kind]?18:8)+order.rank*2
-  if(contract && occupations[order.kind]) spend(t,contract.oil+contract.medical)
-  b.work.push({id,org:g.id,city:t.city,order:order.id,start:t.tick,due,...(contract && occupations[order.kind]?{contract:contract.id}:{})})
-  announce(t,'job',g.name+' 签发「'+order.title+'」，交差地点 '+order.place+'。',t.city,{id,due,job:order.job})
+  requireFact(order,'没有这张委托单。请从分会选择 1 张在册委托。') // gate:G5
+  const {s,r,city,tick}=t
+  const family:Record<string,string>={hunt:'cull',post:'deliver',survey:'survey',food:'cook',medical:'supply',
+    repair:'supply',archive:'retrieve',witness:'perform',salvage:'salvage'}
+  const id='work.s2.'+(++b.serial),d=order.rank+1,due=tick+DAY*(3+d)
+  const c:Commission={id,d,due,pay:order.pay,org:g.id,city,title:order.title,family:'fam.'+family[order.kind],goal:1,progress:0}
+  const region=r.cities.get(city)?.regionId
+  if(order.kind==='hunt') {
+    const site=Object.values(delveModule.read(s).sites).find(x=>x.region===region)
+    c.zone=site?site.id+'.1':region??'wild'
+  }
+  if(order.kind==='food')c.category='soup'
+  if(order.kind==='medical')c.item='itm.bandage'
+  if(order.kind==='repair')c.item='itm.ore.grey_iron'
+  if(order.kind==='salvage')c.goal=d+1
+  if(order.kind==='witness')c.venue=r.cities.get(city)?.buildings.find(x=>x.facilities.some(k=>['theater','salon','inn','tavern'].includes(k)))?.id??city
+  if(order.kind==='survey')c.percent=50
+  if(order.kind==='archive'){c.item='itm.case';c.holder=s.present?.[0]?.id??g.id}
+  if(order.kind==='post'){
+    const dest=active(r.cities).find(x=>x.id!==city&&x.buildings.some(b=>b.id===order.place.replace('/','.b.')))
+    c.item='itm.seal';c.to=dest?.id??city;c.recipient=dest?'npc.r.'+dest.id+'.0001':s.present?.[0]?.id??'npc.r.'+city+'.0001'
+  }
+  const contracts=structuredClone(commissionsModule.read(s))
+  contracts.offers[id]=c;s.commissions=contracts
+  guildCommission(t,c,'accept')
+  b.work.push({id,org:g.id,city,order:order.id,start:tick,due})
 }
 function finishWork(t:Turn,g:Guild,b:Societies) {
   const w=b.work.find(w=>w.id===t.op.id && w.org===g.id)
   requireFact(w,'找不到接单底联。')
+  const claim=commissionsModule.read(t.s).orders[w.id]
+  if(claim)return guildCommission(t,claim,'report')
+  // 已签订的旧版分账契约沿用原结算。
   const order=g.orders?.find(o=>o.id===w.order)
   requireFact(order,'委托已撤销。')
   const {s,r,tick}=t,pc=s.pc,kind=order.kind
@@ -219,25 +258,27 @@ function finishWork(t:Turn,g:Guild,b:Societies) {
   }
   announce(t,'deed',order.title+' 已交付。分账后实领 '+(gross-cut)+' 厘。',t.city,{order:order.id,job:order.job})
 }
-export function monitor(t:Turn,kind:string) {
+export function monitor(t:Turn,kind:string,delta=1) {
   const b=guildBook(t.s)
   const watcher=(active(t.r.orgs) as Guild[]).find(g=>g.watch)
   if(!watcher) return
+  const prior=b.warrants
   if(kind==='oil_waste') for(const g of active(t.r.orgs) as Guild[]) {
     const fine=g.dioceses?.[t.city]?.oilOffense
     if(fine) {gain(t,g,-fine);b.warrants+=fine}
   }
   const rank=guildRank(t.s,t.r,watcher)
-  b.warrants+=kind==='cast'?3:1
+  b.warrants+=kind==='cast'?3:delta
   if(activeEffect(t.s,'hide',t.tick)||activeEffect(t.s,'masque',t.tick)) return
   const pressure=b.warrants+rank.danger*10-Math.max(0,rank.rank)
+  const crossed=pressure>=7 && pressure-(b.warrants-prior)<7
   if(pressure>=3) {
     b.questioned=true;shock(t.s,2)
     if(pressure>=7) {
       t.s.where.tags=[...new Set([...t.s.where.tags,'detained'])]
       gain(t,watcher,-3)
     }
-    announce(t,'inquiry',pressure>=7?'监察员扣留了你，可在听证时交代来路。':'银徽执事拦住你核问暗室的去向。')
+    announce(t,'inquiry',pressure>=7?'监察员扣留了你，可在听证时交代来路。':'银徽执事拦住你核问暗室的去向。',t.city,{pressure,crossed})
   }
 }
 export function tickFactions(t:Turn) {
@@ -276,8 +317,8 @@ export function factionAction(t:Turn) {
   if(action==='accept') return beginWork(t,g,b)
   if(action==='finish') return finishWork(t,g,b)
   requireFact(g.services && Object.hasOwn(g.services,action),'本会没有此项业务。')
-  const {rank,discount}=guildRank(s,r,g),grants=(g.stories??[]).map(q=>pc.licenses.includes(q.grant))
-  requireFact(rank>=0 || ['soup','inquiry','settle'].includes(action),'声望过低，请先化解敌对或履约。')
+  const {rank,discount,rep}=guildRank(s,r,g),grants=(g.stories??[]).map(q=>pc.licenses.includes(q.grant))
+  requireFact(rank>=0 || ['soup','inquiry','settle'].includes(action),'声望过低，请先化解敌对或履约。当前声望 '+rep+'，化解敌对还差 '+(g.ranks[0]!.rep-rep)+' 声望。') // gate:G7
   const fee=Math.round(g.services[action]!*(1-discount)),target=field(op.target)
   let note=g.name+' 受理。',price=fee
   switch(action) {

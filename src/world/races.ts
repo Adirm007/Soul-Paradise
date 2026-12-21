@@ -1,15 +1,16 @@
 import { LI_PER_ZHAN, TICKS_PER_DAY, isValidId, type WorldRegistry, type V2State, type StatData, type DomainResolver,
   type Hook, type WorldOp, type LightLevel, type Relic, type Wound, type BodyPart, type SanityBand } from './contracts.ts';
+import { depthMods } from './depth-bus.ts';
 import { library } from './library.ts';
 
 export type Cell={id:number,x:number,z:number,y:number,links:number[],light:LightLevel,edge:boolean,bridge?:boolean,key?:string};
 export type Threat={id:string,kind:string,hp:number,cell:number,gauge:number,beat:number,move:number,intent:number[],
-  odd?:string,mask?:string,stun:number,weak:number,slow:number,owner?:string,bleed:number};
+  initial?:boolean,anomalies?:string[],tags?:string[],name?:string,lastActor?:string,reflected?:boolean,maxHp?:number,odd?:string,mask?:string,stun:number,weak:number,slow:number,owner?:string,bleed:number};
 type DocumentRow={id:string,text?:string,signature?:string,coordinates?:string,summary?:string,sealed?:boolean};
 type Station={regionId:string,lit:boolean,box:boolean,stored:number,track?:string,near?:string[],until?:number};
 export function emptyBoard(){
   return {active:false,round:0,position:0,board:[] as Cell[],foes:[] as Threat[],friends:{} as Record<string,number>,
-    allyHp:{} as Record<string,number>,aidGauge:0,stance:'neutral',guard:0,teamGuard:0,protect:'none',aim:'none',
+    dimUntil:{} as Record<number,number>,allyStamina:{} as Record<string,number>,allyHp:{} as Record<string,number>,aidGauge:0,stance:'neutral',guard:0,teamGuard:0,protect:'none',aim:'none',
     lure:-1,root:0,throwAt:-1,torch:0,raised:false,noise:0,bridgeDown:false,remains:0,bleedUntil:0,
     pursuit:[] as {round:number,kind:string}[],blocked:[] as number[],hull:100,water:0,trainMoving:true,
     history:[] as string[],site:'wild',serial:0,revealed:0,hideName:0,mute:0,delayOil:0,skip:0,footsteps:false};
@@ -91,7 +92,10 @@ export function domain(run:Action):DomainResolver{
 }
 export function traits(s:FieldState,r:WorldRegistry){
   const race=r.races.get(s.pc.race),line=race?.lineages?.find(v=>v.id===s.pc.lineage);
-  return {...race?.mods,...line?.mods} as Record<string,number|boolean|string|undefined>;
+  const all:Record<string,number|boolean|string|undefined>={...race?.mods,...line?.mods};
+  for(const [key,value] of Object.entries(depthMods(s,r,'pc')))
+    all[key]=key.endsWith('Mul')?Number(all[key]??1)*value:Number(all[key]??0)+value;
+  return all;
 }
 export function mod(t:FieldTurn,id:string,base=0){return Number(traits(t.s,t.r)[id]??base);}
 export function skill(t:FieldTurn,id:string){return (t.s.pc.skills[id]??0)+Number(t.s.race.buffs[id]??0);}

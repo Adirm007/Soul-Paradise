@@ -1,5 +1,5 @@
-import {emitLight,around,sides,studio,motion,tau} from './materials.js'
-import {fumes,fire,flume,gear,put} from './props.js'
+import {detail,around,sides,studio,motion,tau,emitLight} from './materials.js'
+import {chain,heat,throat,flume,gear,put} from './props.js'
 
 function axis(k,ctx) {
   const z=-9.44
@@ -11,11 +11,10 @@ function axis(k,ctx) {
     ['lavaRock',10.67,6.35,6.35,2.78,16],['cog',12.1,6.6,6.6,.38,24],
     ['cast',17.73,1.63,2.04,2.38,12],['patina',20,.25,2.12,2.67,12]
   ])k.cylinder(mat,0,y,z,a,b,h,n)
-  k.vault('patina',0,12.22,z,6.41,5.41)
+  k.add('dome',{y:12.22,z,w:12.81,d:12.81,h:5.41,remap:{stone:'basalt'}})
   around(16,(u,v,a,i)=>{
     k.at(0,0,z,()=>{
-      k.box('amber',0,10.64,6.31,1.43,2.08,.16)
-      k.box('axle',0,10.64,6.41,.11,2.25,.15)
+      k.add('stainedWindow',{y:9.53,z:6.33,w:1.59,h:2.24,mat:'basalt',lights:false})
       if(i) {
         k.box('lavaRock',0,4.07,7.45,1.06,8.14,1.25)
         k.box('cog',0,6.91,8.15,.31,2.16,.21)
@@ -33,11 +32,24 @@ function axis(k,ctx) {
     k.box('cog',s*2.52,4,-.21,.32,7.93,.18)
     k.box('cast',s*.83,2.07,-1.17,1.61,4.14,.46)
     k.box('magma',s*1.32,2.64,-.92,.11,2.48,.064)
-    put(k,'beacon',s*4.86,0,-1.62,1.49)
+    k.add('gasLamp',{x:s*4.64,z:-1.18})
+    k.add('boiler',{x:s*6.23,z:-2.75,scale:1.32,lights:false})
+    heat(ctx,'retort'+s,s*6.23,1.36,-1.18,3.81)
+    chain(k,s*3.69,6.34,-.75,3.7)
+    k.ring('cog',s*3.69,2.55,-.75,.17,.05)
     flume(k,[s*6.7,1,-4.91],[s*6.7,12.67,-4.91],.52)
     k.cylinder('cog',s*6.7,13.31,-4.91,.073,.87,1.91,8)
   }
+  k.add('doorFrame',{w:3.48,h:4.09,d:.42,z:-.78})
   k.box('axle',0,4.13,-1,5,.49,1.76)
+  // 中央主轴的背火透过旋转的辐条，两侧保留深色齿隙。
+  k.rod('flue',[0,7.54,-2.36],[0,7.54,-1.22],2.77)
+  k.ring('magma',0,7.54,-1.19,2.07,.18)
+  k.ring('axle',0,7.54,-1.21,2.46,.12)
+  for(let i=0;i<12;i++){
+    const a=i*tau/12
+    k.box('hotCrust',1.39*Math.sin(a),7.54+1.39*Math.cos(a),-1.12,.49,.83,.14,0,0,-a)
+  }
   // 成对齿圈在 XY 平面逆向啮合。副轴直径减半、角速度加倍。
   for(const [x,y,r,n,speed] of [[0,7.54,2.91,32,.088],[4.3,7.54,1.455,16,-.176],[-4.3,7.54,1.455,16,-.176]]){
     k.rod('cast',[x,y,-4.33],[x,y,-.37],r*.13)
@@ -46,7 +58,58 @@ function axis(k,ctx) {
   }
   k.rod('cog',[0,18,z],[0,23,z],.161)
   gear(k,0,22.1,z,1.33,18)
-  emitLight(ctx,{id:'axis',position:[0,7,-.86],color:0xfd972d,intensity:9,distance:11,pulse:.11,frequency:1.1})
+  heat(ctx,'axis',0,7.54,-.04,5.2,1.55)
+}
+
+function pourSteel(k,ctx) {
+  // 浮渣向包壁聚集，液面沿前缘缺口溢出。
+  k.cylinder('seam',0,2.58,-4.41,1.18,.76,1.47,14)
+  k.ring('cast',0,3.27,-4.41,1.17,.098,tau/4)
+  k.cylinder('hotCrust',0,3.32,-4.41,1.06,1,.075,14)
+  k.cylinder('oxide',-.03,3.355,-4.36,.85,.89,.03,13)
+  k.cylinder('hotMetal',.04,3.37,-4.28,.57,.62,.019,11)
+  k.cylinder('magma',.12,3.382,-4.21,.19,.23,.012,8)
+  for(const [x,z,r] of [[-.68,-4.6,.22],[-.52,-4.71,.12],[.35,-5.1,.15],[.71,-4.45,.23],[.5,-3.82,.11],[-.35,-3.81,.16]]){
+    k.cylinder('slag',x,3.39,z,r*.69,r,.084,5)
+  }
+  k.rod('oxide',[0,3.26,-3.91],[0,3.31,-3.16],.18)
+  k.rod('hotMetal',[0,3.29,-3.89],[0,3.36,-3.16],.14)
+
+  // 出口越过铁箍，向下收束。细流前侧露出亮纹，保留暗红的两边。
+  const stream=[[0,3.36,-3.16,.155],[.012,3.06,-3.04,.137],[.029,2.54,-2.94,.11],
+    [.02,1.78,-2.86,.094],[-.007,1.03,-2.8,.077],[-.02,.46,-2.76,.068]]
+  for(let i=1;i<stream.length;i++){
+    const [x,y,z,r]=stream[i-1],[u,v,w]=stream[i]
+    k.rod('oxide',[x,y+.014,z],[u,v-.014,w],r)
+    k.rod('hotMetal',[x,y,z+r*.69],[u,v,w+r*.69],r*.54)
+  }
+
+  k.box('lavaRock',0,.17,-2.81,3.94,.34,1.55)
+  k.box('hotCrust',0,.36,-2.81,3.62,.071,1.32)
+  for(const s of sides) {
+    k.box('slag',0,.4,-2.81+s*.61,3.74,.11,.14)
+    k.box('oxide',s*.75,.405,-2.77,1.49,.039,.32,0,s*.058)
+  }
+  for(const [x,z,len,d,a] of [[-1.26,-2.81,.26,.072,-.16],[-.75,-2.8,.43,.13,.09],
+    [-.17,-2.74,.54,.17,-.09],[.46,-2.78,.31,.13,.19],[1.07,-2.84,.45,.081,-.11]]){
+    k.box('hotMetal',x,.426,z,len,.031,d,0,a)
+  }
+  for(const [x,z] of [[-1.04,-2.94],[-.46,-2.65],[.23,-2.88],[.73,-2.7],[1.44,-2.97]]){
+    k.cylinder('slag',x,.417,z,.087,.17,.067,6)
+  }
+  k.cylinder('oxide',-.02,.45,-2.76,.21,.34,.09,9)
+  k.cylinder('magma',-.02,.494,-2.76,.108,.15,.031,7)
+  if(k.lod)for(const [x,y,d,r] of [[-.45,.76,.15,.039],[.26,.91,-.07,.029],[.38,.64,.21,.047],
+    [-.18,.72,-.17,.032],[.57,.56,-.19,.025],[-.67,.53,.06,.024]]){
+    k.rod('oxide',[x*.29,.47,-2.76+d*.3],[x*.67,.47+(y-.47)*.74,-2.76+d*.7],r)
+    k.ball('hotMetal',x,y,-2.76+d,r,r*1.4,r)
+  }
+  heat(ctx,'pour',-.44,1.36,-1.94,3.65,1.12)
+  // 炉唇前的暗红回光斜掠槽座，外侧石阶借一片更宽的橙光，留出脚底接触影。
+  emitLight(ctx,{id:'lipBounce',position:[.86,.72,-.94],color:0xe95726,
+    intensity:.46,distance:3.2,pool:1.35,drop:.72})
+  emitLight(ctx,{id:'stepBounce',position:[-.58,1.24,2.84],color:0xff8946,
+    intensity:.82,distance:5.4,pool:2.45,drop:1.24})
 }
 
 function chimneys(k,ctx){
@@ -54,9 +117,8 @@ function chimneys(k,ctx){
   for(const [x,z,h,r] of towers){
     k.contact(x,0,z,2*r+1,2*r+1)
     k.cylinder('lavaRock',x,2,z,r,r*1.21,4,10)
-    k.cylinder('kiln',x,h*.5+1.9,z,r*.58,r,h-3.8,18)
-    k.cylinder('flue',x,h-.05,z,r*.7,r*.63,1.74,18)
-    k.cylinder('hotCrust',x,h+.84,z,r*.54,r*.54,.063,18)
+    k.add('chimney',{x,z,scale:[r*1.16,h/7,r*1.16],remap:{weatheredStone:'basalt'}})
+    k.cylinder('hotCrust',x,h-.07,z,r*.53,r*.53,.17,18)
     for(let i=0;i<8;i++){
       const y=4+(h-4)*i/8,rr=r*(1-.42*i/8)
       k.ring('cast',x,y,z,rr,.134,tau/4)
@@ -71,10 +133,8 @@ function chimneys(k,ctx){
       k.box('lavaRock',x+s*r*.61,2.43,z+r*.88,.83,4.86,1.19)
     }
     if(k.lod===2)for(let i=0;i<h*1.79;i++) k.box('axle',x,1+i*.53,z+r+.47-(r*.37+.23)*i*.53/(h-1),.59,.064,.086)
-    k.box('flue',x,1.71,z+r+.48,2.58,2.94,.79)
-    for(let j=-3;j<=3;j++)k.box('magma',x+j*.31,1.69,z+r+.92,.18,1.71,.16)
-    fumes(k,ctx,'smelt'+x,x,h+.59,z,r*1.23)
-    if(k.lod)fire(k,ctx,'throat'+x,x,h+.83,z,r*.45)
+    throat(k,ctx,'throat'+x,x,0,z+r+.31,1.39)
+    k.add('pipes',{x,y:3.91,z:z+r+.08,scale:1.23})
   }
   for(const s of sides){
     flume(k,[s*6.51,6.46,-6.33],[0,6.46,-12.77],.91)
@@ -88,14 +148,23 @@ function chimneys(k,ctx){
   }
   k.box('cast',0,7.62,-4.4,13,.23,.26)
   k.add('railing',{z:-4.46,y:9.32,w:13,mat:'iron'})
+  k.add('winch',{z:-5.42,y:9.32,scale:1.32})
+  // 高炉前的倾注包由双链悬挂，包底留有铸铁浇道。
+  for(const s of sides){
+    chain(k,s*1.29,7.61,-4.41,4.28)
+    k.rod('cast',[s*1.29,3.33,-4.41],[s*.82,2.7,-4.41],.088)
+    k.add('boiler',{x:s*3.28,z:-7.29,lights:false})
+    heat(ctx,'bank'+s,s*3.28,.98,-6.12)
+  }
+  pourSteel(k,ctx)
 }
 
 // S4 的 structure 位于东界、yaw=0。门内朝西，桥板从界碑向 +X 延伸。
 function bastion(k,ctx){
   k.at(0,0,0,bastionMasonry,-tau/4)
   for(const s of sides){
-    fire(k,ctx,'rift'+s,12,.14,s*6.6,1.17)
-    fumes(k,ctx,'outlet'+s,12,1,s*6.6,1.55,true)
+    heat(ctx,'rift'+s,12,.75,s*6.6,4.19)
+    heat(ctx,'gate'+s,2.79,3.96,s*6.6,4.53)
   }
 }
 function bastionMasonry(k){
@@ -107,6 +176,8 @@ function bastionMasonry(k){
       k.cylinder('cast',x+i*1.02,h,-6,1.42,1.34,.36,6)
       k.cylinder('hotCrust',x+i*1.02,h+.22,-6,1.3,1.33,.11,6)
     }
+    detail(k,'nature.basaltColumn',{x:x+s*2.1,z:-5.3,w:2.63,h:9.1,d:3.51},
+      g=>g.cylinder('lavaRock',0,4.55,0,1.13,1.59,9.1,6))
     k.box('flue',x,3.44,-4.23,4.88,6.88,1.12)
     k.box('magma',x,4.12,-3.61,1.67,4.7,.13)
     for(let j=-2;j<=2;j++) k.box('cast',x+.32*j,4.18,-3.52,.131,5,.16)
@@ -122,8 +193,7 @@ function bastionMasonry(k){
       k.rod('magma',at(j),at(j+1),.32)
       k.cylinder('slag',x+Math.cos(j)*1.87,.27,-8.9-j*.9,.51,.87,.73+.31*Math.cos(j),6)
     }
-    k.box('cast',s*2.84,.53,-11.3,.17,1.1,12.56)
-    k.box('axle',s*2.84,1.12,-11.3,.23,.092,12.66)
+    for(const z of [-7.1,-11.3,-15.5])k.add('railing',{x:s*2.84,z,yaw:tau/4,w:4.2,h:1.12,trim:'basalt'})
   }
   k.box('lavaRock',0,10.34,-5,11,1.24,4.2)
   for(let i=-6;i<=6;i++){
@@ -155,6 +225,11 @@ function range(k) {
     k.box('cast',x,1.68,-2.41,.19,3.36,.26)
     k.box('lavaRock',x,1.16,-4.19,.29,2.32,2.44)
   }
+  k.add('pitchedRoof',{y:3.63,z:-2.03,w:17.4,d:4.35,h:1.43,mat:'rust'})
+  for(const x of [-7.97,7.97]){
+    k.add('crates',{x,z:-5.24,scale:.71})
+    k.add('gasLamp',{x,z:-.63})
+  }
   put(k,'railSignal',8.84,0,-1)
   put(k,'shotTray',-7,.07,-1)
 }
@@ -162,11 +237,10 @@ function range(k) {
 function glassworks(k,ctx) {
   k.box('flue',0,3.76,-12.38,18,7.52,9.82)
   for(let j=-2;j<=2;j++){
-    k.box('patina',j*3.5,8.11,-12.38,4,.29,10.46,0,0,.45)
-    k.box('amber',j*3.5,7.95,-7.38,3.25,1.34,.16)
-    for(let i=-2;i<=2;i++)k.box('cast',j*3.5+i*.68,7.97,-7.26,.086,1.59,.17)
-    k.cylinder('kiln',j*3.5,10.6,-14.36,.59,.83,6.7+j*.64,10)
-    k.ring('cast',j*3.5,13.74+j*.32,-14.36,.64,.12,tau/4)
+    const x=j*3.5
+    k.add('pitchedRoof',{x,y:7.48,z:-12.38,yaw:tau/4,w:10.43,d:3.53,h:1.66,mat:'copperPatina'})
+    k.add('glassWindow',{x,y:6.01,z:-7.33,w:3.18,h:1.46,lights:false,remap:{light:'paper',stone:'iron'}})
+    k.add('chimney',{x,y:7.27,z:-14.36,scale:[.82,1+j*.04,.82]})
   }
   for(const s of sides){
     for(let j=0;j<2;j++) {
@@ -176,15 +250,14 @@ function glassworks(k,ctx) {
       k.cylinder('cast',x,5.42,z,.41,.73,1.72)
       flume(k,[x,6.29,z],[x,6.29,-9.55],.42)
       for(const y of [.34,2.77,3.4])k.ring('cast',x,y,z,2.1-y*.09,.092,tau/4)
-      k.box('flue',x,1.38,z+1.94,2.17,2,.68)
-      k.box('magma',x,1.45,z+2.32,1.68,1.34,.12)
-      k.box('cast',x,.77,z+2.64,2.19,.17,.94)
-      fire(k,ctx,'kiln'+x,x,.91,z+2.54,.89)
+      throat(k,ctx,'kiln'+x,x,.27,z+2.02,1.04)
+      k.add('pipes',{x,y:2.78,z:z+1.81,scale:.84})
     }
     put(k,'ampoules',s*5.33,0,-1.04,1.41)
     k.box('patina',s*.87,2.21,-7.16,1.72,4.42,.42)
     k.box('cast',s*1.71,2.2,-.66,.27,4.43,.36)
   }
+  k.add('vaultRib',{y:0,z:-4.77,w:3.62,h:4.56,d:5.35,mat:'basalt'})
   k.box('axle',0,4.54,-3.91,3.91,.38,7.52)
   gear(k,0,4.43,-.49,1.19,18)
 }

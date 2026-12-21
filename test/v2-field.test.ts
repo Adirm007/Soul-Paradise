@@ -9,7 +9,20 @@ import {resolveNightKing,projectEvents} from '../src/world/events.ts';
 import {resolveCombat,projectCombat} from '../src/world/combat.ts';
 import {newWorldState} from '../src/world/scene.ts';
 import {type DomainResolver,type WorldOp} from '../src/world/contracts.ts';
+import {depthMods} from '../src/world/depth-bus.ts';
+import {mergeHooks} from '../src/world/narrative-sync.ts';
 import {turn,reg} from './fixtures/v2-world.ts';
+
+test('击发带来击杀、追兵和两次熟练时，六条摘要保留本轮结果与最新进度',()=>{
+  const hooks=['shot','kill','fallen','round','pursuit','growth','growth'].map((kind,i)=>({
+    id:'h.'+i,kind,must:true,text:kind+i,
+  }));
+  const shown=mergeHooks([],hooks);
+  assert.deepEqual(shown.map(h=>h.id),['h.0','h.1','h.2','h.3','h.4','h.6']);
+  assert.equal(hooks.length,7);
+  assert.deepEqual(mergeHooks(shown,[{id:'h.7',kind:'round',must:true,text:'下一轮'}]).map(h=>h.id),
+    ['h.1','h.2','h.3','h.4','h.6','h.7']);
+});
 
 function field(){
   const s=fieldState(newWorldState(library));
@@ -174,7 +187,9 @@ test('击发双管逐发装填。雨中同样的射击可哑火，实弹枪响�
   deny(s,{op:'reload',weapon,ammo:'amm.bolt'});
   const loaded=act(s,{op:'reload',weapon,ammo,n:2},resolveCombat);
   assert.equal(loaded.pack.items[0]!.n,1);
-  assert.equal(loaded.sanity.tick,s.sanity.tick+1);
+  const time=2*reg.weapons.get(weapon)!.firearm!.reloadTicksPerRound*depthMods(s,reg).reloadMul!;
+  assert.ok(time>0&&time<1);
+  assert.equal(loaded.sanity.tick-s.sanity.tick+loaded.arms.reload,time);
   assert.deepEqual(loaded.arms.rounds[weapon],[ammo,ammo]);
   deny(loaded,{op:'reload',weapon,ammo});
   const fight=act(loaded,{op:'fight',enemies:['mon.stonehorn','mon.bearer','mon.ink_moth','mon.paperwing']});

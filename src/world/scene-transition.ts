@@ -68,7 +68,7 @@ export function releaseScene(s:State,kit:Library,scene:SceneRecord,ops=hooks) {
   if (scene.kind!=='wild' || !scene.layout || scene.anchor) return true;
   const work=sceneWork(s,kit,scene);
   if (!ops.release(work)) return false;
-  for (const site of work.sites) site.space=emptySpace();
+  for (const site of work.sites) {site.space=emptySpace();delete site.nodeSeats;}
   delete scene.layout;
   return true;
 }
@@ -179,6 +179,7 @@ export function crossWorldBoundary(s:State,kit:Library,reg:WorldRegistry,prior:W
   if (!next) return true;
   const localities=(s.v2 as CityLedger).settlements?.byId;
   if (prev?.outside && !next.outside) {
+    if (s.v2.gathering) (s.v2.gathering as {nodes:unknown[]}).nodes=[];
     const leaving=sceneOf(s.map,s.at);
     if (localities?.[next.city]) {
       const ends=routesFrom(s.map,s.at).filter(e=>!e.route.locked && e.route.open);
@@ -215,4 +216,83 @@ export function crossWorldBoundary(s:State,kit:Library,reg:WorldRegistry,prior:W
   if (local && local.origin===next.gate) local.origin='field.'+sceneOf(s.map,s.at).id;
   syncWildFacts(s);
   return true;
+}
+
+import { delveModule } from './delve.ts';
+import { refresh } from './cities/index.ts';
+import { address } from './scene.ts';
+import type { WorldOp } from './contracts.ts';
+
+// 入口原景与秘境的楼层分开保管。只保存已插灯层的实体灯位，敌群与开箱记录由 FloorPlan 持有。
+type FloorReturn={at:string;site:Site;scene:SceneRecord;visit:NonNullable<ReturnType<typeof cityVisit>>;where:WorldState['where']};
+export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldState,op:WorldOp,flare=false) {
+  const v=s.v2,a=delveModule.read(v).active,prev=delveModule.read(old).active;
+  const visit=cityVisit(v);
+  if (!visit) return;
+  let back=v.floorReturn as FloorReturn|undefined;
+  const anchors=(v.floorAnchors??={}) as Record<string,SceneRecord['anchor']>;
+  if (!back&&a) {
+    const site=visit.outside?s.map.sites[s.at]:Object.values(s.map.sites).find(x=>x.kind==='wild');
+    if (!site) return;
+    back={site:structuredClone(site),scene:structuredClone(sceneOf(s.map,site.id)),at:s.at,
+      visit:structuredClone(visit),where:structuredClone(old.where)};
+    v.floorReturn=back;
+  }
+  if (!back) return;
+  const site=s.map.sites[back.site.id]!,scene=s.map.scenes[site.scene]!;
+  if (prev) {
+    if (scene.anchor) anchors[prev.plan.seed]=scene.anchor;
+    else delete anchors[prev.plan.seed];
+  }
+  if (!a) {
+    s.map.sites[site.id]=back.site;
+    s.map.scenes[scene.id]=back.scene;
+    v.cities!.visit=back.visit;
+    v.where=back.where;
+    s.at=back.at;
+    delete v.floorReturn;delete v.delveDeck;
+    if (flare&&back.visit.outside) {
+      back.visit.outside=false;
+      delete back.visit.approach;
+      releaseScene(s,kit,back.scene);
+      arriveHome(s);
+    }
+    if (cityVisit(v)?.outside) syncWildFacts(s);
+    else refresh(v,r);
+    if (v.combat) Object.assign(v.combat,{active:false,foes:[],pursuit:[]});
+    return;
+  }
+  if (!prev||prev.plan.seed!==a.plan.seed) {
+    s.at=site.id;
+    visit.outside=true;
+    v.present=[];
+    v.where.tags=['wild','eternal',...a.plan.rooms[0]?.tags??[]];
+    site.name=delveModule.read(v).sites[a.id]!.name+' · 第 '+a.floor+' 层';
+    scene.layout=nextLayout(a.plan.seed,scene,'');
+    scene.layout.id=address(a.plan.seed,site.id);
+    delete scene.anchor;
+    const work=sceneWork(s,kit,scene);
+    if (!buildWilderness(work)) throw new Error('楼层没有可用入口。');
+    const anchor=anchors[a.plan.seed];
+    if (a.plan.anchored&&anchor) {
+      scene.anchor=anchor;
+      (site.space.barriers??=[]).push({...anchor.foot,kind:'lantern',deck:anchor.deck,width:.48,depth:.48,height:1.2});
+    }
+    delete v.delveDeck;
+    if (v.combat) Object.assign(v.combat,{active:false,foes:[],pursuit:[]});
+    syncWildFacts(s);
+  }
+  if (op.op==='delve'&&op.action==='room') {
+    const decks=site.space.decks.filter(d=>d.style==='wild'&&d.id!=='entry');
+    const index=a.plan.rooms.findIndex(x=>x.id===a.room);
+    const target=a.room===a.plan.stairs.up?'entry':a.room===a.plan.stairs.down?'summit':
+      a.plan.rooms[index]?.kind==='boss'?'peak':decks[index%decks.length]?.id;
+    const tile=[...navigation(site.space)?.values()??[]].find(x=>x.deck===target);
+    if (tile) {
+      site.space.foot=point(tile);
+      if (target&&!site.space.seen.includes(target)) site.space.seen.push(target);
+      v.delveDeck=target;
+    }
+    v.where.room=a.room;
+  }
 }

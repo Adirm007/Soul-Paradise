@@ -1,6 +1,6 @@
 import life from '../../content/life.json' with { type: 'json' }
 import { TICKS_PER_DAY as DAY, type FacilityServiceDef, type ItemDef, type WorldOp } from './contracts.ts'
-import { type Desk, type Menu, at, check, must, live, pos, ask, str, pay, income, moveItem, mark, price, roll, note, contract, recover, sleep, high, person, applyEconomy } from './economy.ts'
+import { type Desk, type Menu, terms, at, check, must, live, pos, ask, str, pay, income, moveItem, mark, price, roll, note, contract, recover, sleep, high, person, applyEconomy } from './economy.ts'
 import { applyStudy } from './academy.ts'
 import { applyGamble } from './gambling.ts'
 import type { nourish as intake, applyWork as shift } from './life-sim.ts'
@@ -34,7 +34,10 @@ function merchandise(d:Desk,id:string){
  const category='category' in item?item.category:'guard' in item?'armor':'arms'
  return {item,category,kinds:allowed[category]??trade.other}
 }
+import { effect } from './gathering.ts'
+import { depthMods } from './depth-bus.ts'
 export function applyTrade(d:Desk){
+ const shop=terms(d,'shop')
  const {s,o,r,city}=d,id=ask(o.item??o.id),n=pos(o.n??1),selling=o.op==='sell'
  check(!o.from||d.site?.id===o.from,'交易场所不符')
  if(r.relics.has(id)&&selling){
@@ -46,13 +49,19 @@ export function applyTrade(d:Desk){
  const {item,category,kinds}=merchandise(d,id)
  at(d,...kinds)
  if('city' in item&&item.city?.length&&!selling)check(item.city.includes(city),'该货物本地不售')
- const unit=price(d,item.price,('tags' in item&&item.tags.includes('lamp'))?'lamp':category)
+ const lamp='tags' in item&&(item.tags.includes('lamp')||item.tags.includes('oil'))||id.includes('oil')
+ const event=lamp?effect(s,city,d.now,'oilPrice'):id.startsWith('itm.specimen')?effect(s,city,d.now,'specimenPrice'):1
+ const discount=depthMods(s,r,'pc').supplyDiscount??0
+ const unit=Math.round(price(d,item.price,lamp?'lamp':category)*event*(selling?1:shop*(1-discount)))
  const total=pos(n*unit),gun=r.weapons.get(id)
  if(selling){
    if(gun){
      const spare=s.pack.weapons.filter(w=>w.id===id&&!w.loaded)
      check(spare.length>=n,'须卸弹后出售')
-     for(const w of spare.slice(0,n))s.pack.weapons.splice(s.pack.weapons.indexOf(w),1)
+     for(const w of spare.slice(0,n)){
+       s.pack.weapons.splice(s.pack.weapons.indexOf(w),1)
+       if(w.uid&&s.forge)delete (s.forge as {gear:Record<string,unknown>}).gear[w.uid]
+     }
    }else moveItem(d,id,-n)
    income(d,Math.floor(total*resale(category)),item.name)
  }else{
@@ -162,13 +171,22 @@ function imprint(d:Desk,kind:string,n:number){
 }
 export function applyVenue(d:Desk,nourish:typeof intake,applyWork:typeof shift){
  const {s,r,o,now}=d,{facilities:f,pc}=s
+ if(o.action==='perform'){
+   check(d.site?.facilities.some(x=>['theater','salon','tavern','inn'].includes(x)),'请前往剧院、沙龙、酒馆或旅馆演出 1 场') // gate:G2
+   d.duration=o.mode==='dance'?2:3
+   note(d,'演出 '+d.duration+' 段','perform',{venue:d.site!.id,performance:pc.skills.performance??0,
+     instrument:pc.skills.instrument??0,mode:o.mode,ticks:3,hired:o.hired===true})
+   return
+ }
  const service:Service=live(r.facilities.get(ask(o.service??o.id)))
  check(available(d,service),'此处没有该服务')
  const site=must(d.site),kind=service.handlerId
  const count=kind==='clinic'||kind==='inn'?pos(o.nights??1):1
  const discount=kind==='soup'&&pc.wounds.length||kind==='appraisal'&&pc.skills.appraisal||
     kind==='auction'&&(o.action&&o.action!=='list'||f.contacts.length)
- const cost=(discount?0:price(d,service.price,service.kind))*count
+ const half=(kind==='clinic'||kind==='medicine')&&(s.hospitalVisit as {building?:string})?.building===site.id
+ const cost=Math.ceil((discount?0:price(d,service.price,service.kind))*count*(half?.5:1))
+ if(half)delete s.hospitalVisit
  if(kind==='gear')high(d,'以发条机构替换残肢 '+str(o.part)+'，手术费用'+cost+'厘，有衔尾之轴浸染风险。')
  if(cost)pay(d,cost,service.name,service.kind==='blackmarket')
  d.duration=pos(service.ticks*count)

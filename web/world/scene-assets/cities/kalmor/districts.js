@@ -1,5 +1,5 @@
-import {studio,sides,tau,motion} from './materials.js'
-import {fumes,fire,flume,put,gear} from './props.js'
+import {detail,studio,sides,tau,motion,emitLight} from './materials.js'
+import {chain,heat,throat,flume,put,gear} from './props.js'
 
 // 街道横断面分为台地、厂沟、采场三类，轨距和排液沟按街分配。
 const streets={
@@ -7,7 +7,7 @@ const streets={
   axis_precinct:['axle','flywheel','beacon',0],
   seven_works:['smelter','ingots','forgeMask',1],
   glass_quarter:['lehr','ampoules','blowPipe',1],
-  blacksmoke:['smoke','brewer','curtain',0],
+  blacksmoke:['smoke','brewer','hazardLamp',0],
   clockwork_row:['cases','gunRack','hingeHand',0],
   forge_hammers:['hammer','anvil','piston',1],
   ash_market:['market','glassSand','hazardLamp',1],
@@ -20,77 +20,261 @@ const streets={
   lava_gate:['lava','beacon','railSignal',2]
 }
 
-function rail(k,w,z){
-  for(const s of sides)k.box('cast',0,.032,z+s*.81,w*2,.064,.115)
+function rail(k,w,z,gap=0){
+  for(const s of sides){
+    if(!gap)k.box('cast',0,.032,z+s*.81,w*2,.064,.115)
+    else for(const t of sides){
+      k.box('cast',t*(w+gap)/2,.032,z+s*.81,w-gap,.064,.115)
+      k.box('axle',t*(gap+.1),.045,z+s*.81,.2,.09,.21)
+    }
+  }
   const step=k.lod===2?1.4:2.4
   for(let x=-w+.7;x<w;x+=step){
+    if(gap && Math.abs(x)<gap+.23)continue
     k.box('resin',x,.015,z,.26,.03,2.3)
     if(k.lod===2)for(const s of sides)k.box('axle',x,.064,z+s*.92,.2,.068,.075)
   }
 }
 
-// 发光格栅炉渣/熔岩暗沟（街道两侧 z=±5.25 与外缘挡墙沿线，门前自动铺实心青铜过桥板）
-function slagDrain(k,w,z,wide,bridgeDoors){
-  const half=wide*.5
-  k.box('hotCrust',0,.005,z,w*2-3,.02,wide)
-  k.box('magma',0,.013,z,w*2-3.4,.018,wide*.52)
-  for(const s of sides) k.box('cast',0,.024,z+s*(half+.11),w*2-2.6,.048,.22)
-  const step=k.lod===2?2.1:4.2
-  for(let x=-w+2;x<=w-2;x+=step) {
-    k.box('cast',x,.026,z,.16,.024,wide+.14)
-  }
-  // 中心十字路口与每处门斗入口铺厚青铜防滑过桥板，避免行人踩空或挡路
-  k.box('axle',0,.03,z,7.2,.034,wide+.46)
-  if(bridgeDoors) for(const dx of [-34,-14,14,34]) {
-    k.box('axle',dx,.03,z,3.6,.032,wide+.42)
-  }
-}
-
-// 高耸红砖铁箍冶炼烟囱（纯静态红光烟口，零额外动态批）
-function smokestack(k,x,z,h,r=1.35){
-  k.cylinder('lavaRock',x,1.6,z,r*1.12,r*1.32,3.2,8)
-  k.cylinder('kiln',x,h*.5+1.4,z,r*.64,r*1.08,h-2.8,10)
-  k.cylinder('flue',x,h-.1,z,r*.78,r*.68,1.15,10)
-  k.cylinder('hotCrust',x,h+.52,z,r*.62,r*.62,.14,10)
-  k.cylinder('magma',x,h+.6,z,r*.44,r*.44,.12,8)
-  for(let i=1;i<=4;i++){
-    const y=3.2+(h-4)*i/4,rr=r*(1.08-.44*i/4)
-    k.ring('cast',x,y,z,rr+.06,.11,tau/4)
+// 熔沟以冷却的黑壳为主，只在断缝与出钢口透出热芯。人行过板与门牌对齐。
+function drain(k,ctx,w,s,hot){
+  const z=s*5.25
+  k.box('hotCrust',0,.003,z,2*w-.4,.032,.56)
+  for(const sign of sides)k.box('cast',0,.018,z+sign*.36,2*w,.065,.16)
+  for(let i=0;i<w;i++){
+    const x=1-w+i*2,phase=Math.sin(i*2.39+s*1.7)
+    if(Math.abs(x)<4 || Math.abs(Math.abs(x)-14)<2 || Math.abs(Math.abs(x)-34)<2){
+      k.box('cast',x,.034,z,1.983,.06,.98)
+      for(const t of sides)k.box('axle',x+t*.78,.069,z,.044,.019,.91)
+      continue
+    }
+    const open=hot?i%4!==1:phase>.67
+    k.box('slag',x,.022,z,1.82,.012,.37,0,phase*.05)
+    if(open){
+      k.box('oxide',x,.029,z,.96+phase*.55,.009,.18,0,phase*.11)
+      k.box('hotMetal',x+phase*.15,.034,z,(hot?.58:.24)+phase*.17,.008,hot?.084:.047,0,phase*.11)
+    }
+    for(let n=-2;n<=2;n++)k.box(n?'cast':'seam',x+n*.4,.044,z,n?.11:.19,.04,.69,0,phase*.27)
+    if(open && i%5===2)heat(ctx,'sluice'+s+'/'+i,x,.38,z,1.82,.49)
   }
 }
 
-// 跨街高架铸铁蒸汽管龙门架与黄铜齿轮拱（净高 6.5 米，立柱退至巷口 z=±6.25）
-function steamGantry(k,x,spanZ,grand){
+// 铸铁检修盖、横向排水篦与铜锁扣贴地嵌入，留出轨道与十字路口。
+function inspection(k,x,z,i){
+  k.box('cast',x,.006,z,1.48,.04,.62)
+  k.box('flue',x,.024,z,1.35,.014,.48)
+  if(i%3===0){
+    k.cylinder('seam',x,.045,z,.26,.28,.038,8)
+    k.box('axle',x,.07,z,.31,.031,.06,0,.4)
+  }else for(let n=-3;n<=3;n++)k.box('cast',x+n*.17,.037,z,.068,.032,.5)
+  for(const s of sides)k.box('axle',x+s*.69,.038,z,.088,.036,.3)
+}
+
+function stone(k,id,x,y,z,w,h,d,yaw=0){
+  const remap={mortar:'ash',mud:'soot',moss:'soot',basalt:'soot'}
+  detail(k,id,{x,y,z,w,h,d,yaw,remap},
+    g=>g.cylinder('flue',0,h/2,0,w*.32,w*.51,h,6))
+}
+
+function stack(k,x,z,h,r){
+  k.add('chimney',{x,z,scale:[r,h/7,r],remap:{weatheredStone:'basalt'}})
+  k.cylinder('hotCrust',x,h-.025,z,r*.37,r*.37,.07,12)
+}
+
+function gantry(k,x,ore){
   for(const s of sides){
-    k.box('cast',x,3.35,s*spanZ,.5,6.7,.54)
-    k.box('lavaRock',x,.55,s*spanZ,.92,1.1,.92)
-    flume(k,[x,.2,s*(spanZ+.38)],[x,6.85,s*(spanZ+.38)],.24)
-    if(k.lod){
-      k.rod('axle',[x,4.7,s*spanZ],[x,6.45,s*(spanZ-2.1)],.1)
-      k.rod('cast',[x,6.5,s*3.9],[x,5.75,s*3.9],.045)
-      put(k,'hazardLamp',x,5.12,s*3.9,.8)
+    k.box('lavaRock',x,.66,s*6.45,1.24,1.32,1.2)
+    k.box('cast',x,3.88,s*6.45,.59,5.8,.67)
+    k.rod('axle',[x,4.54,s*6.45],[x,6.69,s*4.12],.134)
+    flume(k,[x+.39,.2,s*6.45],[x+.39,7.22,s*6.45],.21)
+    k.add('pipes',{x,y:.33,z:s*5.74,scale:.65,yaw:s>0?Math.PI:0})
+    if(k.lod) {
+      chain(k,x,6.45,s*3.65,1.12)
+      put(k,'hazardLamp',x,4.54,s*3.65,.8)
     }
   }
-  k.box('cast',x,6.52,0,.46,.42,spanZ*2+.8)
-  k.box('axle',x,6.78,0,.56,.14,spanZ*2+.9)
-  flume(k,[x,7.12,-spanZ-.35],[x,7.12,spanZ+.35],grand?.34:.26)
-  k.rod('patina',[x+.5,7.48,-spanZ-.35],[x+.5,7.48,spanZ+.35],.19)
-  gear(k,x,6.62,0,grand?1.38:1.02,16,0,'cog')
-  if(k.lod===2) {
-    for(const s of sides) k.box('magma',x,6.52,s*2.6,.12,.16,1.1)
+  k.box('cast',x,6.58,0,.66,.37,13.95)
+  flume(k,[x+.39,7.2,-6.45],[x+.39,7.2,6.45],.27)
+  gear(k,x,6.81,0,ore?1.13:.88,16)
+}
+
+function aerial(k,ctx) {
+  // 两端绞盘支座与车顶滑轮共用绳高，停运时靠西停泊。
+  const z=-4.05
+  for(const x of [-24,24]) {
+    k.box('cast',x,6.88,z,2.95,.22,1.96)
+    k.add('winch',{x,y:6.99,z,scale:.84})
+    k.rod('cast',[x,6.91,z],[x,9.31,z],.123)
+    k.ring('axle',x,8.86,z,.41,.091)
+  }
+  k.rod('cast',[-24,9.25,z],[24,9.25,z],.052)
+  const car=g=>g.add('cableCar',{tier:2})
+  if(ctx.cableRunning===false)k.at(-20,5.51,z,car)
+  else motion(k,ctx,'oreLift',[0,5.51,z],car,t=>({x:19.8*Math.sin(.132*t+.51)}))
+}
+
+function basin(k,ctx,x,z){
+  k.cylinder('lavaRock',x,.37,z,.47,.63,.74,8)
+  k.cylinder('cast',x,.89,z,.61,.47,.33,10)
+  k.ring('axle',x,1.07,z,.59,.062,tau/4)
+  k.cylinder('magma',x,1.065,z,.54,.54,.04,10)
+  for(let j=0;j<7;j++){
+    const a=j*2.4,r=.16+.25*(j%3)/2
+    k.cylinder(j%3?'hotCrust':'slag',x+r*Math.cos(a),1.12,z+r*Math.sin(a),.09,.195,.13+.1*Math.sin(a),5)
+  }
+  heat(ctx,'brazier'+x+'/'+z,x,1.36,z,3.6)
+}
+
+// 路口嵌入配重盘，矿轨上的道岔拉杆压低到轨头以下。
+function crossing(k,kind,lines) {
+  const r=lines===2?3.21:2.43
+  k.cylinder('flue',0,-.043,0,r+.08,r+.16,.082,32)
+  k.cylinder(lines?'cast':'lavaRock',0,-.02,0,r-.16,r-.16,.049,32)
+  for(const radius of [r-.1,r*.55])k.ring('axle',0,.012,0,radius,.029,tau/4)
+  for(let i=0;i<24;i++){
+    const a=i*tau/24
+    k.at(0,0,0,()=>{
+      k.box(i%3?'seam':'cog',0,.014,r*.81,.105,.026,i%3?.21:.45)
+      k.cylinder('cast',0,.017,r-.24,.069,.081,.049,6)
+      if(i%3===0)k.box('axle',0,.014,.89,.054,.025,.86)
+    },a)
+  }
+  k.cylinder('cast',0,.019,0,.56,.58,.042,10)
+  k.cylinder('axle',0,.043,0,.34,.36,.032,8)
+  if(kind==='market'||kind==='cases'){
+    // 门架退到北街口。双层铁索承拉两列小灯和中央锤印。
+    for(const s of sides){
+      const x=s*4.26
+      k.add('column',{x,z:-8.87,r:.32,h:4.63,trim:'basalt'})
+      k.box('cast',x,4.53,-8.87,1,.33,.92)
+      k.rod('axle',[x,3.21,-8.87],[x-s*1.46,4.57,-8.87],.093)
+      detail(k,'street.stringLights',{x:s*1.98,y:4.52,z:-8.81,lights:false},
+        g=>{for(const t of [-1.5,-.5,.5,1.5])put(g,'hazardLamp',t,-.57,0,.51)})
+    }
+    k.box('cast',0,4.76,-8.87,9.25,.44,.68)
+    k.add('pitchedRoof',{y:4.96,z:-8.87,w:9.68,h:.81,d:1.86,mat:'rust'})
+    gear(k,0,4.95,-8.17,.95,14)
+    k.box('cog',0,4.95,-7.91,.124,1.19,.12,0,0,-.54)
+    k.box('axle',.24,5.36,-7.91,.79,.34,.23,0,0,-.54)
   }
 }
 
-// 街边重型锻炉火盆（纯静态熔岩辉光，零新增动态批）
-function forgeBrazier(k,x,z){
-  k.cylinder('lavaRock',x,.45,z,.52,.68,.9,6)
-  k.cylinder('cast',x,1.02,z,.64,.5,.36,8)
-  k.ring('cog',x,1.18,z,.64,.055,tau/4)
-  k.ball('hotCrust',x,1.16,z,.52,.22,.52)
-  k.cylinder('magma',x,1.38,z,.05,.34,.44,6)
-  k.cylinder('amber',x,1.42,z,.04,.2,.54,6)
+function marketSquare(k) {
+  // 轨下为煤渣道床，门下铺旧石，摊位前各自有一段磨损木台。
+  k.box('soot',0,-.039,0,28,.058,2.72)
+  k.box('wetCobble',0,-.032,-8.11,8.32,.054,4.64)
+  for(const s of sides){
+    k.box('ash',s*8.1,-.032,0,11.1,.056,1.36)
+    for(const t of sides) {
+      k.box('granite',s*8.72,-.031,t*2.18,12.08,.052,1.57)
+      k.box('flue',s*8.72,-.01,t*2.94,12.08,.034,.086)
+    }
+    k.box('resin',s*6.81,-.016,-6.9,3.91,.072,2.45)
+    for(const t of sides)k.box('cast',s*6.81+t*1.66,.023,-6.9,.081,.034,2.45)
+  }
+  k.add('marketStall',{x:-6.96,y:.02,z:-6.74,scale:.78,yaw:.08,mat:'velvet',remap:{thatch:'rust'}})
+  k.at(6.82,.02,-7.02,()=>{
+    foundryStall(k,0,0,0,'ampoules',false)
+    put(k,'ingots',-.96,1.01,.16,.46,-.14)
+    put(k,'bellJar',.93,1.01,.12,.57)
+  },-.13,.85)
+  // 门柱边留秤台与货箱，中央五米净空。
+  put(k,'goodsScale',3.32,0,-7.93,.76,-.19)
+  k.add('crates',{x:-3.56,z:-7.86,scale:.67,yaw:.13})
+  put(k,'glassSand',-2.77,0,-7.31,.66)
   if(k.lod) {
-    for(const s of sides) k.rod('cast',[x+s*.54,1.02,z],[x+s*.42,1.65,z],.038)
+    for(const s of sides){
+      k.rod('axle',[s*4.26,4.26,-8.78],[s*3.52,4.26,-8.6],.065)
+      k.box('wine',s*3.88,3.43,-8.64,.55,1.67,.071)
+      k.box('cog',s*3.88,2.75,-8.59,.55,.055,.036)
+      k.ring('axle',s*3.88,3.26,-8.58,.168,.041)
+    }
+  }
+}
+
+function curb(k,ctx,kind,w,s,index) {
+  const yaw=s>0?Math.PI:0
+  for(const sign of sides){
+    for(const [i,a] of [5,22.3,42.6].entries()){
+      const x=a*sign,z=s*4.46
+      if((i+index+(sign===s?1:0))%3===0)basin(k,ctx,x,z)
+      else{
+        k.add('gasLamp',{x,z,lights:false})
+        emitLight(ctx,{id:'lantern'+x+'/'+s,position:[x,2.46,z],kind:'lamp',color:0xffc578,
+          intensity:1,distance:9,pool:3.68,drop:2.52,shaft:i===0})
+      }
+    }
+    for(const [i,a] of [10.24,18.3,29.85,38.3].entries()){
+      const x=sign*a,z=s*6.57,n=(i+index+(s===sign?2:0))%4
+      k.at(x,0,z,()=>{
+        const cart=n===0
+        if(cart)detail(k,'street.cart',{scale:.72},g=>put(g,'freightCart',0,0,0))
+        else k.add(n===1?'barrelStack':'crates',{scale:.7,yaw:.09*sign})
+        detail(k,n===2?'street.hydrant':'street.bollard',{x:cart?1.54:1.36,z:.04,scale:.85},g=>g.cylinder('cast',0,.41,0,.15,.21,.82,8))
+        if(k.lod){
+          put(k,n===1?'glassSand':'ingots',cart?-1.61:-1.26,0,.09,.69)
+          stone(k,'nature.rock.s',-.94,.005,.36,.43,.23,.41,x)
+          stone(k,'nature.rock.s',-1.42,0,.47,.29,.14,.34,-x)
+          k.contact(0,0,0,3.8,1.51)
+        }
+      },yaw)
+    }
+    if(s<0 && (kind==='cases'||kind==='slag')){
+      const x=sign*6.95
+      k.add('marketStall',{x,z:s*6.61,scale:.79,yaw,mat:s===sign?'velvet':'copperPatina',remap:{thatch:'rust'}})
+    }
+    if(s<0 && ['smelter','hammer','lehr','smoke','axle'].includes(kind)){
+      const x=sign*6.92
+      k.add('boiler',{x,z:-6.64,lights:false,scale:1.09})
+      heat(ctx,'boiler'+sign,x,1.05,-5.39,3.64)
+      k.add('pipes',{x,y:1.4,z:-7.12,scale:1.3})
+    }
+    if(s<0 && !['market','cases','slag','smelter','hammer','lehr','smoke','axle'].includes(kind)){
+      const x=sign*6.95,z=-6.59
+      if(kind==='spring'||kind==='colonnade'){
+        detail(k,'street.bench',{x,z},g=>g.box('resin',0,.3,0,2,.49,.76))
+        detail(k,'nature.grass.tuft.2',{x:x+.95,z:z+.35},g=>g.cylinder('clinker',0,.12,0,.07,.25,.24,5))
+      }else if(kind==='bridge'){
+        k.add('winch',{x,z,scale:.85})
+      }else{
+        const prop={teeth:'samplingDrill',butts:'target',drain:'piston',lava:'railSignal'}[kind]
+        put(k,prop,x,0,z,1.26)
+      }
+    }
+    if(s>0 && k.lod){
+      detail(k,'nature.frame.fence',{x:sign*7.2,z:6.54,h:.87,w:2.55,remap:{wood:'iron',darkWood:'rust'}},
+        g=>g.add('railing',{w:2.55,h:.87}))
+    }
+  }
+  for(let i=0;i<Math.floor((2*w-2)/2.45);i++){
+    const x=-w+2.1+i*2.45
+    if(Math.abs(x)<3.9)continue
+    inspection(k,x,s*3.59,i+index)
+    if(k.lod && i%3!==0){
+      const z=s*(4.15+.13*Math.sin(i*4))
+      stone(k,'nature.rock.s',x,0,z,.29,.096,.25,i)
+      stone(k,'nature.rock.s',x+.23,0,z+.11,.14,.079,.19,-i)
+    }
+  }
+}
+
+function steps(k,ctx) {
+  // 共用道路已经按路径铺好踏面，十级一组的石阶只包两侧外缘。
+  for(const road of ctx.roads??[]) {
+    if(!road.steps || road.folded)continue
+    const {path,width}=road
+    for(let i=0;i+10<path.length;i+=10) {
+      const a=path[i],b=path[i+10],up=b.y>a.y,dy=Math.abs(b.y-a.y)
+      const yaw=Math.atan2(b.x-a.x,b.z-a.z)+(up?0:Math.PI)
+      const d=Math.hypot(b.x-a.x,b.z-a.z)
+      k.at((a.x+b.x)/2,Math.min(a.y,b.y)-(up?0:dy/10),(a.z+b.z)/2,()=>{
+        for(const sign of sides){
+          detail(k,'arch.stepRun.stone',{x:sign*(width/2+.17),w:.38,d,h:dy,remap:{weatheredStone:'basalt'}},g=>{
+            for(let j=0;j<10;j++)g.box('lavaRock',0,(j+1)*dy/10-.12,(j-4.5)*d/10,.38,.24,d/10)
+          })
+        }
+      },yaw)
+    }
   }
 }
 
@@ -108,7 +292,7 @@ function foundryStall(k,x,z,yaw,ware,warm){
     if(k.lod) {
       put(k,'hazardLamp',sw*.42,1.88,sd*.48,.68)
       k.cylinder('cast',-sw*.44,.42,sd*.42,.3,.24,.64,6)
-      k.ball('magma',-sw*.44,.76,sd*.42,.22,.14,.22)
+      k.cylinder('hotCrust',-sw*.44,.76,sd*.42,.22,.27,.12,8)
     }
   },yaw)
 }
@@ -131,7 +315,7 @@ function gorge(k,ctx,w,d,teeth) {
         k.rod('magma',p(i),p(i+1),.54)
         k.cylinder('slag',s*(7+i*(w-7)/14),.15,-d-3.2+1.9*Math.sin(i*1.97),.52,1.37,1.3,6)
       }
-      fire(k,ctx,'moat'+s,x,-.22,-d-3.2,1.26)
+      heat(ctx,'moat'+s,x,.47,-d-3.2,4.23)
     }
   }
 }
@@ -145,6 +329,7 @@ function hammerWorks(k,ctx,x,z){
   k.box('cast',x,6.29,z+1,6.4,.72,1.07)
   k.box('lavaRock',x,1.09,z+1.04,3.41,2.18,2.07)
   k.box('magma',x,2.28,z+1.09,3.66,.22,.86)
+  heat(ctx,'steel'+x,x,2.72,z+1.8,4.22)
   motion(k,ctx,'hammer'+x,[x,2.37,z+1.32],g=>{
     g.box('cast',0,.55,0,2.36,1.1,1.44)
     g.cylinder('cog',0,3,0,.43,.43,4.39)
@@ -157,84 +342,56 @@ export function build(raw,ctx){
   const w=(ctx.district?.width??ctx.width??96)/2,d=(ctx.district?.depth??ctx.depth??48)/2
   const edge=-d-5.2
 
-  // 1. 街面工业铺装、嵌入式铸铁矿轨与双重发光炉渣/熔岩暗沟
-  if(lines) rail(k,w,lines===1?0:-2.15)
-  if(lines===2) rail(k,w,2.15)
-  if(!lines) {
-    // 非矿轨区也设铸铁与青铜导带及中央玄武岩井盖，消除空旷棕色平板感
-    for(const s of sides) k.box('cast',0,.016,s*2.35,w*2-3,.032,.26)
-    for(let mx=-36;mx<=36;mx+=12) {
-      k.cylinder('cast',mx,.02,0,.78,.82,.04,8)
-      k.ring('cog',mx,.038,0,.56,.04,tau/4)
-    }
+  const index=Object.keys(streets).indexOf(ctx.id.split('.').at(-1))
+  const hot=['smelter','hammer','lehr','lava','teeth','axle','slag'].includes(kind)
+  steps(k,ctx)
+  crossing(k,kind,lines)
+  if(kind==='market')marketSquare(k)
+  if(lines)rail(k,w,lines===1?0:-2.15,kind==='market'?2.46:0)
+  if(lines===2)rail(k,w,2.15)
+  if(!lines)for(let x=-36;x<=36;x+=12){
+    if(!x)continue
+    k.cylinder('cast',x,.012,0,.8,.84,.05,12)
+    k.ring('axle',x,.04,0,.68,.035,tau/4)
+    for(let n=-2;n<=2;n++)k.box('flue',x+n*.21,.043,0,.087,.012,1-n*n*.059)
   }
-  // 沿街两侧肩部发光炉渣沟（z=±5.25，街景与俯瞰立即可见橙红熔脉）+ 外缘挡墙内侧大熔渣槽（z=±(d-2.3)）
-  for(const s of sides) {
-    slagDrain(k,w,s*5.25,.66,true)
-    slagDrain(k,w,s*(d-2.3),1.48,false)
-    // 清除旧版多余的 s*(d+7) 空板，改为紧贴边沿的玄武岩挡墙 + 外侧炽热熔岩护城沟（z=±(d+2.5)）
-    k.box('lavaRock',0,-1.35,s*(d+.35),w*2,2.7,2.1)
-    k.box('cast',0,.08,s*(d+.35),w*2,.16,.52)
-    k.box('hotCrust',0,-1.1,s*(d+2.7),w*2+8,1.1,3.6)
-    k.box('magma',0,-.52,s*(d+2.7),w*2+6,.22,1.95)
-    for(let i=-5;i<=5;i++) {
-      if(i===0) continue
-      const rx=i*(w/5.4)
-      k.rod('cast',[rx,-7.5,s*(d-3)],[rx,-1,s*(d+.7)],.38)
-      if(k.lod) k.cylinder('slag',rx,-.15,s*(d+2.7+(i%2)*.5),.38,.78,.95,6)
-    }
-    // 中央跨区大道跨越外侧熔岩护城沟的铆铁桥板
-    k.box('cast',0,-.08,s*(d+2.7),7.4,.34,4.2)
-    k.box('axle',0,.11,s*(d+2.7),7.6,.08,.4)
-    flume(k,[s*6,-1.45,-d-.4],[s*w,-1.45,-d-.4],.52)
-  }
-
-  if(kind==='teeth'||kind==='lava') gorge(k,ctx,w,d+(kind==='teeth'?6:0),kind==='teeth')
-
-  // 2. 跨街高架铸铁蒸汽管龙门架与黄铜齿轮拱（y=6.5m）
-  const industrial=kind==='market'||kind==='smelter'||kind==='smoke'||kind==='hammer'||kind==='bridge'||kind==='axle'||kind==='lehr'
-  steamGantry(k,-24,6.25,industrial)
-  steamGantry(k,24,6.25,industrial)
-  if(industrial) {
-    steamGantry(k,-43.5,6.25,false)
-    steamGantry(k,43.5,6.25,false)
-  }
-
-  // 3. 街边锻炉火盆、防爆提灯柱与两端道具（严格错开 ±14 / ±34 门位与 ±6.25 龙门柱）
-  for(const s of sides) {
-    for(const lx of [-43.5,s*5.2,-s*24,43.5]) {
-      if(kind==='market' && lx===-s*24) continue
-      k.box('lavaRock',lx,.2,s*4.72,.68,.4,.68)
-      k.box('axle',lx,.44,s*4.72,.76,.08,.76)
-      if(k.lod) put(k,'hazardLamp',lx,.48,s*4.72,.88)
-    }
-    if(k.lod) {
-      forgeBrazier(k,s*24,s*4.72)
-      forgeBrazier(k,-s*5.2,s*4.72)
-      if(kind!=='lava') put(k,s>0?right:left,s*(w-1.8),0,s*8.8,1.18)
-    }
-  }
-
-  // 4. 拉近的火山玄武岩天际线、高耸铆铁红砖烟囱群与东西两翼厂炉剪影
-  for(const s of sides) {
-    for(let i=0;i<6;i++) {
-      const a=s*(8+(w-10)*i/5.5)
-      const rockH=(kind==='teeth'?16:kind==='smoke'?20:14)+4.5*Math.sin(i*1.7+s)
-      k.cylinder(i%2?'lavaRock':'flue',a,rockH*.42-4,edge-3.4,2.8,4.1,rockH+8,6)
-      if(k.lod && i%2===1) k.box('magma',a,rockH*.36,edge-1.2,.45,rockH*.48,.22)
-      // 每隔一座岩柱立起高耸红砖烟囱，俯瞰与街景均高出屋脊形成重工业天际线
-      if(i%2===0) {
-        const sh=(kind==='smoke'||kind==='smelter'||kind==='market'?24:19)+(i%3)*2.6
-        smokestack(k,a,edge-1.6,sh,1.35+(i%2)*.2)
-        if(i>0 && k.lod) flume(k,[a,11.5,edge-1.6],[a-s*13,13.5,edge-1.6],.34)
+  for(const s of sides){
+    drain(k,ctx,w,s,hot)
+    curb(k,ctx,kind,w,s,index)
+    gantry(k,s*24,kind==='bridge')
+    for(const sign of sides){
+      const x=sign*(w/2+2.1),z=s*(d+.24)
+      k.box('lavaRock',x,-1.38,z,w-4.21,2.71,1.17)
+      k.box('hotCrust',x,-1.29,z+s*2,w-4.24,.87,3.6)
+      for(let i=0;i<6;i++){
+        const a=sign*(6.6+i*(w-8)/5)
+        stone(k,i%2?'nature.rock.m':'nature.rock.l',a,-1.06,z+s*2.14,2.1+i%2,1.39+.35*Math.sin(i+s),1.85,i)
+        if(k.lod)k.add('railing',{x:a,z,w:4.05,h:.97,trim:'basalt'})
       }
     }
-    // 东西两翼玄武岩崖与厂房烟囱（避开 |z|<7 东西干道口，熔岩门东侧让出城门主跨）
-    for(const fz of [-d-1,-14,14,d-1]) {
-      if(kind==='lava' && s>0 && Math.abs(fz)<18) continue
-      const fx=s*(w+5.4)
-      k.cylinder('lavaRock',fx,7-4,fz,3.2,4.4,20,6)
-      if(fz<0 && Math.abs(fz)>10) smokestack(k,fx,fz,21,1.25)
+    if(kind!=='lava')put(k,s>0?right:left,s*(w-1.6),0,s*9.4,1.02)
+  }
+  if(['bridge','smelter','teeth','market'].includes(kind))aerial(k,ctx)
+  if(kind==='teeth'||kind==='lava')gorge(k,ctx,w,d+(kind==='teeth'?6:0),kind==='teeth')
+
+  // 柱状节理与成层岩壁穿插，山脊错开烟囱。中间给跨区道路留净空。
+  for(const s of sides){
+    for(let i=0;i<6;i++){
+      const x=s*(8+i*7.6),h=(kind==='teeth'?19:12)+4*Math.sin(i*1.7+s+index)
+      stone(k,i%2?'nature.cliff.1':'nature.cliff.2',x,-5,edge-5,9.4,h+5,6.24,.13*Math.sin(i))
+      stone(k,'nature.basaltColumn',x-s*1.4,-3,edge-2.2,3.7,h+6,3.57,i*.31)
+      if((index+i)%3===0 || kind==='smoke'&&i%2===0)
+        stack(k,x+s*1.87,edge-.68,(hot?22:16)+3*Math.cos(i+index),1.89)
+    }
+    for(const fz of [-d+2,-13,13,d-2]){
+      if(kind==='lava'&&s>0)continue
+      stone(k,'nature.basaltColumn',s*(w+4.9),-5,fz,6.8,16+4*Math.sin(fz),7.5,.52)
+    }
+    if(['market','smelter','hammer','axle'].includes(kind)){
+      k.add('vaultRib',{x:s*10,z:edge+1.1,mat:'basalt',w:7.8,h:9,d:4.15})
+      k.box('kiln',s*10,2.85,edge+.51,5.81,5.7,2.4)
+      k.add('pitchedRoof',{x:s*10,y:5.67,z:edge+.51,w:6.24,h:1.27,d:3.1,mat:'rust'})
+      throat(k,ctx,'castHouse'+s,s*10,0,edge+1.7,1.9)
     }
   }
   // 北轴线中央重工业齿轮铁拱门（突出灰烬集市/主轴圣域/七厂/锻锤区核心地标感）
@@ -248,7 +405,7 @@ export function build(raw,ctx){
     for(const s of sides) gear(k,s*3.4,10.2,edge+2.1,1.12,12,.15,'axle')
   }
 
-  // 5. 分区特色主景（贴近街面与两端广场，零挡门）
+  // 两翼的工序与货品随街区变化。
   for(const s of sides) {
     const x=s*(w-4.2)
     if(kind==='bridge') {
@@ -260,12 +417,13 @@ export function build(raw,ctx){
         k.rod('cast',[i,-.48,z],[i+4,-4.19,z],.173)
       }
       flume(k,[x,-3.82,z],[x,2.21,z],.33)
-      fumes(k,ctx,'bridge'+s,x,2.19,z,1.56,true)
+      k.add('winch',{x:x-1.9*s,z:s*6.54,scale:.8})
     }
     if(kind==='colonnade'||kind==='axle') {
       for(let i=0;i<6;i++) {
         const a=s*(8+i*6.5)
-        k.cylinder('lavaRock',a,4.2,edge+1,.75,1.15,8.4,8)
+        if(kind==='axle' && i===0)continue
+        k.add('column',{x:a,z:edge+1,r:.69,h:8.4,trim:'basalt'})
         k.box('axle',a,8.55,edge+1,2.45,.48,2.5)
         if(kind==='axle') gear(k,a,6.4,edge+1.95,1.6,16)
         else put(k,'beacon',a,8.8,edge+1)
@@ -275,25 +433,24 @@ export function build(raw,ctx){
     if(kind==='smelter'||kind==='lehr') {
       for(let i=0;i<5;i++) {
         const a=s*(10+i*7.5)
+        if(kind==='smelter' && i===0)continue
         if(kind==='lehr') {
           put(k,'annealer',a,0,edge+1.4,2.4)
           put(k,'ampoules',a,3.15,edge+1.4,1.1)
         } else {
-          k.cylinder('kiln',a,5,edge+1,1.05,1.55,10+i,10)
-          k.ring('cast',a,9.8+i*.5,edge+1,1.08,.16,tau/4)
+          stack(k,a,edge+1,12+i,1.47)
         }
       }
-      if(kind==='lehr') fire(k,ctx,'blast'+s,s*10,1.01,edge+2.6,.89)
-      else fumes(k,ctx,'exhaust'+s,s*38,12.5,edge+1,1.04)
+      if(kind==='lehr')heat(ctx,'blast'+s,s*10,1.58,edge+2.96,4)
       if(k.lod) foundryStall(k,s*46.2,s*5.8,s>0?tau/2:0,kind==='lehr'?'ampoules':'ingots',kind==='smelter')
     }
     if(kind==='smoke'||kind==='drain') {
       for(const y of [4.2,6.4,8.6]) flume(k,[s*5,y,edge+1.2],[s*(w-3),y,edge+1.2],.48)
       for(const a of [9,19,29,39]) {
         k.box('cast',s*a,4.5,edge+1.2,1,9.2,1.85)
-        if(k.lod) put(k,kind==='drain'?'falseFloor':'curtain',s*a,.08,edge+2.3,1.35)
+        if(k.lod) put(k,kind==='drain'?'falseFloor':'piston',s*a,.08,edge+2.3,1.35)
       }
-      fumes(k,ctx,'street'+s,s*8,6.5,edge+1.2,1.74,kind==='drain')
+      k.add('pipes',{x:s*13,y:3.56,z:edge+1.4,scale:2.3})
     }
     if(kind==='hammer') {
       hammerWorks(k,ctx,s*45.8,-13.5)
@@ -304,16 +461,17 @@ export function build(raw,ctx){
       foundryStall(k,s*46.2,5.8,tau/2,kind==='market'?(s<0?'glassSand':'anvil'):(s>0?'hingeHand':'revolver'),true)
       foundryStall(k,s*46.2,-5.8,0,kind==='market'?(s<0?'ingots':'ampoules'):(s>0?'gunRack':'escapement'),false)
       if(kind==='market' && k.lod) {
-        foundryStall(k,-s*24,s*5.0,s>0?tau/2:0,s<0?'forgeMask':'soupVat',s<0)
+        foundryStall(k,-s*26.56,s*6.66,s>0?tau/2:0,s<0?'forgeMask':'soupVat',s<0)
         put(k,s<0?'freightCart':'anvil',s*46.2,0,s*13.8,1.25)
-        forgeBrazier(k,s*46.2,-s*13.2)
+        basin(k,ctx,s*46.2,-s*13.2)
       }
       if(kind==='cases' && k.lod) k.box('opal',s*46.2,1.5,5.15,2.7,1.2,.08)
     }
     if(kind==='spring') {
       k.cylinder('lavaRock',s*45.8,.25,-12.5,2.6,2.85,.5,14)
       k.cylinder('water',s*45.8,.52,-12.5,2.24,2.34,.12,14)
-      fumes(k,ctx,'spring'+s,s*45.8,.56,-12.5,1.26,true)
+      k.add('pipes',{x:s*45.8,z:-14.91,y:.37})
+      k.add('gasLamp',{x:s*45.8,z:-9.67})
     }
     if(kind==='butts') {
       for(let i=0;i<5;i++) put(k,'target',s*(10+7*i),0,edge+1.6,1.32)
@@ -322,7 +480,7 @@ export function build(raw,ctx){
       for(let i=0;i<8;i++) {
         const a=s*(9+i*4.6)
         k.cylinder('hotCrust',a,.35,edge+1.2,.25,2.6,1.5+i%3,7)
-        k.ball('slag',a+.6,1.1,edge+1.2,1.55,.92,1.2)
+        stone(k,'nature.rock.l',a+.6,.4,edge+1.2,3.1,1.84,2.4,i)
       }
       if(k.lod) foundryStall(k,s*46.2,5.8,tau/2,s<0?'soupVat':'ingots',true)
     }

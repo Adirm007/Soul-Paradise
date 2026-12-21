@@ -103,7 +103,9 @@ export function propertyClock(d:Desk,dayChanged:boolean){
    h.heated=fx.has('heat')&&upkeep(d,price(d,heatPrice,'heat',p.city),'白炉供暖')
    h.lit=fx.has('keepLit')&&upkeep(d,repairs.light,'住宅留灯')
    if(where.building===p.id||h.tenant||h.guests.length)continue
-   const security=fx.sum('security')-(fx.has('keepLit')&&!h.lit?repairs.unlitSecurity:0)
+   const guards=(d.s.retinue as {members?:Record<string,{post?:{kind:string;property:string};expired?:boolean}>})?.members??{}
+   const guarded=Object.values(guards).some(m=>!m.expired&&m.post?.kind==='guard'&&m.post.property===p.id)
+   const security=(guarded?20:0)+fx.sum('security')-(fx.has('keepLit')&&!h.lit?repairs.unlitSecurity:0)
    const chance=(tags.includes('street')?burglary.street:burglary.standard)*(1-security/100)*(2-h.condition/housing.fullCondition)
    if(roll(d,'break'+p.id+d.now)>=chance)continue
    const item=Object.keys(h.storage).find(k=>h.storage[k]!>0)

@@ -7,6 +7,7 @@ export { materials, lightingPreset } from './materials.js'
 export { props } from './props.js'
 export { buildInfill } from './facades.js'
 
+export const ownsStreetBed = true
 export const rendersFurniture = true
 export const cityId = 'mornhall'
 const shellKit = {
@@ -53,10 +54,11 @@ for (const part of [streets, monuments, buildings, rooms]) {
 for (const [key, shell] of Object.entries(shellKit)) {
   const id = 'mdl.' + cityId + '.' + key + '.i.main'
   entries[id] = { id, shell, doorZ:2, width:6, depth:4, build(k, ctx = {}) {
+    if(ctx.room) return rooms.build(k,{...ctx,id,hookId:id})
     const [w,,d] = cityPartDimensions[shell]
     k.withTransform({scale:[6/w,1,4/d]},()=>{
-      k.add(shell, {seed:ctx.seed})
-      rooms.fitShell(k, key, {...ctx, id, hookId:id})
+      k.add(shell, {seed:ctx.seed,tier:2,lights:false,remap:{brick:'weatheredStone',plaster:'granite'}})
+      rooms.fitShell(k, key, {...ctx, id, hookId:id, shellWidth:w, shellDepth:d})
     })
   } }
 }

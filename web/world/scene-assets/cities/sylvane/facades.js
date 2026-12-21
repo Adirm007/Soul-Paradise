@@ -1,5 +1,5 @@
 import { paint, slug, repeat, sides } from './materials.js'
-import { prop } from './props.js'
+import { prop, plant, planter, vine } from './props.js'
 const {PI,sin,cos}=Math
 // 街屋各自的开间、进深、层数、门侧实物与屋顶轮廓。
 const houses={
@@ -256,21 +256,11 @@ function cedarPagodaRoof(p,w,h,d) {
 
 // 货栈山墙由连排树皮瓦防雨，挑梁在门斗侧上方伸出；两条索分别回到货钩和配重。
 function hoistGable(p,w,h,d,doorX=0) {
-  const {box,rod,lod,fine}=p,r=w*.5+.33,rise=w*.266,x=(doorX<0?1:-1)*w*.227,y=h+rise*.51
-  for(const s of sides) {
-    board(p,'peel',0,h+rise,s*r,h+.11,-d*.5,.23,d+.89)
-    const rows=fine?8:5
-    repeat(rows,i=>{
-      const t=(i+.5)/rows
-      const a=i/rows,b=(i+1)/rows
-      board(p,'peel',s*r*a,h+rise*(1-a)+.22,s*r*b,h+rise*(1-b)+.21,-d*.5,.16,d+1.05)
-      if(lod) box('heart',s*r*b,h+rise*(1-b)+.22,-d*.5,.11,.16,d+1.08)
-      for(const z of [.13,-d-.13]) box('heart',s*r*t,h+rise*(1-t)/2,z,r/rows+.013,rise*(1-t),.29)
-    })
-    for(const z of [.51,-d-.51]) board(p,'cane',s*r,h+.12,0,h+rise+.17,z,.2,.18)
-    board(p,'spur',s*w*.36,h+.02,0,h+rise*.67,.31,.18,.19)
-  }
-  box('heart',0,h+rise+.16,-d/2,.42,.34,d+1.29)
+  const {box,rod,lod}=p,r=w*.5+.33,rise=w*.266,x=(doorX<0?1:-1)*w*.227,y=h+rise*.51
+  // 双坡屋脊沿纵深，绞盘吊臂从山墙挑出。
+  p.k.add('pitchedRoof',{y:h-.015,z:-d/2,yaw:PI/2,w:d+1.1,d:r*2,h:rise+.19,tier:3,
+    remap:{tile:'cedarWood',darkWood:'bark'}})
+  for(const s of sides)board(p,'cane',s*r,h+.13,0,h+rise+.09,.54,.19,.14)
   box('spur',x,y,-.48,.36,.41,4.96)
   box('heart',x,h+rise*.22,.26,.38,rise*.54,.38)
   rod('heart',[x,h+.03,.31],[x,y-.1,1.88],.133)
@@ -283,6 +273,13 @@ function hoistGable(p,w,h,d,doorX=0) {
     if(s<0) {
       box('peel',u,bottom-.19,end,.41,.55,.41)
       box('heart',u,bottom-.18,end,.46,.13,.46)
+    } else if(slug(p.ctx)==='merchant_lodge') {
+      // 梁端滑轮的出索侧和货网共用垂线，整箱在二楼栏杆外升降。
+      const scale=1.07,lift=.21,eye=lift+2.21*scale
+      prop(p,'cargoNet',u,lift,end,scale)
+      rod('chain',[u,bottom,end],[u,eye,end],.068)
+      for(const height of [bottom,eye+.16])p.cyl('wire',u,height,end,.103,.103,.25,8)
+      p.ring('wire',u,eye,end,.105,.035,0,PI/2)
     } else {
       rod('knot',[u,bottom,end],[u,bottom-.25,end],.076)
       rod('knot',[u,bottom-.25,end],[u+.19,bottom-.16,end],.062)
@@ -315,6 +312,7 @@ function decorate(p,type,w,h,d) {
     crown(){for(const s of sides)pod(p,s*x,h-3,z,2.08,5.3,'verdigris')
       pod(p,0,h+1,z,2.8,6,'crown')},
     hoist(){
+      if(slug(p.ctx)==='merchant_lodge')return
       box('heart',-x,h-.35,-.31,2.42,.24,.64)
       for(const s of sides) rod('knot',[-x+s*.81,h-.35,-.19],[-x,h-1.55,-.17],.049)
       prop(p,'cargoNet',-x,Math.max(.14,h-3.88),-.26,.77)
@@ -344,7 +342,7 @@ function decorate(p,type,w,h,d) {
       repeat(5,i=>prop(p,'cocoon',-x+i*x/2,h-1.7,-.32,.87))},
     observatory(){ball('tar',0,h+1,z,3,2.58,3)
       rod('chain',[0,h+2,z],[2.41,h+4.62,z+3.37],.55)
-      ball('pool',2.42,h+4.68,z+3.41,.56,.61,.41)},
+      ball('lens',2.42,h+4.68,z+3.41,.56,.61,.41)},
     arbor(){repeat(8,i=>prop(p,'flowers',i*1.7-5.95,3.29,-.61,.92))
       p.curve('crown',14,t=>[x*2*(t-.5),h-1.1*sin(t*PI),-.25],.21)},
     basin(){for(const s of sides){cyl('kettle',s*x,h,z,1.41,1.13,3)
@@ -355,7 +353,7 @@ function decorate(p,type,w,h,d) {
       for(const s of sides)rod('heart',[s*1.49,h-.58,-.05],[0,h-1.61,-.05],.053)},
     halo(){ring('wire',0,h+1,-.21,2.37,.19)
       repeat(14,(i,a)=>rod('wire',[2.36*cos(a),h+1+2.36*sin(a),-.23],[3*cos(a),h+1+3*sin(a),-.23],.081))
-      ball('light',0,h+1,-.12,.46,.92,.19)},
+      p.k.add('lantern',{y:h+1.72,z:-.12,scale:1.76,lights:false})},
     council(){prop(p,'oathScales',0,h-2.85,-.58,1.61)},
     watch(){ladder(-x,h);pod(p,0,h+1,z,2.53,3.18,'shade')},
     earth(){for(const s of sides)rod('peel',[s*1.21,h+1,z],[s*4.1,.1,-1],.71)
@@ -388,7 +386,7 @@ function decorate(p,type,w,h,d) {
     rootHalo(){
       ring('wire',0,h+.7,-.25,1.95,.15)
       p.curve('peel',14,t=>[w*.38*cos(t*PI),h-.4+2.6*sin(t*PI),-.35],.24)
-      ball('sap',0,h+.7,-.14,.42,.78,.18)
+      p.box('sap',0,h+.7,-.14,.69,1.14,.22,0,0,PI/4)
       for(const s of sides)rod('peel',[s*w*.45,0,-.3],[s*w*.34,h+1.2,-.3],.22)
     },
     tally(){
@@ -447,6 +445,51 @@ function decorate(p,type,w,h,d) {
   }
   trim[type]()
 }
+// 正面保留各行会的圆窗与花瓣窗。侧后使用同宽的嵌框窗，檐口沿街连续收边。
+function joinery(p,w,h,d,doorX,front,low) {
+  const {k,box}=p
+  k.add('doorFrame',{x:doorX,z:front,y:.01,w:2.12,h:2.8,tier:2,
+    remap:{stone:'cedarWood',wood:'darkWood'}})
+  const n=Math.ceil(w/2.25)
+  repeat(n,i=>{
+    p.model('arch.eave.sylvane',{x:w*((i+.5)/n-.5),y:h-.43,z:-.11,scale:[w/n/2,1,1]},()=>{
+      box('heart',0,.23,0,2,.32,.36)
+      box('cane',0,.38,.17,2,.12,.18)
+    })
+  })
+  box('tar',0,.16,-d/2-.11,w+.19,.32,d-.17)
+  box('heart',0,h-.14,-.62,w+.28,.28,1.53)
+  if(!p.lod)return
+  const sx=doorX-1.39
+  p.model('street.shopSign.sylvane',{x:sx,y:2.28,z:front-.09,scale:.84},()=>{
+    box('heart',0,0,.59,.12,.73,1.13)
+    box('wire',0,.46,.64,.18,.09,1.39)
+  })
+  for(const s of sides) {
+    vine(p,s*(w*.47),h-.13,-.07,.92,s*.25,true)
+    if(h>6)vine(p,s*(w*.44),3.55,-.03,1.08,0)
+    k.add('glassWindow',{x:s*w*.22,y:.81,z:-d-.064,yaw:PI,w:1.39,h:1.75,lights:false,
+      remap:{stone:'cedarWood',light:low?'crystal':'paper'}})
+  }
+}
+function balustrade(p,w,y) {
+  const n=Math.ceil(w/3.9)
+  repeat(n,i=>p.k.add('railing',{x:w*((i+.5)/n-.5),y,z:-.115,w:w/n,h:.93,
+    remap:{iron:'cedarWood',stone:'darkWood',bronze:'brass'}}))
+  p.rod('knot',[-w*.5,y+.94,-.12],[w*.5,y+.94,-.12],.034)
+}
+function roofline(p,w,h,d,roof,doorX=0) {
+  const cargo=roof===hoistGable,garden=roof===greenhouseRoof
+  if(garden) {
+    // 弧顶温室种植床旁保留通风小窗。
+    roof(p,w,h,d)
+    p.k.add('pitchedRoof',{y:h+Math.min(3.91,w*.245)+.18,z:-d/2,yaw:PI/2,w:d+.84,h:.46,d:2.36,remap:{tile:'copperPatina'}})
+  } else if(cargo) roof(p,w,h,d,doorX)
+  else if(p.k.hasModel('arch.pagodaRoof.t2')) {
+    p.k.add('pagodaRoof',{y:h-.04,z:-d/2,tier:2,w:w+1.3,h:w*.215,d:d+1.04,remap:{lacquer:'cedarWood',tile:'copperPatina'}})
+  } else roof(p,w,h,d)
+}
+
 export function build(k,ctx) {
   const p=paint(k,ctx),[w,d,f,type,left,right]=houses[slug(ctx)],h=3.54*f
   const {bay,roof}=houseStyle(type)
@@ -461,38 +504,35 @@ export function build(k,ctx) {
   k.contact(0,0,-d/2,w*1.23,d*1.27)
   for(const s of sides){
     for(const z of [-.44,-d+.33])p.rod('peel',[s*w*.47,-1,z],[s*w*.47,h,z],.29)
-    p.box('heart',s*.74,1.46,-.7,1.42,2.92,.27)
-    p.ring('wire',s*.27,1.31,-.51,.12,.03)
     p.rod('spur',[s*w*.26,-3,-d*.4],[s*w*.49,-.41,-.45],.26)
   }
+  joinery(p,w,h,d,0,-.47,low)
   repeat(f,i=>{
     const y=i*3.54
     if(i>0){
       p.box('spur',0,y-.14,-d*.5,w+.41,.29,d)
-      p.rod('cane',[-w*.5,y+.91,-.12],[w*.5,y+.91,-.12],.052)
-      repeat(13,j=>p.box('heart',(j-6)*w/12,y+.43,-.12,.086,.96,.095))
+      balustrade(p,w,y)
     }
     for(const s of sides) {
       const wx=s*w*.31,ww=Math.min(1.79,w*.173)
       p.box('heart',wx,y+1.67,-1.26,ww+.22,2.34,.91)
       p.box('cane',wx,y+3.02,-1.22,ww+.49,.17,1.26)
       p.place(wx,y+.74,-.8,()=>bay(p,ww,1.76,low||p.phase.low?'sap':'paper'))
-      const side=bay===conservatoryBay?botanicalOgeeBay:bay
-      if(p.lod)for(const z of [-d*.33,-d*.67])p.place(s*w*.5,y+.7,z,()=>side(p,1.31,1.8,'flask',false),s*PI/2)
-      p.place(s*w*.25,y+.7,-d,()=>side(p,1.24,1.79,'flask',false),PI)
+      if(p.lod)for(const z of [-d*.33,-d*.67])k.add('paperWindow',{x:s*(w*.5+.038),y:y+.7,z,yaw:s*PI/2,w:1.31,h:1.8,lights:false})
+      if(i>0)k.add('glassWindow',{x:s*w*.25,y:y+.7,z:-d-.04,yaw:PI,w:1.28,h:1.76,lights:false,remap:{stone:'cedarWood'}})
     }
   })
-  roof(p,w,h,d)
+  roofline(p,w,h,d,roof)
   decorate(p,type,w,h,d)
   for(const [name,px,sc] of [[left,-w*.32,1.07],[right,w*.32,1.05]]) {
+    if(name==='cargoNet'&&slug(ctx)==='merchant_lodge')continue
     const lift=counterProps.has(name)
     if(lift) p.box('heart',px,.44,-.34,1.48,.88,.84)
     prop(p,name,px,lift?.88:0,-.34,lift?sc*.84:sc)
   }
-  p.box('heart',1.71,.07,-.2,.62,.14,.53)
-  const resin=low||p.phase.low
-  prop(p,resin?'resinLamp':'petalLamp',1.71,.14,-.2,.91)
-  p.light('door',[1.71,1.62,.48],resin?0x5ceba0:0xffc36a,2.7*(resin?1:p.phase.lampBoost),5)
+  p.rod('wire',[1.53,2.98,-.78],[1.53,2.98,.32],.049)
+  k.add('lantern',{x:1.53,y:2.98,z:.26,lights:false,scale:1.12,remap:{lacquer:'copperPatina'}})
+  p.light('door',[1.53,2.44,.26],low?0xffce88:0xffbb68,3.6,6,.038,1.47,{kind:'paper',pool:2.08,drop:2.4})
 }
 
 // 西尔瓦恩沿街非可进树屋：红杉雕花草药铺、藤编弓匠棚、树皮瓦阁楼与苔顶茶栈。
@@ -525,10 +565,7 @@ export function buildInfill(k,lot,ctx={}) {
 
   // 临街门面与雕花门楣
   const doorX=v===3?-w*.18:v===1?w*.18:0
-  p.box('peel',doorX,1.44,-.64,2.42,2.88,.54)
-  p.box('heart',doorX,1.38,-.52,1.62,2.72,.22)
-  p.box('cane',doorX,2.86,-.42,2.78,.17,.88)
-  p.ring('wire',doorX+.42,1.28,-.36,.09,.026)
+  joinery(p,w,h,d,doorX,-.55,low)
   p.box('spur',doorX,.08,-.12,2.4,.16,.58)
 
   // 各层挑廊、绳栏与外挑窗
@@ -537,10 +574,7 @@ export function buildInfill(k,lot,ctx={}) {
     const y=f*fh
     if(f>0){
       p.box('spur',0,y-.12,-d*.5,w+.48,.24,d+.28)
-      // 上层绳索与藤竹雕花护栏
-      p.rod('cane',[-w*.5,y+.92,-.08],[w*.5,y+.92,-.08],.048)
-      p.rod('knot',[-w*.5,y+.5,-.08],[w*.5,y+.5,-.08],.032)
-      repeat(9,j=>p.box('heart',(j-4)*w*.115,y+.46,-.08,.085,.92,.085))
+      balustrade(p,w,y)
     }
     repeat(bays,i=>{
       const wx=(i-(bays-1)/2)*(w*.76/Math.max(1,bays-1))
@@ -548,17 +582,12 @@ export function buildInfill(k,lot,ctx={}) {
       p.place(wx,y+.76,-.68,()=>bay(p,1.44,1.66,!low&&(i+f+v)%3===0?'paper':winGlow))
       // 窗下花箱与垂苔
       if(p.lod && bay!==cedarLatticeBay && (f===0 || (i+f)%2===0)){
-        p.box('heart',wx,y+.58,-.36,1.62,.3,.38)
-        repeat(3,j=>{
-          p.ball(j%2?'crown':'shade',wx+(j-1)*.46,y+.8,-.32,.32,.22,.28)
-          if(j===1 && !low) p.ball(v%2?'orchid':'dawnleaf',wx,y+.92,-.26,.22,.16,.2)
-        })
+        planter(p,wx,y+.41,-.34,.82)
       }
     })
     if(p.lod) for(const s of sides) {
-      const side=bay===conservatoryBay?botanicalOgeeBay:bay
-      p.place(s*w*.5,y+.78,-d*.52,()=>side(p,1.22,1.62,'flask',false),s*PI/2)
-      p.place(s*w*.24,y+.78,-d,()=>side(p,1.24,1.66,low?'sap':'paper',false),PI)
+      k.add('paperWindow',{x:s*(w*.5+.03),y:y+.78,z:-d*.52,yaw:s*PI/2,w:1.22,h:1.62,lights:false})
+      if(f>0)k.add('glassWindow',{x:s*w*.24,y:y+.78,z:-d-.06,yaw:PI,w:1.24,h:1.66,lights:false,remap:{stone:'cedarWood'}})
     }
   })
 
@@ -567,9 +596,9 @@ export function buildInfill(k,lot,ctx={}) {
     p.box(roofMat,0,h+.18,-d*.5,w+.8,.34,d+.6)
     p.box('cane',0,h+.62,-.1,w+.5,.12,.14)
     p.box('cane',0,h+.62,-d+.1,w+.5,.12,.14)
-    if(p.lod) repeat(3,i=>p.ball(i%2?'crown':'shade',(i-1)*w*.28,h+.62,-d*.5,1.4,.42,1.5))
+    if(p.lod) repeat(3,i=>plant(p,'bush.'+(i+1),(i-1)*w*.28,h+.34,-d*.5,1.65,i))
   } else {
-    roof(p,w,h,d,doorX)
+    roofline(p,w,h,d,roof,doorX)
   }
 
   // 变体特色外挂：编织花棚、圆塔树屋、药草晾架、吊货横梁与风铃
@@ -601,13 +630,8 @@ export function buildInfill(k,lot,ctx={}) {
   if(p.lod) {
     const lx=doorX+(doorX>0?-1.55:1.55)
     p.rod('cane',[lx,2.68,-.58],[lx,2.68,.36],.045)
-    if(low) prop(p,'resinLamp',lx,1.98,.32,.64)
-    else {
-      p.rod('wire',[lx,2.68,.32],[lx,2.34,.32],.022)
-      p.ball('light',lx,2.12,.32,.18,.26,.18)
-      p.ring('wire',lx,2.12,.32,.25,.024)
-      p.cyl('verdigris',lx,2.34,.32,.06,.24,.14,8)
-    }
+    // 填充铺没有独立灯光回调，保留模型自带挂灯。
+    k.add('lantern',{x:lx,y:2.68,z:.32,tier:2,remap:{lacquer:'copperPatina'}})
     const sideProp=workshop?'fern':v===0?'herbAirer':v===2?'bow':v===3?'flowers':v===4?'resinCask':'flowers'
     const sx=doorX>0?-w*.35:w*.35
     prop(p,sideProp,sx,0,-.22,.82)

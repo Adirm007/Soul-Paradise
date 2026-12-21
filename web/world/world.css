@@ -698,3 +698,104 @@ main[data-ledger] .folio .speaker-portrait{float:right;margin-inline-start:10px}
 #doorLabels button:hover,#doorLabels button:focus-visible{background:#212c45;border-color:var(--blue)}
 #doorLabels button:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 4px);width:7px;height:7px;transform:rotate(45deg);border:1px solid #bbd4ff;background:#283551}
 @media(max-width:760px){#survey{top:6px;right:6px;min-height:44px;padding-inline:9px}}
+
+/* 八城罗盘的中心留给旅人，按钮仍只负责选择故乡。 */
+.arrival-form,.depth-ledger,.depth-order,.depth-links,#changeAvatar{--gold:#f2c482}
+.arrival-likeness{position:absolute;inset:22% 31%;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(ellipse,#bc83453d,transparent 68%)}
+.arrival-likeness .speaker-illustration{inset:0;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;
+  filter:drop-shadow(0 6px 9px #090b11);position:absolute}
+#origins:has(.arrival-likeness):not(.long-list):after{width:min(28%,26vh);box-shadow:0 0 0 1px #f2c48242,0 0 0 7px #f2c4820a,inset 0 0 58px #f2c48210;
+  outline:1px dashed #f2c4823d;outline-offset:12px}
+#origins.long-list .arrival-likeness{position:relative;inset:auto;grid-column:1/-1;height:26dvh}
+.arrival-form,.arrival-form>*{min-width:0}
+.arrival-form{grid-template-columns:minmax(0,1fr)}
+.arrival-form .avatar-picker{margin-top:2px}
+.avatar-picker button,.arrival-form .avatar-picker .primary{flex-direction:column;position:relative;line-height:1.35;letter-spacing:0;
+  padding:6px 2px 8px;gap:3px;min-width:0;font:13px/1.5 var(--display);color:var(--silver);background:linear-gradient(#1b202c,#0d101b)}
+.avatar-picker img,.traveler-profile img,.traveler-strip img{object-fit:contain}
+.avatar-picker button[aria-pressed=true],.arrival-form .avatar-picker .primary{color:var(--gold);border-color:#f2c482b3;
+  background:radial-gradient(ellipse at 50% 28%,#614431,#201c22 80%);box-shadow:inset 0 0 0 2px #0d101b,0 3px 12px #0d101b}
+.avatar-picker [aria-pressed=true]:after{content:"";position:absolute;bottom:-4px;width:7px;height:7px;transform:rotate(45deg);
+  background:var(--gold);box-shadow:0 0 9px #f2c48280}
+.traveler-profile{margin-block:18px}
+.traveler-profile .speaker-illustration{width:min(100%,320px);height:auto}
+.traveler-profile .speaker-portrait{width:80px;height:80px}
+.traveler-profile+button,.depth-profile,#changeAvatar{width:100%;color:var(--gold);border-color:#f2c48269;background:linear-gradient(130deg,#392d26,#1b202c)}
+#changeAvatar{margin-bottom:12px}
+.traveler-turns>.meta{grid-column:1/-1}
+.arrival-form .traveler-turns{padding-block:3px;gap:0;background:linear-gradient(0deg,#f2c4820a,transparent)}
+main[data-ledger] .traveler-turns .map-portrait,.traveler-turns canvas{display:block;float:none;width:64px;height:auto;max-width:100%;image-rendering:pixelated}
+.affinities{min-inline-size:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  margin:0;padding:5px 0 0;border:0;border-top:1px solid var(--line)}
+.affinities legend{font-size:13px;padding:0 8px 0 0;color:var(--gold)}
+.affinities select{padding-inline:5px}
+@media(min-width:761px){
+  main[data-ledger=opening] #scroll{padding-block:18px}
+  main[data-ledger=opening] .arrival-form{gap:9px}
+  main[data-ledger=opening] .arrival-form h3{margin:0;color:var(--gold)}
+  #sheet:has(.traveler-profile){width:min(730px,96vw)}
+}
+@media(min-width:761px) and (max-width:1050px){.arrival-likeness{inset:23% 34%}}
+@media(max-width:760px){
+  #origins .arrival-likeness{grid-column:1/-1;order:1;position:relative;inset:auto;height:clamp(136px,24dvh,230px)}
+  #origins:has(.arrival-likeness){padding-bottom:0}
+  .avatar-picker button,.arrival-form .avatar-picker .primary,#body .avatar-picker button{font-size:12px;gap:2px}
+  .traveler-profile .speaker-illustration{max-height:33dvh}
+}
+
+/* 旅程账页。折角标出展开的卷页，金条和印格记录积累。 */
+.depth-ledger,.depth-order,.ledger-pair,.rule-list,.tactic-rule,.rule-condition{min-width:0;overflow-wrap:anywhere}
+.depth-ledger{font-variant-numeric:tabular-nums;color:var(--white);line-height:1.65}
+.depth-ledger .folio{border-color:#f2c48240}
+.depth-ledger .folio>.folio{padding-left:7px}
+.depth-ledger .folio>summary{color:#f2dec0;font:16px/1.65 var(--display);padding:9px 3px}
+.depth-ledger .folio[open]>summary{color:var(--gold);background:linear-gradient(100deg,#392d2699,transparent);margin-bottom:9px}
+.depth-ledger .folio>summary:before{color:var(--gold);text-align:center}
+.depth-ledger .meta{color:var(--silver)}
+.depth-ledger .warn,.depth-order .depth-preview.warn{color:var(--error)}
+.ledger-callout{color:#f2dec0;font:15px/1.75 var(--display);margin:10px 0;padding:9px 11px;border-left:2px solid var(--gold);
+  background:linear-gradient(100deg,#392d26,#392d2626)}
+.depth-links button{color:var(--gold);background:linear-gradient(150deg,#392d26,#1b202c);border-color:#f2c48250}
+.depth-ledger .orders{gap:9px}
+.depth-ledger .depth-order,.depth-order.order-form{border-color:#f2c48240;padding:10px;
+  background:linear-gradient(130deg,#392d2659,#0d101b85);grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))}
+.depth-order>*{min-width:0}
+.depth-order .depth-preview{padding:4px 0 4px 9px;border-left:1px solid #f2c48269;line-height:1.7;color:var(--silver)}
+.depth-order.order-form>button[type=submit]{color:var(--gold);background:linear-gradient(105deg,#392d26,#1b202c);border-color:#f2c48266}
+.depth-order.order-form>button[type=submit]:hover,.depth-links button:hover{border-color:var(--gold);background:#48362a}
+.depth-order.order-form>button[type=submit]:before{border-color:var(--gold)}
+.depth-order.order-form>button[type=submit]:hover:before{background:var(--gold)}
+.depth-ledger :is(select,input),.depth-order :is(select,input){min-width:0;width:100%;padding-inline:6px;text-overflow:ellipsis;background:var(--ink)}
+.ledger-pair,.practice-ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ledger-pair>*{min-width:0}
+.ledger-pair select{margin-bottom:8px;min-height:40px}
+.ledger-meter{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;margin-bottom:5px}
+.ledger-meter span{flex:auto;font-size:14px}
+.ledger-meter small{color:var(--gold);font-variant-numeric:tabular-nums}
+.ledger-meter progress{width:100%;min-width:0;height:5px;border:none;appearance:none;background:var(--ink);accent-color:var(--gold)}
+.ledger-meter progress::-webkit-progress-bar{background:var(--ink)}
+.ledger-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#935c34,var(--gold))}
+.ledger-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#935c34,var(--gold))}
+.ledger-animal{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-block:5px}
+.ledger-animal p{margin:0;min-width:0}
+.ledger-animal canvas{flex:none;image-rendering:pixelated}
+.stamp-track{display:flex;justify-content:space-around;gap:4px;padding:12px 3px}
+.stamp-track i{width:16px;height:16px;transform:rotate(45deg);border:1px solid #f2c48269;background:var(--ink)}
+.stamp-track i.stamped{background:var(--gold);box-shadow:inset 0 0 0 3px #392d26,0 0 9px #f2c48266}
+.depth-order.tactics-editor{grid-template-columns:minmax(0,1fr)}
+.tactics-editor>*{grid-column:1/-1}
+.tactics-editor .actions{gap:5px;margin:5px 0}
+.tactics-editor button{padding:6px}
+.tactic-rule{min-inline-size:0;margin:8px 0 14px;padding:7px;border:1px solid var(--line);background:#0d101b66}
+.tactic-rule legend{color:var(--gold);font:15px/1.6 var(--display);padding-inline:5px}
+.rule-condition{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(94px,100%),1fr));gap:6px;margin:8px 0;align-items:end}
+.rule-bands{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.rule-bands label{display:flex;align-items:center}
+.rule-bands input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--gold)}
+@media(max-width:385px){
+  .depth-order.order-form{padding:7px}
+  .depth-ledger .folio>.folio{padding-left:4px}
+  .depth-ledger .ledger-pair,.practice-ledger{gap:7px}
+  .depth-ledger .tactic-rule{padding:5px}
+}

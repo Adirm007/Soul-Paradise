@@ -179,9 +179,11 @@ export function connectHost({storageKey,changed,disconnected,get,statChanged}) {
   }
   let cache,latestStat=null;
   // 地图上做完一步（引擎已结算）后告诉酒馆：插入或合并一条〔地图〕旅人动作消息，不自动生成。
-  function mapAction({text,rev,baseRev,statData}={}) {
-    if(closed || !port || typeof text!=='string' || !text.trim()) return;
-    const data={text:text.trim().slice(0,300),rev,baseRev,...(statData?{statData}:{})};
+  function mapAction({text,rev,baseRev,statData,silent}={}) {
+    if(closed || !port) return;
+    const clean=typeof text==='string'?text.trim().slice(0,300):'';
+    if(!silent && !clean) return;
+    const data={text:silent?'':clean,rev,baseRev,...(statData?{statData}:{}),...(silent?{silent:true}:{})};
     if(globalThis.__soulMap) return ask('map_action',data);
     port.postMessage({op:'map_action',...data});
   }

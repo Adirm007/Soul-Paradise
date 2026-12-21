@@ -1,7 +1,7 @@
 import { type WorldRegistry, type WorldOp, type V2State, type DomainResolver, type Hook } from '../contracts.ts'
 import { cityFronts, cityThreshold } from '../doors.ts'
 import { cityInterior } from '../interior.ts'
-import { cityPath, localRoads, moveDistrict } from '../town.ts'
+import { cityPath, localRoads, moveDistrict, onGallery, walkCity } from '../town.ts'
 import { planStreet } from '../planning.ts'
 import { annexShop } from '../annex.ts'
 import { resolveChronicle } from '../chronicle.ts'
@@ -30,12 +30,9 @@ function upstairs(city:Atlas,v:Visit,floor:number) {
   const place=owner(city,v.owner)
   invariant(place,'请先进入建筑。')
   const room=cityInterior(place)
-  const from=v.at.y/3
-  const stair=room.stairs.find(a=>a.from===from&&a.to===floor||a.from===floor&&a.to===from)
+  const stair=room.stairs.find(a=>floor!==v.at.y/3&&(a.from===floor||a.to===floor)&&a.path.some(p=>p.y===v.at.y))
   invariant(stair,'当前位置没有通往该层的梯段。')
-  const path=stair.from===from?stair.path:[...stair.path].reverse()
-  v.path=cityPath(city,v,path[0]!).concat(path.slice(1));v.at=path.at(-1)!
-  v.via='stairs'
+  walkCity(city,v,stair.to===floor?stair.path.at(-1)!:stair.path[0]!)
 }
 
 function newSurvey(s:Ledger,r:WorldRegistry,city:Atlas,v:Visit,op:WorldOp,seed:string){
@@ -59,7 +56,7 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
   const done=(text:string,kind='city',meta:Record<string,unknown>={})=>{
     j.tick=tick
     refresh(s,r)
-    hooks.push({id:'h.city.'+rev+'.'+hooks.length,kind,text,must:true,meta:{city:j.visit?.city,...meta}})
+    if(text)hooks.push({id:'h.city.'+rev+'.'+hooks.length,kind,text,must:true,meta:{city:j.visit?.city,...meta}})
     return {state:s as V2State,hooks,verdict:{ok:true,op:op.op,rev,tier:1 as const}}
   }
   try{
@@ -85,7 +82,7 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
     const place=owner(city,v.owner),c=conditions(city,s,v,tick)
     v.path=[]
     delete v.previousPath
-    if(!v.owner&&v.at.y!==0)invariant(action==='walk'||action==='stop','先乘铁笼回到井口平台。')
+    if(!v.owner&&onGallery(d,v.at))invariant(action==='walk'||action==='stop','先乘铁笼回到井口平台。')
     if(v.outside){
       if(action==='return'){
         v.outside=false
@@ -114,13 +111,13 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
       }
       case 'walk':{
         const to=foot(Number(op.x),Number(op.y??v.at.y),Number(op.z))
-        v.path=cityPath(city,v,to);v.at=to
+        const road=walkCity(city,v,to)
+        if(road)return done('从'+d.name+'前往'+block(city,v.district).name+'。','street',{via:v.via,rise:road.rise})
         const next=conditions(city,s,v,tick)
-        const target=place?cityInterior(place).zones.find(z=>z.front.x===to.x&&z.front.y===to.y&&z.front.z===to.z):undefined
-        return done(next.civic===c.civic?(target?'走到'+target.label+'前。':'走到'+(place?.name??d.name)+'的落脚处。'):
-          next.civic?'回到聚落一侧。':'跨过明暗界，前方已是永夜。','walk',{at:to})
+        if(next.civic!==c.civic)return done(next.civic?'回到聚落一侧。':'跨过明暗界，前方已是永夜。','walk',{at:v.at})
+        return done('')
       }
-      case 'stairs':upstairs(city,v,Number(op.floor));return done('沿楼梯抵达'+(v.at.y<0?'地下第'+Math.abs(v.at.y/3)+'层':v.at.y?'夹层':'门厅')+'。')
+      case 'stairs':upstairs(city,v,Number(op.floor));return done('')
       case 'enter':{
         const front=cityFronts(city,d).doors.find(a=>a.id===op.building)
         invariant(front?.door&&!place,'请在门牌所在街面进门。')
@@ -207,10 +204,10 @@ export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
   if(!route)return reject('当前没有相通的道路。')
   const plan:WorldOp[]=[]
   if(v.owner&&target?.id!==v.owner){
-    for(let floor=v.at.y/3;floor!==0;floor-=Math.sign(floor))
-      plan.push({op:'city',action:'stairs',floor:floor-Math.sign(floor)})
+    // 停在半梯时高度不是整层。寻路到门厅一次走完所有梯段，避免按整数层反复折返。
+    if(v.at.y)plan.push({op:'city',action:'walk',...cityInterior(owner(city,v.owner)!).door})
     plan.push({op:'city',action:'exit'})
-  }else if(!v.owner&&v.at.y)plan.push({op:'city',action:'stop',floor:0})
+  }else if(!v.owner&&onGallery(block(city,v.district),v.at))plan.push({op:'city',action:'stop',floor:0})
   for(const district of route)plan.push({op:'city',action:'go',district})
   if(target&&v.owner!==target.id){
     const front=cityFronts(city,block(city,goal)).doors.find(d=>d.id===target.id)
@@ -249,7 +246,7 @@ export function s4Menu(state:V2State,reg:WorldRegistry):CityAction[]{
     return m
   }
   const current=s.settlements?.byId[city.id],place=owner(city,v.owner)
-  if(d.stops&&!place){
+  if(d.stops&&!place&&(!v.at.y||onGallery(d,v.at))){
     for(const [floor,y] of d.stops.entries())if(v.at.y!==y)add('吊笼 · 第 '+(d.level+floor+1)+' 层','stop',{floor})
     if(v.at.y!==0)return m
   }
@@ -257,8 +254,9 @@ export function s4Menu(state:V2State,reg:WorldRegistry):CityAction[]{
     const room=cityInterior(place)
     if(!v.at.y)add('出门回到'+d.name,'exit')
     for(const link of room.stairs){
-      const floor=link.from===v.at.y/3?link.to:link.to===v.at.y/3?link.from:null
-      if(floor!==null)add(floor<0?'下到地下 '+(-floor)+' 层':floor?'上夹层':'回门厅','stairs',{floor})
+      if(!link.path.some(p=>p.y===v.at.y))continue
+      for(const floor of [link.from,link.to])if(floor!==v.at.y/3)
+        add(floor<0?'下到地下 '+(-floor)+' 层':floor?'上夹层':'回门厅','stairs',{floor})
     }
     for(const zone of room.zones)if(zone.front.y===v.at.y)add('走到'+zone.label+'前','walk',zone.front)
     if(current&&!current.solved&&!current.ruined&&'facilities' in place&&place.facilities.includes(current.crisis.solution))

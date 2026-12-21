@@ -1,10 +1,19 @@
 import { paint, repeat, sides, slug, tau } from './materials.js'
-import { prop } from './props.js'
+import { prop, vine, plant, planter, lamp } from './props.js'
 const {sin,cos,PI,hypot,atan2}=Math
 
 // 两端柱与木托夹住玻璃，按椭圆弧逐片放样。前后端扇面另做放射撑。
 function conservatory(p,x,z,r,h,d,rise) {
   const {rod,box,ring,lod,fine}=p
+  if(p.k.hasModel('arch.greenhouse.t2')){
+    // GLB 的脊线沿 X，转至纵深并把玻璃暖房内地坪对齐栽培槽。
+    const height=(h+rise)/.9585
+    p.k.add('greenhouse',{x,y:-.0415*height,z,yaw:PI/2,w:d,h:height,d:r*2,tier:2,
+      remap:{iron:'copperPatina',stone:'cedarWood'},lights:false})
+    box('peel',x,-.48,z,r*2+.2,.5,d+.16)
+    repeat(7,i=>p.cyl('wire',x,h+rise+.34,z+(i-3)*d/7,.016,.13,.93,8))
+    return
+  }
   const n=fine?18:10, bays=fine?8:4
   p.place(x,0,z,()=>{
     box('heart',0,-.32,0,r*2+.66,.64,d+.6)
@@ -59,16 +68,19 @@ function greenhouse(p) {
     prop(p,'still',s*5.82,.03,-1.64,.88,s*PI/2)
     rod('kettle',[s*5.78,1.3,-2.62],[s*5.78,6.6,-2.62],.15)
     for (const y of [3.1,5.7,6.4])ring('wire',s*5.78,y,-2.62,.19,.046,PI/2)
-    box('heart',s*.86,1.77,-.035,1.68,3.54,.21)
-    box('flask',s*.86,2.12,.08,1.42,2.19,.06)
-    rod('wire',[s*.23,1.04,.17],[s*.23,1.99,.17],.045)
+    planter(p,s*2.86,.02,.03,1.12)
+    vine(p,s*4.31,5.71,-.04,1.38,0,true)
+    lamp(p,s*1.91,3.33,.26,.87)
+    light('entry'+s,[s*1.91,2.77,.26],0xffc37a,3.6,7,.026,1.68,{kind:'paper',pool:2.3})
   }
+  box('heart',0,3.34,-.1,4.4,.25,.93)
+  p.k.add('doorFrame',{z:.054,w:3.36,h:3.29,remap:{stone:'cedarWood',wood:'copperPatina'}})
   ring('verdigris',0,5.21,.05,1.66,.14)
   repeat(12,(i,a)=>p.ball(i%2?'bloom':'orchid',1.16*cos(a),5.21+1.16*sin(a),.08,.28,.31,.12))
   cyl('kettle',0,11.33,-8.49,.91,1.47,1.58)
   cyl('verdigris',0,12.78,-8.49,.05,1.33,1.6)
   prop(p,'windChimes',0,13.21,-8.49,1.17)
-  light('glass',[0,4,-3],0xffd786,6,11)
+  light('glass',[0,4,-3],0xffde9e,5.7,10,0,1,{kind:'room',pool:3.15})
 }
 
 function lift(p) {
@@ -115,13 +127,16 @@ function lift(p) {
     rod('knot',[s*3.13,balance+3.5,-7.57],[s*3.13,55,-5],.112)
     box('heart',s*4,55,-5,.8,.81,8.62)
     rod('heart',[s*4,55,-5],[0,58.24,-5],.31)
-    box('verdigris',s*2.23,57.43,-5,5.41,.31,10,0,0,-s*.39)
+    p.k.add('winch',{x:s*3.57,y:0,z:-3.84,yaw:PI/2,scale:.74})
   }
   // 井架口不横穿斜撑；轿厢由世界投影的高度驱动，停驶时不随帧漂移。
+  p.k.add('pitchedRoof',{y:55.34,z:-5,yaw:PI/2,w:10,h:3.19,d:10.11,remap:{tile:'copperPatina'}})
   const y=carY
+  p.k.add('lantern',{x:1.94,y:y+3.32,z:-1.82,lights:false})
+  box('heart',0,y+3.44,-1.75,5.04,.19,.22)
   box('heart',0,y-.19,-5,5.22,.38,6.86)
   for(const s of sides) {
-    box('chain',s*2.48,y+.65,-5,.14,1.31,6.7)
+    p.k.add('railing',{x:s*2.48,y,z:-5,yaw:PI/2,w:6.68,h:1.22,mat:'iron',trim:'brass'})
     for(const z of [-8.25,-1.75]) {
       box('spur',s*2.48,y+1.75,z,.25,3.5,.25)
       rod('chain',[s*2.48,y+3.46,z],[s*2,y+4.14,z< -5?-6.02:-3.98],.1)
@@ -130,7 +145,7 @@ function lift(p) {
   }
   box('chain',0,y+.59,-8.35,5,1.18,.14)
   prop(p,'gauge',-3.54,50,-3.65,1.44)
-  p.light('shaft',[0,y+2,-4],0xf5ae58,4,9)
+  p.light('shaft',[1.94,y+2.87,-1.82],0xf5ae58,4,8,.035,1.31,{kind:'paper',drop:2.86,pool:2.6})
 }
 
 function zipline(p) {
@@ -142,6 +157,11 @@ function zipline(p) {
     prop(p,'pulley',x,4.36,-2.57,1.76)
     prop(p,'brake',s*5,0,-1.3,1.29)
     prop(p,'ropeCoil',s*7,0,-2.3)
+    p.k.add('winch',{x:s*5.77,z:-5.47,yaw:s*PI/2})
+    p.k.add('gallery',{x:s*6.86,y:-.235,z:-11.64,yaw:s*PI/2,tier:3,remap:{tile:'copperPatina'}})
+    lamp(p,x,4.03,-2.66)
+    p.light('dispatch'+s,[x,3.41,-2.66],0xffbd68,4,8,.03,1,{kind:'paper',pool:2.8})
+
     p.curve('chain',14,t=>[x*(1-.8*t),5.98-1.36*sin(PI*t),-2.58-t*14],.052)
     prop(p,'transportHook',s*3.6,2.71,-9.58)
     p.box('spur',s*5,-.24,-8.56,7.3,.48,16.84)
@@ -168,8 +188,8 @@ function hollow(p,deep=false) {
   place(0,0,-8.76,()=>{
     // 树洞内壁与外皮由独立弧瓣围合，朝街开口，洞底独立通行。
     if(base) cyl('peel',0,base/2,0,r,r+1,-base,18)
-    cyl('peel',0,17.5,0,r*.76,r,21,18)
-    cyl('peel',0,34,0,.66,r*.76,12,18)
+    cyl('peel',0,9.42,0,r*.44,r,5.12,18)
+    plant(p,'tree.giant.sylvane',0,8.8,0,1.14,deep?.24:2.74)
     repeat(24,(i,a)=>{
       const entry=i<2 || i>22
       if(!entry)place(0,0,0,()=>{
@@ -178,15 +198,9 @@ function hollow(p,deep=false) {
         if(fine)rod('spur',[0,.47,r+.27],[.27,8.3,r-.13],.12)
       },a)
       const x=sin(a),z=cos(a)
-      rod('peel',[x*r,entry?6:.39,z*r],[x*r*.7,26+sin(i)*5,z*r*.7],entry?.3:.62)
-      if(i%2) {
-        const h=22+sin(i*1.73)*7
-        rod('peel',[0,h-4,0],[8*x,h+1,8*z],.81)
-        ball(i%3?'crown':'shade',8*x,h+2,8*z,4.3,2.4,4)
-        if(fine) ball('dawnleaf',8.6*x,h+3.6,8.6*z,3,1.11,3.5)
-      }
+      rod('peel',[x*r,entry?6:.39,z*r],[x*r*.22,12+sin(i)*1.32,z*r*.22],entry?.3:.62)
+      if(fine && !entry && i%2)vine(p,x*(r+.34),7.6,z*(r+.34),1.39+.48*cos(i*7),a,true)
     })
-    ball('crown',0,39,0,6,3.44,5.64)
     if(base)place(0,base,0,()=>roots(p,r+1))
     else for(const s of sides){
       rod('peel',[s*3,4,2],[s*8,.31,7],1.18)
@@ -199,28 +213,35 @@ function hollow(p,deep=false) {
     for(const s of sides){
       prop(p,deep?'echoStone':'knotArchive',s*3.3,0,.22,1.35,-s*1.21)
       prop(p,deep?'sporeLog':'petalLamp',s*3.45,0,5.92,1.46)
+      plant(p,deep?'mushroom':'bush.4',s*4.48,0,6.03,1.26,s)
+      vine(p,s*2.91,6.51,r+.12,1.18)
+
     }
   })
   box('spur',0,-.16,-1.86,4,.32,3.76)
-  if(!deep)p.light('court',[0,4,-6],0xffcc75,7,10)
+  for(const s of sides) p.light('court'+s,[s*3.45,deep?.91:2.45,-2.84],deep?0x85eac2:0xffcc75,3.5,6,.052,1.18,{kind:deep?'crystal':'paper',pool:1.91})
 }
 function sawmill(p) {
   const {box,rod}=p
   box('tar',0,-.24,-8,18,.48,16)
+  p.k.add('pitchedRoof',{y:6.25,z:-8,yaw:PI/2,w:17,h:2.55,d:18.2,remap:{tile:'iron',darkWood:'cedarWood'}})
+  p.k.add('winch',{x:1.06,z:-10.82})
+  p.k.add('pipes',{x:-3,y:.45,z:-13.44,scale:1.67})
   for(const s of sides){
     repeat(4,i=>{
       box('heart',s*7.7,3.2,-1-4.4*i,.42,6.4,.55)
       rod('chain',[s*7.7,3.8,-1-i*4.4],[s*4,7.32,-1-i*4.4],.19)
     })
-    box('chain',s*4.37,7.1,-8,9.6,.36,16,0,0,-s*.26)
+    p.light('forge'+s,[s*6,1.43,-1.32],0xff9c54,4.7,7,.07,2.31,{kind:'fire',pool:2.2})
     box('chain',s*3.7,.56,-7,.28,.26,13)
     prop(p,'furnaceLamp',s*6,0,-1.32,1.42)
     prop(p,'logSled',s*4.18,0,-3.87,1.37,PI/2)
     prop(p,'saw',s*3.17,.34,-7.77,2.5)
   }
-  box('heart',0,4,-15.61,16,8,.46)
+  box('heart',0,3.14,-15.61,16,6.28,.46)
   repeat(4,i=>p.cyl('chain',2+i,7,-12,.32,.44,13-i,10))
-  p.k.add('boiler',{x:-5,z:-11,scale:1.83})
+  p.k.add('boiler',{x:-5,z:-11,scale:1.83,lights:false})
+  p.light('boiler',[-5,1.83,-9.14],0xffae65,4.1,7,.05,2.62,{kind:'fire',pool:2.7})
   prop(p,'gauge',-3.33,0,-10,1.9)
   prop(p,'brake',-1.24,0,-8,1.55)
 }

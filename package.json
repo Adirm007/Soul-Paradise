@@ -1,7 +1,7 @@
 {
   "name": "soul-paradise",
   "version": "0.3.8",
-  "stVersion": "1.0.0",
+  "stVersion": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {

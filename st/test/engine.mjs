@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { chromium } from 'playwright-core';
+import { worldRegistry } from '../../src/world/components.ts';
 import { edition } from '../../src/world/game.ts';
 import { library } from '../../src/world/library.ts';
 import { renderSegments } from '../../src/world/narrative-sync.ts';
@@ -69,6 +70,14 @@ test('固定版浏览器引擎 · SQLite 持久化、聊天地图共账、分支
   assert.equal(map.rev,1);
   assert.equal(map.cityScene.name,cities.find(city=>city.id===arrival.statData.where.city).name);
   assert.deepEqual(map.statData,arrival.statData);
+  // 13 份深度定义由 esbuild 沿 JSON import 打入引擎，逐桶核对内容，不能只核对桶名。
+  const source=Object.fromEntries(Object.entries(worldRegistry().depth).map(([id,rows])=>[id,[...rows.values()]]));
+  assert.deepEqual(map.depthView.catalog,JSON.parse(JSON.stringify(source)));
+  assert.deepEqual(Object.keys(map.depthView.panels).sort(),['character','commissions','delve','enterprise','forge','retinue']);
+  const {op:depthOp,detail}=map.depthView.panels.character.find(e=>e.op.op==='train');
+  const quote=await request(b,{op:'depthPreview',...ref,expectedVersion:map.state.version,depthOp});
+  assert.equal(quote.detail,detail);
+  assert.equal((await request(b,get)).rev,1);
   const act={op:'act',...ref,expectedVersion:map.state.version,
     action:{type:'world_op',op:{op:'give',who:arrival.statData.present[0].id,amount:100}}};
   const [first,second]=await Promise.all([a,b].map(async (page,i)=>{

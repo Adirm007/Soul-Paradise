@@ -3,6 +3,47 @@ const {sin,cos,PI}=Math
 export function prop(p,name,x=0,y=0,z=0,scale=1,yaw=0) {
   p.place(x,y,z,props[name],yaw,scale)
 }
+// 林带与窗台都用地面为原点。攀藤调用方传入的是上端挂点。
+export function vine(p,x,top,z,scale=1,yaw=0,ivy=false) {
+  const height=ivy?2.143:2.438
+  p.model(ivy?'nature.ivy.wall':'nature.vine.hang',{x,y:top-height*scale,z,scale,yaw},()=>{
+    p.curve('shade',5,t=>[.13*sin(t*7),t*height,.04*cos(t*6)],.042)
+    repeat(5,i=>p.box('crown',.12*cos(i),.22+i*.41,0,.25,.32,.05,0,.3,i%2?.47:-.47))
+  })
+}
+export function plant(p,id,x,y,z,scale=1,yaw=0) {
+  p.model('nature.'+id,{x,y,z,scale,yaw},()=>{
+    if(id.startsWith('tree.')) {
+      const giant=id==='tree.giant.sylvane',h=giant?29:8,r=giant?10:2.8
+      p.cyl('peel',0,h*.37,0,r*.08,r*.23,h*.74,8)
+      repeat(4,(i,a)=>{
+        const x=cos(a)*r*.68,z=sin(a)*r*.68,y=h*(.58+.09*i)
+        p.rod('peel',[0,h*.4,0],[x,y,z],r*.06)
+        p.ball(i%2?'crown':'shade',x,y,z,r*.66,h*.16,r*.62)
+      })
+    } else if(id.startsWith('rock.')){
+      const r={'rock.s':.32,'rock.m':.69,'rock.l':1.33}[id]
+      p.cyl('weatheredStone',0,r*.35,0,r*.68,r,r*.84,7)
+    } else if(id==='lilypad') p.cyl('crown',0,.025,0,.33,.3,.045,9)
+    else if(id==='mushroom'){
+      p.cyl('cream',0,.14,0,.043,.083,.28)
+      p.cyl('orchid',0,.31,0,.04,.19,.14,7)
+    } else if(id==='reeds'||id.startsWith('grass.')){
+      const h=id==='reeds'?1.14:.37
+      repeat(4,i=>p.rod('shade',[0,0,0],[.17*cos(i*4),h*(.8+.1*i),.21*sin(i*4)],.034))
+    } else if(id.startsWith('flowers.')) stems(p,3,.22,'orchid')
+    else p.ball('crown',0,.32,0,.69,.44,.58)
+  })
+}
+export function lamp(p,x,top,z,scale=1) {
+  p.model('street.paperLantern',{x,y:top,z,scale},()=>p.k.add('lantern',{lights:false,scale:1.32}))
+}
+export function planter(p,x,y,z,scale=1,yaw=0) {
+  p.model('street.flowerBox',{x,y,z,scale,yaw},()=>{
+    p.box('heart',0,.21,0,1.54,.43,.53)
+    stems(p,5,.29,'cream')
+  })
+}
 function stave({cyl,ring},r,h,mat='heart') {
   cyl(mat,0,h/2,0,r,r*.83,h)
   for (const y of [.15,.84]) ring('chain',0,h*y,0,r*(.84+.16*y),.032,PI/2)
@@ -35,8 +76,7 @@ function leafFan(p,r,mat) {
 export const props={
   resinLamp(p) {
     p.cyl('wire',0,.11,0,.24,.32,.22)
-    p.ball('sap',0,.46,0,.22,.36,.22)
-    p.ball('pool',0,.45,0,.265,.4,.265)
+    p.cyl('sap',0,.48,0,.128,.199,.61,8)
     repeat(5,(i,a)=>p.rod('verdigris',[.24*cos(a),.17,.24*sin(a)],[.1*cos(a),.91,.1*sin(a)],.021))
     p.cyl('verdigris',0,.9,0,.07,.24,.19)
     p.ring('wire',0,1.07,0,.11,.025)
@@ -44,23 +84,18 @@ export const props={
   petalLamp(p) {
     p.cyl('heart',0,.66,0,.049,.1,1.32)
     leafFanAt(p,1.03,.4,'verdigris')
-    p.ball('light',0,1.65,0,.21,.37,.21)
-    p.ring('wire',0,1.67,0,.43,.03)
-    p.ball('wire',0,2.12,0,.07,.14,.07)
+    p.k.add('lantern',{y:2.12,lights:false,remap:{lacquer:'copperPatina'}})
   },
-  flowers(p) {stave(p,.54,.38);p.place(0,.37,0,()=>stems(p,p.fine?10:5,.43,'orchid'))},
-  fern(p) {leafFan(p,.74,'crown'); leafFanAt(p,.22,.48,'dawnleaf')},
+  flowers(p) {stave(p,.54,.38);plant(p,'flowers.2',0,.36,0,1.14)},
+  fern(p) {plant(p,'bush.1',0,0,0)},
   mossBed(p) {
     p.box('heart',0,.24,0,1.8,.46,.85)
-    repeat(7,i=>p.ball(i%2?'crown':'shade',i*.24-.72,.47,.09*sin(i),.28,.13+.08*cos(i),.34))
+    repeat(3,i=>plant(p,'grass.tuft.2',i*.56-.56,.43,0,.78,i*2))
     p.box('oath',.51,.72,.29,.28,.18,.04,-.2)
   },
   sporeLog(p) {
     p.rod('peel',[-.91,.28,0],[.9,.27,.08],.29)
-    repeat(6,i=>{
-      p.cyl('cream',i*.21-.51,.59,.12*sin(i),.04,.065,.3)
-      p.ball('bloom',i*.21-.51,.74,.12*sin(i),.135,.071,.13)
-    })
+    repeat(3,i=>plant(p,'mushroom',i*.48-.48,.52,.08*sin(i),.76,i))
   },
   still(p) {
     stave(p,.54,.46,'chain')
@@ -142,7 +177,7 @@ export const props={
     p.curve('cane',16,t=>[.87*sin(PI*t),.1+2*t,0],.094)
     p.rod('heart',[0,.1,0],[0,2.1,0],.08)
     repeat(10,i=>p.rod('wire',[0,.27+i*.17,0],[.87*sin(PI*(.17+i*.17)/2),.27+i*.17,0],.012))
-    p.ball('light',0,2.17,0,.1,.15,.1)
+    p.cyl('wire',0,2.17,0,.012,.12,.29,6)
   },
   windChimes(p) {
     p.ring('wire',0,1.42,0,.56,.041,PI/2)
@@ -185,8 +220,10 @@ export const props={
     p.rod('chain',[0,.55,-.21],[0,.55,.21],.115)
   },
   ropeCoil(p) {
-    repeat(6,i=>p.ring('knot',0,.054+.098*i,0,.46,.056,PI/2))
-    p.curve('knot',9,t=>[.45+.21*sin(t*6),.59-.54*t,.9*t],.044)
+    p.model('street.rope',{},()=>{
+      repeat(6,i=>p.ring('knot',0,.054+.098*i,0,.46,.056,PI/2))
+      p.curve('knot',9,t=>[.45+.21*sin(t*6),.59-.54*t,.9*t],.044)
+    })
   },
   brake(p) {
     p.box('chain',0,.25,0,1,.5,.67)
@@ -252,7 +289,7 @@ export const props={
   eyepiece(p) {
     repeat(3,(i,a)=>p.rod('verdigris',[.59*cos(a),0,.59*sin(a)],[0,1.28,0],.043))
     p.rod('tar',[0,1.76,-.81],[0,1,.62],.18)
-    p.ball('pool',0,1.78,-.84,.18,.19,.08)
+    p.ball('lens',0,1.78,-.84,.18,.19,.08)
     p.ring('wire',0,1,.62,.17,.033,.47)
   },
   earHorn(p) {
@@ -312,8 +349,11 @@ export const props={
     p.cyl('sap',0,.35,1.09,.52,.52,.03)
   },
   washStand(p) {
-    rack(p,1.28,1.06)
-    p.cyl('verdigris',0,1.2,0,.51,.3,.22)
+    p.model('interior.washstand',{},()=>{
+      rack(p,1.28,1.06)
+      p.cyl('verdigris',0,1.2,0,.51,.3,.22)
+    })
+    p.box('heart',0,1.45,-.27,.082,1.2,.078)
     p.ring('wire',0,1.93,-.23,.51,.06)
     p.ball('flask',0,1.93,-.23,.48,.48,.049)
   },

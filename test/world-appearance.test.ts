@@ -6,21 +6,27 @@ import { crc32, inflateSync } from 'node:zlib';
 import { previewGuest } from '../src/guest-files.ts';
 import { guestId, guestIndex, prepareGuest } from '../src/guest-store.ts';
 import { baseArt, creatureArt, isCreatureArt, isResidentArt, legacyArt, residentArt, residentArtKeys,
-  residentCatalog, travelerArt } from '../src/world/appearance.ts';
+  residentCatalog, avatarKeys, revivedArt, travelerArt } from '../src/world/appearance.ts';
 import { WorldGame } from '../src/world/game.ts';
 import { library, validateLibrary } from '../src/world/library.ts';
 import { staticFiles } from '../src/world/server.ts';
-import { aliases, artOf, castKeys, characterFiles, dialogueArt, residents, traveler } from '../web/world/characters/catalog.js';
+import { aliases, artOf, castKeys, characterFiles, dialogueArt, residents, sheetName, traveler } from '../web/world/characters/catalog.js';
 import { anchors, cell, clips, directionFor, faces, idleSlots, phaseFor, poseAt, poses, rectAt } from '../web/world/characters/motion.js';
 import { bytes, pixel } from './fixtures/visitors.ts';
+import files from './fixtures/character-assets.json' with {type:'json'};
+import tracks from '../tools/sprites/tracks.json' with {type:'json'};
 import { solo } from './fixtures/world-journey.ts';
 
 const source=(file:string)=>readFileSync(new URL('../web/world/characters/'+file,import.meta.url));
 const digest=(data:Buffer)=>createHash('sha256').update(data).digest('hex');
-function indexed(file:string,width:number,height:number) {
+
+// 还原 PNG 的逐行滤波，取真实透明度。旧双兽图集使用透明索引，新图集使用 RGBA。
+function sheet(file:string,width:number,height:number) {
   const src=source(file);
   assert.equal(src.readUInt32BE(16),width,file);assert.equal(src.readUInt32BE(20),height,file);
-  assert.equal(src[24],8);assert.equal(src[25],3);
+  assert.equal(src[24],8);const indexed=file==='creatures.png';
+  assert.equal(src[25],indexed?3:6,file);
+  const step=indexed?1:4,stride=step*width+1;
   const parts:Buffer[]=[];
   let alpha:Buffer|undefined;
   for(let at=8;at<src.length;) {
@@ -31,37 +37,45 @@ function indexed(file:string,width:number,height:number) {
     if(name==='IDAT') parts.push(body);
     at=end+4;
   }
-  assert.deepEqual(alpha,Buffer.from([0]));
-  const raw=inflateSync(Buffer.concat(parts),{maxOutputLength:(width+1)*height});
-  assert.equal(raw.length,(width+1)*height);
-  // 本批原生色表使用 0 行过滤，索引 0 是完全透明，以下逐格检查不依赖浏览器缩放。
-  for(let j=0;j<height;j++) assert.equal(raw[j*(width+1)],0);
+  if(indexed) assert.deepEqual(alpha,Buffer.from([0]));
+  const raw=inflateSync(Buffer.concat(parts),{maxOutputLength:stride*height});
+  assert.equal(raw.length,stride*height);
+  for(let row=0;row<height;row++) {
+    const start=row*stride,filter=raw[start]!;
+    assert.ok(filter<=4,file);
+    if(!filter) continue;
+    for(let at=start+1;at<start+stride;at++) {
+      const a=at>start+step?raw[at-step]!:0,b=row?raw[at-stride]!:0;
+      const c=row&&at>start+step?raw[at-stride-step]!:0;
+      const da=Math.abs(b-c),db=Math.abs(a-c),dc=Math.abs(a+b-2*c);
+      const paeth=da<=db&&da<=dc?a:db<=dc?b:c;
+      raw[at]=raw[at]!+(filter===1?a:filter===2?b:filter===3?(a+b)>>1:paeth);
+    }
+  }
   return (x:number,y:number,w:number,h:number)=>{
     const result=Buffer.alloc(w*h);
     for(let j=0;j<h;j++) {
-      const at=(y+j)*(width+1)+1+x;
-      raw.copy(result,j*w,at,at+w);
+      const at=(y+j)*stride+step*(x+1);
+      for(let i=0;i<w;i++) result[j*w+i]=raw[at+i*step]!;
     }
     return result;
   };
 }
 
-test('造型目录同时约束正式资料、旧六键、两种生物与静态资源',()=>{
-  assert.equal(residentArtKeys.length,32);
-  assert.equal(new Set(residentArtKeys).size,32);
+test('造型目录同时约束正式资料、旧六键、两种原生与九种复育生物与静态资源',()=>{
+  assert.equal(residentArtKeys.length,50);
+  assert.equal(new Set(residentArtKeys).size,50);
   assert.deepEqual(aliases,legacyArt);
   assert.deepEqual(residents.map(r=>[r.key,r.role]),residentCatalog.map(([key,role])=>[key,role]));
-  assert.deepEqual(castKeys,[travelerArt,...residentArtKeys]);
+  assert.equal(traveler,travelerArt);
+  assert.equal(avatarKeys.length,6);
+  assert.deepEqual(castKeys,[...avatarKeys,...residentArtKeys]);
+  assert.equal(characterFiles.length,84);
   assert.deepEqual(new Set(characterFiles).size,characterFiles.length);
-  const registry=JSON.parse(readFileSync(new URL('../docs/M10.14/角色交件/角色资源.json',import.meta.url),'utf8')) as {
-    files:{path:string;bytes:number;sha256:string}[];
-    atlas:{clips:({name:keyof typeof clips;label:string}&typeof clips[keyof typeof clips])[];idleSlots:number[]};
-  };
-  const resources=registry.files.map(file=>file.path).sort();
-  assert.deepEqual(resources,characterFiles.map(file=>'web/world/'+file).sort());
-  assert.deepEqual(registry.atlas.idleSlots,idleSlots);
-  assert.deepEqual(Object.fromEntries(registry.atlas.clips.map(({name,label,...clip})=>[name,clip])),clips);
-  for(const record of registry.files) {
+  assert.deepEqual(files.map(file=>file.path).sort(),characterFiles.map(file=>'web/world/'+file).sort());
+  assert.deepEqual(tracks.idleSlots,idleSlots);
+  assert.deepEqual(tracks.clips,clips);
+  for(const record of files) {
     const body=readFileSync(new URL('../'+record.path,import.meta.url));
     assert.equal(body.length,record.bytes,record.path);
     assert.equal(digest(body),record.sha256,record.path);
@@ -74,7 +88,7 @@ test('造型目录同时约束正式资料、旧六键、两种生物与静态�
     assert.ok(isResidentArt(key));
     assert.ok(!isCreatureArt(key));
     assert.equal(artOf(key),baseArt(key));
-    assert.ok(characterFiles.includes('characters/'+baseArt(key)+'.png'));
+    assert.ok(characterFiles.includes(sheetName(baseArt(key))+'.png'));
   }
   for(const key of creatureArt) assert.ok(isCreatureArt(key) && !isResidentArt(key));
   for(const unknown of [null,undefined,23,{},['sentry'],'','herd-1','wing ','traveler','__proto__','constructor','knight.png']) {
@@ -99,29 +113,35 @@ test('造型只在入册时选择，指定和旧键有明确优先级，相邻�
   assert.notEqual(a,b);
   assert.equal(residentArt('same-0','改为守夜',a,[a,b]),a);
   const pool=new Set<string>();
-  for(let i=0;i<32;i++) {
+  for(let i=0;i<50;i++) {
     const id='陌生人'+i;
     const art=residentArt(id,'替换的职业',undefined,pool);
     assert.equal(art,residentArt(id,'替换的职业',undefined,pool));
     pool.add(art);
   }
-  assert.equal(pool.size,32);
+  assert.equal(pool.size,50);
   assert.deepEqual(dialogueArt(traveler,'未提供的表情'),dialogueArt(traveler,'neutral'));
   assert.equal(dialogueArt('未知','neutral'),undefined);
   assert.equal(dialogueArt('climb-unknown','neutral'),undefined);
 });
 
 test('原图、人物图集、逐帧脚底及独立轮廓，色差和别名不计入模板数',()=>{
-  const portrait=source('traveler-portrait.png'),standing=source('traveler-dialogue.png');
-  assert.equal(portrait.readUInt32BE(16),portrait.readUInt32BE(20));
-  assert.ok(portrait.readUInt32BE(16)>=512);
-  assert.ok(standing.readUInt32BE(20)>standing.readUInt32BE(16));
-  assert.equal(portrait[25],6);
-  assert.equal(standing[25],6);
-  assert.notEqual(digest(portrait),digest(standing));
+  const portraits=new Set<string>();
+  for(const key of [traveler,...avatarKeys]) {
+    const art=dialogueArt(key)!;
+    const portrait=source(art.portrait.slice('/characters/'.length)),standing=source(art.illustration.slice('/characters/'.length));
+    assert.equal(portrait.readUInt32BE(16),portrait.readUInt32BE(20));
+    assert.ok(portrait.readUInt32BE(16)>=512);
+    assert.ok(standing.readUInt32BE(20)>standing.readUInt32BE(16));
+    assert.equal(portrait[25],6);
+    assert.equal(standing[25],6);
+    assert.notEqual(digest(portrait),digest(standing));
+    if(key!==traveler) {portraits.add(digest(portrait));portraits.add(digest(standing));}
+  }
+  assert.equal(portraits.size,12);
   const silhouettes=new Set<string>();
   for(const key of castKeys) {
-    const take=indexed(key+'.png',cell.w*cell.columns,cell.h*cell.rows);
+    const take=sheet(sheetName(key).slice('characters/'.length)+'.png',cell.w*cell.columns,cell.h*cell.rows);
     const views:Buffer[]=[];
     for(const face of faces) {
       let feet:Buffer|undefined;
@@ -147,8 +167,13 @@ test('原图、人物图集、逐帧脚底及独立轮廓，色差和别名不�
     silhouettes.add(digest(mask));
   }
   assert.equal(silhouettes.size,castKeys.length);
+  assert.equal(revivedArt.length,9);
+  for(const key of revivedArt) {
+    const take=sheet(sheetName(key).slice('characters/'.length)+'.png',1024,192);
+    for(let y=0;y<192;y+=48) for(let x=0;x<1024;x+=64) assert.ok(take(x,y,64,48).some(Boolean),key);
+  }
   for(const [file,width,height,w,h] of [['creatures.png',1024,384,64,48],['equipment.png',320,120,40,40]] as const) {
-    const take=indexed(file,width,height);
+    const take=sheet(file,width,height);
     for(let y=0;y<height;y+=h) for(let x=0;x<width;x+=w) assert.ok(take(x,y,w,h).some(Boolean));
   }
 });
@@ -185,25 +210,21 @@ test('停表四向、斜路缓冲、双轮错相、距离驱动、直梯续站�
 });
 
 test('交件表按方向、姿势和体态定位到同一原格',()=>{
-  const rows=(file:string)=>readFileSync(new URL('../docs/M10.14/角色交件/'+file,import.meta.url),'utf8')
-    .trim().split(/\r?\n/).slice(1).map(row=>row.split(','));
-  const frames=rows('帧表.csv');
-  assert.equal(frames.length,cell.perFace*faces.length);
-  for(const [index,row] of frames.entries()) {
-    const face=faces[Math.floor(index/cell.perFace)]!,slot=index%cell.perFace;
-    const rect=rectAt(face,slot);
-    assert.equal(row[0],face);assert.equal(Number(row[3]),slot);
-    assert.deepEqual(row.slice(8,14).map(Number),[rect.x,rect.y,rect.w,rect.h,cell.x,cell.y]);
-    const hands=['traveler','granny','child'].flatMap(key=>{
+  assert.deepEqual([cell.w,cell.h,cell.x,cell.y,cell.columns,cell.rows],[64,64,32,60,22,16]);
+  assert.deepEqual(tracks.faces,faces);
+  assert.deepEqual(tracks.poses,poses);
+  for(const [key,rig] of Object.entries(tracks.rig)) {
+    assert.equal(rig.length,cell.perFace*faces.length);
+    for(const [index,joints] of rig.entries()) {
+      const face=faces[Math.floor(index/cell.perFace)]!,slot=index%cell.perFace;
+      const {x,y,w,h}=rectAt(face,slot);
+      assert.deepEqual([x,y,w,h],[index%22*64,Math.floor(index/22)*64,64,64]);
       const {grip,off}=anchors(face,slot,key);
-      return [...grip,...off];
-    });
-    assert.deepEqual(row.slice(14,26).map(Number),hands);
-    assert.deepEqual(row.slice(26).map(Number),poses[slot]);
+      const {Rw,Lw}={...tracks.rig.adult[index],...joints};
+      assert.deepEqual([grip,off],[Rw,Lw],key+' '+index);
+    }
   }
-  const times=rows('待机时位.csv');
-  assert.deepEqual(times.map(row=>Number(row[3])),idleSlots);
-  assert.equal(times.reduce((sum,row)=>sum+Number(row[2]),0),clips.idle.duration);
+  assert.equal(idleSlots.length*100,clips.idle.duration);
 });
 
 test('来客原图按用途选择，明确选作立绘才读取，更新不改本人，跨分支保留原页',async t=>{

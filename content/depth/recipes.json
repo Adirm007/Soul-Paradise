@@ -1,0 +1,44 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.recipes",
+  "name": "长席食单",
+  "version": 1,
+  "items": [
+    {"id":"dish.soup","name":"栈桥鲜鱼汤","price":[100,100],"description":"栈桥鲜鱼汤 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.chowder","name":"白炉奶羹","price":[100,100],"description":"白炉奶羹 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.broth","name":"旅人碎肉浓汤","price":[100,100],"description":"旅人碎肉浓汤 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.roast","name":"盐湾炙肉","price":[100,100],"description":"盐湾炙肉 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.fish","name":"灯芯烤鱼","price":[100,100],"description":"灯芯烤鱼 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.pastry","name":"长席蜜糕","price":[100,100],"description":"长席蜜糕 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.scone","name":"坂路茶饼","price":[100,100],"description":"坂路茶饼 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.cured","name":"远行熏肉","price":[100,100],"description":"远行熏肉 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.medicinal","name":"雪菌药膳","price":[100,100],"description":"雪菌药膳 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"dish.liquor","name":"雾河甜酒","price":[100,100],"description":"雾河甜酒 · 不含充能魂","category":"dish","effects":[],"tags":["dish"],"stackable":true},
+    {"id":"vial.purge","name":"解蚀剂","price":[100,100],"description":"解蚀剂 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true},
+    {"id":"vial.fire","name":"火油瓶","price":[100,100],"description":"火油瓶 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true},
+    {"id":"vial.poison","name":"毒雾瓶","price":[100,100],"description":"毒雾瓶 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true},
+    {"id":"vial.light","name":"照明瓶","price":[100,100],"description":"照明瓶 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true},
+    {"id":"vial.cold","name":"御寒剂","price":[100,100],"description":"御寒剂 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true},
+    {"id":"vial.heat","name":"耐火剂","price":[100,100],"description":"耐火剂 · 调剂产物","category":"vial","effects":[],"tags":["vial"],"stackable":true}
+  ],
+  "depth": {
+    "recipes": [
+      {"id":"dish.soup","name":"栈桥鲜鱼汤","category":"soup","inputs":{"prod.fish":1,"itm.water":1},"level":1,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.chowder","name":"白炉奶羹","category":"soup","inputs":{"prod.milk":1,"crop.beet":1},"level":2,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.broth","name":"旅人碎肉浓汤","category":"soup","inputs":{"itm.mince":1,"itm.bread":1},"level":1,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.roast","name":"盐湾炙肉","category":"roast","inputs":{"prod.meat":1,"crop.spice":1},"level":2,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.fish","name":"灯芯烤鱼","category":"roast","inputs":{"prod.fish":1,"crop.rush":1},"level":1,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.pastry","name":"长席蜜糕","category":"pastry","inputs":{"crop.wheat":2,"prod.honey":1,"prod.egg":1},"level":3,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.scone","name":"坂路茶饼","category":"pastry","inputs":{"crop.tea":1,"itm.bread":1},"level":1,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.cured","name":"远行熏肉","category":"cured","inputs":{"prod.meat":1,"crop.spice":2},"level":3,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.medicinal","name":"雪菌药膳","category":"medicinal","inputs":{"crop.snowcap":1,"crop.thistle":1,"itm.herb":1},"level":4,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"dish.liquor","name":"雾河甜酒","category":"liquor","inputs":{"crop.grape":3},"level":2,"skills":["cooking"],"op":"cook","ticks":2},
+      {"id":"vial.purge","name":"解蚀剂","category":"purge","inputs":{"crop.bitterroot":2},"level":2,"skills":["herbalism","chemist"],"op":"brew","ticks":2,"li":20},
+      {"id":"itm.sleep_salts","name":"安神盐","category":"salts","inputs":{"crop.mint":1,"crop.spice":1},"level":1,"skills":["perfume"],"op":"brew","ticks":2},
+      {"id":"vial.fire","name":"火油瓶","category":"fire","inputs":{"itm.oil":1,"prod.bottle":1},"level":2,"skills":["toxicology","chemist"],"op":"brew","ticks":2},
+      {"id":"vial.poison","name":"毒雾瓶","category":"poison","inputs":{"itm.sample":1,"prod.bottle":1},"level":3,"skills":["toxicology"],"op":"brew","ticks":2},
+      {"id":"vial.light","name":"照明瓶","category":"light","inputs":{"itm.residue":1,"prod.bottle":1},"level":2,"skills":["chemist"],"op":"brew","ticks":2},
+      {"id":"vial.cold","name":"御寒剂","category":"cold","inputs":{"crop.snowcap":1},"level":1,"skills":["herbalism"],"op":"brew","ticks":2,"li":0,"variant":{"id":"vial.heat","name":"耐火剂","category":"heat","inputs":{"crop.rush":1}}}
+    ]
+  }
+}

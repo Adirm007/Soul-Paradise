@@ -1,4 +1,4 @@
-import { sides, half } from './materials.js'
+import { sides, half, materials } from './materials.js'
 const {sin,cos,PI}=Math
 export function prop(g,name,x,y,z,scale=1,yaw=0){
   g.at(x,y,z,()=>props[name](g),yaw,scale)
@@ -9,56 +9,117 @@ function mon({o,r,t,fine},y,z,d) {
   t('goldLeaf',0,y,z+.03,d*.81,d*.065)
   if(fine)for(const i of [-1,0,1])r('rice',[0,y-d*.51,z+.046],[i*d*.46,y+d*.38,z+.049],d*.077)
 }
-export function steam(g,x,y,z) {
-  if(!g.lod)return
-  for(let i=0;i<4;i++){
-    const a=x+.14*sin(i*3)
-    g.o('ripple',a,y+.19*i,z,.34+.09*i,.21,.29)
-    if(g.fine)g.t('ripple',x+.29*i,y+.026,z-.25*i,.34,.017,half)
-  }
+// 每股蒸汽各用一组可回收的微粒，按源点的高度漂散。
+export function steam(g,x,y,z,spread=.53){
+  if(!g.lod || !g.ctx.motion || g.ctx.reducedMotion)return
+  const pivot=g.point([x,y,z]),count=g.fine?32:14
+  const phase=pivot[0]*1.73+pivot[2]*.64
+  g.ctx.motion({
+    id:'spring/'+pivot.join('/'),pivot,
+    draw(k){
+      for(let i=0;i<count;i++)k.box('daylight',0,.1,0,.014,.026,.014)
+    },
+    update(group,seconds){
+      const mesh=group.children[0]
+      if(!mesh?.isInstancedMesh)return
+      mesh.frustumCulled=false
+      mesh.userData.noPick=true
+      const data=mesh.instanceMatrix.array
+      for(let i=0;i<count;i++){
+        const u=(i*.618+seconds*(.26+(i%5)*.033))%1
+        const a=i*2.4+phase+u*1.3, r=spread*(.18+(i%7)*.115)*(1+u*.6)
+        const j=i*16,size=.023*sin(u*PI)
+        data[j]=data[j+10]=size
+        data[j+5]=size*1.48
+        data[j+12]=r*cos(a)+u*u*.37
+        data[j+13]=.035+u*(1.15+.2*cos(i))
+        data[j+14]=r*sin(a)
+      }
+      mesh.instanceMatrix.needsUpdate=true
+    }
+  })
 }
+
+export function rock(g,x,y,z,size='m',scale=1,yaw=0){
+  const [w,h,d]=({s:[.66,.24,.59],m:[1.4,.84,1.14],l:[2.82,2.1,2.38]})[size]
+  g.model('nature.rock.'+size,{x,y,z,scale,yaw},()=>g.at(x,y,z,()=>{
+    g.c('ashlar',0,h*.47,0,w*.34,w*.54,h,7)
+  },yaw,[scale,scale,scale*d/w]))
+}
+
+// 相对于两种树干的外侧枝梢，较小的叶簇从原枝条处分叉。
+const tips={
+  maple:[[-2.44,5.11,1.12],[3.82,4.34,.16],[1.26,7.58,.43],[1.61,4.42,-2.97],[-.92,4.98,2.72]],
+  sakura:[[-2.06,4.51,-.51],[3.3,3.08,-.93],[.96,6.03,.33],[.4,4.24,-2],[.8,4.07,1.87]]
+}
+export function gardenTree(g,x,y,z,type,scale=1,yaw=0){
+  const maple=type==='maple',pine=type==='pine'
+  const opt={x,y,z,scale,yaw}
+  // 橡树保留原有 leaf 叶面与轮廓。樱冠以根位决定偏角，换视角和细节档时保持稳定。
+  if(maple)opt.tint=materials.maple[1]
+  if(!maple&&!pine){
+    opt.tint=0xf6abb1
+    opt.yaw+=.47+.93*sin(x*1.73+z*.91)
+  }
+  const tree=pine?'nature.tree.pine':maple?'nature.tree.oak':'nature.tree.sakura'
+  g.model(tree,opt,()=>prop(g,'bamboo',x,y,z,scale,yaw))
+  if(!tips[type] || !g.fine || Math.abs(z)>10 || Math.abs(x)>27 || !g.k.hasModel(tree))return
+  g.at(x,y,z,()=>{
+    for(const [i,[u,v,w]] of tips[type].entries()){
+      g.k.addModel('nature.bush.1',{x:u,y:v-.09,z:w,yaw:2.4*i+.71*x,
+        scale:1.35+.18*sin(i+z),tint:opt.tint,lights:false})
+    }
+  },opt.yaw,scale)
+}
+
+export function shrub(g,x,y,z,i,scale=1){
+  g.model('nature.bush.'+(1+Math.abs(i)%4),{x,y,z,scale,yaw:i*.71},
+    ()=>g.c('pine',x,y+.35*scale,z,.31*scale,.62*scale,.7*scale,7))
+}
+
+export function hanging(g,x,y,z,red=true,scale=1,lit=true){
+  g.at(x,y,z,()=>{
+    const fallback=()=>g.k.add('lantern',{tier:2,scale:1.33,lights:false})
+    if(red){
+      g.model('street.paperLantern',{tint:0xff643f},fallback)
+      for(const dy of [-.84,-.28])g.t('vermilion',0,dy,0,.298,.025,half)
+      if(g.lod)mon(g,-.56,.305,.133)
+    }else fallback()
+    if(lit)g.light([0,-.55,0],red?0xff893d:0xffc073,.85,5.6,{kind:'paper',pool:2.55,drop:2.3})
+  },0,scale)
+}
+
 export const props={
-  crestLantern(g){
-    const {c,o,t,fine}=g
-    o('lantern',0,-.58,0,.39,.53,.39)
-    for(const y of [-.115,-1.043])c('ink',0,y,0,.24,.24,.13)
-    if(fine)for(let i=-3;i<=3;i++)t('wine',0,-.58+i*.116,0,.392*Math.sqrt(1-(i*.116/.53)**2),.014,half)
-    mon(g,-.58,.38,.18)
-    c('goldLeaf',0,-1.22,0,.037,.083,.24)
+  crestLantern(g){hanging(g,0,0,0)},
+  bonbori(g){
+    g.c('wine',0,.63,0,.067,.117,1.26,8)
+    g.c('ink',0,.1,0,.18,.31,.2,8)
+    g.k.add('lantern',{y:2,scale:1.21,lights:false})
+    g.c('sumi',0,2.1,0,.08,.52,.29,6)
+    g.light([0,1.52,0],0xffac61,.71,4.6,{kind:'paper',drop:1.52,pool:2.1})
   },
-  bonbori({b,c,t}){
-    c('wine',0,.63,0,.07,.14,1.26,8)
-    b('candle',0,1.52,0,.49,.76,.49)
-    for(const y of [1.13,1.91])b('ink',0,y,0,.62,.082,.62)
-    c('sumi',0,2.1,0,.08,.53,.34,4)
-    t('goldLeaf',0,1.55,.26,.14,.02)
+  gasLight(g){
+    g.k.add('gasLamp',{tier:2,lights:false})
+    g.light([0,2.46,0],0xffbd79,.93,7.3,{kind:'lamp',pool:3.35})
   },
-  gasLight({b,c,o,t,r}){
-    c('ink',0,1.68,0,.078,.16,3.36,8)
-    c('ink',0,.34,0,.18,.29,.68,8)
-    for(const y of [.72,2.95,3.3])c('goldLeaf',0,y,0,.18,.18,.072)
-    t('mirrored',.26,2.85,0,.28,.034)
-    r('ink',[0,3.21,0],[.8,3.21,0],.068)
-    o('candle',.75,2.85,0,.26,.36,.26)
-    b('ink',.76,3.18,0,.57,.096,.57)
-    c('ink',.76,3.32,0,.08,.44,.25,6)
+  stoneLight(g){
+    g.model('street.stoneLantern',{},()=>{
+      g.c('ashlar',0,.59,0,.14,.22,1.18,8)
+      for(const y of [.1,1.12,1.58])g.c('curb',0,y,0,.39,.43,.16,6)
+      g.b('candle',0,1.34,0,.42,.4,.42)
+      g.c('ashlar',0,1.77,0,.08,.52,.29,6)
+      g.c('curb',0,2,0,.05,.13,.18,8)
+    })
+    g.light([0,1.34,0],0xffbc76,.72,4.4,{kind:'lamp',drop:1.34,pool:1.96})
   },
-  stoneLight({b,c,o}){
-    c('rain',0,.65,0,.16,.28,1.3,6)
-    for(const y of [.12,1.22,1.77])c('rain',0,y,0,.52,.5,.18,6)
-    b('candle',0,1.51,0,.54,.48,.54)
-    c('rain',0,1.96,0,.13,.78,.41,6)
-    o('lichen',.16,1.98,0,.28,.14,.26)
-    o('rain',0,2.27,0,.117,.17,.117)
-  },
-  furin({r,o,b,c}){
+  furin({r,b,c}){
     r('silk',[0,0,0],[0,-.66,0],.014)
-    o('ripple',0,-.29,0,.17,.19,.17)
+    c('mirrored',0,-.29,0,.074,.176,.23,10)
     c('mirrored',0,-.4,0,.14,.19,.073)
     b('petal',.04,-.82,0,.116,.43,.023,0,0,.21)
   },
   prohibition({b}){
-    b('screen',0,-.38,0,.22,.76,.024)
+    b('mulberry',0,-.38,0,.22,.76,.024)
     b('vermilion',0,-.63,.019,.12,.12,.011)
     for(let i=0;i<5;i++)b('ink',0,-.1-i*.092,.017,.09,.022,.015,0,0,i%2 ? .4:-.2)
   },
@@ -91,8 +152,12 @@ export const props={
     for(let i=-4;i<=4;i++)b('ink',i*.18,.93,0,.088,.094,1)
   },
   handBasin({b,c,r}){
-    b('rain',0,.48,0,1.88,.96,1.1)
-    b('bath',0,.97,0,1.53,.04,.86)
+    b('ashlar',0,.31,0,1.88,.62,1.1)
+    for(const s of sides){
+      b('curb',s*.85,.79,0,.18,.39,1.1)
+      b('curb',0,.79,s*.48,1.54,.39,.14)
+    }
+    b('bath',0,.92,0,1.53,.025,.85)
     r('jade',[-.36,0,-.6],[-.36,1.44,-.6],.071)
     r('jade',[-.36,1.44,-.6],[-.36,1.34,0],.073)
     r('ripple',[-.36,1.31,0],[-.36,.99,0],.028)
@@ -102,7 +167,7 @@ export const props={
   gohei(g){
     g.c('cedar',0,.91,0,.03,.046,1.82)
     g.b('ink',0,.056,0,.51,.112,.58)
-    for(const s of sides) for(let i=0;i<5;i++) g.b('screen',s*(.08+i*.064),1.79-.13*i,0,.13,.24,.033,0,0,s*(i%2 ? .91:-.29))
+    for(const s of sides) for(let i=0;i<5;i++) g.b('mulberry',s*(.08+i*.064),1.79-.13*i,0,.13,.24,.033,0,0,s*(i%2 ? .91:-.29))
   },
   incense({c,t,r}){
     c('mirrored',0,.28,0,.41,.24,.46)
@@ -192,22 +257,31 @@ export const props={
     for(const s of sides)b('cedar',s*.28,.2,0,.069,.41,.42,0,0,.19*s)
   },
   hinokiTub(g){
-    g.b('cedar',0,.29,0,2.63,.58,1.78)
+    g.b('seabed',0,.08,0,2.63,.16,1.78)
     g.b('bath',0,.6,0,2.49,.061,1.68)
     for(const s of sides){
-      g.b('reed',s*1.3,.67,0,.14,.16,1.96)
+      g.b('cedar',s*1.3,.355,0,.14,.71,1.96)
+      g.b('cedar',0,.355,s*.91,2.6,.71,.14)
+      g.b('reed',s*1.3,.67,0,.16,.16,1.96)
       g.b('reed',0,.67,s*.91,2.6,.16,.14)
     }
     steam(g,-.38,.64,0)
   },
   hotSpring(g){
-    g.at(0,0,0,()=>g.c('bath',0,.26,0,1.78,1.8,.52,20),0,[1.3,1,.8])
-    for(let i=0;i<16;i++)g.o(i%5?'rain':'lichen',2.28*cos(i*PI/8),.36,1.43*sin(i*PI/8),.53,.4+.13*sin(i*9),.5)
+    g.at(0,0,0,()=>{
+      g.c('seabed',0,.047,0,1.97,1.99,.12,24)
+      g.c('bath',0,.50,0,1.84,1.84,.04,24)
+    },0,[1.3,1,.8])
+    for(let i=0;i<16;i++){
+      const a=i*PI/8
+      rock(g,2.34*cos(a),-.06,1.51*sin(a),'m',.84+.14*sin(i*9),-a)
+      if(i%3===1)rock(g,2.57*cos(a+.13),-.03,1.83*sin(a+.13),'s',.84,-a)
+    }
     g.r('jade',[-1.55,.94,-1.19],[-.95,.85,-.64],.092)
     g.c('jade',-1.55,.47,-1.19,.095,.12,.94)
     g.c('ripple',-.95,.69,-.64,.055,.04,.34)
-    steam(g,-.83,.53,.14)
-    steam(g,.72,.53,-.42)
+    steam(g,-.83,.53,.14,.41)
+    steam(g,.72,.53,-.31,.35)
   },
   teaService(g){
     g.b('wine',0,.04,0,1.26,.077,.75)
@@ -231,7 +305,7 @@ export const props={
   noodleRack(g){
     for(const x of sides) g.b('cedar',x*.82,.89,0,.081,1.78,.15)
     g.r('reed',[-1,1.73,0],[1,1.73,0],.045)
-    for(let i=-8;i<=8;i++) g.b('screen',i*.083,1,.046,.047,1.37+.11*sin(i),.056)
+    for(let i=-8;i<=8;i++) g.b('mulberry',i*.083,1,.046,.047,1.37+.11*sin(i),.056)
   },
   sweets({b,o}){
     b('ink',0,.06,0,1.14,.12,.69)
@@ -243,6 +317,7 @@ export const props={
     for(const x of sides)b('mirrored',x*.26,.67,0,.04,.06,.87)
   },
   clock(g){
+    if(g.k.hasModel('arch.clockFace.t2'))return g.k.add('clockFace',{y:.81,z:.1,scale:.74,lights:false})
     g.o('rice',0,.81,0,.77,.77,.12)
     g.t('goldLeaf',0,.81,.13,.77,.071)
     for(let j=0;j<12;j++)g.b('ink',.61*sin(j*PI/6),.81+.61*cos(j*PI/6),.13,.054,.14,.041,0,0,-j*PI/6)
@@ -299,7 +374,7 @@ export const props={
     }
   },
   writingSet(g){
-    g.b('screen',0,.04,0,1.22,.078,.83)
+    g.b('mulberry',0,.04,0,1.22,.078,.83)
     for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)g.b('ink',.12*i,.09,j*.17,.072,.016,.021,0,j*.36)
     g.r('reed',[-.44,.14,-.49],[-.44,.14,.53],.031)
     g.b('wine',.43,.11,.31,.12,.071,.13)
@@ -320,8 +395,8 @@ export const props={
     g.b('ink',0,1.6,0,.14,3.21,.16)
     g.b('cedar',0,2.44,0,.61,1.83,.13)
     for(let i=0;i<4;i++){
-      g.b('screen',0,1.87+i*.39,.081,.24,.052,.024,0,0,.28*i)
-      g.b('screen',.04,1.91+i*.39,.081,.064,.24,.024)
+      g.b('mulberry',0,1.87+i*.39,.081,.24,.052,.024,0,0,.28*i)
+      g.b('mulberry',.04,1.91+i*.39,.081,.064,.24,.024)
     }
     prop(g,'prohibition',0,1.54,.08)
   },
@@ -342,7 +417,8 @@ export const props={
     c('rice',0,.52,0,.4,.47,.16,8)
     t('ink',0,1.12,0,.16,.049)
   },
-  harborRope({c,t}){
+  harborRope({c,t,k}){
+    if(k.hasModel('street.mooringPost'))return k.addModel('street.mooringPost',{lights:false})
     c('ink',0,.46,0,.26,.33,.92)
     for(let i=0;i<4;i++)t('reed',0,.16+i*.11,0,.3+i*.03,.041,half)
     c('goldLeaf',0,.89,0,.39,.39,.11)

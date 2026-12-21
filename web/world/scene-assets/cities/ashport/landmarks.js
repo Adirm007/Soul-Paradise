@@ -2,66 +2,55 @@ import {studio, motion, sides, tau, slug} from './materials.js'
 const {sin,cos,PI,atan2}=Math
 const flat=PI/2
 
-export function swell(k,ctx,id,x,y,z,width,depth) {
-  const {b,lod}=studio(k,ctx)
-  b('bluewater',x,y-.18,z,width,.36,depth)
-  if(!lod)return
-  motion(k,ctx,id,[x,y+.05,z],(q,t)=>{
-    const {b}=studio(q,ctx)
-    for(let i=0;i<(lod>1?58:26);i++) {
-      const u=((i*31)%59)/59-.5,v=((i*17)%53)/53-.5
-      b(i%5?'surf':'fog',u*width*.88,.021*sin(i)+.014*sin(t),v*depth*.9,.2+.09*(i%8),.03,.056,0,.11*sin(i))
-    }
-  },(g,t)=>{
-    g.position.x=x+.24*sin(.94*t)
-    g.position.z=z+.23*cos(t*.73)
-    g.position.y=y+.047+.023*sin(t*1.47)
-  })
+// 水面按标高连续铺设，深度差来自不透明海床与岸礁。
+export function swell(k,ctx,x,y,z,width,depth) {
+  const {b}=studio(k,ctx)
+  b('night',x,y-4.5,z,width,1,depth)
+  b('bluewater',x,y-.045,z,width,.09,depth)
 }
 
 function lantern(k,ctx) {
-  const {b,c,o,s,r,light,lod}=studio(k,ctx)
+  const {b,c,o,r,light,lod}=studio(k,ctx)
   const active=ctx.beaconOn!==false && ctx.lightsOn!==false
   c('rivet',0,60.37,-8,4.26,3.1,1.26,16)
   c('jade',0,66.8,-8,.84,4.22,3.1,16)
-  c('brasswork',0,68.98,-8,.05,.71,2.04)
+  k.add('spire',{z:-8,y:67.9,scale:[.94,.35,.94],remap:{stone:'copperPatina',tile:'bronze'},lights:false})
   for(const y of [61,62,65.28])o('brasswork',0,y,-8,y===62?4.27:3.94,.116,flat)
   for(let i=0;i<16;i++) {
     const a=i*tau/16,x=cos(a),z=sin(a)
     b('rivet',x*4.23,61.53,-8+z*4.23,.093,1.14,.093)
     if(!(i%2)) b('tar',x*3.64,63.16,-8+z*3.64,.17,4.4,.17)
-    if(lod)b('fog',x*3.38,63.16,-8+z*3.38,.07,4.2,1.31,0,-a)
+    if(lod)r('jade',[x*4.18,65.34,-8+z*4.18],[x*.8,68.33,-8+z*.8],.079)
   }
-  c(active?'beacon':'cliff',0,63.1,-8,1.2,1.2,3.6)
+  c(active?'beacon':'cliff',0,63.1,-8,1.2,1.2,3.6,16)
   if(!active)return
-  light('lens',[0,63,-8],0xb6eeff,12,21,.06,.42)
+  // 固定出光口对着海面，内层菲涅尔镜鼓在它后方旋转。
+  const angle=ctx.yaw??0
+  light('lens',[3.44,63.15,-8],0xd6f6ff,8,32,.09,.48,
+    {kind:'window',shaft:true,direction:[cos(angle),-.12,-sin(angle)],drop:3,pool:3})
+  o('brasswork',3.52,63.16,-8,1.63,.17,0,flat)
   motion(k,ctx,'fresnel',[0,63.16,-8],(q,t)=>{
     q.withTransform({yaw:t*.24},()=>{
-      const {o,b,s,r}=studio(q,ctx)
-      for(let j=1;j<=6;j++) o('cod',2.94-j*.116,0,0,.3*j,.133,0,flat)
-      o('brasswork',2.2,0,0,1.99,.16,0,flat)
-      s('beacon',2.92,0,0,.34,.77,.77)
-      b('jade',-2.61,0,0,.24,3.64,2.7)
-      for(const sign of sides) r('brasswork',[-2.65,sign*1.69,0],[2.23,sign*1.69,0],.087)
-      // 将冷白光芯与两面雾片分开，外缘扩散，保留后景。
-      r('beacon',[3,0,0],[32,-1.62,0],.058)
-      for(let j=0;j<6;j++) {
-        const d=6.5+6.4*j
-        b('surf',d,-.053*d,0,6.44,.31+j*.36,2.22+j*.91,0,0,-.053)
-        if(lod) for(const side of sides)
-          b('fog',d,-.053*d,side*(.36+.062*d),6.5,1.2+.39*j,.06,0,-side*.062,-.053)
+      const {o,b,r}=studio(q,ctx)
+      for(const u of sides) {
+        for(let j=1;j<=6;j++) o(j%2?'beacon':'jade',u*(2.94-j*.116),0,0,.3*j,.109,0,flat)
+        o('brasswork',u*2.2,0,0,1.99,.16,0,flat)
+        b('beacon',u*2.8,0,0,.22,1.18,.86)
+        r('brasswork',[-2.22,u*1.99,0],[2.22,u*1.99,0],.087)
       }
-      for(const u of sides) r('fog',[3,0,u*.8],[41,-2.15,u*1.44],.093)
     })
   },(g,t)=>{g.rotation.y=t*.24})
 }
 
 function lighthouse(k,ctx) {
-  const {c,s,b,r,o,lod}=studio(k,ctx)
+  const {c,s,b,r,o,lod,light}=studio(k,ctx)
   c('cliff',0,2.6,-8,7.19,8,5.2,12)
   c('tar',0,6.66,-8,6.2,7.46,3.05,12)
-  b('rusted',0,2.1,-.17,3.44,4.2,.57)
-  o('brasswork',0,2.78,.19,.73,.16)
+  k.add('doorFrame',{z:.04,w:3.44,h:4.2,d:.6,tier:3,lights:false})
+  for(const u of sides){
+    k.add('gasLamp',{x:u*2.8,z:-.19,scale:1.23,lights:false})
+    light('gate'+u,[u*2.8,3.02,-.19],0xffb963,1,7,.02,1.1,{pool:2.65,drop:3.02})
+  }
   for(const u of sides) b('salt',2.04*u,2.37,-.41,.52,4.74,1.21)
   c('tar',0,33.75,-8,1.57,3.42,52.03,16)
   const point=(i,j)=>{
@@ -103,7 +92,7 @@ function bridge(k,ctx) {
   const lit=hour!=null?hour>=6 && hour<18:!['night','cityNight'].includes(ctx.timeOfDay)
   for(const u of sides) {
     const west=u<0 && lit
-    const stone=west?'salt':'night',top=west?'stone':'tar'
+    const stone=west?'salt':'night',top=west?'quay':'tar'
     b(top,u*8,-.36,0,16,.72,6)
     for(let j=0;j<16;j++){
       const x=u*(j+.5)
@@ -133,9 +122,8 @@ function bridge(k,ctx) {
       b(stone,x,.62,z,.69,1.24,.69)
       b(top,x,1.28,z,.8,.15,.8)
       if(j%2===0) {
-        c('rivet',x,1.58,z,.09,.21,.58)
-        c('amber',x,2.08,z,.184,.129,.6,6)
-        c('rivet',x,2.5,z,.02,.29,.28,6)
+        k.add('gasLamp',{x,y:1.355,z,scale:.66,lights:false})
+        light('span'+x+'/'+v,[x,2.98,z],0xffb46c,.9,7,.025,1.6,{pool:2.2,drop:2.94})
       }
       if(west && j<3) {
         b(j===1?'sail':'signal',x-1.42,.28,z+v*.27,2.25,1.37,.073)
@@ -154,7 +142,7 @@ function bridge(k,ctx) {
     const z=v*2.72
     c('cliff',0,1.86,z,.37,.54,3.72,8)
     c('brasswork',0,3.51,z,.57,.55,.28)
-    s('amber',0,4,z,.29,.44,.29)
+    c('amber',0,4,z,.22,.26,.7,8)
     o('rivet',0,4,z,.61,.075)
     light('line'+v,[0,4,z],0xffbc78,1.28,4.6)
     for(let i=0;i<4;i++) r('brasswork',[0,1+i*.46,z-.39*v],[0,1.18+i*.46,z-.39*v],.084)
@@ -209,7 +197,7 @@ export function hull(k,ctx) {
         r('rusted',[i,-1,0],[i,.12,u*width(i)*.99],.081)
         if(i%2) {
           o('brasswork',x,y-.5,u*(z*1.1),.235,.055,0,a)
-          s('surf',x,y-.5,u*(z*1.1),.22,.22,.12)
+          b(i%3?'pane':'amber',x,y-.5,u*(z*1.1),.34,.34,.08,0,a)
         }
         for(const dx of [-.35,.35])s('rivet',x+dx,y-.92,u*(z*1.104),.066)
       }
@@ -251,6 +239,7 @@ function dock(k,ctx) {
       if(lod) b('rivet',i*2,.04,-8+u*6.3,1.94,.07,.16)
     }
   }
+  for(const x of [-6,6])k.add('winch',{x,z:-1,yaw:PI,scale:.68})
   at(0,0,-8,()=>hull(k,ctx))
   at(-7,0,-14,()=>crane(k,ctx),-.47)
   at(8,0,-2,()=>crane(k,ctx),PI-.53,.69)
@@ -259,7 +248,8 @@ function dock(k,ctx) {
 
 function pier(k,ctx) {
   const {b,r,c,at}=studio(k,ctx)
-  swell(k,ctx,'wake',0,-1.93,-9,20,18)
+  swell(k,ctx,0,-2,-9,20,18)
+  k.add('crates',{x:3.6,z:-11,y:-.18,scale:.76})
   at(0,-2.02,-11,()=>hull(k,ctx),0,.96)
   for(let j=0;j<16;j++) b('deck',0,-.19,-.24-j*.5,3.25,.37,.47)
   for(const u of sides)for(let j=0;j<4;j++){

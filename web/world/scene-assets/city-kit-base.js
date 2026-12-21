@@ -1,5 +1,7 @@
 import * as T from '../three.module.js';
 import {stableCode} from './layout.js';
+import {applySurface} from '../hd2d/surface.js';
+import {acquireSurface,extras,kitRevision,instantiate,disposeModel,modelFor,modelSpec} from './models.js';
 
 /**
  * 主城环境件。局部 Y 向上，正面 +Z，角度一律弧度，单位与现有渲染网格相同。
@@ -155,7 +157,50 @@ const translucent=kind=>kind==='glass' || kind==='stainedGlass' || kind==='ice';
  * @param {{size?:number,seed?:string|number}} options 32–256 像素方形周期图。独立创建，归调用者。
  * @returns {T.MeshStandardMaterial} 可用实例色染色，释放调用 disposeCityMaterial。
  */
-export function cityMaterial(kind,{size=64,seed=1}={}) {
+export function cityMaterial(kind,options={}) {
+  return hd2dMaterial(kind,options);
+}
+
+const surfaceLeases=new WeakMap(),disposed=new WeakSet();
+const fallback=kind=>Object.hasOwn(extras,kind)?extras[kind]:kind;
+export function hd2dMaterial(kind,options={}) {
+  const original=fallback(kind);
+  if(!Object.hasOwn(materials,original)) throw new RangeError('未知城市材质 '+kind);
+  const lease=acquireSurface(kind);
+  if(!lease) {
+    const mat=proceduralMaterial(original,options);
+    if(options.glb) {
+      // 即便该材质包损坏，GLB 的 COLOR_0 依然是间接光遮蔽，不是漫反射颜色。
+      mat.vertexColors=true;
+      mat.customProgramCacheKey=()=>'city-glb-fallback';
+      mat.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','')
+          .replace('#include <aomap_fragment>',[
+            '#if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)',
+            'reflectedLight.indirectDiffuse*=vColor.r; reflectedLight.indirectSpecular*=vColor.r;',
+            '#endif'].join('\n'));
+      };
+    }
+    return mat;
+  }
+  const {spec,maps,shared}=lease;
+  const glass=translucent(kind),emit=!!maps.emissive;
+  const mat=new T.MeshStandardMaterial({
+    name:kind==='leaf'?'spruce':'city/'+kind,
+    map:maps.albedo,normalMap:maps.normal,normalScale:new T.Vector2().setScalar(spec.normalScale??1),
+    aoMap:maps.orm,roughnessMap:maps.orm,metalnessMap:maps.orm,roughness:1,metalness:spec.metalness??0,
+    transparent:glass,opacity:glass?spec.opacity??1:1,depthWrite:!glass,alphaTest:kind==='grass'?.5:0,
+    vertexColors:!!options.glb,
+    side:glass || ['daylight','grass','leaf'].includes(kind)?T.DoubleSide:T.FrontSide,
+    emissiveMap:maps.emissive??null,emissive:emit?white:0,emissiveIntensity:emit?spec.emissiveIntensity??1:0
+  });
+  mat.userData.finish=spec.finish??materials[original][1];
+  surfaceLeases.set(mat,lease);
+  return applySurface(mat,{...spec,kind,baseColor:spec.baseColor??materials[original][0],
+    glb:options.glb,bands:options.bands,tint:options.tint},shared);
+}
+
+function proceduralMaterial(kind,{size=64,seed=1}={}) {
   if(!Object.hasOwn(materials,kind)) throw new RangeError('未知城市材质 '+kind);
   const [,finish,,metalness,bumpScale]=materials[kind];
   const [map,relief]=surfaceMaps(kind,Math.min(256,Math.max(32,Math.round(size)||64)),seed);
@@ -175,7 +220,17 @@ export function cityMaterial(kind,{size=64,seed=1}={}) {
 
 /** @param {T.Material} mat 独立生成的材质。打包通道只释放一次。 */
 export function disposeCityMaterial(mat) {
-  mat.map?.dispose();mat.bumpMap?.dispose();mat.dispose();
+  if(!mat || disposed.has(mat)) return;
+  disposed.add(mat);
+  const lease=surfaceLeases.get(mat);
+  if(lease) {
+    surfaceLeases.delete(mat);
+    lease.release();
+  } else {
+    for(const t of new Set([mat.map,mat.bumpMap,mat.normalMap,mat.aoMap,mat.roughnessMap,mat.metalnessMap,mat.emissiveMap]))
+      t?.dispose();
+  }
+  mat.dispose();
 }
 
 function shadowMaterial() {
@@ -228,18 +283,25 @@ function appendProfiles(mat,groups,append) {
 /** @param {T.Group} root finish() 返回的根或其父组。供 frame.fixed 回收，避免触碰旁支材质。 */
 export function disposeCityKit(root) {
   root.traverse(node=>{
+    disposeModel(node);
     const release=owners.get(node);
     if(release) {owners.delete(node);release();}
   });
 }
 
 function bake(entries) {
-  const pos=[],uv=[],normal=[],color=[],indices=[];
+  const pos=[],uv=[],normal=[],color=[],indices=[],bands=[];
   const p=new T.Vector3(),n=new T.Vector3(),basis=new T.Matrix3();
+  const box=new T.Box3(),pbr=kitRevision()>0;
   for(const {shape,matrix,dye,repeat} of entries) {
     const a=shape.attributes,base=pos.length/3;
     basis.getNormalMatrix(matrix);
+    if(pbr) {
+      if(!shape.boundingBox) shape.computeBoundingBox();
+      box.copy(shape.boundingBox).applyMatrix4(matrix);
+    }
     for(let i=0;i<a.position.count;i++) {
+      if(pbr) bands.push(box.min.y,box.max.y);
       p.fromBufferAttribute(a.position,i).applyMatrix4(matrix);
       n.fromBufferAttribute(a.normal,i).applyNormalMatrix(basis);
       pos.push(p.x,p.y,p.z);normal.push(n.x,n.y,n.z);color.push(dye.r,dye.g,dye.b);
@@ -250,10 +312,92 @@ function bake(entries) {
     else for(let j=0;j<a.position.count;j++) indices.push(base+j);
   }
   const g=new T.BufferGeometry();
+  if(pbr) g.setAttribute('hdBands',new T.Float32BufferAttribute(bands,2));
   for(const [name,data,stride] of [['position',pos,3],['uv',uv,2],['normal',normal,3],['color',color,3]])
     g.setAttribute(name,new T.Float32BufferAttribute(data,stride));
   g.setIndex(indices);g.computeBoundingSphere();
   return g;
+}
+
+// 旧城市蓝图按角色指定主体、收边的用料，GLB 的槽位使用裸材质名。
+const palette={
+  arch:['stone','marble'],vaultRib:['stone','gold'],column:['marble','stone'],
+  straightStair:['stone','iron'],switchbackStair:['stone','iron'],spiralStair:['iron','wood'],
+  railing:['iron','stone'],pitchedRoof:['tile','wood'],hipRoof:['slate','copper'],pagodaRoof:['tile','lacquer'],
+  stainedWindow:['stone'],paperWindow:['darkWood'],glassWindow:['wood','stone'],doorFrame:['stone','darkWood'],
+  cableCar:['lacquer'],balcony:['stone','iron'],signboard:['wood','iron'],marketStall:['velvet'],stoneArchway:['stone']
+};
+
+// Three 对整个 InstancedMesh 做一次视锥测试。只拆昂贵且跨街的队列，
+// 让主相机和灯光各自剔除远处的副本。小批次、局部构件仍合在一起。
+function spatialBatches(shape,list) {
+  const unit=(shape.index??shape.attributes.position).count/3;
+  const batches=[];
+  function split(items) {
+    if(items.length>1 && items.length*unit>4096) {
+      let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
+      for(const {matrix} of items) {
+        const x=matrix.elements[12],z=matrix.elements[14];
+        x0=Math.min(x0,x);x1=Math.max(x1,x);
+        z0=Math.min(z0,z);z1=Math.max(z1,z);
+      }
+      if(Math.max(x1-x0,z1-z0)>11) {
+        const alongX=x1-x0>z1-z0,axis=alongX?12:14;
+        const mid=alongX?(x0+x1)/2:(z0+z1)/2,left=[],right=[];
+        for(const item of items) (item.matrix.elements[axis]<mid?left:right).push(item);
+        if(left.length && right.length) {
+          split(left);split(right);
+          return;
+        }
+      }
+    }
+    batches.push(items);
+  }
+  split(list);
+  return batches;
+}
+
+// 各挂点保留独立变换和光源。空间分批只分实例缓冲，仍共享同一套材质和几何。
+function placeModels(root,models,instances) {
+  const lights=[],pivots=[];
+  for(const {group,placements} of models.values()) {
+    const {model,noPick,layer}=group.userData;
+    for(const {matrix,lit} of placements) {
+      if(lit) for(const spec of group.userData.lights) {
+        const point=new T.Vector3().fromArray(spec.point??spec.position).applyMatrix4(matrix);
+        lights.push({...spec,point});
+      }
+      for(const pivot of group.userData.pivots) pivots.push({model,pivot,matrix});
+    }
+    if(placements.length===1) {
+      group.matrixAutoUpdate=false;
+      group.matrix.copy(placements[0].matrix);
+      root.add(group);
+      continue;
+    }
+    const batch=new T.Group();
+    batch.name=model;
+    batch.userData={model,noPick,layer};
+    root.add(batch);
+    for(const src of group.children) {
+      src.updateMatrix();
+      const m=new T.Matrix4();
+      for(const list of spatialBatches(src.geometry,placements)) {
+        const mesh=new T.InstancedMesh(src.geometry,src.material,list.length);
+        mesh.name=src.name;
+        mesh.userData={...src.userData};
+        mesh.castShadow=src.castShadow;mesh.receiveShadow=src.receiveShadow;
+        if(noPick) mesh.raycast=()=>{};
+        list.forEach(({matrix},i)=>mesh.setMatrixAt(i,m.multiplyMatrices(matrix,src.matrix)));
+        mesh.computeBoundingSphere();
+        instances.push(mesh);
+        batch.add(mesh);
+      }
+    }
+  }
+  root.userData.lights=lights;
+  root.userData.cityBatch=true;
+  root.userData.pivots=pivots;
 }
 
 /**
@@ -264,11 +408,12 @@ function bake(entries) {
  * ring(mat,x,y,z,r,tube,rx=0,ry=0,rz=0,tint) 默认 XY 面。contact(x,y,z,w,d) 接触影。
  * ball(mat,x,y,z,rx,ry,rz,tint) 椭球，vault(mat,x,y,z,riseRadius,height) 上半球壳，原点在起拱面。
  * add(kind,{x,y,z,yaw,scale,seed,tier}) 参见 cityParts，scale 可为正数或三轴数组。
+ * addModel(id,{x,y,z,yaw,scale,w,h,d,lod,tint,lights,remap}) 按清单键调用扩展件。
  * withTransform({x,y,z,yaw,scale},k=>...) 在局部坐标装配一组图元。所有颜色为 sRGB。
  */
-export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
+export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=city}={}) {
   const effectiveDetail=detail && lod>0;
-  const shapes=new Map(),bins=new Map();
+  const shapes=new Map(),bins=new Map(),models=new Map();
   let basis=new T.Matrix4(),closed=false;
   function withTransform({x=0,y=0,z=0,yaw=0,scale=1},draw) {
     const previous=basis;
@@ -279,25 +424,33 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
   }
   function piece(mat,id,make,point,scale,rotation,tint=white,repeat) {
     if(closed) throw new Error('城市分块已经合批');
-    if(mat!=='shadow' && !Object.hasOwn(materials,mat)) throw new RangeError('未知城市材质 '+mat);
+    if(mat!=='shadow' && !Object.hasOwn(materials,fallback(mat))) throw new RangeError('未知城市材质 '+mat);
     if(!shapes.has(id)) shapes.set(id,make());
     const q=rotation.isQuaternion?rotation:new T.Quaternion().setFromEuler(new T.Euler(...rotation));
     const matrix=new T.Matrix4().compose(new T.Vector3(...point),q,new T.Vector3(...scale)).premultiply(basis);
-    if(!bins.has(mat)) bins.set(mat,new Map());
-    const groups=bins.get(mat);
+    // 按变换后的竖向跨度区分立柱与贴地件。高架宽板仍需向下投影。
+    const shape=shapes.get(id),e=matrix.elements;
+    if(!shape.boundingBox) shape.computeBoundingBox();
+    const {min,max}=shape.boundingBox;
+    const height=abs(e[1])*(max.x-min.x)+abs(e[5])*(max.y-min.y)+abs(e[9])*(max.z-min.z);
+    const cast=lod===2 && mat!=='shadow' && !translucent(mat) && !['light','water','daylight'].includes(mat) &&
+      (height>=.65 || (height>=.12 && e[13]>.65 && matrix.getMaxScaleOnAxis()>2.5));
+    const key=cast?mat:mat+'/flat';
+    if(!bins.has(key)) bins.set(key,{mat,cast,groups:new Map()});
+    const {groups}=bins.get(key);
     if(!groups.has(id)) groups.set(id,[]);
-    groups.get(id).push({shape:shapes.get(id),matrix,dye:new T.Color(tint),repeat});
+    groups.get(id).push({shape,matrix,dye:new T.Color(tint),repeat});
     return kit;
   }
   const box=(mat,x,y,z,w,h,d,rx=0,ry=0,rz=0,tint=white)=>{
-    const pitch=materials[mat]?.[5]??1;
+    const pitch=materials[fallback(mat)]?.[5]??1;
     const tile=(nx,ny)=>[Math.max(.2,(nx?d:w)/pitch),Math.max(.2,(ny?d:h)/pitch)];
     return piece(mat,'box',()=>new T.BoxGeometry(),[x,y,z],[w,h,d],[rx,ry,rz],tint,tile);
   };
   const cylinder=(mat,x,y,z,top,bottom,h,sides=12,tint=white)=>{
     const radius=Math.max(top,bottom);
     if(!radius || !h) return kit;
-    const a=top/radius,b=bottom/radius,pitch=materials[mat]?.[5]??1;
+    const a=top/radius,b=bottom/radius,pitch=materials[fallback(mat)]?.[5]??1;
     return piece(mat,'c/'+[a,b,sides],()=>new T.CylinderGeometry(a,b,1,sides),
       [x,y,z],[radius,h,radius],[],tint,()=>[Math.max(1,Math.round(TAU*radius/pitch)),Math.max(.3,h/pitch)]);
   };
@@ -320,9 +473,44 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
     ()=>[Math.max(1,Math.round(radius*PI/2)),Math.max(1,Math.round(height*.75))]);
   const contact=(x,y,z,w,d)=>piece('shadow','shadow',()=>new T.PlaneGeometry(),
     [x,y+.012,z],[w,d,1],[-PI/2]);
+  const hasModel=id=>!!modelSpec(id);
+  function queueModel(id,opt) {
+    if(closed) throw new Error('城市分块已经合批');
+    const spec=modelSpec(id);
+    if(!spec) return false;
+    const {part}=spec;
+    const level=opt.lod??(lod===2?0:1);
+    const [body,trim]=palette[part]??[];
+    const remap={...opt.remap};
+    if(body && opt.mat) remap[body]=opt.mat;
+    if(trim && opt.trim) remap[trim]=opt.trim;
+    const dim=cityPartDimensions[part]??spec.dimensions;
+    const radial=({column:.28,spiralStair:1.5,sundial:2.2,clockFace:1.1})[part];
+    const radius=radial && opt.r?opt.r/radial:1;
+    const sizes=[opt.w,opt.h,opt.d].map((n,i)=>n!=null && dim?.[i]?n/dim[i]:i===1?1:radius);
+    if(part==='giantBell' && opt.scaleBell) for(let i=0;i<3;i++) sizes[i]*=opt.scaleBell;
+    let matrix;
+    withTransform(opt,()=>{matrix=basis.clone().scale(new T.Vector3(...sizes));});
+    const low=spec.dimensions?.[1]*abs(matrix.elements[5])<.65;
+    const key=JSON.stringify([id,level,opt.tint,remap,low]);
+    let row=models.get(key);
+    if(!row) {
+      const group=instantiate(id,level,{tint:opt.tint,remap,low});
+      if(!group) return false;
+      row={group,placements:[]};
+      models.set(key,row);
+    }
+    row.placements.push({matrix,lit:opt.lights!==false});
+    return true;
+  }
+  const addModel=(id,opt={})=>{queueModel(id,opt);return kit;};
   const add=(kind,opt={})=>{
     if(!Object.hasOwn(parts,kind)) throw new RangeError('未知城市构件 '+kind);
     const tier=Math.max(1,Math.min(3,Math.round(opt.tier??2)));
+    const id=modelFor(kind,{tier,city:opt.city??cityId});
+    // 自定义步数必须与蓝图逐级对齐，不能把非标准梯段拉伸成固定步数。
+    if(id && (opt.steps==null || opt.steps===({straightStair:12,spiralStair:16})[kind]) && queueModel(id,opt))
+      return kit;
     const rng=randomFor(opt.seed??[seed,kind,opt.x??0,opt.y??0,opt.z??0].join('/'));
     return withTransform(opt,()=>parts[kind](kit,tier,rng,opt));
   };
@@ -331,10 +519,10 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
     closed=true;
     const root=new T.Group(),geometry=new Set(),refs=[],instances=[];
     root.name='城市环境件';
-    const append=(kind,shape,list)=>{
-      const shadow=kind==='shadow',key=kind+(list?'/instance':'/mesh');
+    const append=(kind,shape,list,cast)=>{
+      const shadow=kind==='shadow',key=kitRevision()+'/'+kind+(list?'/instance':'/mesh');
       const material=take(key,()=>{
-        const m=shadow?shadowMaterial():cityMaterial(kind);
+        const m=shadow?shadowMaterial():cityMaterial(kind,{bands:!list});
         m.vertexColors=!list;
         return m;
       });
@@ -350,25 +538,25 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
       }
       mesh.name='city/'+kind;
       mesh.userData.finish=material.userData.finish;
-      mesh.castShadow=!shadow && !material.transparent && !['light','water','daylight'].includes(kind);
+      mesh.castShadow=cast;
       mesh.receiveShadow=!shadow;
       if(shadow) {mesh.userData.contact=true;mesh.raycast=()=>{};}
       root.add(mesh);
     };
-    for(const [mat,groups] of bins) {
+    for(const {mat,cast,groups} of bins.values()) {
       const singles=[],profiles=new Map(),small=[];
       // 同材质的短实例队列会各占一次绘制和投影。限制展开的顶点量，
       // 保留透明件的排序、接触影及带多套轮廓的实例纹理。
       const submit=(kind,shape,list)=>{
         if(kind!=='shadow' && !translucent(kind) && !list[0].morphTargetInfluences &&
            list.length*shape.attributes.position.count<=2048) small.push(list);
-        else append(kind,shape,list);
+        else for(const batch of spatialBatches(shape,list)) append(kind,shape,batch,cast);
       };
       for(const [id,items] of groups) {
         // 大墙面和树干保留真实纹理尺度。金属扣件与短梁等重复件复用单位网格。
         const repeated=[];
         for(const item of items) {
-          const large=item.repeat && item.matrix.getMaxScaleOnAxis()>materials[mat][5]*1.4;
+          const large=item.repeat && item.matrix.getMaxScaleOnAxis()>materials[fallback(mat)][5]*1.4;
           (large?singles:repeated).push(item);
         }
         if(repeated.length<6 && id!=='shadow') {singles.push(...repeated);continue;}
@@ -382,18 +570,21 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
         }
       }
       appendProfiles(mat,profiles,submit);
-      if(!singles.length && small.length===1) append(mat,small[0][0].shape,small[0]);
+      if(!singles.length && small.length===1) append(mat,small[0][0].shape,small[0],cast);
       else for(const list of small) for(const item of list) {
         // 实例件原来使用单位 UV，不能在合批后套用大墙面的平铺尺度。
         item.repeat=undefined;
         singles.push(item);
       }
-      if(singles.length) append(mat,bake(singles));
+      if(singles.length) append(mat,bake(singles),null,cast);
     }
     for(const g of shapes.values()) if(!geometry.has(g)) g.dispose();
     shapes.clear();bins.clear();
+    placeModels(root,models,instances);
     owners.set(root,()=>{
       for(const mesh of instances) mesh.dispose();
+      for(const {group} of models.values()) disposeModel(group);
+      models.clear();
       for(const g of geometry) g.dispose();
       for(const key of refs) {
         const entry=shared.get(key);
@@ -402,7 +593,7 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0}={}) {
     });
     return root;
   }
-  const kit={box,cylinder,rod,ring,ball,vault,contact,add,withTransform,finish,detail:effectiveDetail,lod};
+  const kit={box,cylinder,rod,ring,ball,vault,contact,add,addModel,hasModel,withTransform,finish,detail:effectiveDetail,lod};
   return kit;
 }
 

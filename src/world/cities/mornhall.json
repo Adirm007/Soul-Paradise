@@ -818,6 +818,7 @@
     },
     {
       "id": "mornhall.b.lift_one",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 30, "mirror": false, "stair": "return", "names": ["井牌大厅", "卷扬机室", "落尘门厅", "铁笼候行间", "钢缆检修室", "压表监理台", "信号室"]},
       "name": "一号升降井",
       "district": "mornhall.d.lift_plaza",
       "kind": "landmark",
@@ -847,6 +848,7 @@
     },
     {
       "id": "mornhall.b.lift_two",
+      "interiorPlan": {"archetype": "tower", "width": 24, "depth": 26, "mirror": false, "stair": "return"},
       "name": "二号升降井",
       "district": "mornhall.d.lift_plaza",
       "kind": "transport",
@@ -870,6 +872,7 @@
     },
     {
       "id": "mornhall.b.lift_three",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 22, "mirror": false, "stair": "return"},
       "name": "三号升降井（货运）",
       "district": "mornhall.d.lift_plaza",
       "kind": "transport",
@@ -893,6 +896,7 @@
     },
     {
       "id": "mornhall.b.surface_blockhouse",
+      "interiorPlan": {"archetype": "quay", "width": 30, "depth": 22, "mirror": true, "stair": "return"},
       "name": "地表碉堡站",
       "district": "mornhall.d.surface_fort",
       "kind": "transport",
@@ -922,6 +926,7 @@
     },
     {
       "id": "mornhall.b.central_station",
+      "interiorPlan": {"archetype": "nave", "width": 30, "depth": 24, "mirror": false, "stair": "return", "names": ["矿轨候车厅", "线路室", "托运间", "蒸汽机务间", "调度台", "信号阁"]},
       "name": "地下中央站台",
       "district": "mornhall.d.central_station",
       "kind": "transport",
@@ -966,6 +971,7 @@
     },
     {
       "id": "mornhall.b.miners_guildhall",
+      "interiorPlan": {"archetype": "court", "width": 32, "depth": 22, "mirror": false, "stair": "return"},
       "name": "深道矿工行会",
       "district": "mornhall.d.miners_quarter",
       "kind": "guild",
@@ -993,6 +999,7 @@
     },
     {
       "id": "mornhall.b.toll_house",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 14, "mirror": false, "portalCenters": [3]},
       "name": "井口税关",
       "district": "mornhall.d.lift_plaza",
       "kind": "civic",
@@ -1016,6 +1023,7 @@
     },
     {
       "id": "mornhall.b.guard_armory",
+      "interiorPlan": {"archetype": "archive", "width": 24, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "警备团军械库",
       "district": "mornhall.d.guard_barracks",
       "kind": "commerce",
@@ -1041,6 +1049,7 @@
     },
     {
       "id": "mornhall.b.nightwatch_post",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 28, "mirror": false, "stair": "return"},
       "name": "裂钟巡夜人站",
       "district": "mornhall.d.black_road_gate",
       "kind": "guild",
@@ -1070,6 +1079,7 @@
     },
     {
       "id": "mornhall.b.axis_shrine",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-4,3]},
       "name": "铁母矿祠",
       "district": "mornhall.d.axis_chapter",
       "kind": "religious",
@@ -1093,6 +1103,7 @@
     },
     {
       "id": "mornhall.b.toplight_niche",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-4,4]},
       "name": "顶光暗龛",
       "district": "mornhall.d.upper_tier",
       "kind": "hidden",
@@ -1116,6 +1127,7 @@
     },
     {
       "id": "mornhall.b.deep_school",
+      "interiorPlan": {"archetype": "archive", "width": 26, "depth": 22, "mirror": false, "stair": "return"},
       "name": "深道学院（地质、爆破、掘进）",
       "district": "mornhall.d.axis_chapter",
       "kind": "school",
@@ -1143,6 +1155,7 @@
     },
     {
       "id": "mornhall.b.ore_exchange",
+      "interiorPlan": {"archetype": "exchange", "width": 28, "depth": 24, "mirror": true, "stair": "return"},
       "name": "深矿交易所",
       "district": "mornhall.d.ore_market",
       "kind": "commerce",
@@ -1170,6 +1183,7 @@
     },
     {
       "id": "mornhall.b.cart_derby",
+      "interiorPlan": {"archetype": "theatre", "width": 32, "depth": 28, "mirror": true, "stair": "return"},
       "name": "矿车竞速场",
       "district": "mornhall.d.dark_river",
       "kind": "gambling",
@@ -1198,6 +1212,7 @@
     },
     {
       "id": "mornhall.b.steam_grotto",
+      "interiorPlan": {"archetype": "cloister", "width": 30, "depth": 28, "mirror": false, "stair": "return"},
       "name": "地热浴窟",
       "district": "mornhall.d.dark_river",
       "kind": "entertainment",
@@ -1225,6 +1240,7 @@
     },
     {
       "id": "mornhall.b.stonewindow_inn",
+      "interiorPlan": {"archetype": "tower", "width": 32, "depth": 26, "mirror": true, "stair": "return"},
       "name": "石窗旅馆",
       "district": "mornhall.d.stone_tiers",
       "kind": "lodging",
@@ -1252,6 +1268,7 @@
     },
     {
       "id": "mornhall.b.bell_press",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": true, "portalCenters": [-4,2]},
       "name": "《钟下快报》",
       "district": "mornhall.d.bell_square",
       "kind": "civic",
@@ -1275,6 +1292,7 @@
     },
     {
       "id": "mornhall.b.shaft_post",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 14, "mirror": false, "portalCenters": [-3,4]},
       "name": "竖井邮局",
       "district": "mornhall.d.lift_plaza",
       "kind": "civic",
@@ -1298,6 +1316,7 @@
     },
     {
       "id": "mornhall.b.long_table",
+      "interiorPlan": {"archetype": "gallery", "width": 24, "depth": 20, "mirror": false, "stair": "return"},
       "name": "矿工长桌食堂",
       "district": "mornhall.d.miners_quarter",
       "kind": "food",
@@ -1322,6 +1341,7 @@
     },
     {
       "id": "mornhall.b.doll_repair",
+      "interiorPlan": {"archetype": "forge", "width": 32, "depth": 24, "mirror": true, "stair": "return"},
       "name": "魂偶与义肢修理铺",
       "district": "mornhall.d.axis_chapter",
       "kind": "medical",
@@ -1367,6 +1387,7 @@
     },
     {
       "id": "mornhall.b.lamp_tavern",
+      "interiorPlan": {"archetype": "gallery", "width": 30, "depth": 28, "mirror": false, "stair": "return"},
       "name": "矿灯酒馆（接单板）",
       "district": "mornhall.d.ore_market",
       "kind": "food",
@@ -1397,6 +1418,7 @@
     },
     {
       "id": "mornhall.b.notary_desk",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-3,2]},
       "name": "公证代办处",
       "district": "mornhall.d.bell_square",
       "kind": "civic",
@@ -1421,6 +1443,7 @@
     },
     {
       "id": "mornhall.b.fort_quartermaster",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-2]},
       "name": "地表堡垒军需补给站",
       "district": "mornhall.d.surface_fort",
       "kind": "commerce",
@@ -1445,6 +1468,7 @@
     },
     {
       "id": "mornhall.b.surface_wayfarer_inn",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "井口风雪驿舍",
       "district": "mornhall.d.surface_fort",
       "kind": "lodging",
@@ -1469,6 +1493,7 @@
     },
     {
       "id": "mornhall.b.bell_tea_counter",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-3]},
       "name": "警钟广场热茶亭",
       "district": "mornhall.d.bell_square",
       "kind": "food",
@@ -1492,6 +1517,7 @@
     },
     {
       "id": "mornhall.b.vein_survey_hall",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-1]},
       "name": "穹底地质测绘屋",
       "district": "mornhall.d.dome_floor",
       "kind": "civic",
@@ -1515,6 +1541,7 @@
     },
     {
       "id": "mornhall.b.quartz_lamp_shop",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 14, "mirror": true, "portalCenters": [-1]},
       "name": "矿辉提灯修配铺",
       "district": "mornhall.d.dome_floor",
       "kind": "commerce",
@@ -1538,6 +1565,7 @@
     },
     {
       "id": "mornhall.b.dome_canteen",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-2]},
       "name": "穹底矿工饭堂",
       "district": "mornhall.d.dome_floor",
       "kind": "food",
@@ -1562,6 +1590,7 @@
     },
     {
       "id": "mornhall.b.rail_armory_booth",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-4,4]},
       "name": "警备团枪械维护室",
       "district": "mornhall.d.guard_barracks",
       "kind": "commerce",
@@ -1586,6 +1615,7 @@
     },
     {
       "id": "mornhall.b.patrol_infirmary",
+      "interiorPlan": {"archetype": "ward", "width": 24, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "巡逻队伤员诊室",
       "district": "mornhall.d.guard_barracks",
       "kind": "medical",
@@ -1609,6 +1639,7 @@
     },
     {
       "id": "mornhall.b.ore_weigh_station",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-3,2]},
       "name": "深矿过秤估价房",
       "district": "mornhall.d.ore_market",
       "kind": "commerce",
@@ -1633,6 +1664,7 @@
     },
     {
       "id": "mornhall.b.pickaxe_smithy",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-2,3]},
       "name": "矿镐风钻铁匠铺",
       "district": "mornhall.d.miners_quarter",
       "kind": "industry",
@@ -1656,6 +1688,7 @@
     },
     {
       "id": "mornhall.b.cable_grease_shop",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-2,4]},
       "name": "铁栈钢缆油料铺",
       "district": "mornhall.d.iron_galleries",
       "kind": "commerce",
@@ -1680,6 +1713,7 @@
     },
     {
       "id": "mornhall.b.catwalk_noodle_bar",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-2,4]},
       "name": "栈道热汤棚",
       "district": "mornhall.d.iron_galleries",
       "kind": "food",
@@ -1703,6 +1737,7 @@
     },
     {
       "id": "mornhall.b.upper_drygoods",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 14, "mirror": true, "portalCenters": [-4,3]},
       "name": "上层岩廊干货行",
       "district": "mornhall.d.upper_tier",
       "kind": "commerce",
@@ -1726,6 +1761,7 @@
     },
     {
       "id": "mornhall.b.station_ticket_inn",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "地下站台候车旅舍",
       "district": "mornhall.d.central_station",
       "kind": "lodging",
@@ -1749,6 +1785,7 @@
     },
     {
       "id": "mornhall.b.steam_bento_stall",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": true, "portalCenters": [1]},
       "name": "站台热餐食摊",
       "district": "mornhall.d.central_station",
       "kind": "food",
@@ -1773,6 +1810,7 @@
     },
     {
       "id": "mornhall.b.bridge_signal_box",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 14, "mirror": true, "portalCenters": [-4,4]},
       "name": "暗河铁桥信号房",
       "district": "mornhall.d.rail_bridge",
       "kind": "transport",
@@ -1796,6 +1834,7 @@
     },
     {
       "id": "mornhall.b.bridge_lamp_post",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-2,3]},
       "name": "铁桥检修灯具铺",
       "district": "mornhall.d.rail_bridge",
       "kind": "commerce",
@@ -1819,6 +1858,7 @@
     },
     {
       "id": "mornhall.b.bridge_tea_hut",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-3,2]},
       "name": "桥头司炉茶亭",
       "district": "mornhall.d.rail_bridge",
       "kind": "food",
@@ -1842,6 +1882,7 @@
     },
     {
       "id": "mornhall.b.tunnel_scout_hall",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 12, "mirror": true, "portalCenters": [-2,3]},
       "name": "黑道探路人联络站",
       "district": "mornhall.d.black_road_gate",
       "kind": "guild",
@@ -1865,6 +1906,7 @@
     },
     {
       "id": "mornhall.b.blackroad_oil_store",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-4,2]},
       "name": "黑道门界灯补给行",
       "district": "mornhall.d.black_road_gate",
       "kind": "commerce",
@@ -1889,6 +1931,7 @@
     },
     {
       "id": "mornhall.b.river_ferry_shed",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 20, "mirror": false, "stair": "return"},
       "name": "暗河渡工棚",
       "district": "mornhall.d.dark_river",
       "kind": "transport",
@@ -1914,6 +1957,7 @@
   "properties": [
     {
       "id": "mornhall.p.bunk_niche",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 24, "mirror": false, "stair": "return"},
       "name": "岩壁铺龛",
       "city": "mornhall",
       "district": "mornhall.d.stone_tiers",
@@ -1948,6 +1992,7 @@
     },
     {
       "id": "mornhall.p.window_flat",
+      "interiorPlan": {"archetype": "ward", "width": 22, "depth": 24, "mirror": false, "stair": "wing"},
       "name": "石窗公寓",
       "city": "mornhall",
       "district": "mornhall.d.stone_tiers",
@@ -1982,6 +2027,7 @@
     },
     {
       "id": "mornhall.p.gallery_house",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 24, "mirror": true, "stair": "return"},
       "name": "栈道宅",
       "city": "mornhall",
       "district": "mornhall.d.iron_galleries",
@@ -2016,6 +2062,7 @@
     },
     {
       "id": "mornhall.p.dome_suite",
+      "interiorPlan": {"archetype": "gallery", "width": 28, "depth": 26, "mirror": true, "stair": "wing"},
       "name": "穹下套宅",
       "city": "mornhall",
       "district": "mornhall.d.upper_tier",

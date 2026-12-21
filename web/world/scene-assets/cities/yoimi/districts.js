@@ -1,5 +1,5 @@
 import { buildModel, half, sides } from './materials.js'
-import { prop, steam } from './props.js'
+import { prop, steam, hanging, gardenTree, rock, shrub } from './props.js'
 import { torii } from './landmarks.js'
 
 // 门槛到主道的整条进深都留空。北面为负 z，门前一格的 outside 与实际门址一并保护。
@@ -51,8 +51,7 @@ function islandBed(g,ctx,w,d,slots,sea) {
   }
   slab(g,stone,-hw,hw,from,hd,-.012)
   g.b('rain',0,-9.9,0,w-.05,8.3,d-.05)
-  g.b(sea?'sea':'lichen',0,-14,0,w+320,1.2,d+320)
-  if(sea)g.b('sea',0,-2.07,hd+43,w+260,.72,86)
+  if(!sea)g.b('lichen',0,-14,0,w+320,1.2,d+320)
 }
 
 function rail(g,l,r,z,y,mat='vermilion') {
@@ -67,96 +66,142 @@ function rail(g,l,r,z,y,mat='vermilion') {
   }
 }
 
-// 相邻踏面共边，每级另铺白色压顶与窄滴水唇，俯瞰能读到每一道踏鼻。
-function flight(g,l,r,z0,z1,y0,y1,n) {
-  const dz=(z1-z0)/n,dy=(y1-y0)/n
+// G1 的每段 [a,b] 由 b.y 承载。十级组只露出最上面的 n 级，余级埋入下平台。
+// 下降时最高踏面已经比起点低一级。模型本地 +Z 永远指向高端。
+function flight(g,l,r,z0,z1,y0,y1,n,gate=false) {
+  const center=(l+r)/2
+  const lane=g.ctx.streetSteps?.find(({path})=>Math.abs(path[0].x-center)<.001 && path.some(p=>Math.abs(p.z-z0)<.001))
+  const first=lane?.path.findIndex(p=>Math.abs(p.z-z0)<.001)
+  const last=lane?.path.findIndex(p=>Math.abs(p.z-z1)<.001)
+  const nodes=first>=0&&last>first?lane.path.slice(first,last+1):null
+  if(nodes){
+    n=nodes.length-1
+    y0=nodes[0].y
+    y1=nodes[n].y
+    l=center-lane.width/2
+    r=center+lane.width/2
+  }
+  const dz=(z1-z0)/n,dy=(y1-y0)/n,down=dy<0
+  const top=down?y0+dy:y1, highZ=down?z0:z1
+  const depth=Math.abs(dz)*10, height=Math.abs(dy)*10
+  const uphill=Math.sign(dz*dy)
+  const id=gate?'arch.toriiSteps.yoimi':'arch.stepRun.stone'
+  const exact=()=>{
+    for(let i=0;i<n;i++){
+      const a=nodes?.[i].z??z0+dz*i,y=nodes?.[i+1].y??y0+dy*(i+1)
+      slab(g,'ashlar',l,r,a,a+dz,y,y-.16)
+    }
+  }
+  // 转台不足一个余级深时，埋入的台阶会穿出相邻跑。只在这几处按逐级坐标收口。
+  if(n>10 || n===3&&((y0>0&&!gate)||(down&&g.ctx.key==='d.harbor_town')))exact()
+  else g.model(id,{x:(l+r)/2,y:top-height-.003,z:highZ-uphill*depth/2,w:r-l,h:height,
+    d:depth,yaw:uphill>0?0:Math.PI},exact)
+  // 垫层补满临海侧断面，倒角前沿嵌一条浅色御影石。
   for(let i=0;i<n;i++){
-    const z=z0+dz*i,y=y0+dy*(i+1)
-    slab(g,'rain',l,r,z,z+dz,y-.076)
-    slab(g,'rice',l,r,z,z+dz*.8,y,y-.084)
-    slab(g,'rain',l,r,z+.8*dz,z+dz,y-.006,y-.082)
-    if(g.fine && r-l>3)for(const s of sides)g.b('rain',(l+r)/2+s*(r-l)*.31,y+.002,z+dz*.4,.025,.008,Math.abs(dz)*.8)
+    const a=nodes?.[i].z??z0+dz*i,y=nodes?.[i+1].y??y0+dy*(i+1)
+    slab(g,'seabed',l+.016,r-.016,a,a+dz,y-.071)
+    g.b('curb',(l+r)/2,y+.003,a+(down?.88:.12)*dz,r-l-.04,.011,.063)
   }
 }
 
 function coping(g,l,r,z0,z1,y) {
-  slab(g,'rain',l,r,z0,z1,y-.085)
-  slab(g,'rice',l,r,z0,z1,y,y-.1)
-  const z=z0+Math.sign(z1-z0)*.22
-  g.b('rain',(l+r)/2,y+.004,z,r-l,.012,.042)
+  slab(g,'ashlar',l,r,z0,z1,y-.102)
+  slab(g,'curb',l,r,z0,z1,y,y-.11)
+  const z=z0+Math.sign(z1-z0)*.105
+  if(Math.abs(z1-z0)>.22)g.b('ashlar',(l+r)/2,y+.004,z,r-l,.012,.042)
   if(g.lod) {
     const n=Math.ceil((r-l)/1.45)
-    for(let j=1;j<n;j++)g.b('rain',l+(r-l)*j/n,y+.003,(z0+z1)/2,.027,.011,Math.abs(z1-z0))
+    for(let j=1;j<n;j++)g.b('ashlar',l+(r-l)*j/n,y+.003,(z0+z1)/2,.024,.011,Math.abs(z1-z0))
   }
 }
 
-// 远景灯笼以薄木骨、朱纸与发光纸芯装配，沿用原有盒体批次。
-function paperLamp(g,x,y,z,red,scale=1) {
-  g.at(x,y,z,()=>{
-    const {b}=g
-    for(const a of [0,Math.PI/4])b(red?'lantern':'screen',0,-.49,0,.56,.77,.56,0,a)
-    for(const s of sides) {
-      b('ink',0,-.49+s*.412,0,.41,.095,.41)
-      b('candle',0,-.49,s*.387,.125,.39,.038)
-      b('candle',s*.387,-.49,0,.038,.39,.125)
-    }
-    if(g.fine)for(const h of [.21,.73])b('wine',0,-h,0,.579,.03,.579,0,Math.PI/4)
-    b('goldLeaf',0,-.975,0,.096,.156,.096)
-  },0,scale)
-}
-
-// 远处的石灯、木鸟居与栏杆同批。亮芯、石笠、笠木和岛木在俯瞰档也保留。
 function terraceLamp(g,x,y,z,scale) {
-  g.at(x,y,z,()=>{
-    const {b}=g
-    b('rain',0,.66,0,.31,1.32,.31)
-    b('rice',0,.14,0,.92,.28,.92)
-    b('rain',0,1.25,0,.85,.19,.85)
-    b('candle',0,1.59,0,.57,.58,.57)
-    for(const s of sides)b('rain',s*.29,1.58,0,.082,.61,.63)
-    b('rain',0,1.93,0,1.34,.19,1.34)
-    b('rice',0,2.07,0,.82,.13,.82)
-    b('rain',0,2.25,0,.25,.31,.25)
-  },0,scale)
-}
-
-function terraceGate(g) {
-  const {b}=g
-  for(const s of sides){
-    b('rain',s*2,.24,0,.76,.48,.76)
-    b('vermilion',s*2,2.46,0,.41,4.24,.41)
-    b('ink',s*2,.69,0,.56,.47,.56)
-    b('wine',s*2.97,4.71,0,1.24,.36,.63,0,0,s*.24)
-    b('ink',s*3.01,4.93,0,1.31,.15,.74,0,0,s*.24)
-  }
-  b('vermilion',0,3.54,0,5.65,.28,.27)
-  b('wine',0,4.58,0,4.88,.38,.64)
-  b('ink',0,4.82,0,4.94,.16,.74)
-  b('rice',0,4.03,0,.64,.88,.41)
-  b('ink',0,4.03,0,.44,.64,.46)
+  prop(g,'stoneLight',x,y,z,scale)
 }
 
 function stonePair(g,x,y,z,scale=.74) {
   for(const s of sides)prop(g,'stoneLight',x*s,y,z,scale)
 }
 
-// 跨街索沿 z 轴，5.4 是流苏下端的净高。立柱在 ±5.3，有台地的一侧落到石冠内。
-function strand(g,runs,x,clearance=5.4) {
+// 灯索线下净空避开电车接触网。熏铜小灯沿弧线垂挂，每隔两盏提灯给路面一处光池。
+function strand(g,runs,x,clearance=4) {
   const end=5.3
   if(!sides.every(s=>clear(runs,x,s*end,.54,.54)))return
-  const height=i=>clearance+1.07+(i-4)**2*.041
+  const quay=g.ctx.key==='d.harbor_town'
+  const inner=Math.abs(x)<7
+  const h=clearance+1.9+(quay&&!inner ? .14 : 0)
   for(const s of sides) {
     const z=s*end
-    g.b('cedar',x,height(0)/2,z,.176,height(0),.176)
-    for(const y of [1.12,height(0)-.17,height(0)])g.b('ink',x,y,z,.26,.13,.26)
-    g.b('goldLeaf',x,height(0)+.12,z,.18,.15,.18)
+    g.b('cedar',x,h/2,z,.176,h,.176)
+    for(const y of [1.12,h-.17,h])g.b('ink',x,y,z,.26,.13,.26)
+    g.c('mirrored',x,h+.12,z,.05,.17,.19,8)
   }
-  for(let i=0;i<8;i++){
-    const z=end*(i/4-1)
-    g.r('ink',[x,height(i),z],[x,height(i+1),z+end/4],.031)
-    if(i)paperLamp(g,x,height(i),z,i%2===1)
+  if(quay){
+    // 从阶下看，索线几乎沿视线延伸。两索错半个灯距，只在五个结点下挂灯。
+    const knots=inner?[-4.51,-2.54,-.61,1.15,3.55]:[-3.86,-1.81,.13,2.36,4.37]
+    const sag=z=>h-.62*(1-(z/end)**2)
+    g.path('ink',.032,...[-end,...knots,end].map(z=>[x,sag(z),z]))
+    for(const [i,z] of knots.entries()){
+      const y=sag(z),drop=.14+.09*((i+(inner?0:1))%3)
+      g.r('mirrored',[x,y,z],[x,y-drop,z],.022)
+      hanging(g,x,y-drop,z,i%2===0,inner?.71:.65,i===1||i===3)
+    }
+    return
   }
-  g.light([x,clearance+.16,0],0xffa354,2.15,9)
+  g.model('street.stringLights',{x,y:h,z:0,w:2*end,h:.9,yaw:half,remap:{light:'paper'}},()=>{
+    g.path('ink',.036,[x,h,-end],[x,h-.72,0],[x,h,end])
+  })
+  for(let i=-3;i<=3;i++) {
+    const z=i*end/4, top=h-.68+.041*i*i
+    g.r('ink',[x,top+.11,z],[x,top-.14,z],.024)
+    hanging(g,x,top-.12,z,i%2!==0,.83,Math.abs(i)===2)
+  }
+}
+
+// 城外接缝来自 cityRoad，坡顶沿同一斜线铺设。横向接缝也使用同一局部坐标系。
+function roadPaving(g,ctx) {
+  for(const {path,width,steps,shaft,folded} of ctx.roads??[]) {
+    if(shaft||folded||path.length<2)continue
+    const a=path[0],b=path.at(-1),dx=b.x-a.x,dz=b.z-a.z
+    const length=Math.hypot(dx,dz)
+    if(!length)continue
+    g.at(a.x,a.y,a.z,()=>{
+      const slope=(b.y-a.y)/length,angle=-Math.atan(slope)
+      if(steps){
+        for(let i=1;i<path.length;i++){
+          const v=path[i],u=path[i-1],d=Math.hypot(v.x-u.x,v.z-u.z)
+          const z=Math.hypot(v.x-a.x,v.z-a.z)-d/2
+          g.b('ashlar',0,v.y-a.y+.005,z,width,.018,d)
+        }
+      }else{
+        // 旧木桥位于坡面下作为承重芯，路中央为湿石，两道花岗岩压边。
+        const paving=(mat,x,w,y)=>g.b(mat,x,slope*length/2+y,length/2,w,.03,Math.hypot(length,b.y-a.y),angle)
+        paving('rain',0,width-.62,.005)
+        for(const s of sides){
+          paving('curb',s*(width/2-.155),.31,.009)
+          paving('seabed',s*(width/2-.39),.089,.008)
+          for(let j=1;j<length/2;j++){
+            const z=j*2
+            g.b('ashlar',s*width*.25,z*slope+.022,z,width*.5-.61,.008,.059,angle)
+          }
+        }
+      }
+      for(const s of sides){
+        const x=s*(width/2+.025)
+        for(let j=0,t=0;j<length;j+=2.8,t++){
+          const end=Math.min(j+2.8,length)
+          g.b('ashlar',x,slope*j+.43,j,.23,.86,.23)
+          g.b('mirrored',x,slope*j+.88,j,.28,.092,.28)
+          g.r('wine',[x,slope*j+.82,j],[x,slope*end+.82,end],.071)
+          if(!steps && t%3===0){
+            g.c('ink',x,slope*j+1.67,j,.055,.087,1.8,8)
+            g.r('cedar',[x,slope*j+2.54,j],[x-s*.64,slope*j+2.54,j],.052)
+            hanging(g,x-s*.58,slope*j+2.54,j,true,.67)
+          }
+        }
+      }
+    },Math.atan2(dx,dz))
+  }
 }
 
 function northBank(g,runs,harbor,festive) {
@@ -164,18 +209,19 @@ function northBank(g,runs,harbor,festive) {
   const start=(harbor||festive)?5.2:4.6,turn=harbor?6.91:6.18
   // 港町正对上坡巷，前三步到 0.65，后三步到 1.45。背面回阶接回原路面。
   if(harbor && clear(runs,0,-8.85,6.4,7.3)) {
-    flight(g,-3.2,3.2,-5.2,-6.78,0,.65,3)
+    flight(g,-3.2,3.2,-5.2,-6.78,0,.65,3,true)
     coping(g,-3.2,3.2,-6.78,-7.02,.65)
-    flight(g,-3.2,3.2,-7.02,-8.6,.65,1.45,3)
+    flight(g,-3.2,3.2,-7.02,-8.6,.65,1.45,3,true)
     coping(g,-3.2,3.2,-8.6,-9.62,1.45)
-    flight(g,-3.2,3.2,-9.62,-12.5,1.45,0,6)
-    at(0,1.45,-9.1,()=>torii(g),0,[1.35,.97,1])
+    flight(g,-3.2,3.2,-9.62,-12.5,1.45,0,6,true)
+    at(0,1.45,-9.1,()=>torii(g),0,[1.68,.97,1])
     if(sides.every(s=>clear(runs,s*3.96,-8.98,1.21,1.21)))stonePair(g,3.96,1.45,-8.98,.86)
-    g.light([0,3.3,-8.86],0xffb45f,2.7,8)
+    for(const s of sides)hanging(g,s*2.06,4.78,-8.96,true,.89)
   }
   for(const s of sides) {
     // 第二层在正街两侧切到门楼基脚为止，内翼延长至巷尾。
-    const left=s<0?-18:3.6,right=s<0?-3.6:18
+    const limit=g.ctx.key==='d.onsen_valley'?16.28:18
+    const left=s<0?-limit:3.6,right=s<0?-3.6:limit
     const y=(harbor||festive) ? .65 : .55,top=harbor?1.45:1.35
     const stairs=s*10.5
     for(const [l,r] of runs(left,right,-start,-turn)) {
@@ -226,31 +272,31 @@ function northBank(g,runs,harbor,festive) {
       // 梯颊逐级跟随踏面，路侧的木指路牌与石灯位于梯外。
       for(const [z,v,d] of [[-6.05,.65,1.7],[-8.26,1.45,2.72]]) {
         b('rain',s*3.4,v/2,z,.4,v,d)
-        b('rice',s*3.4,v+.06,z,.41,.12,d)
+        b('curb',s*3.4,v+.06,z,.41,.12,d)
       }
       if(s<0 && clear(runs,-3.98,-4.67,1.39,.46)) {
         b('cedar',-3.98,1.39,-4.67,.17,2.78,.18)
         for(const j of [0,1]) {
           b('cedar',-3.98,2.56-j*.51,-4.67,1.34,.43,.14)
-          b('rice',-3.98,2.56-j*.51,-4.58,1.17,.31,.072)
+          b('curb',-3.98,2.56-j*.51,-4.58,1.17,.31,.072)
           b('vermilion',-4.39+j*.82,2.56-j*.51,-4.527,.18,.18,.061,0,0,Math.PI/4)
           for(let k=-1;k<=1;k++)b('ink',-3.98+.17*k,2.56-j*.51,-4.52,.086,.15,.045)
         }
       }
     }
     if(festive && clear(runs,s*10.5,-7.33,2.28,.51))
-      at(s*10.5,top,-7.34,()=>terraceGate(g),0,[.456,.69,.63])
+      at(s*10.5,top,-7.57,()=>torii(g),0,[.538,.76,.56])
   }
 }
 
 function southBank(g,cutouts,start,end,harbor) {
   for(const [l,r] of cutouts) {
     const turn=harbor?Math.min(start+1.44,end-.64):end
-    const stairL=l+(r-l)*.32,stairR=l+(r-l)*.68
+    const stairL=(l+r)/2-1.41,stairR=(l+r)/2+1.41
     for(const [a,bx] of [[l,stairL],[stairR,r]]) {
       coping(g,a,bx,start,turn,-.45)
       g.b('rain',(a+bx)/2,-.17,start,bx-a,.4,.29)
-      g.b('rice',(a+bx)/2,.061,start,bx-a,.134,.35)
+      g.b('curb',(a+bx)/2,.061,start,bx-a,.134,.35)
       if(harbor) {
         const x=(a+bx)/2
         g.c('rain',x,.35,start,.24,.36,.73,8)
@@ -266,11 +312,7 @@ function southBank(g,cutouts,start,end,harbor) {
       for(const [a,bx] of [[l,stairL],[stairR,r]]) {
         coping(g,a,bx,turn,end,-.95)
         const x=(a+bx)/2
-        g.b('cedar',x,-.32,turn+.53,.89,1.26,.83)
-        for(const side of sides) {
-          g.b('ink',x+side*.38,-.32,turn+.53,.083,1.31,.87)
-          g.b('reed',x,-.32,turn+.53,.08,1.24,.87,0,0,side*.62)
-        }
+        g.k.add('crates',{x,y:-.95,z:turn+.47,scale:.6,tier:2})
         if(g.lod)prop(g,'harborRope',x,-.45,start+.79,.79)
       }
     }
@@ -278,7 +320,7 @@ function southBank(g,cutouts,start,end,harbor) {
 }
 
 function odenCart(g,x,z) {
-  g.at(x,.14,z,()=>{
+  g.at(x,.026,z,()=>{
     const {b}=g
     b('ink',0,.74,0,2.35,.26,1.12)
     b('cedar',0,1,0,2.13,.57,1.06)
@@ -291,11 +333,11 @@ function odenCart(g,x,z) {
         g.t('ink',s*.79,.44,a*.56,.39,.064)
         for(let i=0;i<4;i++)b('cedar',s*.79,.44,a*.56,.75,.044,.052,0,0,i*Math.PI/4)
       }
-      paperLamp(g,s*1.02,2.74,-.61,s<0,.74)
+      hanging(g,s*1.02,2.74,-.61,s<0,.74)
     }
     for(let j=-2;j<=2;j++){
       b('silk',j*.31,2.5,-.73,.292,.56,.071,0,0,j*.036)
-      b('rice',j*.31,2.49,-.78,.134,.134,.043,0,0,Math.PI/4)
+      b('curb',j*.31,2.49,-.78,.134,.134,.043,0,0,Math.PI/4)
     }
     b('mirrored',-.34,1.47,0,1.04,.23,.77)
     b('candle',-.34,1.59,0,.94,.04,.71)
@@ -303,10 +345,10 @@ function odenCart(g,x,z) {
       b('reed',-.34+j*.28,1.69,0,.048,.076,.93,.16)
       b('rice',-.34+j*.28,1.68,0,.19,.17,.36)
     }
-    if(g.fine)steam(g,-.26,1.72,.11)
+    if(g.fine)steam(g,-.26,1.72,.11,.27)
     prop(g,'cedarPail',.71,1.37,0,.59)
   })
-  g.light([x,2.08,z-.81],0xffa055,1.75,5.5)
+  g.light([x-.34,1.87,z],0xff8539,.42,2.8,{kind:'fire',pool:1.62})
 }
 
 // 路肩从排水沟起排。桥板、飞石采用薄贴面，不给道路增加实体围挡。
@@ -314,145 +356,223 @@ function shopShoulders(g,runs,harbor,festive) {
   const {b,lod}=g
   if(harbor) {
     for(let i=-4;i<=4;i++) {
-      b('rice',0,.046,i*.679,4.53,.043,.48)
-      for(const s of sides)b('rain',s*2.46,.046,i*.679,.28,.046,.48)
+      b('ashlar',0,.013,i*.679,4.53,.014,.48)
+      for(const s of sides)b('curb',s*2.46,.013,i*.679,.28,.014,.48)
     }
-    for(const s of sides)strand(g,runs,s*5.5)
+    for(const s of sides)strand(g,runs,s*5.5,4.35)
   }
-  if(festive)for(const s of sides)strand(g,runs,s*8)
+  if(festive)for(const s of sides)strand(g,runs,s*9.2,g.ctx.key==='d.tram_terminus'?5.4:4)
   for(const s of sides) {
     const z=s*3.52
     for(const [l,r] of runs(-18,18,z-.39,z+.39)) {
-      b('ink',(l+r)/2,.052,z,r-l,.042,.65)
-      b('bath',(l+r)/2,.079,z,r-l,.018,.42)
-      for(const a of sides)b('rain',(l+r)/2,.093,z+a*.31,r-l,.097,.166)
+      b('ink',(l+r)/2,.002,z,r-l,.026,.65)
+      b('seabed',(l+r)/2,.014,z,r-l,.012,.42)
+      for(const a of sides)b('rain',(l+r)/2,.009,z+a*.31,r-l,.027,.166)
     }
     for(const x of [-16.96,-9.68,-4.04,4.04,9.68,16.96]) {
       if(!clear(runs,x,z,1.45,1.05))continue
-      for(let i=-3;i<=3;i++)b('cedar',x+i*.201,.152,z,.18,.09,1.046)
+      for(let i=-3;i<=3;i++)b('cedar',x+i*.201,.019,z,.18,.019,1.046)
     }
     // 槽盖与车轮接触处加横板，避免轮子落入明沟。
-    if(harbor)b('cedar',0,.116,z,4.92,.081,1.13)
+    if(harbor)b('cedar',0,.019,z,4.92,.02,1.13)
     if(!lod)continue
     const x=s*11.02
     if(clear(runs,x,4.29,1.31,.81)){
       if(festive)prop(g,'bonbori',x,.05,4.29,.78)
       else terraceLamp(g,x,.05,4.29,.68)
-      g.light([x,1.34,4.31],0xffa661,1.04,4.2)
     }
-    const bx=s*16.97
+    const bx=s*(g.ctx.key==='d.onsen_valley'?15.26:16.97)
     if(clear(runs,bx,-4.25,1.24,1.16)){
-      for(const a of [0,Math.PI/4])b('cedar',bx,.32,-4.25,.69,.61,.69,0,a)
-      for(const y of [.21,.51])b('ink',bx,y,-4.25,.74,.08,.74,0,Math.PI/4)
-      for(const a of sides){
-        b('reed',bx+a*.11,1.41,-4.25,.076,1.87,.083,0,0,-a*.12)
-        for(const i of [0,1,2])b('lichen',bx+a*(.24+.08*i),1.54+.24*i,-4.25,.48,.084,.17,0,0,a*(i%2?.39:-.24))
-      }
-      for(let j=-1;j<=1;j++)b('lichen',bx+j*.29,.74+.23*(1-Math.abs(j)),-4.25,.59,.44,.52,0,.26*j,j*.36)
+      g.model('street.flowerBox',{x:bx,z:-4.31,w:1.22},()=>prop(g,'cedarPail',bx,0,-4.31))
+      shrub(g,bx-.46,0,-4.91,3,.65)
     }
   }
   if(!festive)return
-  const zCart=harbor?4.2:4.01
-  if(clear(runs,-6.8,zCart,2.88,1.82)) {
-    b('cedar',-6.8,.113,3.71,2.88,.09,1.26)
-    odenCart(g,-6.8,zCart)
+  const zCart=harbor?4.42:4.25
+  if(clear(runs,-18.94,zCart,2.88,1.82)) {
+    b('cedar',-18.94,.019,3.71,2.88,.021,1.26)
+    odenCart(g,-18.94,zCart)
   }
   if(clear(runs,7.54,-4.2,3.16,1.67)) {
-    b('cedar',7.54,.113,-3.71,3.18,.09,1.27)
-    prop(g,'rickshaw',6.8,.1,-4.2,.85,half)
+    b('cedar',7.54,.019,-3.71,3.18,.021,1.27)
+    prop(g,'rickshaw',6.8,.023,-4.2,.85,half)
   }
-  if(g.fine && clear(runs,-10.04,-4.46,3.4,1.45)) {
-    b('cedar',-10.04,.113,-3.77,3.35,.09,1.22)
-    prop(g,'rickshaw',-11,.097,-4.46,.76,half)
+  if(g.fine&&clear(runs,-6.71,-4.27,2.36,.88)){
+    g.model('street.flowerBox',{x:-6.71,z:-4.27,y:.015,h:.69},()=>shrub(g,-6.71,0,-4.27,1,.73))
+    rock(g,-7.84,0,-4.31,'s',.73)
   }
-  if(clear(runs,6.75,4.29,1.1,.58)) {
-    b('cedar',6.75,1.12,4.29,.77,2.24,.2)
-    b('rice',6.75,1.26,4.17,.56,1.72,.066)
-    for(let i=0;i<3;i++)b('ink',6.75,.81+i*.44,4.11,.24,.23,.062,0,0,Math.PI/4)
-    b('sumi',6.75,2.31,4.29,1.02,.17,.46)
+  if(clear(runs,5.57,4.29,1.1,.58)) {
+    b('cedar',5.57,1.12,4.29,.77,2.24,.2)
+    b('curb',5.57,1.26,4.17,.56,1.72,.066)
+    for(let i=0;i<3;i++)b('ink',5.57,.81+i*.44,4.11,.24,.23,.062,0,0,Math.PI/4)
+    b('sumi',5.57,2.31,4.29,1.02,.17,.46)
   }
 }
 
-// 斜坡町屋独立小体量，朝向主街与朝向海岸的两面都有挑灯和暖窗。
-// 以箱梁拼出入母屋下层四面斜檐与上层切妻，不在远景逐瓦复制近景大屋顶。
-function hillsideHouse(g,x,base,z,w,upper,temple) {
-  const {b,at}=g
-  const h=upper?3.91:3.36
-  const wood=temple?'vermilion':'cedar'
-  at(x,base,z,()=>{
-    b('rain',0,.28,0,w+.41,.63,5.93)
-    b('rice',0,h/2+.28,0,w,h-.48,5.56)
-    for(const s of sides) {
-      b('cedar',0,.69,s*2.83,w+.29,.26,.21)
-      b(wood,0,h-.29,s*2.83,w+.69,.34,.31)
-      b('candle',0,2.02,s*2.814,w*.85,1.55,.141)
-      b('cedar',0,2.08,s*2.93,w*.89,.114,.133)
-      for(let i=-3;i<=3;i++){
-        const xw=i*w*.14
-        b(i%3?'cedar':wood,xw,2.02,s*2.944,i%3?.112:.231,i%3?1.69:h-.42,.18)
-        if(i<3)b('screen',xw+w*.07,2.61,s*2.91,w*.121,.214,.082)
-      }
-      b(wood,s*w*.49,h/2,0,.22,h,5.83)
-      b('cedar',s*w*.51,2.09,0,.13,1.91,3.36)
-      b('candle',s*(w*.51+.08),2.1,0,.09,1.57,3.09)
-      for(const a of sides) {
-        b('cedar',s*(w*.51+.15),2.08,a*.56,.1,1.8,.12)
-        b('cedar',a*w*.38,h-.38,s*3.17,.12,.12,1.02)
-        paperLamp(g,a*w*.38,h-.42,s*3.49,a>0,.96)
-      }
-      // 浅色瓦口、反翘翼角和亮山墙分割两层黑瓦的投影。
-      b('sumi',0,h+.19,s*2.37,w+1.26,.28,2.79,s*.29)
-      b('rice',0,h-.16,s*3.68,w+1.25,.146,.18)
-      b(wood,0,h-.31,s*3.68,w+1.32,.14,.17)
-      b('rice',0,h+.54,s*.61,w*.81,1.13,1.32)
-      b('sumi',0,h+1.08,s*.71,w*.93,.23,1.93,s*.58)
-      b('ridge',0,h+.69,s*1.47,w*.96,.137,.21)
-      b('sumi',s*w*.462,h+.16,0,1.63,.28,4.83,0,0,-s*.45)
-      for(const a of sides) {
-        b('ridge',a*w*.52,h+.12,s*3.59,1.53,.21,.64,0,0,a*.34)
-        b(wood,a*w*.52,h-.06,s*3.64,1.44,.127,.36,0,0,a*.34)
-      }
+// 两级山墙沿坡错位。黑瓦长屋面向巷口，后侧补障子与挑檐，寺社在第二层抬高。
+function hillsideHouse(g,x,base,z,w,upper,temple,profile=0) {
+  const h=profile?[0,3.65,5.65,4.25][profile]:upper?4.7:4.1
+  g.at(x,base,z,()=>{
+    g.b('ashlar',0,.2,0,w+.14,.44,5.88)
+    // 港后坡的白壁仓和矮瓦铺各留一扇采光窗，打断长屋一律成对的纸窗。
+    if(profile===1 || profile===2){
+      const tall=profile===2,wall=h-1.08
+      g.b(tall?'rice':'cedar',0,wall/2+.34,0,w,wall,5.42)
+      g.b('ink',0,.82,2.73,w,.89,.16)
+      g.b('ink',-w*.21,1.31,2.83,1.72,2.03,.16)
+      g.k.add('paperWindow',{x:w*.21,y:tall?2.82:1.07,z:2.74,w:w*.28,h:1.16,lights:false})
+      for(const s of sides)g.b('ink',s*(w/2-.14),wall/2+.34,2.76,.21,wall,.22)
+      g.k.add(tall?'hipRoof':'pitchedRoof',{w:w+.88,d:6.31,y:wall+.24,h:tall?2.24:1.36,lights:false})
+      if(tall)g.k.add('pitchedRoof',{x:-w*.21,y:2.36,z:2.77,w:2.87,d:1.58,h:.68,lights:false})
+      return
     }
-    b('ridge',0,h+1.66,0,w*.95,.31,.42)
-  })
-  g.light([x,base+2.41,z+3.94],0xffab54,2.43,7.8)
+    g.k.add('nagaya',{y:.35,scale:[w/6,h/3.2,1.91],lights:false,tier:2})
+    g.model('arch.ridgeCap',{y:h+.15,z:0,w:w*.96,h:.27,d:.36},()=>g.b('ridge',0,h+.24,0,w,.23,.31))
+    g.model('street.shopSign.yoimi',{x:-w*.25,y:h*.65,z:2.53,scale:.68},()=>prop(g,'furin',-w*.26,h*.66,2.73))
+    if(g.fine)g.model('arch.windowBox',{x:w*.26,y:1.05,z:2.79},()=>shrub(g,w*.26,.41,2.91,3,.58))
+    for(const s of sides) {
+      g.k.add('paperWindow',{x:s*w*.25,y:1.44,z:-2.5,w:w*.3,h:1.42,yaw:Math.PI,lights:false})
+      g.b('cedar',s*w*.4,h*.69,2.88,.094,.11,.94)
+      hanging(g,s*w*.4,h*.69,3.19,s>0,.8,s<0)
+    }
+    if(temple){
+      g.b('wine',0,h+.52,0,w*.61,2.5,3.33)
+      for(const s of sides)g.k.add('paperWindow',{x:s*w*.14,y:h+.44,z:1.66,w:1.85,h:1.04,lights:false})
+      g.k.add('pagodaRoof',{w:w*.88,d:5.42,h:2.28,y:h+1.58,tier:2})
+    }
+  },upper?0:Math.PI)
 }
 
 function outerTerraces(g,w,hd,s,temple) {
   const upper=s<0,hw=w/2
-  // x=±3.5 内只保留原过街地形，道路宽 6m。两段石阶向两侧分流。
+  // 中间六米留给接缝；两翼台地第一跑 7 级、第二跑 8 级，中心 x=±5。
   for(let tier=0;tier<2;tier++) {
     const y=upper?[1.5,3.3][tier]:[-1.6,-3.4][tier]
     const prev=tier?(upper?1.5:-1.6):0
     const edge=hd+tier*10.7,z0=s*edge,z1=s*(edge+4.45),z2=s*(edge+10.7)
     for(const side of sides) {
       const bounds=(a,b)=>side<0?[-b,-a]:[a,b]
-      const [l,r]=bounds(7.02,hw)
-      const [a,bx]=bounds(3.54,7.02)
+      const [l,r]=bounds(6.7,hw),[a,bx]=bounds(3.3,6.7)
       coping(g,l,r,z0,z1,y)
-      slab(g,'rain',l,r,z1,z2,y)
-      flight(g,a,bx,z0,z1,prev,y,tier?8:7)
+      slab(g,'ashlar',l,r,z1,z2,y)
+      flight(g,a,bx,z0,z1,prev,y,tier?8:7,true)
       coping(g,a,bx,z1,z2,y)
-      rail(g,l,r,z0+s*.42,y)
-      if(tier===1)rail(g,a,bx,z2-s*.27,y)
-      for(const v of [3.6,6.95]) {
-        g.b('vermilion',side*v,(y+prev)/2+.81,(z0+z1)/2,.156,.161,Math.hypot(4.45,y-prev),-s*Math.atan2(y-prev,4.45))
-        for(let j=0;j<5;j++)g.b('vermilion',side*v,prev+.42+(y-prev)*j/4,z0+(z1-z0)*j/4,.101,.92,.13)
+      // 梯侧以压顶石收边，中央缓坡与落差石垣之间保留护栏。
+      {
+        const u=side*3.19
+        g.b('ashlar',u,(y-5.74)/2,(z1+z2)*.5,.22,y+5.74,Math.abs(z2-z1))
+        g.b('curb',u,y-.056,(z1+z2)*.5,.22,.112,Math.abs(z2-z1))
+        for(let i=0;i<(tier?8:7);i++){
+          const n=tier?8:7,v=prev+(y-prev)*(i+1)/n
+          g.b('ashlar',u,(v-5.74)/2,z0+(z1-z0)*(i+.5)/n,.22,v+5.74,4.45/n)
+        }
       }
-      // 成对石灯与小鸟居位于转台两侧，不把立柱压到真实连接道路上。
-      g.at(side*5.28,y,z1+s*1.32,()=>terraceGate(g),0,[.72,.79,.77])
-      for(const u of [4.04,6.61])terraceLamp(g,side*u,y,z1+s*.43,.61)
+      rail(g,l,r,z0+s*.42,y,tier?'wine':'cedar')
+      if(tier===1)rail(g,a,bx,z2-s*.13,y)
+      for(const v of [3.32,6.68]) {
+        const x=side*v
+        g.r('vermilion',[x,prev+.81,z0],[x,y+.81,z1],.074)
+        for(let j=0;j<5;j++){
+          const z=z0+(z1-z0)*j/4,ground=prev+(y-prev)*j/4
+          g.b('wine',x,ground+.34,z,.117,1.1,.13)
+          g.c('mirrored',x,ground+.92,z,.074,.115,.093,8)
+        }
+      }
+      g.at(side*5,y,z1+s*1.45,()=>{
+        torii(g)
+        for(const a of sides)hanging(g,a*2.57,4.31,.14,true,.61,a===side)
+      },0,[.76,.8,.78])
+      for(const u of [3.57,6.43])terraceLamp(g,side*u,y,z1+s*.46,.64)
+      if(g.lod){
+        shrub(g,side*7.43,y,z1+s*.28,tier+1,.92)
+        rock(g,side*7.18,y,z1-s*.86,'m',.78,tier)
+        gardenTree(g,side*8.15,y,z1-s*1.37,upper?(side<0?'sakura':'pine'):'maple',.66+tier*.15,side)
+        g.model('nature.ivy.wall',{x:side*8.38,y:y-1.29,z:z0-s*.03,h:1.4,yaw:upper?0:Math.PI},
+          ()=>g.b('lichen',side*8.38,y-.29,z0-s*.03,1.15,.58,.13))
+      }
       for(let j=0;j<3;j++){
         const x=side*(13.66+j*12.16+(tier?1.17:0))
+        const z=z1+s*3.24,width=8.62+(tier+j)%2*.82
         if(upper&&tier===0&&j===1) {
-          prop(g,'bamboo',x,y,z1+s*2.66,1.09)
+          prop(g,'bamboo',x,y,z,1.09)
+          gardenTree(g,x-side*2,y,z-1,'maple',1.05,side)
           terraceLamp(g,x+2,y,z1,.92)
-          continue
+        }else {
+          const port=upper&&g.ctx.key==='d.harbor_town'
+          const profile=port?(side<0?[[1,0,3],[3,2,1]]:[[3,0,2],[1,3,2]])[tier][j]:0
+          hillsideHouse(g,x,y,z,width,upper,temple&&upper&&j===0,profile)
         }
-        const floor=upper?(tier?3.8:1.5):(tier?-4.2:-2)
-        const z=z1+s*2.91,width=8.65+(tier+j)%2*.88
-        if(upper&&tier)g.b('rain',x,y+.25,z,width+.51,.5,6.01)
-        hillsideHouse(g,x,floor,z,width,upper,temple&&upper&&j===0)
+        if(g.lod){
+          gardenTree(g,x+5.38*side,y,z1-s*1.65,j%2?'pine':'sakura',.75+.14*tier,x)
+          shrub(g,x+4.64*side,y,z1-s*1.58,j+tier)
+        }
+      }
+    }
+  }
+}
+
+// 路缘的货摊与花箱成组排列，在门轴、上下坡和轨道之间保留通路。
+function streetDressing(g,ctx,runs,w) {
+  const market=/market|soba|hanamachi|rain_alleys/.test(ctx.key)
+  const shrine=/shrine|torii|buddha|exorcist/.test(ctx.key)
+  const port=/harbor|pier|concession/.test(ctx.key)
+  for(const s of sides){
+    for(let j=0;j<12;j++){
+      const x=(j-5.5)*(w-9)/12,z=s*(4.58+.17*Math.cos(j*3)),i=j+(s>0?1:0)
+      if(!clear(runs,x,z,3.32,1.41)||Math.abs(x)<5||Math.abs(x)<12&&s>0)continue
+      if(Math.abs(Math.abs(x)-24)<2.3 || Math.abs(x)<17.9&&s<0)continue
+      if(s>0 && x<0 && x>-21 && /harbor_town|soba|lantern_slope|rain_alleys|hanamachi|tram|concession/.test(ctx.key))continue
+      if(Math.abs(x)<21&&ctx.key==='d.onsen_valley')continue
+      const yaw=s>0?Math.PI:0
+      g.at(x,.009,z,()=>{
+        if(i%3===0) {
+          g.model('street.bench',{},()=>g.b('cedar',0,.23,0,1.85,.46,.55))
+          prop(g,'bonbori',1.23,0,-.16,.8)
+        }else if(port){
+          g.k.add(i%2?'barrelStack':'crates',{scale:.77,yaw:.12})
+          prop(g,'strawBundle',-1.08,0,.04,.75)
+        }else if(market){
+          g.k.add('marketStall',{scale:.75,yaw:.04})
+          hanging(g,.98,1.86,.57,true,.56)
+        }else{
+          if(shrine)prop(g,'prayerBoard',0,0,-.26,.82)
+          else g.model('street.flowerBox',{},()=>prop(g,'cedarPail',0,0,0))
+          terraceLamp(g,1.16,0,0,.74)
+        }
+        if(!g.lod)return
+        for(let n=0;n<4;n++){
+          const xx=-1.51+n*.95
+          shrub(g,xx,0,-.87,n,.62)
+          rock(g,xx-.21,0,-.48,'s',.59,j+n)
+        }
+        g.model('nature.flowers.'+(i%3+1),{x:1.56,z:-.43,scale:.7},()=>shrub(g,1.56,0,-.43,i,.52))
+      },yaw)
+    }
+    for(const x of [-29.7,-18,18,29.7]){
+      const z=s*6.49
+      if(!clear(runs,x,z,1.61,1.9)||ctx.key==='d.onsen_valley'&&s<0)continue
+      gardenTree(g,x,0,z,shrine?'pine':x*s>0?'sakura':'maple',.53+.045*s,x)
+      if(s>0)g.model('nature.frame.leaves',{x:x+.54,y:2.01,z:z+.32,scale:.58},()=>shrub(g,x,0,z,2))
+    }
+  }
+  for(const s of sides){
+    const x=3.43*s
+    if(clear(runs,x,5.65,.61,1.3)){
+      g.model('nature.frame.fence',{x,y:0,z:5.65,yaw:half,w:1.29,h:.76},()=>rail(g,x-.41,x+.41,5.65,0,'cedar'))
+      shrub(g,x,.01,4.78,2,.52)
+    }
+    for(const a of sides) {
+      const z=a*3.13
+      for(let j=0;j<18;j++){
+        const u=s*(4.4+j*2.31)
+        if(!clear(runs,u,z,.5,.39))continue
+        // 雨水口与零星落花，条石顺着排水沟嵌入道路，不增高可走面。
+        g.b('seabed',u,.012,z,.48,.023,.23)
+        for(let n=-2;n<=2;n++)g.b('iron',u+n*.085,.025,z,.032,.018,.235)
+        if(g.fine)for(let n=1;n<=4;n++){
+          const t=u*1.4+n*5
+          g.b(n%3?'blossom':'lichen',u+.56*Math.cos(t),.028,z-a*(.24+.39*Math.sin(t)),.058,.01,.097,0,t)
+        }
       }
     }
   }
@@ -475,7 +595,14 @@ function slopeTerraces(g,ctx,w,d,{northTemple=false,southDrop=true}={}) {
       g.b('rain',(l+r)/2,-.46,end-.07,r-l,.99,.14)
     }
   }
+  if(!southDrop) {
+    const hd=d/2
+    slots.push({z0:hd-1,z1:hd,cutouts:[[-26.1,-21.9],[21.9,26.1]]})
+    for(const x of [-24,24])slab(g,'ashlar',x-2.1,x+2.1,hd-1,hd-.3,-.04)
+  }
   islandBed(g,ctx,w,d,slots,!southDrop)
+  roadPaving(g,ctx)
+  streetDressing(g,ctx,runs,w)
   if(!pier) {
     northBank(g,runs,harbor,festive)
     southBank(g,cutouts,start,Math.min(7.56,end),harbor)
@@ -486,67 +613,78 @@ function slopeTerraces(g,ctx,w,d,{northTemple=false,southDrop=true}={}) {
 }
 
 
-// 平路与纵向坡道的架空线均用外挑臂，电杆退出车道。车辆子挂点仍沿原坡轨运行。
+// 纸灯坂的局部 +X 旋转后指北。架线止于北坡，升降台与南侧街口只铺地轨。
 function streetTrack(g,length,vertical=false) {
   const {b}=g
-  const offset=vertical?4:3.49
   g.at(0,0,0,()=>{
-    for(const s of sides){
-      b('mirrored',0,.082,s*.83,length,.118,.132)
-      for(const x of [-length*.46,length*.46]){
-        b('ink',x,2.76,s*offset,.144,5.52,.145)
-        b('ink',x,5.21,s*offset*.5,.123,.138,offset)
-        g.r('ink',[x,4.1,s*offset],[x,5.21,s*(offset-1.6)],.064)
+    if(vertical) {
+      const start=length*.27,end=length*.46,h=5.72
+      for(const x of [start,end]){
+        g.c('tramGreen',x,h/2+.09,-3.42,.053,.083,h+.18,8)
+        g.c('ashlar',x,.24,-3.42,.145,.18,.48,8)
+        g.r('tramGreen',[x,h,-3.42],[x,h,0],.042)
+        g.r('tramGreen',[x,h-.84,-3.42],[x,h,-2.17],.03)
+        g.c('rice',x,h-.09,0,.075,.075,.18,8)
       }
+      g.r('mirrored',[start,h-.18,0],[end,h-.18,0],.016)
+    } else {
+      const offset=3.49
+      for(const s of sides){
+        for(const x of [-length*.46,length*.46]){
+          b('ink',x,2.76,s*offset,.144,5.52,.145)
+          b('ink',x,5.21,s*offset*.5,.123,.138,offset)
+          g.r('ink',[x,4.1,s*offset],[x,5.21,s*(offset-1.6)],.064)
+        }
+      }
+      b('mirrored',0,5.14,0,length,.066,.071)
     }
-    b('mirrored',0,5.14,0,length,.066,.071)
-    if(g.lod)for(let x=-length*.5+.44;x<length*.5;x+=.88)b('ink',x,.039,0,.16,.076,2.49)
+    const n=Math.ceil(length/6)
+    for(let i=0;i<n;i++)g.k.add('tram',{x:((i+.5)/n-.5)*length,y:.029,scale:[length/(6*n),.21,1.26],tier:2})
   },vertical?half:0)
 }
 
 // 差异化日式铺装：可切换为石阶飞石(stepping)、花街朱廊(hanamachi)、红砖洋馆道(brick)或传统御影石参道(sando)。
 function streetSurface(g,ctx,w,d,style='stepping') {
-  const {b,at,lod,fine}=g
-  const wet=ctx.weather?.kind==='rain'||ctx.weather==='rain'||ctx.weather?.wetness>0
+  const {b,at,lod}=g
 
   if(style==='sando') {
     // 山顶大社南北十字御影石参道与朱铜神纹坛。
-    b('rice',0,.015,0,7.2,.03,d-2)
+    b('curb',0,.015,0,7.2,.03,d-2)
     // 中心坛在路缘处收角，南侧不跨入下阶槽。
     b('rain',0,.02,0,8.88,.03,8.88)
-    b('rice',0,.028,0,8.62,.03,8.62)
+    b('curb',0,.028,0,8.62,.03,8.62)
     g.t('vermilion',0,.048,0,4.2,.14,half)
     g.t('goldLeaf',0,.052,0,3.2,.08,half)
     for(const s of sides) {
       b('rain',s*24,.014,0,32,.024,5.4)
-      for(let i=0;i<6;i++) b('rice',s*(12+i*5.2),.028,0,2.2,.03,4.2)
+      for(let i=0;i<6;i++) b('curb',s*(12+i*5.2),.028,0,2.2,.03,4.2)
     }
     return
   }
 
   if(style==='brick') {
-    // 港町/红砖洋馆：红砖主道 + 白花岗岩方格人行缘 + 大正煤气路灯
-    b('port',0,.012,0,w-2,.024,6.4)
+    // 港町与红砖街的湿石路、窄砖带和花岗岩压边。
+    b('rain',0,.001,0,w-2,.022,6.4)
+    for(const s of sides)b('port',0,.012,s*2.68,w-2,.012,.44)
     for(const s of sides) {
-      b('rice',0,.028,s*3.4,w-2,.04,.46)
+      b('curb',0,.009,s*3.4,w-2,.025,.46)
       if(lod) for(let x=-40;x<=40;x+=8) {
         if(Math.abs(x)<19)continue
         b('rain',x,.02,s*4.9,5.4,.024,1.9)
-        if(wet) b('ripple',x+2,.034,s*2.2,.55,.02,1.1,0,.18*x)
       }
       for(const x of [-40,40]) {
         at(x,0,s*5.55,()=>prop(g,'gasLight',0,0,0,.92),s===1?Math.PI:0)
       }
     }
-    for(const s of sides) g.light([18*s,2.6,5.2*s],0xffa85c,1.3,7)
     return
   }
 
   if(style==='hanamachi') {
-    // 花街：暗朱漆板心道 + 两侧小石渠与朱桥踏板 + 暖光雪洞灯(bonbori)
-    b('wine',0,.012,0,w-4,.024,4.8)
+    // 花街在石路上嵌朱漆边，雪洞灯照亮木桥。
+    b('rain',0,.001,0,w-4,.022,4.8)
+    for(const s of sides)b('wine',0,.011,s*2.16,w-4,.012,.15)
     for(const s of sides) {
-      b('bath',0,.008,s*3.8,w-4,.016,1.15)
+      b('ashlar',0,.008,s*3.8,w-4,.016,1.15)
       b('rain',0,.022,s*4.48,w-4,.034,.28)
       for(const bx of [-34,-14,0,14,34]) {
         b('cedar',bx,.048,s*3.8,3.8,.07,1.55)
@@ -554,15 +692,13 @@ function streetSurface(g,ctx,w,d,style='stepping') {
       }
       for(const x of [-40,-24,24,40]) prop(g,'bonbori',x,0,s*5.45,.95)
     }
-    for(const s of sides) g.light([16*s,2.3,5.1*s],0xff9558,1.35,7)
     return
   }
 
   // 默认和风石叠飞石道（stepping）：错落花岗岩青石板块 + 两侧木排水篦 + 挂纹灯笼
   for(let x=-w/2+4;x<=w/2-4;x+=3.8) {
     const shift=(Math.abs(Math.round(x))%2)?0.42:-0.42
-    b(Math.round(x)%3?'rain':'rice',x,.016,shift,3.2,.028,2.5)
-    if(fine && wet && Math.round(x)%2===0) b('ripple',x+1.1,.032,-shift*2.4,.5,.02,1.15,0,.22*x)
+    b(Math.round(x)%3?'rain':'ashlar',x,.003,shift,3.2,.024,2.5)
   }
   for(const s of sides) {
     for(const x of [-40,-24,24,40]) {
@@ -570,99 +706,304 @@ function streetSurface(g,ctx,w,d,style='stepping') {
         b('cedar',0,1.61,0,.14,3.22,.14)
         b('ink',-.42,3.05,0,1.18,.12,.12)
         b('rain',0,.26,0,.44,.52,.44)
-        paperLamp(g,-.82,3.05,0,true,.92)
+        hanging(g,-.82,3.05,0,true,.92)
       },s===1?Math.PI:0)
     }
   }
-  for(const s of sides) g.light([18*s,2.5,5.2*s],0xffa258,1.22,6.5)
 }
 
-// 港湾海面、石砌防波堤、下水石阶与停泊大正蒸汽渡轮/木渔船（紧邻南缘，街景与俯瞰清晰可见）。
+const tide=-1.56
+function vessel(g,x,z,yaw,big) {
+  // 两种船都用共享模型的水线锚点和内舱底板。
+  g.at(x,tide,z,()=>{
+    const w=big?6.88:3.96,d=big?2.64:1.46
+    g.model(big?'street.fishingBoat':'street.rowboat',{},()=>{
+      for(let i=-4;i<=4;i++){
+        const beam=d*(1-.026*i*i)
+        g.b('ink',i*w/9,.087,0,w/9+.013,.46,beam)
+        g.b('cedar',i*w/9,.337,0,w/9,.046,beam*.95)
+      }
+      if(big)g.c('cedar',.7,1.9,0,.06,.105,3.8,8)
+    })
+    const top=big?1.88:2.16
+    g.c('cedar',-w*.31,top/2+.08,0,.035,.061,top-.08,8)
+    g.r('ink',[-w*.31,top,0],[-w*.31,top,d*.49],.042)
+    hanging(g,-w*.31,top,d*.44,true,big?.57:.72)
+    if(big)g.model('street.rope',{x:w*.24,y:.54,z:.16,scale:.74},
+      ()=>g.t('reed',w*.24,.56,.16,.33,.074,half))
+  },yaw)
+}
+
+function pier(g,x,hd,long){
+  const length=long?19:8.5,w=long?4.4:2.82
+  g.at(x,0,hd,()=>{
+    for(const s of sides)g.b('ink',s*(w*.5-.37),-.29,length/2,.26,.4,length)
+    const n=Math.ceil(length/.36)
+    for(let j=0;j<n;j++)g.b(j%4?'cedar':'wood',0,-.075,(j+.5)*length/n,
+      w+Math.sin(j)*.064,.15,length/n-.018)
+    const spans=long?5:3
+    for(const s of sides)for(let j=0;j<=spans;j++){
+      const px=s*w/2,z=.33+(length-.6)*j/spans
+      g.model('street.pierPost',{x:px,y:-2.21,z,h:2.92},()=>g.c('cedar',px,-.75,z,.17,.24,2.92,9))
+      if(j>0){
+        const from=z-(length-.6)/spans
+        g.path('reed',.037,[px,.49,from],[px,.24,(z+from)*.5],[px,.49,z])
+      }
+      if(j===spans || (!j&&s<0)) {
+        g.c('ink',px,1.62,z,.072,.103,2.42,8)
+        g.r('cedar',[px,2.79,z],[px+s*.87,2.79,z],.063)
+        hanging(g,px+s*.72,2.76,z,s<0,.88)
+      }
+    }
+    g.model('street.rope',{x:0,y:.017,z:length-1.08},()=>g.t('reed',0,.09,length-1.08,.43,.06,half))
+    prop(g,'cedarPail',-.61,.02,1.14,.82)
+    if(long)g.k.add('crates',{x:1,z:3.4,scale:.78})
+  })
+}
+
+// 灯臂斜挑出海堤，朝南看时灯芯与立杆错开。最外一道系泊桩在船后，给开阔水面留出灯影。
+function landingLights(g,x,hd,side) {
+  for(const s of sides) {
+    const u=x+s*3.5,v=x+s*2.49,z=hd-.23
+    g.c('ashlar',u,.22,z,.16,.21,.44,8)
+    g.c('tramGreen',u,1.51,z,.054,.083,2.34,8)
+    g.c('mirrored',u,2.57,z,.09,.09,.13,8)
+    g.r('cedar',[u,2.59,z],[v,2.59,hd+1.31],.052)
+    g.r('tramGreen',[u,2.08,z],[(u+v)/2,2.59,hd+.54],.034)
+    hanging(g,v,2.59,hd+1.31,s===side,.89)
+  }
+  const px=x-side*3.9,z=hd+9.6
+  g.model('street.pierPost',{x:px,y:tide-1.5,z,h:2.92},()=>g.c('cedar',px,tide,z,.14,.23,2.92,9))
+  g.c('cedar',px,.51,z,.058,.079,1.55,8)
+  g.r('mirrored',[px,1.22,z],[px+side*.83,1.22,z],.049)
+  hanging(g,px+side*.71,1.22,z,true,.83)
+}
+
+// 北道两翼的远山。底岩连续穿过街口，远坡退到邻街地面以下，近脊和松林避开路幅。
+function northRidge(g,hw,back,end){
+  const far=end.z-24
+  slab(g,'seabed',-hw,hw,far,back,-1.82)
+  // 收住街口正下方与两侧岩壁之间的深沟。顶面不高于 0，跨区缓坡仍从沟上经过。
+  g.o('seabed',0,-6.2,end.z-9,hw+14,6.2,51)
+  for(const s of sides){
+    // 海岬外轮廓错开，崖脚没入海水，俯瞰时不露出地基的长直侧边。
+    const flank=s*(hw-6)
+    g.o('hillside',flank,-4.6,back-25+s*3,18,9.4,27)
+    g.o('seabed',flank,-6,end.z-8-s*2,19,9.6,32)
+    g.o('hillside',s*24,-5.4,end.z-3,15,9.2,24)
+    // 前排贴住旧崖背面，远排向山口降低。
+    for(const [x,z,w,h,d,yaw] of [
+      [19,back-22+s,19,11.8+s,20,.31],
+      [33,back-19-s*3,22,13.2-s,21,-.22],
+      [hw-1,back-23+s*2,19,10.7,22,.38],
+      [24,end.z-5,19,8.4,18,-.19],
+      [hw-8,end.z-2-s*3,23,9.1,19,.27]
+    ]){
+      g.model('nature.cliff.1',{x:x*s,y:-3.1,z,w,h,d,yaw:yaw*s,tint:0x394f49,lod:1},
+        ()=>g.o('hillside',x*s,-3.1,z,w*.53,h,d*.54))
+    }
+    // 只在靠前的两道山肩成丛植松，留出深沟和后方站舍的轮廓。
+    const shoulder=back-18+s*1.4
+    for(const x of [19,39])g.o('hillside',s*x,-2,shoulder,8,10,8)
+    for(const [x,z,h] of [[17,-1,8.1],[20,1.6,10.6],[22,-.8,6.4],[38,1,9.3],[41,-1.4,6.7]]){
+      const u=s*x,v=shoulder+z
+      g.model('nature.tree.pine',{x:u,y:5.7,z:v,h,yaw:u*.61,tint:0x244638,lod:1},
+        ()=>g.c('pine',u,5.7+h/2,v,.05,1.7,h,7))
+    }
+  }
+}
+
+// 西桥入湾，北坡接山口。临时同屏的邻街有自己的地基，桥后延伸的路面退到它下面。
+function harborOutskirts(g,hw,hd){
+  const back=-hd-21.4
+  function bluff(x,z,w,h,d,yaw=0) {
+    g.model('nature.cliff.1',{x,y:tide-1.54,z,w,h,d,yaw},
+      ()=>rock(g,x,tide-1.54,z,'l',h/2.1,yaw))
+  }
+  // 两侧水域只接到原海面的北沿，避开重叠水面。东侧岩岬从林坡逐渐收成潮礁。
+  for(const s of sides){
+    const x=s*(hw+64)
+    g.b('sea',x,tide-.045,hd-64.5,128,.09,128)
+    g.b('seabed',x,tide-5,hd-64.5,128,1.2,128)
+    for(let i=0;i<5;i++) {
+      const z=back+5.8+i*13.8-(s<0&&i===2?2.1:0)
+      if(s<0 && Math.abs(z)<10)continue
+      const u=s*(hw+5.2+.68*Math.cos(i*4+s)),h=8.2-i*.91+.85*Math.sin(i+s)
+      bluff(u,z,12.6,h,18.6,s*.23*Math.sin(i*2))
+      rock(g,u+s*6.1,tide-.81,z+3.2,'l',1.25+.38*Math.cos(i),i)
+    }
+    for(let i=0;i<3;i++){
+      const x=s*(15+i*16),z=back-8.6-1.1*Math.cos(i+s)
+      bluff(x,z,21,10.4+2.2*Math.sin(i*2+s),16.8,.09*s)
+      // 松树扎在两幢屋之间的台地，不穿过长屋后檐。
+      gardenTree(g,s*[8.39,21.18,33.24][i],3.25,back+1.04,'pine',.79+.12*i,s)
+    }
+  }
+  for(const road of g.ctx.roads??[]){
+    const end=road.path.at(-1)
+    if(!end || !(end.x<-hw || end.z<back))continue
+    const west=end.x<-hw,halfWidth=road.width/2
+    g.at(end.x,end.y,end.z,()=>{
+      // 局部 +Z 朝向远端。站在接缝上仍可看见两侧石垣间的通路。
+      slab(g,'rain',-12,12,0,13,-.06)
+      for(const side of sides) {
+        const u=side*(halfWidth+4.6)
+        g.b('ashlar',u,-1.61,.24,8.65,3.1,3.7)
+        g.b('curb',u,-.03,.24,8.77,.15,3.76)
+        hillsideHouse(g,u,-.06,6.4,7.63,false,false,side<0?1:2)
+        terraceLamp(g,side*(halfWidth+.89),.05,.36,.83)
+        gardenTree(g,side*10.36,.04,.26,'pine',.87,side)
+      }
+    },west?-half:Math.PI)
+    if(west){
+      for(const side of sides)bluff(end.x+2.8,side*11.6,15.7,5.1,9.3,side*.26)
+      for(let j=0;j<3;j++){
+        const x=end.x+(-hw-end.x)*(.22+j*.27)
+        g.b('ashlar',x,-1.74,0,.98,3.33,road.width-.68)
+        g.b('curb',x,-.42,0,1.43,.44,road.width+.24)
+      }
+    }else{
+      northRidge(g,hw,back,end)
+      for(const s of sides)bluff(s*9,end.z+14,10.7,10,26,s*.04)
+    }
+  }
+}
+
 function harborEdge(g,w,hd,withPiers=false){
-  const {b,c,t,at,lod}=g
-  const z=hd-1.2
-  b('sea',0,-1.85,z+16,w+40,.65,34)
-  b('rain',0,-1.15,z,w+6,2.3,1.9)
-  b('rice',0,-.08,z,w+6,.3,2.05)
-  // 下水石阶（避开中央通路）
-  for(const sx of [-24,24]) {
-    for(let i=0;i<6;i++) b('rain',sx,-.2-i*.28,z+.9+i*.64,4.2,.32,.66)
-  }
-  for(let i=-5;i<=5;i++) {
-    if(Math.abs(i)===0) continue
-    prop(g,'harborRope',i*9,0,z-.35,.92)
-    c('ink',i*9,-1.05,z+1.4,.28,.34,3.1,8)
-    if(lod) t('ripple',i*9,-1.48,z+6+Math.sin(i*3)*1.8,1.05,.04,half)
-  }
-  // 停泊木壳渔船与蒸汽小轮
-  for(const [bx,bz,byaw,steam] of [[-28,z+7.5,.1,true],[26,z+8.5,-.12,false]]) {
-    at(bx,-1.55,bz,()=>{
-      b('ink',0,.55,0,steam?11.5:8.4,1.3,steam?3.4:2.5)
-      b('cedar',0,1.22,0,steam?10.6:7.8,.2,steam?3.1:2.2)
-      b(steam?'port':'wine',steam?-2.2:-1.5,2.15,0,steam?3.8:2.4,1.65,steam?2.4:1.7)
-      b('candle',steam?-2.2:-1.5,2.25,steam?1.24:.88,1.3,.7,.1)
-      if(steam) {
-        c('ink',-.4,3.8,0,.32,.38,2.2,8)
-        b('vermilion',-.4,4.35,0,.72,.28,.72)
+  const {b}=g
+  const town=g.ctx.key==='d.harbor_town'
+  // 海湾只保留一层顶面，倒坡的石滩向外沉入深水。
+  const span=w+256
+  b('sea',0,tide-.045,hd+103.75,span,.09,208.5)
+  b('seabed',0,tide-5,hd+103.75,span,1.2,208.5)
+  if(town)harborOutskirts(g,w/2,hd)
+  // 深水从墙脚开始。局部碎石滩才进入水材质 0.45 m 的白沫区，船边仍按真实深度起沫。
+  b('seabed',0,tide-1.91,hd+2.24,w+.6,.73,3.92,.49)
+  // 南堤留两条净宽 4.2 米的梯口。石砌护墙分跨建造，挂铁环的一侧朝海。
+  for(const [l,r] of [[-w/2,-26.1],[-21.9,21.9],[26.1,w/2]]){
+    const n=Math.ceil((r-l)/4)
+    for(let i=0;i<n;i++){
+      const x=l+(i+.5)*(r-l)/n,width=(r-l)/n
+      g.model('arch.quayWall',{x,y:-2.2,z:hd-.14,w:width,h:2.21},()=>{
+        b('ashlar',x,-1.12,hd-.14,width,2.21,.88)
+        b('curb',x,-.08,hd-.14,width,.19,.91)
+        g.t('mirrored',x,-.91,hd+.34,.21,.048)
+      })
+      const nearSteps=town&&Math.abs(Math.abs(x)-24)<4.5
+      if(!nearSteps && i%2===0 && Math.abs(Math.abs(x)-9.32)>2.36) {
+        prop(g,'harborRope',x,.025,hd-.26,.77)
+        g.model('street.rope',{x:x+.69,z:hd-.63,y:.02,scale:.56},()=>g.t('reed',x+.69,.07,hd-.63,.24,.034,half))
       }
-      c('cedar',steam?2.6:1.8,3.6,0,.1,.14,4.8,6)
-      prop(g,'crestLantern',steam?4.8:3.4,2.2,0,.78)
-    },byaw)
-  }
-  if(withPiers) {
-    for(const x of [-32,0,32]){
-      b('ink',x,-.45,z+11,7,.64,22)
-      for(let i=0;i<24;i++) b('cedar',x,-.09,z+.6+.9*i,7.2,.19,.86)
-      for(const s of sides) for(let j=0;j<4;j++){
-        c('ink',x+s*3.42,-.56,z+2+j*6,.29,.33,2.88)
-        if(j) g.r('reed',[x+s*3.42,.66,z-4+j*6],[x+s*3.42,.66,z+2+j*6],.064)
+      const off=Math.sin(i*4.7+l)
+      if(!nearSteps && Math.abs(Math.abs(x)-9.32)>2.36 && off>-.36){
+        b('seabed',x,tide-.49,hd+.68,width*(.52+.28*off),.62,.93+.53*off,.12,off*.15)
+        rock(g,x+.48,tide-.46,hd+.85+off*.46,'m',.82+off*.29,i)
+        if(g.lod)rock(g,x-.27,tide-.12,hd+1.17+off*.36,'s',.84,i)
       }
-      prop(g,'buoy',x+5,-1.43,z+19)
+    }
+  }
+  for(const side of sides){
+    const x=24*side
+    flight(g,x-2.1,x+2.1,hd-.3,hd+2.9,-.04,-1.44,5)
+    // 石阶两侧的铁柱、盘绳与渔具退到通行线外。
+    if(town)landingLights(g,x,hd,side)
+    else {
+      for(const a of sides){
+        const u=x+a*2.57
+        g.c('ink',u,1.44,hd-.46,.096,.147,2.88,9)
+        g.r('cedar',[u,2.76,hd-.46],[u,2.76,hd+.86],.079)
+        hanging(g,u,2.76,hd+.68,a<0,.98)
+      }
+      g.k.add('barrelStack',{x:x+side*3.67,z:hd-.91,scale:.69})
+      g.model('street.anchor',{x:x-side*3.73,z:hd-.67,scale:.79,yaw:.4},()=>{
+        g.t('iron',x-side*3.73,1.07,hd-.67,.16,.046)
+        b('iron',x-side*3.73,.47,hd-.67,.12,.94,.12)
+      })
+    }
+    g.k.add('winch',{x:side*40,z:hd-.83,scale:.73})
+    g.k.add('crates',{x:side*37.83,z:hd-.7,scale:.71})
+    pier(g,side*31.7,hd,withPiers)
+    vessel(g,side*25.4,hd+(town?7.2:5.09),-side*.24,false)
+    vessel(g,side*35.89,hd+7.24,side*1.42,true)
+    vessel(g,side*14.55,hd+5.9,side*.31,true)
+    pier(g,side*9.32,hd,false)
+    vessel(g,side*5.79,hd+4.82,side*1.49,false)
+    for(const u of [2.98,15.8,42.96]){
+      const px=u*side
+      prop(g,'stoneLight',px,.02,hd-(town?.19:.45),town?.94:.84)
+      g.model('nature.reeds',{x:px,y:tide-.31,z:hd+.82,scale:.68},
+        ()=>shrub(g,px,tide-.13,hd+.82,1,.64))
+    }
+    for(let i=0;i<4;i++){
+      const sx=side*(12+i*18),z=hd+39+9*Math.sin(i+side)
+      g.model('nature.cliff.1',{x:sx,y:tide-1.2,z,w:13+i*2,h:4+i*1.3,d:7.4},
+        ()=>rock(g,sx,tide-1.6,z,'l',3.5))
+      gardenTree(g,sx,tide+2+i*1.24,z,'pine',.7+i*.12,side)
     }
   }
 }
 
 function garden(g,x,z){
-  prop(g,'bamboo',x,0,z)
-  prop(g,'stoneLight',x-1.2,0,z+1,.92)
-  for(let i=0;i<5;i++) g.o(i%2?'lichen':'rain',x+i*.68,.26,z+1.4*Math.sin(i),.68,.44,.65)
+  gardenTree(g,x,0,z,x<0?'maple':'sakura',.76,x)
+  prop(g,'stoneLight',x-1.19,0,z+.74,.87)
+  for(let j=0;j<4;j++){
+    const u=x+.63*j
+    shrub(g,u,0,z-.63,j,.74+.12*Math.sin(j))
+    rock(g,u,0,z+.64*Math.sin(j),'s',.86,j)
+  }
 }
 
 function valley(g,hd){
-  // 三级跌水温泉溪谷与露天汤池
-  const baseZ=-hd+1
-  for(let j=0;j<3;j++){
-    const x=30-j*30,y=-.51-j*.62
-    g.b('rain',x,y-1,baseZ,30.16,1.72,12)
-    g.b('bath',x,y,baseZ,30,.33,10.72)
-    if(j<2) g.b('ripple',x-15,y-.32,baseZ,.22,1,9)
-    for(let i=0;i<10;i++){
-      const a=x-13+i*2.8
-      for(const s of sides) g.o(i%4?'rain':'lichen',a,y+.37,baseZ+s*5.2,1.7,1+Math.sin(i)*.4,1.1)
-    }
-    if(g.lod) for(let i=-2;i<=2;i++) g.t('ripple',x+i*5,y+.17,baseZ+Math.cos(i),.84,.034,half)
-  }
+  // 不让温泉溪床与不透明街基相交。溪涧沿北台第一层两翼展开，露天汤池另设在临街矮台。
   for(const s of sides){
-    const x=s*24
-    g.b('cedar',x,-.24,baseZ+6.8,10.5,.48,8.5)
-    prop(g,'hotSpring',x,0,baseZ+6.6,1.45)
-    prop(g,'cedarPail',x+2.6,0,baseZ+9.2,1.2)
-    prop(g,'stoneLight',x-3.2,0,baseZ+9.4)
+    const x=s*24,z=-hd-2.24
+    g.at(x,1.5,z,()=>{
+      g.b('seabed',0,.07,0,27.6,.14,3.28)
+      g.b('bath',0,.62,0,27.12,.055,3.15)
+      for(const side of sides){
+        for(let i=-9;i<=9;i++){
+          const xx=i*1.45
+          rock(g,xx,-.03,side*1.64,'m',1.13+.16*Math.sin(i*3.42),.17*side)
+          if(i%4===0)g.model('nature.reeds',{x:xx+.32,y:.36,z:side*1.43,scale:.61},
+            ()=>shrub(g,xx,.24,side*1.57,i,.82))
+        }
+        for(let j=-1;j<=1;j++)rock(g,side*13.47,.04,j*1.19,'m',1.23,j)
+        terraceLamp(g,side*9,.78,1.74,.74)
+        steam(g,side*8,.66,-.16,1.44)
+      }
+      steam(g,0,.66,.13,1.3)
+    })
+    const u=19.58*s
+    // 临街池沿与北台留缝，石灯贴近内弯，避免在路面投射高处的冷色光斑。
+    prop(g,'hotSpring',u,.025,-5.56,[1.05,1,.97])
+    for(const [dx,dz,scale] of [[-2.57,-.68,.77],[-2.45,.36,.63],[-1.72,1.16,.72]]){
+      rock(g,u+s*dx,-.035,-5.56+dz,'m',scale,dx*s)
+    }
+    g.light([u+s*.48,.76,-5.62],0x345955,.46,1.28,{kind:'room',drop:.24,pool:.83})
+    prop(g,'cedarPail',u+s*3.02,0,-4.72,.84)
+    terraceLamp(g,u-s*2.92,0,-6.52,.64)
+    g.model('street.bench',{x:u,y:.01,z:5.56},()=>prop(g,'bathStool',u,0,5.56))
   }
-  for(let j=-4;j<=4;j++) g.c('rain',j*10,4.2,baseZ-11,5.2,7.2,11+4*Math.cos(j),7)
 }
 
 function terrace(g,ctx,stops,frame,deck) {
   const levels=ctx.stops??stops
-  const level=ctx.at?.y ?? ctx.activeY ?? (ctx.floor??0)*3
-  const top=levels[levels.length-1]+3.8
+  const foot=ctx.at?.y??ctx.activeY??(ctx.floor??0)*3
+  const level=levels.includes(foot)?foot:0
+  // 纸灯坂逐层剖开。上层平台隐去时，承柱也只到可见楼板，吊架与钢索留给全层视图。
+  const cut=ctx.key==='d.lantern_slope'&&!ctx.showAllFloors
+  const support=cut?level:levels[levels.length-1]
+  const top=cut?level:support+3.8
   for(const s of sides) {
+    if(cut)prop(g,'bonbori',s*3.88,level,level?-2.74:-3.32,.78)
+    if(!top)continue
     for(const a of sides){
       const x=s*3.88,z=a*3.32
       g.c(frame,x,top*.5,z,.112,.154,top,8)
-      g.r('mirrored',[x*.92,level,z*.94],[x*.92,top,z*.94],.043)
-      g.b(frame,s*11.38,(top-3.8)/2,z,.23,top-3.8,.26)
+      if(!cut)g.r('mirrored',[x*.92,level,z*.94],[x*.92,top,z*.94],.043)
+      g.b(frame,s*11.38,support/2,z,.23,support,.26)
     }
+    if(cut)continue
     g.b(frame,0,top,s*3.32,8.12,.19,.31)
     g.t('mirrored',s*3.89,top,3.31,.36,.065)
   }
@@ -690,6 +1031,11 @@ export const models={
     streetSurface(g,ctx,w,d,'brick')
     slopeTerraces(g,ctx,w,d,{southDrop:false})
     harborEdge(g,w,d/2,false)
+    // 桥头到东街的灯位交替压在两侧路肩，坡脚的两盏沿北道错开。
+    for(const [x,z] of [[-36,-3.94],[-25.4,3.96],[25.4,-3.96],[36,3.94],[-3.86,-15.4],[3.86,-21.5]]){
+      g.k.add('gasLamp',{x,z,tier:2,lights:false})
+      g.light([x,2.46,z],0xffbc77,1.16,8.2,{kind:'lamp',pool:4.36})
+    }
     for(const s of sides) {
       prop(g,'strawBundle',s*24,0,6.2)
       prop(g,'rickshaw',s*24,0,-6.1,1.05,s*half)
@@ -710,7 +1056,7 @@ export const models={
     harborEdge(g,w,d/2,false)
     for(const x of [-24,24]) {
       g.b('port',x,.9,-6.2,5.6,1.8,.52)
-      g.b('rice',x,1.84,-6.2,6,.18,.68)
+      g.b('curb',x,1.84,-6.2,6,.18,.68)
       prop(g,'gasLight',x,1.94,-6.2,.85)
     }
   },
@@ -736,6 +1082,10 @@ export const models={
     streetSurface(g,ctx,w,d,'stepping')
     slopeTerraces(g,ctx,w,d)
     streetTrack(g,d,true)
+    // 轨旁雪洞灯在湿石上的冷色回光，落在脚边与外轨之间。
+    if(g.night || g.phase==='dusk'){
+      g.light([-1.76,1.84,.93],0x82a7ce,.54,4.8,{kind:'crystal',drop:1.62,pool:2.34})
+    }
     for(const x of [-21,21])strand(g,setbacks(ctx),x,6.12)
     for(const s of sides) {
       prop(g,'rickshaw',s*24,0,-6.2*s,1,s*half)
@@ -803,7 +1153,7 @@ export const models={
     slopeTerraces(g,ctx,w,d,{northTemple:true})
     for(let i=-4;i<=4;i++){
       if(Math.abs(i)<=1)continue
-      g.at(0,0,i*5.5,()=>torii(g,i%3===0),0,[2.28,1.32,1.26])
+      g.at(0,0,i*5.5,()=>torii(g,i%3===0),0,[1.85,1.32,1.26])
     }
     for(const x of [-24,24]) garden(g,x,-6.2)
   },
@@ -812,8 +1162,8 @@ export const models={
     streetSurface(g,ctx,w,d,'sando')
     slopeTerraces(g,ctx,w,d,{northTemple:true})
     // 山顶大社南北双朱红鸟居 + 净手亭 + 绘马廊 + 石灯笼阵列
-    g.at(0,0,17.2,()=>torii(g,true),0,[2.28,1.42,1.38])
-    g.at(0,0,-16.8,()=>torii(g,true),0,[2.28,1.38,1.38])
+    g.at(0,0,17.2,()=>torii(g,true),0,[1.85,1.42,1.38])
+    g.at(0,0,-16.8,()=>torii(g,true),0,[1.85,1.38,1.38])
     for(const s of sides){
       garden(g,s*25,-6.2)
       prop(g,'handBasin',s*22,0,6.1,1.22)

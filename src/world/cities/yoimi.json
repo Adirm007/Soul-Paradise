@@ -704,6 +704,7 @@
   "buildings": [
     {
       "id": "yoimi.b.grand_shrine",
+      "interiorPlan": {"archetype": "nave", "width": 30, "depth": 30, "mirror": false, "stair": "elbow", "names": ["大日拜殿", "净手间", "神乐殿", "供物间", "签文阁", "祝词藏"]},
       "name": "大日尊大社",
       "district": "yoimi.d.grand_shrine_peak",
       "kind": "landmark",
@@ -750,6 +751,7 @@
     },
     {
       "id": "yoimi.b.tram_line",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-4]},
       "name": "有轨魂能电车（线路与车辆子挂点）",
       "district": "yoimi.d.tram_terminus",
       "kind": "landmark",
@@ -779,6 +781,7 @@
     },
     {
       "id": "yoimi.b.town_council",
+      "interiorPlan": {"archetype": "court", "width": 24, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "町政评议会",
       "district": "yoimi.d.concession",
       "kind": "civic",
@@ -803,6 +806,7 @@
     },
     {
       "id": "yoimi.b.priest_manor",
+      "interiorPlan": {"archetype": "manor", "width": 30, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "神官世家宅",
       "district": "yoimi.d.grand_shrine_peak",
       "kind": "civic",
@@ -832,6 +836,7 @@
     },
     {
       "id": "yoimi.b.exorcist_dojo",
+      "interiorPlan": {"archetype": "cloister", "width": 30, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "除厄师道场",
       "district": "yoimi.d.exorcist_ward",
       "kind": "school",
@@ -862,6 +867,7 @@
     },
     {
       "id": "yoimi.b.ryokan_moon",
+      "interiorPlan": {"archetype": "ryokan", "width": 32, "depth": 26, "mirror": false, "stair": "wing", "stairX": 9, "names": ["月见汤堂", "露天汤引水间", "雪见茶室", "浴衣间", "月见客房", "藤花客房"]},
       "name": "月见汤宿（高档）",
       "district": "yoimi.d.onsen_valley",
       "kind": "lodging",
@@ -892,6 +898,7 @@
     },
     {
       "id": "yoimi.b.ryokan_cedar",
+      "interiorPlan": {"archetype": "ryokan", "width": 26, "depth": 22, "mirror": true, "stair": "wing", "stairX": -10, "names": ["杉汤前厅", "杉木浴间", "脱衣所", "备茶间", "草席客室", "杉香寝室"]},
       "name": "杉之汤（平价）",
       "district": "yoimi.d.onsen_valley",
       "kind": "lodging",
@@ -922,6 +929,7 @@
     },
     {
       "id": "yoimi.b.public_sento",
+      "interiorPlan": {"archetype": "ryokan", "width": 24, "depth": 20, "mirror": true, "stair": "wing", "stairX": -7},
       "name": "町汤（公共钱汤）",
       "district": "yoimi.d.longhouse_hill",
       "kind": "entertainment",
@@ -945,6 +953,7 @@
     },
     {
       "id": "yoimi.b.soba_shop",
+      "interiorPlan": {"archetype": "gallery", "width": 26, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "暖帘荞麦面铺",
       "district": "yoimi.d.soba_alley",
       "kind": "food",
@@ -973,6 +982,7 @@
     },
     {
       "id": "yoimi.b.tea_house",
+      "interiorPlan": {"archetype": "gallery", "width": 22, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "漆木茶屋",
       "district": "yoimi.d.lantern_slope",
       "kind": "food",
@@ -996,6 +1006,7 @@
     },
     {
       "id": "yoimi.b.western_clockshop",
+      "interiorPlan": {"archetype": "tower", "width": 32, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "红砖西洋钟表行",
       "district": "yoimi.d.concession",
       "kind": "commerce",
@@ -1023,6 +1034,7 @@
     },
     {
       "id": "yoimi.b.lantern_atelier",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "纸灯笼工房",
       "district": "yoimi.d.lantern_slope",
       "kind": "industry",
@@ -1052,6 +1064,7 @@
     },
     {
       "id": "yoimi.b.bamboo_smith",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 14, "mirror": true, "portalCenters": [0]},
       "name": "竹钢锻冶",
       "district": "yoimi.d.exorcist_ward",
       "kind": "commerce",
@@ -1075,6 +1088,7 @@
     },
     {
       "id": "yoimi.b.umbrella_shop",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-2,2]},
       "name": "油纸伞铺",
       "district": "yoimi.d.rain_alleys",
       "kind": "commerce",
@@ -1098,6 +1112,7 @@
     },
     {
       "id": "yoimi.b.hanafuda_den",
+      "interiorPlan": {"archetype": "lodge", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "花札屋",
       "district": "yoimi.d.hanamachi",
       "kind": "gambling",
@@ -1125,6 +1140,7 @@
     },
     {
       "id": "yoimi.b.akamaku_theater",
+      "interiorPlan": {"archetype": "theatre", "width": 32, "depth": 28, "mirror": false, "stair": "elbow"},
       "name": "赤幕座（花街剧场）",
       "district": "yoimi.d.hanamachi",
       "kind": "entertainment",
@@ -1154,6 +1170,7 @@
     },
     {
       "id": "yoimi.b.curio_blackmarket",
+      "interiorPlan": {"archetype": "exchange", "width": 28, "depth": 26, "mirror": true, "stair": "elbow"},
       "name": "秤面判官古玩黑市",
       "district": "yoimi.d.curio_market",
       "kind": "blackmarket",
@@ -1182,6 +1199,7 @@
     },
     {
       "id": "yoimi.b.moth_hermitage",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-2,4]},
       "name": "白蛾枯庵",
       "district": "yoimi.d.stone_buddha",
       "kind": "hidden",
@@ -1205,6 +1223,7 @@
     },
     {
       "id": "yoimi.b.ocean_office",
+      "interiorPlan": {"archetype": "gallery", "width": 22, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "远洋公会宵见分署",
       "district": "yoimi.d.pier_ocean",
       "kind": "civic",
@@ -1231,6 +1250,7 @@
     },
     {
       "id": "yoimi.b.slope_evening_press",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 14, "mirror": true, "portalCenters": [-4]},
       "name": "《坂上夕刊》",
       "district": "yoimi.d.concession",
       "kind": "civic",
@@ -1254,6 +1274,7 @@
     },
     {
       "id": "yoimi.b.post_office",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-4,4]},
       "name": "港町邮便局",
       "district": "yoimi.d.harbor_town",
       "kind": "civic",
@@ -1316,6 +1337,7 @@
     },
     {
       "id": "yoimi.b.yokocho_izakaya",
+      "interiorPlan": {"archetype": "quay", "width": 32, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "横丁居酒屋（接单）",
       "district": "yoimi.d.harbor_town",
       "kind": "food",
@@ -1365,6 +1387,7 @@
     },
     {
       "id": "yoimi.b.harbor_fishcake",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 14, "mirror": true, "portalCenters": [1]},
       "name": "港町关东煮热摊",
       "district": "yoimi.d.harbor_town",
       "kind": "food",
@@ -1389,6 +1412,7 @@
     },
     {
       "id": "yoimi.b.pier_customs_shed",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-1]},
       "name": "栈桥检票货房",
       "district": "yoimi.d.pier_ocean",
       "kind": "transport",
@@ -1413,6 +1437,7 @@
     },
     {
       "id": "yoimi.b.seaside_tea_booth",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 14, "mirror": false, "portalCenters": [-1]},
       "name": "潮风纸灯茶屋",
       "district": "yoimi.d.pier_ocean",
       "kind": "food",
@@ -1436,6 +1461,7 @@
     },
     {
       "id": "yoimi.b.tram_ticket_house",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 12, "mirror": false, "portalCenters": [4]},
       "name": "电车总站售票厅",
       "district": "yoimi.d.tram_terminus",
       "kind": "transport",
@@ -1459,6 +1485,7 @@
     },
     {
       "id": "yoimi.b.brick_bakery_yoimi",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-4,4]},
       "name": "和洋红砖面包房",
       "district": "yoimi.d.tram_terminus",
       "kind": "food",
@@ -1482,6 +1509,7 @@
     },
     {
       "id": "yoimi.b.sake_barrel_shop",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-4,2]},
       "name": "横丁清酒老铺",
       "district": "yoimi.d.soba_alley",
       "kind": "commerce",
@@ -1505,6 +1533,7 @@
     },
     {
       "id": "yoimi.b.oilpaper_umbrella",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": true, "portalCenters": [1]},
       "name": "油纸伞修补工坊",
       "district": "yoimi.d.rain_alleys",
       "kind": "commerce",
@@ -1529,6 +1558,7 @@
     },
     {
       "id": "yoimi.b.rain_matcha_house",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 14, "mirror": false, "portalCenters": [3]},
       "name": "雨巷点心茶寮",
       "district": "yoimi.d.rain_alleys",
       "kind": "food",
@@ -1552,6 +1582,7 @@
     },
     {
       "id": "yoimi.b.kimono_draper",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 12, "mirror": true, "portalCenters": [-3]},
       "name": "花街和服绸缎铺",
       "district": "yoimi.d.hanamachi",
       "kind": "commerce",
@@ -1575,6 +1606,7 @@
     },
     {
       "id": "yoimi.b.antique_appraiser",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-4,2]},
       "name": "古物堂验真铺",
       "district": "yoimi.d.curio_market",
       "kind": "commerce",
@@ -1598,6 +1630,7 @@
     },
     {
       "id": "yoimi.b.incense_booth",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-2,4]},
       "name": "线香纸灯杂货铺",
       "district": "yoimi.d.curio_market",
       "kind": "commerce",
@@ -1622,6 +1655,7 @@
     },
     {
       "id": "yoimi.b.talisman_stationer",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-4,3]},
       "name": "朱砂符纸文具堂",
       "district": "yoimi.d.exorcist_ward",
       "kind": "commerce",
@@ -1645,6 +1679,7 @@
     },
     {
       "id": "yoimi.b.slope_bath_stall",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 12, "mirror": true, "portalCenters": [-3,4]},
       "name": "长屋坡汤桶茶铺",
       "district": "yoimi.d.longhouse_hill",
       "kind": "food",
@@ -1669,6 +1704,7 @@
     },
     {
       "id": "yoimi.b.torii_amulet_stall",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-3,3]},
       "name": "鸟居石阶御守亭",
       "district": "yoimi.d.torii_steps",
       "kind": "religious",
@@ -1692,6 +1728,7 @@
     },
     {
       "id": "yoimi.b.step_sweet_tea",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-2,3]},
       "name": "坂道甘酒茶亭",
       "district": "yoimi.d.torii_steps",
       "kind": "food",
@@ -1715,6 +1752,7 @@
     },
     {
       "id": "yoimi.b.lantern_chandler_yoimi",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-3,2]},
       "name": "阶旁提灯灯笼铺",
       "district": "yoimi.d.torii_steps",
       "kind": "commerce",
@@ -1738,6 +1776,7 @@
     },
     {
       "id": "yoimi.b.shrine_treasury",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-2,2]},
       "name": "大社绘马授与所",
       "district": "yoimi.d.grand_shrine_peak",
       "kind": "religious",
@@ -1762,6 +1801,7 @@
     },
     {
       "id": "yoimi.b.ridge_lantern_post",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 14, "mirror": false, "portalCenters": [-2,2]},
       "name": "界碑守山灯笼屋",
       "district": "yoimi.d.stone_buddha",
       "kind": "commerce",
@@ -1785,6 +1825,7 @@
     },
     {
       "id": "yoimi.b.bamboo_watch_hut",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-2,4]},
       "name": "竹林界外警戒亭",
       "district": "yoimi.d.stone_buddha",
       "kind": "guild",
@@ -1810,6 +1851,7 @@
   "properties": [
     {
       "id": "yoimi.p.longhouse_room",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 20, "mirror": true, "stair": "wing"},
       "name": "长屋一间",
       "city": "yoimi",
       "district": "yoimi.d.longhouse_hill",
@@ -1844,6 +1886,7 @@
     },
     {
       "id": "yoimi.p.machiya",
+      "interiorPlan": {"archetype": "ryokan", "width": 24, "depth": 22, "mirror": true, "stair": "wing", "stairX": -7},
       "name": "坂道町屋",
       "city": "yoimi",
       "district": "yoimi.d.lantern_slope",
@@ -1878,6 +1921,7 @@
     },
     {
       "id": "yoimi.p.concession_villa",
+      "interiorPlan": {"archetype": "manor", "width": 28, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "洋馆",
       "city": "yoimi",
       "district": "yoimi.d.concession",
@@ -1912,6 +1956,7 @@
     },
     {
       "id": "yoimi.p.onsen_annex",
+      "interiorPlan": {"archetype": "ryokan", "width": 30, "depth": 24, "mirror": false, "stair": "wing", "stairX": 8},
       "name": "汤宿离屋",
       "city": "yoimi",
       "district": "yoimi.d.onsen_valley",

@@ -1,5 +1,5 @@
 import { sampleActor, drawing } from './atlas.js';
-import { artOf, dialogueArt, traveler } from './characters/catalog.js';
+import { artOf, avatarOf, avatarPresets, characterImage, dialogueArt } from './characters/catalog.js';
 
 // 同一格可用于名册、手册和现场。只读现有图集，没有另一个动画计时器。
 export function mapPortrait(node,person,yaw=0) {
@@ -8,7 +8,7 @@ export function mapPortrait(node,person,yaw=0) {
   const tile=drawing(cel);
   if(!tile) return;
   const canvas=node('canvas',null,'map-portrait');
-  canvas.width=48;canvas.height=48;
+  canvas.width=64;canvas.height=64;
   canvas.setAttribute('aria-label',person.name+'的地图精灵');
   canvas.setAttribute('role','img');
   canvas.dataset.art=cel.art;
@@ -16,35 +16,78 @@ export function mapPortrait(node,person,yaw=0) {
   canvas.style.imageRendering='pixelated';
   const pen=canvas.getContext('2d');
   pen.imageSmoothingEnabled=false;
-  pen.drawImage(tile,24-Math.round(cel.foot*cel.w),45-Math.round(cel.base*cel.h));
+  pen.drawImage(tile,32-Math.round(cel.foot*cel.w),60-Math.round(cel.base*cel.h));
   return canvas;
 }
 
-export function travelerProfile({node,line,modal}) {
-  const profile=node('section',null,'traveler-profile');
-  const art=dialogueArt(traveler);
-  const person={art:traveler,id:'player',name:'旅人'};
+// 预览只在资料页里改变选中项。开局可复用同一组按钮，确认时才把键交给存档操作。
+export function avatarPicker({node,button},initial,onPick) {
+  const choices=node('div',null,'avatar-picker');
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label','旅人外观');
+  Object.assign(choices.style,{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'6px'});
+  const select=key=>{
+    for(const b of choices.children) {
+      const selected=b.dataset.avatar===key;
+      b.setAttribute('aria-pressed',String(selected));
+      b.classList.toggle('primary',selected);
+    }
+  };
+  for(const {key,label,portrait} of avatarPresets) {
+    const pick=button(label,()=>{select(key);onPick(key);},{avatar:key});
+    const img=node('img');
+    img.alt='';
+    img.decoding='async';
+    img.width=56;img.height=56;
+    Object.assign(img.style,{display:'block',margin:'0 auto',maxWidth:'100%',objectFit:'contain'});
+    img.onerror=()=>img.remove();
+    img.src=characterImage(portrait);
+    pick.prepend(img);
+    choices.append(pick);
+  }
+  select(avatarOf(initial));
+  return choices;
+}
+
+export function travelerProfile(ui) {
+  const {node,line,modal,button,get,changeAvatar}=ui;
+  const current=avatarOf(get?.()?.statData?.pc?.avatar??artOf('player'));
+  let selected=current;
   const original=(src,kind,label)=>{
     const image=node('img',null,'speaker-'+kind);
     image.alt=label;
     image.width=kind==='portrait'?96:320;
+    image.style.objectFit='contain';
     image.decoding='async';
     image.onerror=()=>image.replaceWith(line(label+'暂时无法显示。','meta'));
     image.src=src;
     return image;
   };
-  const turns=node('div',null,'traveler-turns');
-  for(let i=0;i<4;i++) {
-    const view=mapPortrait(node,person,i*Math.PI/2);
-    if(!view) continue;
-    view.setAttribute('aria-label',['正面','右侧','背面','左侧'][i]+'的旅人');
-    turns.append(view);
+  const profile=node('section',null,'traveler-profile');
+  const confirm=changeAvatar && button('换用此外观',()=>changeAvatar(selected),{},'primary');
+  function preview(key) {
+    selected=key;
+    const preset=avatarPresets.find(p=>p.key===key);
+    const art=dialogueArt(key);
+    const turns=node('div',null,'traveler-turns');
+    for(let i=0;i<4;i++) {
+      const view=mapPortrait(node,{art:key,id:'player',name:'旅人'},i*Math.PI/2);
+      if(!view) continue;
+      view.setAttribute('aria-label',['正面','右侧','背面','左侧'][i]+'的旅人');
+      turns.append(view);
+    }
+    profile.dataset.avatar=key;
+    profile.replaceChildren(original(art.portrait,'portrait','旅人头像'),
+      line(preset.label+' · '+preset.description),
+      turns.childElementCount?turns:line('旅人的地图精灵暂时无法显示。','meta'),
+      original(art.illustration,'illustration','旅人对话立绘'));
+    if(confirm) {
+      confirm.disabled=key===current;
+      confirm.textContent=key===current?'当前外观':'换用'+preset.label;
+    }
   }
-  profile.append(original(art.portrait,'portrait','旅人头像'),
-    line('浅银色的长辫垂在左肩。钴蓝斗篷的领口别着一枚菱形琥珀。'),
-    turns.childElementCount?turns:line('旅人的地图精灵暂时无法显示。','meta'),
-    original(art.illustration,'illustration','旅人对话立绘'));
-  modal('旅人资料',profile);
+  preview(current);
+  modal('旅人资料',avatarPicker(ui,current,preview),profile,...(confirm?[confirm]:[]));
 }
 
 // 名册、角色详情、对话和预览使用相同的辨认方式。实际行动保留完整编号。

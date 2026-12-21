@@ -1,14 +1,82 @@
 import * as T from './three.module.js';
 import {finishResponse} from './scene-catalog.js';
 import {axes,grain,heightAt,rise,yawFor,widthOf,depthOf} from './scene-assets/layout.js';
-import {lampGLSL} from './lighting.js';
+import {lampGLSL as directLight} from './lighting.js';
+import {createParticles} from './hd2d/particles.js';
 import {createWater,waterGLSL} from './water.js';
-import {paintSurfaces} from './pigment.js';
+import {paintSurfaces,fieldSurface,fieldLampGLSL} from './pigment.js';
+import {wildBiome} from './landscape.js';
+import {hd2dMaterial,disposeCityMaterial} from './scene-assets/city-kit-base.js';
+
+// 在原有逐灯可见性、阻挡距离和桩灯遮罩之内提高斜照踏面的反射。半径外仍严格为零。
+const lampGLSL='uniform float spTrail;\n'+directLight.replace('float light=max(0.0,dot(n,toLamp));',`
+  float light=max(0.0,dot(n,toLamp));
+  float tread=spTrail*smoothstep(.25,.88,n.y);
+  gain*=1.+tread*(.05+.49*smoothstep(.12,.8,range/reach));
+  `).replace('sheen*glint','(sheen+tread*.18)*glint')+fieldLampGLSL;
 
 const clamp=t=>Math.max(0,Math.min(1,t));
 const still=()=>{};
 const tau=Math.PI*2;
 const wrap=n=>n-Math.floor(n);
+
+// 每帧把 skyFor 已插值的地表余湿与积雪交给同一个 Look。pipeline.render 在主绘制前
+// 调用 setSurfaceWeather(look)，包括停雨后、转室内、切换到仅能摸索的暗处。
+export function weatherLook(look,frame) {
+  const {sky:s,snapshot:{scene},data}=frame;
+  const open=s.outside && s.visible;
+  look.wetness=open?clamp(s.wet):0;
+  look.snowCover=open?clamp(s.snow):0;
+  look.stakePool=scene.wilderness?.anchor?.remaining>0?8.6:0;
+  look.particles=[];
+  if(open) {
+    if(s.rain>0) look.particles.push('rain');
+    if(s.flakes>0) look.particles.push('snow');
+    if(!data.cells.length) {
+      if(s.rain<.2 && s.flakes<.15) look.particles.push('dust');
+      if(!s.day && scene.frame?.kind==='wild' && ['forest','fen'].includes(s.biome??scene.ground) &&
+         s.season!=='winter' && s.rain<.17 && s.flakes<.05) look.particles.push('firefly');
+      if(s.biome && s.rain<.12 && s.flakes<.05) {
+        if(s.biome==='fen') look.particles.push('spore');
+        if(s.biome==='slate') look.particles.push('ember');
+        if(s.biome==='reef' && scene.wilderness?.stream) look.particles.push('spray');
+      }
+    }
+    look.fog.density+=s.mist*.052+s.rain*.007+s.flakes*.009;
+    look.fog.falloff*=1-.38*s.mist;
+    if(s.biome) {
+      const marsh=s.biome==='fen',ice=s.biome==='ice',shore=marsh || s.biome==='reef';
+      look.fog.density+=marsh?.012:ice?.009:.004;
+      look.fog.falloff*=shore?.73:.87;
+      look.fog.inscatter=.27;
+      look.shafts=marsh?.085:.053;
+      look.water.shallow=ice?'#508095':marsh?'#295149':shore?'#236078':look.water.shallow;
+      look.water.deep=ice?'#123144':marsh?'#0e2326':shore?'#092332':look.water.deep;
+      if(!data.cells.length) Object.assign(look.dof,{focusHalf:4.6,nearRamp:3.4,farRamp:11,farCoC:6,tilt:.68});
+    }
+  }
+  if(!s.allowed) {
+    look.ambient=0;
+    look.fog.density=0;
+    look.grade.vignette=.52;
+    look.dof.tilt=0;
+    look.exposure=scene.here.lit?1.13:.87;
+  } else if(data.cells.length) {
+    Object.assign(look.dof,{focusHalf:6,tilt:0,farCoC:3,nearCoC:4});
+  } else if(!s.day && s.outside) {
+    look.grade.shadows=[.84,.94,1.14];
+    look.grade.highlights=[1.09,1,.85];
+    look.grade.vignette=.37;
+    if(s.biome) {
+      const warm=['clay','slate','ruin'].includes(s.biome);
+      look.grade.shadows=warm?[.99,.96,1.12]:[.9,.99,1.14];
+      look.grade.vignette=.32;
+      look.grade.contrast=1.04;
+      look.ao.intensity=.87;
+    }
+  }
+  return look;
+}
 
 // 红通道取最高接触面，绿通道取承托面，蓝通道保留踏步与桥、水的区别。
 // 数据按现场裁切后在世界格线上栅格化。屋顶退隐只改变显示材质，不重算遮雨。
@@ -304,7 +372,7 @@ const coatGLSL=/* glsl */`
 `;
 const finishGLSL=/* glsl */`
   vec3 spEye=normalize(transformDirectionByInverseViewMatrix(normalize(vViewPosition),viewMatrix));
-  vec3 spLocal=spLamps(spWorld,spN,spEye,spResponse.z+spPool);
+  vec3 spLocal=spLamps(spWorld,spN,spEye,spResponse.z+spPool)+spBounce(spWorld,spN);
   outgoingLight+=spLocal*(diffuseColor.rgb+vec3(0.032))+spThroughGlass(spWorld,spN,diffuseColor.rgb);
   float spRim=pow(clamp(1.0-dot(spN,spEye),0.0,1.0),3.0);
   outgoingLight+=spHaze*(spPool*0.13+spRim*spWet*0.074)*(1.0-spPack);
@@ -336,12 +404,62 @@ function finishOf(material,tag,wind) {
   return 'stone';
 }
 
+// Three 在 onBeforeShadow 前将表面贴图复制到深度材质。实心投影无需采样，
+// 在上传 uniform 前清空引用，避免切简图后共享深度程序再次读取已关闭的底色图。
+function solidShadow(renderer,object,camera,shadowCamera,geometry,depth) {
+  if(depth.alphaTest || depth.displacementMap) return;
+  depth.map=depth.alphaMap=null;
+}
+function solidMapped(mat) {
+  return mat.map && !mat.alphaTest && !mat.alphaToCoverage && !mat.displacementMap;
+}
+
 // 工厂材质可能由许多地点持有。只替换本次提交的引用，归还实例前恢复原指针。
-function responses(root,field,lamps,water,contact,aperture) {
-  const assigned=[],variants=new Map();
+const strata={
+  forest:['rootLoam','weatheredStone'],clay:['mudShingle','ochreCliff'],
+  slate:['slagSeam','lavaGlass'],ice:['driftSnow','glacier'],
+  reef:['tidalSand','mudShingle'],fen:['fenMud','rootLoam'],
+  ruin:['pilgrimSlab','weatheredStone'],ridge:['granite','slate'],
+};
+
+// 保留现有路面顶点磨损、三向世界坐标、ORM 及灯光通道。新贴图按帧借用，
+// 退场随 weather 材质释放，不能在地表缓存中永久持有某一地区的贴图。
+function regionalSurface(source,params,shared,biome) {
+  const soil=source.name.startsWith('earth/') && source.name!=='earth/stake';
+  const cliff=source.name==='地层/cliff' && !source.userData.valley;
+  if(!biome || !(soil || cliff)) return;
+  const kind=strata[biome][cliff?1:0],base=hd2dMaterial(kind);
+  if(!base.userData.hd2d) {disposeCityMaterial(base);return;}
+  base.name=source.name;
+  base.side=source.side;
+  base.vertexColors=source.vertexColors;
+  const material=fieldSurface(base,params,shared);
+  material.addEventListener('dispose',()=>disposeCityMaterial(base));
+  material.userData.biomeSurface=kind;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'/biome/'+biome;
+  material.onBeforeCompile=(shader,renderer)=>{
+    compile.call(material,shader,renderer);
+    // 压实处显露原土与浅色砾粒。冰川、古道和石谷保持各自的底色。
+    const trail=biome==='ice' || biome==='ruin'?.2:biome==='clay'?.71:.49;
+    shader.fragmentShader=shader.fragmentShader
+      .replace('loam,track*.84','loam,track*'+trail)
+      .replace('vec3 hdDyeColor=hdTint;',`
+        vec2 band=hdWorld.xz*vec2(.47,.39);
+        float shelf=sin(hdWorld.y*5.1+1.7*sin(band.x)+.8*cos(band.y));
+        float vein=smoothstep(.58,.96,shelf)*(1.-smoothstep(.42,.94,hdA.y));
+        hdTex.rgb*=1.05+.091*hdNoise+.16*vein;
+        vec3 hdDyeColor=hdTint;`);
+  };
+  return material;
+}
+
+function responses(root,field,lamps,water,contact,aperture,ground,river,biome) {
+  const assigned=[],variants=new Map(),hidden=[];
+  const shared={ground,windGLSL,projectGLSL,surfaceGLSL,lampGLSL};
   const weather=new T.Vector4(),breeze=new T.Vector3(),season=new T.Vector4(),haze=new T.Color();
   const shade=new T.Vector3(contact.height,0,Number(!!contact.street));
-  const uniforms={spWeather:{value:weather},spBreeze:{value:breeze},spLeaves:{value:season},
+  const uniforms={spTrail:{value:biome?1:0},spPoolMeters:{value:0},spWeather:{value:weather},spBreeze:{value:breeze},spLeaves:{value:season},
     spContactLight:{value:shade},spContactBounds:{value:contact.bounds},spGroundContact:{value:contact.map??null},
     spCover:{value:field.map},spField:{value:field.rect},spHaze:{value:haze},...lamps.uniforms};
   const paint=aperture && paintSurfaces({windGLSL,projectGLSL,surfaceGLSL,lampGLSL,coatGLSL,finishGLSL,aperture});
@@ -362,7 +480,7 @@ function responses(root,field,lamps,water,contact,aperture) {
       spBend:{value:bend},...(liquid?water.uniforms:{})};
     const signature=original.customProgramCacheKey();
     // 共用一份绘制程序。让视不是新的材质组合，取样和切层改从逐件参数读取。
-    if(!liquid && paint) material=paint(original,params,signature);
+    if(!liquid) material=regionalSurface(original,params,shared,biome)??fieldSurface(original,params,shared)??paint?.(original,params,signature);
     if(material) {variants.set(key,material);return material;}
     material=original.clone();
     variants.set(key,material);
@@ -386,23 +504,33 @@ function responses(root,field,lamps,water,contact,aperture) {
     const distant=!!(data.farGround||far);
     const glazed=pane || !!data.window;
     if(o.isMesh) {
+      if(data.hd2dProxy) return;
       const src=o.material;
+      if(river && src.name==='wake' && o.visible) {
+        hidden.push(o);o.visible=false;
+        return;
+      }
       const bind=m=>coat(m,inherited,key,distant,glazed);
       const material=Array.isArray(src)?src.map(bind):bind(src);
       if(material!==src) {
         assigned.push([o,src]);
         o.material=material;
+        if(o.castShadow && o.onBeforeShadow===T.Object3D.prototype.onBeforeShadow &&
+          (Array.isArray(material)?material.some(solidMapped):solidMapped(material))) {
+          o.onBeforeShadow=solidShadow;
+        }
       }
     }
     for(const child of o.children) apply(child,inherited,key,distant,glazed);
   }
   apply(root,undefined,undefined,false);
-  function update(frame) {
+  function update(frame,look) {
     const s=frame.sky;
+    uniforms.spPoolMeters.value=look.stakePool;
     shade.y=s.day?.24+.55*s.strength:0;
     const mild=frame.snapshot.scene.ground==='clay';
     const t=s.stage;
-    weather.set(s.wet,s.snow,s.strength,s.season==='winter' && !mild?1:0);
+    weather.set(look.wetness,look.snowCover,s.strength,s.season==='winter' && !mild?1:0);
     breeze.set(frame.reduced?0:frame.ms*.001,s.windX,s.windZ);
     const here=frame.snapshot.scene.here;
     haze.set(s.low).multiplyScalar(!here.lit || here.source==='stake'?0:s.sun?.83:.34);
@@ -416,7 +544,11 @@ function responses(root,field,lamps,water,contact,aperture) {
     if(mild) {season.x*=1.15;season.y*=.89;}
   }
   function dispose(defer) {
-    for(const [o,src] of assigned) o.material=src;
+    for(const o of hidden) o.visible=true;
+    for(const [o,src] of assigned) {
+      if(o.onBeforeShadow===solidShadow) delete o.onBeforeShadow;
+      o.material=src;
+    }
     assigned.length=0;
     for(const material of variants.values()) if(defer) defer.push(material);else material.dispose();
     variants.clear();
@@ -507,9 +639,14 @@ function openingFor(root,env,scene) {
   return {update,falling,get visible(){return panel.visible;},dispose(){map.dispose();tile.width=tile.height=0;}};
 }
 
-function particles(root,env,field,detail) {
+function particles(root,env,field,detail,hd) {
   if(!field.exposed) return;
   const total=detail.compact?520:1280;
+  const overlay=hd?.supported?new T.Group():null;
+  if(overlay) {
+    overlay.position.copy(root.position);
+    hd.layers.fx.add(overlay);
+  }
   const rain=new Float32Array((total+256)*6),splash=new Float32Array(240*8*6);
   const snow=new Float32Array(total*3);
   function batch(array,material,points=false) {
@@ -518,7 +655,7 @@ function particles(root,env,field,detail) {
     position.setUsage(T.DynamicDrawUsage);shape.setAttribute('position',position);
     const mesh=points?new T.Points(shape,material):new T.LineSegments(shape,material);
     mesh.frustumCulled=false;mesh.userData.temporary=true;mesh.raycast=still;
-    root.add(mesh);
+    (overlay??root).add(mesh);
     return n=>{
       shape.setDrawRange(0,n/3);mesh.visible=n>0;
       if(n) {position.clearUpdateRanges();position.addUpdateRange(0,n);position.needsUpdate=true;}
@@ -564,7 +701,7 @@ function particles(root,env,field,detail) {
     line.opacity=(.21+.23*sky.rain)*alpha;
     drop.opacity=.48*alpha;flake.opacity=.74*alpha;
     flake.size=(frame.near?3.2:2.2)*renderer.getPixelRatio();
-    const density=(frame.level>=3?.47:1)*(detail.combat?.33:1);
+    const density=(frame.level>=3?.47:1)*(detail.combat?.33:1)*(overlay?.34:1);
     let r=0,s=0,b=0;
     const mark=(x,y,z,age,water)=>{
       if(b+48>splash.length || age<0 || age>.16) return;
@@ -579,26 +716,37 @@ function particles(root,env,field,detail) {
         splash[b++]=z+Math.sin(water?end:a)*radius*(water?1:1.57);
       }
     };
-    // 在相机的横轴和竖轴上投影。所有单位的脸、当前落脚提示和战斗提示都给雨线让出位置。
-    const m=camera.matrixWorld.elements;
+    // 透视下远近处不能沿用同一投影比例。把真实脚点与每一滴雨都投到单位焦平面上。
+    const m=camera.matrixWorldInverse.elements;
+    const {origin}=env;
     const windows=[];
-    function shield(p,half,bottom,top) {
-      const u=p.x*m[0]+p.z*m[2],v=p.x*m[4]+p.y*rise*m[5]+p.z*m[6];
-      windows.push([u-half,u+half,v+bottom,v+top]);
+    let u,v;
+    function project(x,y,z) {
+      x+=origin.x;y+=origin.y*rise;z+=origin.z;
+      const d=-(x*m[2]+y*m[6]+z*m[10]+m[14]);
+      if(d<=camera.near) return 0;
+      u=(x*m[0]+y*m[4]+z*m[8]+m[12])/d;
+      v=(x*m[1]+y*m[5]+z*m[9]+m[13])/d;
+      return 1/d;
     }
-    shield(player,.42,-.1,1.93);
+    function shield(p,half,bottom,top) {
+      const k=project(p.x,p.y*rise,p.z);
+      if(k) windows.push([u-half*k,u+half*k,v+bottom*k,v+top*k]);
+    }
+    shield(player,.47,-.1,2.15);
     for(const mark of frame.data.marks) if(mark.action && (!mark.departing || frame.cue?.fallen)) {
       const lift=(mark.lift??0)*m[5];
-      shield(mark,.42,lift-.1,lift+1.93);
+      shield(mark,.47,lift-.1,lift+2.15);
     }
     if(frame.hint) shield(frame.hint,.46,-.27,.27);
     for(const p of frame.data.cells) if(p.danger) shield(p,.33,-.2,.2);
     const avoid=(x,y,z)=>{
-      const u=x*m[0]+z*m[2],v=x*m[4]+y*m[5]+z*m[6];
+      if(!project(x,y,z)) return true;
       for(const w of windows) if(u>w[0] && u<w[1] && v>w[2] && v<w[3]) return true;
       return false;
     };
     for(const p of cloud) {
+      if(overlay && r/6+s/3>=(detail.compact?121:370)) break;
       if(p.threshold>density*Math.max(sky.rain,sky.flakes)) continue;
       const flurry=sky.flakes>sky.rain;
       const speed=flurry?1.3:11.8;
@@ -633,7 +781,12 @@ function particles(root,env,field,detail) {
     pour(r);drift(s);land(b);
     return r/6+s/3;
   }
-  return {update};
+  return {update,dispose(){
+    if(!overlay) return;
+    overlay.removeFromParent();
+    for(const mesh of overlay.children) {mesh.geometry.dispose();mesh.material.dispose();}
+    overlay.clear();
+  }};
 }
 
 // 低雾依附于有承托的岸、街和水面，上层雾用相机深度。低雾片不接收拾取。
@@ -657,10 +810,11 @@ function lowMist(root,field,env,detail) {
   sheet.raycast=still;root.add(sheet);
   function update(frame) {
     const {sky,level,player,reduced}=frame;
-    sheet.visible=level===0 && sky.mist>.05;
+    const vapor=sky.biome==='fen'?.46:sky.biome==='ice'?.34:sky.biome && env.stream?.22:0;
+    sheet.visible=level===0 && (sky.mist>.05 || vapor>0);
     if(!sheet.visible) return;
     mat.color.set(sky.fog);
-    mat.opacity=.14*sky.mist;
+    mat.opacity=.14*Math.max(sky.mist,vapor);
     const t=reduced?0:frame.ms*.00024;
     const u=Math.floor((player.x+env.origin.x)/5),v=Math.floor((player.z+env.origin.z)/5);
     const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
@@ -674,7 +828,7 @@ function lowMist(root,field,env,detail) {
       if((x-player.x)*s+(z-player.z)*c>-.8 || n>=24) continue;
       const y=field.top(x,z);
       if(!Number.isFinite(y)) continue;
-      pin.scale.set(5+k%4,.82+k%3*.37,1);
+      pin.scale.set(5+k%4,.82+k%3*.37+.16*Math.sin(k%8+t),1);
       pin.position.set(x,y+.52,z);pin.updateMatrix();
       sheet.setMatrixAt(n++,pin.matrix);
     }
@@ -683,28 +837,85 @@ function lowMist(root,field,env,detail) {
   return {update,dispose(){texture.dispose();tile.width=tile.height=0;}};
 }
 
-export function atmosphere(root,env,scene,detail,lamps,aperture) {
+// 在水面完成后叠加细雪、雨溅和林间光点。用与雨线相同的高度场决定溅点，
+// 桥下、屋檐下和模型外的空洞不生成粒子。静态帧只冻结时间，不另起动画循环。
+function fieldParticles(hd,field) {
+  if(!hd?.supported || !field.exposed) return;
+  const effects=new Map(),center=new T.Vector3();
+  const counts={rain:85,snow:90,firefly:22,dust:32,spore:27,ember:12,spray:26};
+  const make=kind=>{
+    const budget=Math.round(counts[kind]*(hd.quality==='compact'?.33:1));
+    const fx=createParticles(kind,{quality:hd.quality,budget});
+    const mat=fx.points.material;
+    Object.assign(mat.uniforms,{spCover:{value:field.map},spField:{value:field.rect}});
+    mat.vertexShader='uniform sampler2D spCover; uniform vec4 spField;\n'+mat.vertexShader
+      .replace('vec4 mv=viewMatrix*vec4(world,1.0);',`
+        vec3 at=world;
+        vec2 fieldUV=(at.xz-spField.xy)*spField.zw;
+        vec4 cover=texture2D(spCover,fieldUV);
+        if(any(lessThan(fieldUV,vec2(0.))) || any(greaterThanEqual(fieldUV,vec2(1.))) || cover.a<.5)
+          vFade=0.;
+        if(mode==1) at.y=cover.r+.032;
+        else if(mode==5) {
+          if(abs(cover.b-4.)>.25) vFade=0.;
+          at.y=cover.r+abs(local.y)+.035;
+        }
+        else vFade*=smoothstep(.02,.4,at.y-cover.r);
+        vFade*=smoothstep(.48,1.46,length(local.xz));
+        vec4 mv=viewMatrix*vec4(at,1.0);`);
+    if(kind==='firefly') mat.uniforms.color.value.set(1.25,1.86,.68);
+    fx.gain=mat.uniforms.gain.value;
+    effects.set(kind,fx);
+    hd.layers.fx.add(fx.points);
+    return fx;
+  };
+  function update(frame,camera,renderer,look) {
+    for(const fx of effects.values()) fx.points.visible=false;
+    const {ms,world,sky,reduced}=frame;
+    center.set(world.x,world.y*rise,world.z);
+    const size=frame.h*renderer.getPixelRatio()*camera.projectionMatrix.elements[5]*.5;
+    let n=0;
+    for(const kind of look.particles) {
+      const fx=effects.get(kind)??make(kind);
+      const amount=kind==='rain'?sky.rain:kind==='snow'?sky.flakes:
+        kind==='dust'?.39*(1-sky.rain):1-sky.rain*4;
+      fx.points.visible=amount>0;
+      fx.points.material.uniforms.gain.value=fx.gain*clamp(amount)*(frame.data.cells.length?.37:1);
+      fx.update(reduced?0:ms*.001,center,size);
+      if(fx.points.visible) n+=fx.count;
+    }
+    return n;
+  }
+  return {update,dispose(){for(const fx of effects.values()) fx.dispose();effects.clear();}};
+}
+
+export function atmosphere(root,env,scene,detail,lamps,aperture,hd) {
   const field=catchment(env,scene,detail.compact);
-  const stream=createWater(env,detail);
+  const river=!!(hd?.supported && env.stream && hd.layers.water.children.length);
+  const stream=river?null:createWater(env,detail);
   const contact=contactField(root,env,scene,detail.compact);
-  const surface=responses(root,field,lamps,stream,contact,aperture);
+  const biome=env.allowed && env.kind==='wild' && scene.wilderness && scene.here.outdoor?
+    wildBiome(scene.frame.layout,scene.ground):null;
+  const surface=responses(root,field,lamps,stream,contact,aperture,scene.ground,river,biome);
   const hole=openingFor(root,env,scene);
-  const drops=particles(root,env,field,detail);
+  const drops=particles(root,env,field,detail,hd);
+  const fx=fieldParticles(hd,field);
   const mist=lowMist(root,field,env,detail);
   const distant=[];
   root.traverse(o=>{if(o.userData.farGround) distant.push(o);});
-  function update(frame,camera,renderer) {
-    surface.update(frame);
+  function update(frame,camera,renderer,look) {
+    surface.update(frame,look);
     stream?.update(frame,camera);
     hole?.update(frame,camera);
     mist?.update(frame);
-    const count=drops?.update(frame,camera,renderer)??0;
+    const count=(drops?.update(frame,camera,renderer)??0)+(fx?.update(frame,camera,renderer,look)??0);
     for(const node of distant) node.visible=frame.level<1 || !!node.userData.essential;
     const s=frame.sky;
-    return {particles:count,water:!!stream,opening:!!hole,
-      continuous:!!(stream || count || s.mist || hole?.falling || lamps.entries.length || s.windX || s.windZ)};
+    return {particles:count,water:river || !!stream,opening:!!hole,
+      continuous:!!(river || stream || count || s.mist || hole?.falling || lamps.entries.length || s.windX || s.windZ)};
   }
   function dispose(defer) {
+    fx?.dispose();drops?.dispose();
     surface.dispose(defer);stream?.dispose();hole?.dispose();mist?.dispose();field.map.dispose();contact.map?.dispose();
     for(const node of distant) node.visible=true;
   }

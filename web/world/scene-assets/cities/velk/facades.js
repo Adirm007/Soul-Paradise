@@ -1,5 +1,5 @@
-import {studio,sides,tau,motion} from './materials.js'
-import {put,pipe,icicles,plume} from './props.js'
+import {studio,sides,tau,motion,detail,emitLight} from './materials.js'
+import {put,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
 
 // 面宽、层、檐坡高、外皮、主轮廓、招牌、门边实物
 const elevations={
@@ -51,31 +51,23 @@ const elevations={
 }
 
 function gable(k,w,h,z,d) {
-  const a=Math.atan2(2*h,w),l=Math.hypot(w/2,h)
+  k.at(0,0,z,()=>lodgeRoof(k,d,w,h),tau/4)
   for(const s of sides) {
-    k.box('barkSeal',s*w/4,h/2,z,l+.18,.32,d,0,0,-s*a)
-    k.box('blueRoof',s*w/4,h/2+.29,z,l+.33,.35,d+.16,0,0,-s*a)
-    if(k.lod) for(let j=1;j<6;j++)k.box('rime',s*w*j/12,h*(1-j/6)+.49,z,.14,.12,d,0,0,-s*a)
-    icicles(k,s*w*.42,.07,z+d/2,w*.15,5)
-    for(const end of sides) k.rod('feed',[0,h,z+end*d/2],[s*w/2,0,z+end*d/2],.109)
+    k.rod('feed',[0,h,z+d/2],[s*w/2,0,z+d/2],.077)
+    icicles(k,s*w*.41,.08,z+d/2,w*.14,3)
   }
-  for(let i=0;i<9;i++)k.box('barkSeal',0,h*(i+.5)/9,z,w*(1-i/9),h/9,d-.54)
-  k.box('bank',0,h+.46,z,.5,.23,d+.18)
 }
 
 // 窗台是局部原点。两层玻璃间留空气层，外侧木套向两旁展开。
 function doubleFrostBay(k,w,h,lit,hot) {
-  k.box('hoist',0,h/2,.04,w+.22,h+.18,.13)
-  k.box(lit?'lampwick':'floe',0,h/2,.13,w,h,.04)
-  if(k.lod===2)k.box('steam',0,h/2,.29,w,h,.025)
+  k.add('glassWindow',{tier:2,w:w+.14,h:h+.12,d:.38,y:-.06,z:.19,lights:false,
+    remap:{stone:'cedarWood',light:lit?'paper':'frost'}})
   for(const s of sides) {
-    k.box('barkSeal',s*(w/2+.04),h/2,.24,.18,h+.26,.53,0,s*.34)
-    k.box('rime',s*(w/2-.04),h/2,.32,.07,h,.045)
+    k.box('oxblood',s*(w/2+.09),h/2,.24,.14,h+.26,.47,0,s*.34)
+    k.box('rime',s*(w/2+.04),h-.16,.45,.06,.38,.04)
   }
-  k.box('feed',0,h/2,.32,.08,h,.09)
-  k.box('barkSeal',0,h*.66,.33,w,.09,.09)
-  k.box('barkSeal',0,h+.1,.27,w+.43,.23,.65,.14)
-  k.box('bank',0,h+.25,.27,w+.46,.13,.66,.14)
+  k.box('barkSeal',0,h+.1,.27,w+.43,.2,.65,.14)
+  k.box('bank',0,h+.23,.27,w+.46,.13,.66,.14)
   k.box('rime',0,-.06,.23,w+.36,.14,.52)
   // 盘管折回两次，热时只在两端留霜，停暖后整道封冰。
   const r=w*.4
@@ -86,7 +78,6 @@ function doubleFrostBay(k,w,h,lit,hot) {
       const x=i?-r:r
       k.rod('feed',[x,y+.04,.2],[x,y-.175,.2],.061)
     }
-    if(hot && k.lod===2)k.box('lampwick',0,y+.017,.256,w*.69,.024,.014)
   }
   for(const s of sides) {
     const y=s>0?-.49:-.22
@@ -98,7 +89,7 @@ function doubleFrostBay(k,w,h,lit,hot) {
 
 // 铁拱与梯形侧玻璃共用起拱线。短锌檐收在楼层腰线以下。
 function steamArchBay(k,w,h,lit,hot) {
-  const r=Math.min(w*.37,h*.34),y=h-r,glass=lit?'lampwick':'floe'
+  const r=Math.min(w*.37,h*.34),y=h-r,glass=lit?'paper':'floe'
   const run=w/2-r
   k.box('hoist',0,-.04,.25,w+.16,.15,.59)
   k.box(glass,0,y/2,.48,r*2,y,.07)
@@ -132,7 +123,7 @@ function steamArchBay(k,w,h,lit,hot) {
 
 function timberShutterBay(k,w,h,lit) {
   k.box('hoist',0,h*.5,.06,w,h+.22,.18)
-  k.box(lit?'lampwick':'floe',0,h*.5,.17,w*.31,h,.06)
+  k.box(lit?'paper':'floe',0,h*.5,.17,w*.31,h,.06)
   for(const s of sides) {
     const x=s*w*.35
     k.box('barkSeal',s*w*.18,h*.5,.26,w*.08,h+.12,.41)
@@ -162,51 +153,21 @@ const windward=new Set(['snow_armory','smokehouse','cable_freight_shed','copper_
 const loading=new Set(['mine_office','hunters_cache','cable_freight_shed','copper_pipe_depot','rim_lamp_depot','pulley_smith'])
 const heating=new Set(['steam_sauna','valve_foundry','copper_pipe_depot','boiler_union','heatpipe_press','steam_noodle_bar'])
 
-// 切掉山墙顶部两角。两坡上部按蓝瓦板宽缩进，端坡与斜脊沿同一切线收口。
-function snowRoof(k,w,d,p,hip=true) {
-  const half=w/2,angle=Math.atan2(p,half),cut=hip?d*.15:0
-  const clip=half*.36
-  const line=x=>p*(1-x/half)
-  const slope=(s,a,b,depth)=>{
-    k.box('blueRoof',s*(a+b)/2,line((a+b)/2)+.19,0,(b-a)/Math.cos(angle),.34,depth,0,0,-s*angle)
-  }
-  for(const s of sides) {
-    slope(s,hip?clip:0,half,d)
-    if(hip) {
-      for(let i=0;i<8;i++)slope(s,clip*i/8,clip*(i+1)/8,d-2*cut*(1-(i+1)/8))
-      for(let i=0;i<8;i++) {
-        const u=(i+.5)/8
-        k.box('blueRoof',0,p*(1-.36*u)+.17,s*(d/2-cut*(1-u)),2*clip*(i+1)/8,.26,
-          Math.hypot(cut,.36*p)/8,s*Math.atan2(.36*p,cut))
-      }
-      for(const t of sides) k.rod('feed',[0,p+.39,s*(d/2-cut)],[t*clip,line(clip)+.39,s*d/2],.095)
-    }
-    const x=s*half*.81,y=p*.19+.35
-    for(const t of [-.42,0,.42])k.box('hoist',x,y+.16,t*d,.14,.65,.15)
-    k.rod('barkSeal',[x,y+.15,-d*.48],[x,y+.15,d*.48],.107)
-    k.rod('feed',[x,y+.43,-d*.48],[x,y+.43,d*.48],.065)
-    const end=hip?clip:0
-    for(const t of sides)k.rod('feed',[s*half,.14,t*d/2],[s*end,line(end)+.14,t*d/2],.1)
-    if(k.lod===2) for(let i=-4;i<=4;i++) {
-      const len=.31+((i+5)%4)*.126
-      k.cylinder('floe',s*(half-.06),.08-len/2,d*i*.108,.081,.006,len,5)
-    }
-  }
-  // 横向原木封三角山墙，最上几层跟随切角往里收。
-  for(let i=0;i<14;i++) {
-    const u=i/14
-    k.box('barkSeal',0,p*(i+.5)/14,0,(w-.52)*(1-u),p/14,d-.48-2*cut*Math.max(0,(u-.64)/.36))
-  }
-  k.box('bank',0,p+.4,0,.44,.23,d-2*cut+.12)
+function windCap(k,x,y,z) {
+  k.add('chimney',{x,y:y-2.36,z,scale:[.65,.43,.65],lights:false})
+  k.cylinder('bank',x,y+.65,z,.19,.52,.13,8)
 }
 
-function windCap(k,x,y,z) {
-  k.box('underIce',x,y-1.18,z,.98,2.36,.98)
-  for(const s of sides)k.box('hoist',x+s*.39,y+.23,z,.105,.66,.64)
-  for(const t of [0,.42]) {
-    k.box('feed',x,y+t,z,1.36,.11,1.27)
-    k.box('bank',x,y+t+.095,z,1.27,.085,1.2)
+function entrance(k,front,shop) {
+  k.add('doorFrame',{w:2.39,h:2.92,z:front+.12,mat:'granite',trim:'lacquer',remap:{wood:'lacquer'},lights:false})
+  for(const s of sides) {
+    const x=s*1.28
+    k.box('barkSeal',x,1.49,front,.21,2.98,.29)
+    if(k.lod) detail(k,'street.lampPost.wall',{x,y:2.04,z:front+.12,scale:.7},
+      ()=>put(k,'lamp',x,1.81,front+.44,.74))
   }
+  if(shop && k.lod) detail(k,'street.shopSign.velk',{x:1.85,y:2.95,z:-2.55},
+    ()=>k.add('signboard',{x:1.85,z:-2.24,scale:.81}))
 }
 
 function iceTerrace(k,w,d,p,tower) {
@@ -223,6 +184,12 @@ function iceTerrace(k,w,d,p,tower) {
     pipe(k,[x,.18,0],[x,2.17,0],.24)
     pipe(k,[x,2.17,0],[s*.94,2.17,0],.21)
   }
+  const count=Math.ceil(w/2.7)
+  for(let i=0;i<count;i++) {
+    const span=w/count,x=-w/2+span*(i+.5)
+    detail(k,'arch.eave.velk',{x,y:-.26,z:d*.5-.05,w:span,h:.46},
+      ()=>k.box('feed',x,.03,d*.5,span,.14,.16))
+  }
   if(tower)return
   k.cylinder('hoist',0,1.42,0,1.21,1.49,2.6,12)
   k.vault('brass',0,2.72,0,1.58,1.29)
@@ -230,18 +197,10 @@ function iceTerrace(k,w,d,p,tower) {
   k.cylinder('feed',0,4.06,0,.24,.38,.31)
 }
 
-// 盐盒长坡朝货场，短坡下的吊梁挑向街道，绳尾贴近檐口。
-function saltboxRoof(k,w,d,p,inset=0) {
+// 货场挑梁从前坡伸出，索端挂在门斗侧边。
+function freightRoof(k,w,d,p,inset=0) {
+  lodgeRoof(k,w,d,p)
   const ridge=-.27*w
-  for(const s of sides) {
-    const run=w*.5-s*ridge
-    k.box('blueRoof',ridge+s*run*.5,p*.5+.17,0,Math.hypot(run,p),.34,d,0,0,-s*Math.atan2(p,run))
-    const x=ridge+s*run*.82,y=p*.18+.48
-    for(const t of sides)k.box('hoist',x,y,t*d*.39,.14,.5,.16)
-    k.rod('barkSeal',[x,y+.18,-d*.45],[x,y+.18,d*.45],.107)
-  }
-  for(let i=0;i<12;i++)k.box('barkSeal',ridge*i/12,p*(i+.5)/12,0,(w-.55)*(1-i/12),p/12,d-.54)
-  k.box('feed',ridge,p+.32,0,.34,.17,d)
   const f=d/2-inset
   k.box('barkSeal',ridge,p*.49,f-.16,.36,.42,3.06)
   k.rod('hoist',[ridge,p*.09,f-.31],[ridge,p*.44,f+1.08],.108)
@@ -260,7 +219,6 @@ function steamHoods(k,ctx,w,h,z,p) {
     k.cylinder('hoist',x,y,z,.83,.83,.27,8)
     k.cylinder('feed',x,y+.39,z,.41,1.03,.53,8)
     const hot=ctx.heatOn!==false
-    if(hot && s<0)plume(k,ctx,'eave'+s,x,y+.67,z,.84)
     const rotor=m=>{
       for(let i=0;i<6;i++)m.at(0,0,0,()=>m.box('feed',.37,0,0,.29,.54,.14,0,.69),i*tau/6)
       m.box('feed',0,.29,0,.81,.08,.81)
@@ -284,11 +242,14 @@ export function build(raw,ctx) {
   const civic=form==='spire'||['heat_committee','ice_clinic','furnace_school','warm_reading_room'].includes(id)
   const rise=pitch*(steam?1.16:1.52)
   k.at(0,h,z,()=>{
-    if(civic)iceTerrace(k,w+.74,d+.74,pitch,form==='spire')
-    else if(cargo)saltboxRoof(k,w+1.4,d+1.4,rise)
+    if(civic) {
+      iceTerrace(k,w+.74,d+.74,pitch,form==='spire')
+      if(form==='spire' && k.hasModel('arch.spire.t2')) k.add('spire',{y:4.84,scale:[2.55,1,2.55],remap:{slate:'snowRoof',tile:'snowRoof'}})
+    }
+    else if(cargo)freightRoof(k,w+1.4,d+1.4,rise)
     else {
-      snowRoof(k,w+1.4,d+1.4,rise,!steam)
-      if(!steam)windCap(k,w*.24,rise*.61+1.47,-d*.19)
+      lodgeRoof(k,w+1.4,d+1.4,rise,steam?0:w>12?2:1)
+      if(!steam)windCap(k,w*.24,rise*.67+1.63,-d*.19)
     }
   })
   if(steam)steamHoods(k,ctx,w,h,z,rise)
@@ -299,7 +260,7 @@ export function build(raw,ctx) {
     if(k.lod)for(let j=0;j<n;j++){
       const y=j*3.32
       if(s<0)k.box('barkSeal',0,y+.17,z,w+.35,.29,d+.38)
-      const sideBay=id==='furnace_school'?steamArchBay:bay
+      const sideBay=doubleFrostBay
       for(const b of [1,2])k.at(x+s*.14,y+1,front-d*b/3,()=>sideBay(k,1.22,1.51,b===1,hot),s*tau/4)
       const count=w>=13?2:1
       for(let i=0;i<count;i++) {
@@ -318,14 +279,19 @@ export function build(raw,ctx) {
     pipe(k,[x,1,front+.55],[x,1,z-d/2],.19)
     k.box('barkSeal',s*1.22,1.6,-1.31,.21,3.2,2.63)
     k.rod('feed',[s*1.23,1.85,-1.78],[s*1.82,3.09,-.39],.093)
-    k.box('oxblood',s*.55,1.34,-.34,1.07,2.7,.16)
-    k.ring('brass',s*.21,1.24,-.21,.106,.034)
-    put(k,'lamp',s*1.35,1.83,-.53,.7)
+    if(k.lod && steam) k.add('pipes',{x:x-s*.89,y:.14,z:front+.56,scale:.72,lights:false})
+  }
+  entrance(k,-.37,['shop','inn','vent','hut'].includes(form))
+  if(k.lod) {
+    const middle=id==='ration_hall'||id==='frostlamp_inn'
+    emitLight(ctx,{id:'porch',position:[0,2.18,middle?.57:.33],kind:'lamp',color:0xffb569,
+      intensity:middle?.41:.72,distance:5.4,pool:middle?1.7:2.15,drop:middle?1.58:2.08})
   }
   k.at(0,3.09,-1.48,()=>gable(k,4.1,1.16,0,2.54))
   put(k,badge,0,3.12,-.58,.89)
   if(k.lod) {
     put(k,goods,-w*.31,0,-1.41,1.21)
+    k.box('underIce',w*.43,.22,-1.86,.81,.44,.61)
     put(k,'calorimeter',w*.43,.44,-1.86)
   }
   const a=w*.32
@@ -352,7 +318,7 @@ export function build(raw,ctx) {
       break
     case 'spire':
       k.cylinder('underIce',0,h+2,z,2.52,2.6,6,8)
-      k.cylinder('blueRoof',0,h+8,z,.12,3,6,8)
+      if(!k.hasModel('arch.spire.t2')) k.cylinder('blueRoof',0,h+8,z,.12,3,6,8)
       k.rod('feed',[0,h+10,z],[0,h+12,z],.11)
       put(k,badge,0,h+2,z+2.61,1.7)
       put(k,'bell',0,h+10.76,z)
@@ -362,7 +328,7 @@ export function build(raw,ctx) {
       if(!steam) {
         k.cylinder('underIce',-a,h+.69,z,.61,.93,4,8)
         k.cylinder('feed',-a,h+2.76,z,.81,.8,.32)
-        plume(k,ctx,'eave-1',-a,h+2.93,z,.93)
+        reliefCap(k,-a,h+2.93,z,1.32,hot)
       }
       break
     case 'hall':
@@ -423,17 +389,13 @@ export function buildInfill(raw,lot,ctx={}) {
   if(n>1) k.box(upper,0,story+(h-story)*.5,z+.11,w+.22,h-story,d+.22)
   k.at(0,h,z+.08,()=>{
     if(lot.lowFront)gable(k,w+1.26,pitch,0,d+1.26)
-    else if(v%3===2)saltboxRoof(k,w+1.26,d+1.26,pitch,.74)
+    else if(v%3===2)freightRoof(k,w+1.26,d+1.26,pitch,.74)
     else {
-      snowRoof(k,w+1.26,d+1.26,pitch,v%3===0)
+      lodgeRoof(k,w+1.26,d+1.26,pitch,1+v%2)
       windCap(k,(v%2?1:-1)*w*.28,pitch*.58+1.44,-d*.14)
     }
   })
-  if(!lot.lowFront && v%3!==2 && k.lod && (v%2===0 || n===3)) {
-    k.box(upper,0,h+1.05,front+.04,3.2,2.1,2.2)
-    k.at(0,h+2.08,front+.12,()=>gable(k,3.7,1.18,0,2.55))
-    k.at(0,h+.34,front+1.16,()=>timberShutterBay(k,1.4,1.34,true))
-  }
+  entrance(k,front,false)
   // 挑檐横梁、托木、转角铁木柱与楼层腰线
   for(let j=1;j<n;j++) {
     const y=j*story
@@ -461,15 +423,13 @@ export function buildInfill(raw,lot,ctx={}) {
     }
     if(k.lod && n>1) k.at(x+s*.25,story+.96,z,()=>bay(k,1.2,1.46,true,hot),s*tau/4)
     // 门框、暖色红门与雪堆墙脚
-    k.box('barkSeal',s*1.1,1.48,front+.1,.22,2.96,.38)
-    k.box('oxblood',s*.5,1.35,front+.04,.98,2.68,.16)
-    k.ring('brass',s*.19,1.24,front+.15,.095,.028)
-    k.ball('bank',s*w*.43,.22,front+.34,1.15,.36,.68)
+    detail(k,'nature.rock.m',{x:s*w*.43,y:-.14,z:front+.29,w:1.53,h:.62,d:.87,remap:{ash:'snow'}},()=>k.box('bank',s*w*.43,.12,front+.32,1.58,.24,.51))
   }
   // 居中上层窗
   for(let j=1;j<n;j++) k.at(0,j*story+.96,front+.24,()=>bay(k,1.44,1.56,(j+v)%3!==2,hot))
   // 水平横跨立面的供暖铜总管 + 红铜手轮阀
   pipe(k,[-w*.48,story-.22,front+.36],[w*.48,story-.22,front+.36],.15,'feed')
+  snowLine(k,[-w*.48,story-.22,front+.36],[w*.48,story-.22,front+.36],.15)
   if(k.lod) put(k,'handwheel',-w*.18,story-.22,front+.56,.52)
   // 木门斗雪顶雨棚 + 两侧条纹毡布店棚
   k.box('underIce',0,.09,front+.44,2.55,.18,.95)
@@ -484,10 +444,6 @@ export function buildInfill(raw,lot,ctx={}) {
   }
   if(k.lod) {
     // 悬吊黄铜灯笼、招牌挂件与门口木柴堆
-    for(const s of sides) {
-      k.rod('hoist',[s*1.85,2.85,front+.08],[s*1.85,2.85,front+.74],.042)
-      put(k,'lamp',s*1.85,2.04,front+.74,.68)
-    }
     k.rod('hoist',[w*.16,3.55,front+.22],[w*.16,3.55,front+1.04],.045)
     put(k,badges[v%badges.length],w*.16,2.84,front+.92,.72)
     put(k,'logBin',-w*.36,0,front+.48,.78)

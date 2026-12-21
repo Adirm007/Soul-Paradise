@@ -420,7 +420,10 @@ function applyAction(s:State,a:LegacyAction,kit:Library,forecast?:Interval[]):Ou
     if (source==='stake' && !stakeView(s,kit).tiles.some(t=>t.key===a.to)) return {reason:'unreachable'};
     const path=walk(place.space,a.to,lit);
     if (!path) return {reason:'unreachable'};
-    const v=spatial(place.space,light(s,kit).lit);
+    // 过街、穿门和换区已由上面的 crossing 处理。普通脚步仍走 finish，保留现场事件。
+    const afterLight=light(s,kit).lit;
+    if (lit===afterLight && atDeck(place.space)?.id===deck?.id) return finish('',path);
+    const v=spatial(place.space,afterLight);
     const climbing=v.transit?.kind==='ladder' || place.space.links.some(l=>l.access==='ladder' &&
       l.path.slice(1,-1).some(p=>path.some(t=>position(p)===t.key)));
     const verb=climbing?(v.transit?.climbing?'攀到':v.deck?'沿直梯到达':'走到'):'走到';
@@ -645,6 +648,7 @@ export function observe(s:State,kit:Library) {
 
 // 安装在场景事务外层，使预览、分支回放、独立正文和酒馆回写走相同入口。
 import { newWorldState, worldPlace, cityVisit, type WorldState, type WorldReceipt } from './scene.ts';
+import { finishDepth } from './depth-bus.ts';
 import { worldBus } from './systems.ts';
 import { alignRegion, crossWorldBoundary } from './scene-transition.ts';
 import { syncWildFacts } from './scene-facts.ts';
@@ -652,10 +656,10 @@ import { scopedRegistry } from './components.ts';
 import { planRoom } from './annex.ts';
 import { stakeSpec } from './expedition.ts';
 import { cleanOp, type WorldAction } from './commands.ts';
-import { TICKS_PER_DAY, type WorldOp, type WorldRegistry } from './contracts.ts';
+import { TICKS_PER_DAY, type StatData, type WorldOp, type WorldRegistry } from './contracts.ts';
 import { DEFAULT_SEASONS, DEFAULT_YEAR, DAYS_PER_SEASON, STAT_LIMIT_BYTES, OP_INDEX, availableIds, expandAct, stageOf, project,
   confirmPending, ingestOps, narrativeOf, adoptNotes, mergeHooks, queueMapAction, validateStatData,
-  type OpEnvironment, type OpOutcome, type LinkedStat, type ActEntry } from './narrative-sync.ts';
+  type OpEnvironment, type OpOutcome, type LinkedStat, type IdPools, type ActEntry } from './narrative-sync.ts';
 import { atlas, journal, landing, generateSettlement, refresh as refreshCity, type Ledger as CityLedger } from './cities/index.ts';
 import type { Resident } from './economy.ts';
 
@@ -669,6 +673,34 @@ export function opBus(kit:Library) {
     buses.set(kit,bus);
   }
   return bus;
+}
+import type { DepthPreview } from './depth-types.ts';
+import { retinueModule } from './retinue.ts';
+export function stakeQuote(s:State,kit:Library) {
+  return (place:boolean):DepthPreview=>{
+    const p:DepthPreview={tier:2,ok:true,needs:[],gain:[],cost:{}};
+    const fail=(what:string,have=0,want=1,gate:'G1'|'G2'|'G3'|'G8'='G2')=>{
+      p.ok=false;p.needs.push({gate,what,have,want});return p;
+    };
+    if(!s.v2.where.wild) return fail('请在野地或秘境操作界灯'); // gate:G2
+    const scene=sceneOf(s.map,s.at),anchor=scene.anchor;
+    if (!place) {
+      if(!anchor||anchor.section!==s.at||position(anchor.front)!==position(s.map.sites[s.at]!.space.foot))
+        return fail('请回到界灯正面撤灯'); // gate:G2
+      return p;
+    }
+    const cost=kit.opening.plant??{},item=cost.item;
+    p.cost={li:cost.souls??0,ticks:cost.ticks??0,...(item?{items:{[item.id]:item.count}}:{})};
+    const result=planPlant(s,lightingKit(s,kit));
+    if(!('reason' in result)) {p.gain.push(result.preview.location);return p;}
+    switch(result.reason) {
+      case 'empty':return fail('请备齐插灯材料',s.charges[item!.id]??0,item!.count,'G1'); // gate:G1
+      case 'insufficient':return fail('请备齐插灯用的封盏',s.jug,cost.souls,'G1'); // gate:G1
+      case 'already_planted':return fail('本层已有 1 盏界灯',1,0,'G8'); // gate:G8
+      case 'in_encounter':return fail('请先结束现场的 1 场遭遇',1,0,'G3'); // gate:G3
+      default:return fail('请站在野地平地，身旁须有 1 格可落灯且不阻断通路'); // gate:G2
+    }
+  };
 }
 function removeStake(s:State) {
   const scene=sceneOf(s.map,s.at),anchor=scene.anchor;
@@ -698,7 +730,10 @@ function nativeOp(env:OpEnvironment,o:WorldOp,kit:Library):OpOutcome {
   }
   if (o.op==='plant') {
     const plan=planPlant(trial,lightingKit(trial,kit));
-    if ('reason' in plan) return {ok:false,why:plan.reason};
+    if ('reason' in plan) {
+      const blocked=stakeQuote(trial,kit)(true).needs[0];
+      return {ok:false,why:blocked?blocked.what+'（'+blocked.have+' / '+blocked.want+'）':plan.reason};
+    }
     action=plan.action;
   }
   if (o.op==='move' && typeof o.to==='string') action={type:'go',to:o.to};
@@ -715,7 +750,8 @@ function nativeOp(env:OpEnvironment,o:WorldOp,kit:Library):OpOutcome {
   fromNative(trial);
   trial.v2.tick+=result.turn.ticks;
   Object.assign(s,trial);
-  return {ok:true,tick:env.tick+result.turn.ticks,hooks:[{id:'h.map.'+env.rev,kind:o.op,must:true,text:result.turn.text}]};
+  return {ok:true,tick:env.tick+result.turn.ticks,hooks:result.turn.text?
+    [{id:'h.map.'+env.rev,kind:o.op,must:true,text:result.turn.text}]:[]};
 }
 function fromNative(s:State) {
   if (!cityVisit(s.v2)) return;
@@ -832,13 +868,29 @@ function worldIds(s:State,reg:WorldRegistry,current=s.v2.where.settlement??s.v2.
 
 export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts=worldActs(s.v2,kit,reg)):LinkedStat {
   const v=s.v2,where=v.where,pools=worldIds(s,reg,undefined,true);
+  // 商铺只带本柜可购买的编号，背包另有 pack 池。全部商品和非本地货架仍可由完整注册表查询。
+  const stock=[...new Set(acts.flatMap(({op})=>op?.op==='buy'&&typeof op.item==='string'?[op.item]:[]))];
+  if(stock.length) pools.goods=stock;
+  const stage=v.combat?.active?['combat']:[];
+  const town=reg.cities.get(where.city??where.settlement??'');
+  const building=town?.buildings.find(b=>b.id===where.building);
+  if (building?.facilities.includes('arena')) stage.push('arena');
   const stat=project({registry:reg,rev:v.rev,base:v.base,mode:'linked',v2:v,acts,...(v.anchor?{anchor:v.anchor}:{}),
-    legacy:{pc:v.pc,time:v.time,where,party:v.party,present:v.present,pack:v.pack,_ids:pools,_stage:v.combat?.active?['combat']:[]},
+    legacy:{pc:v.pc,time:v.time,where,party:v.party,present:v.present,pack:v.pack,_ids:pools,_stage:stage},
     partials:opBus(kit).partials(v,reg)});
   stat.time={...stat.time,clock:v.time.clock,tick:v.time.tick};
   const lost=new Set((v.transport?.lostResidents??[]) as string[]);
   stat.present=stat.present.filter(p=>!lost.has(p.id)&&!v.party.some(x=>x.id===p.id)).map(p=>({...p,
     attitude:p.attitude+(v.attitudes?.[p.id]??0)}));
+  if (v.where.tags.includes('detained')&&!stat.where.tags.includes('detained')) stat.where.tags.push('detained');
+  const members=retinueModule.read(v).members;
+  for (const m of Object.values(members)) {
+    if(!m.art||lost.has(m.id)) continue;
+    const seen=stat.present.find(x=>x.id===m.id);
+    if(seen) seen.art=m.art;
+    else if(m.post&&m.post.property===where.building||m.temp) stat.present.push({id:m.id,name:m.name,art:m.art,
+      race:m.species??'race.human',role:m.role,attitude:1,talkable:true,secretTag:null,expression:'neutral'});
+  }
   stat.hooks=stat.hooks.filter(h=>!v.acknowledged?.includes(h.id));
   if (v.origin) stat._notes=[v.origin,...stat._notes??[]];
   if (where.wild) Object.assign(stat.where,{wild:where.wild,lit:where.lit,observed:where.observed});
@@ -858,7 +910,9 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
       ...(stat._ids?.places??[])]);
     stat._names=Object.fromEntries(Object.entries(stat._names??{}).filter(([id])=>keep.has(id)));
   }
+  if (large()) stat.hooks=stat.hooks.map(({meta,...h})=>h);
   while (large() && stat._acts?.length) stat._acts.pop();
+  while (large() && stat.pack.gear?.length) stat.pack.gear.pop();
   if (large() && stat._ids) {
     for (const k of ['goods','jobs','orgs','mods','presses']) if (stat._ids[k]?.length) stat._ids[k]=[];
   }
@@ -869,6 +923,44 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
   }
   // 压缩时商品名可能整组移除。按完整现场菜单的顺序补回仍在编号池内的名称，
   // 用实际序列化字节计费，避免长货架后半段只剩编号。
+  // 超长货架先保留现场、人物、物品名称和常用动作，逐步省去远处的目录。
+  // 不改完整菜单、原账本、在场者或深度投影，短货架仍沿用常规预算。
+  if(stock.length && stat._ids && stat._names) {
+    const shelf:Record<string,string>={};
+    for(const id of stock) {
+      const def=reg.weapons.get(id)??reg.ammo.get(id)??reg.armor.get(id)??reg.items.get(id);
+      if(def) shelf[id]=def.name;
+    }
+    const districts=town?.districts.map(d=>d.id)??[];
+    const districtNames:Record<string,string>=Object.fromEntries((town?.districts??[]).map(d=>[d.id,d.name]));
+    const ids:IdPools={...stat._ids,goods:stock,...(districts.length?{places:[...new Set([...stat._ids.places??[],...districts])]}:{})};
+    const candidate={...stat,_ids:ids,_names:{...stat._names,...districtNames,...shelf}};
+    const fits=()=>Buffer.byteLength(JSON.stringify(candidate))<=STAT_LIMIT_BYTES;
+    if(!fits()) {
+      const keep=new Set([where.nation,where.city,where.settlement,where.district,where.building,where.room,
+        stat.pc.race,stat.pc.lineage,stat.pc.faith.primary,...ids.people??[],...ids.pack??[],...ids.foes??[],
+        ...ids.courses??[],...ids.homes??[],...districts,...stock]);
+      candidate._names=Object.fromEntries(Object.entries(candidate._names).filter(([id])=>keep.has(id)));
+      for(const key of ['jobs','mods','deities','presses','facilities','lines','lineages','orgs','games','properties']) {
+        if(fits()) break;
+        delete ids[key];
+      }
+      if(!fits()&&candidate._acts&&candidate._acts.length>8) {
+        candidate._acts=candidate._acts.slice(0,8);
+        ids.acts=candidate._acts.map(a=>a.id);
+      }
+      if(!fits()&&ids.places) {
+        const keepPlaces=new Set([...ids.places.slice(0,8),...districts]);
+        ids.places=ids.places.filter(id=>keepPlaces.has(id));
+      }
+      if(!fits()&&candidate._acts&&candidate._acts.length>4) {
+        candidate._acts=candidate._acts.slice(0,4);
+        ids.acts=candidate._acts.map(a=>a.id);
+      }
+      if(!fits()&&ids.places) ids.places=ids.places.slice(0,8);
+    }
+    if(fits()) Object.assign(stat,candidate);
+  }
   const names=stat._names,goods=new Set(stat._ids?.goods);
   if (names && goods.size) {
     let room=STAT_LIMIT_BYTES-Buffer.byteLength(JSON.stringify(stat));
@@ -887,6 +979,8 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
       }
     }
   }
+  if (large()) {stat._names={};stat.world.cities={};stat.hooks=[];stat.verdict=[];}
+  if (large()) {delete stat.depth;delete stat.pc.temper;delete stat.pc.wanted;}
   if (!validateStatData(stat).ok) throw new Error('镜像与世界账本不一致。');
   return stat;
 }
@@ -975,7 +1069,14 @@ function adoptSnapshot(s:State,a:Extract<WorldAction,{type:'world_adopt'}>,kit:L
   const dest=s.v2 as WorldState & Resident;
   dest.pc=pc;dest.pack=pack;
   const until=(x:string|undefined,fallback:number)=>x&&Number.isSafeInteger(Number(x))?Number(x):fallback;
-  dest.economy.bills=assets.bills;
+  dest.economy.bills=assets.bills.filter(x=>!x.id.startsWith('tax.'));
+  const tax=assets.bills.filter(x=>x.id.startsWith('tax.'));
+  if (tax.length) {
+    const own=dest.assets as Partial<StatData['assets']>|undefined;
+    const rows=new Map((own?.bills??[]).map(b=>[b.id,b]));
+    for(const x of tax) rows.set(x.id,x);
+    dest.assets={...own,bills:[...rows.values()]};
+  }
   dest.economy.debts=assets.debts.map(d=>{
     const known=dest.economy.debts.find(x=>x.id===d.id);
     const kind=known?.kind??assets.contracts.find(c=>c.id===d.id)?.kind??'loan';
@@ -1004,6 +1105,10 @@ function prepareOp(o:WorldOp):WorldOp {
   if (o.home && ['buy_home','rent_home','sell_home','renovate'].includes(o.op)) clean.property??=o.home;
   if (clean.op==='gamble' && Number(clean.amount??clean.stake??clean.bet)>5000) clean.op='bet_big';
   return clean;
+}
+
+function cityStep(op:WorldOp|undefined) {
+  return op?.op==='city' && (op.action==='walk'||op.action==='stairs');
 }
 
 export function syncNarrativeOps(s:State,kit:Library,action:WorldAction,env:OpEnvironment):WorldReceipt {
@@ -1058,8 +1163,11 @@ export function syncNarrativeOps(s:State,kit:Library,action:WorldAction,env:OpEn
     }
   }
   const prior=narrativeOf(v);
+  // 同一段楼梯也可以从现场 act 菜单发起。按实际动作判定，不能让菜单标签变成待叙正文。
+  const localOp=action.type==='world_op'?expandAct(ops[0]!,acts):undefined;
+  if (localOp && cityStep(localOp)) ops[0]=localOp;
   const outcome=ingestOps(env,{ops:requests,prose:page?.prose??'',found:page?.found??true,issues:page?.issues??[],raw:''},
-    bus,pools,stageOf(stat),()=>worldPlace(env.state.v2 as WorldState),acts);
+    bus,pools,stageOf(stat),()=>worldPlace(env.state.v2 as WorldState),acts,cityStep(localOp));
   const n=outcome.narrative;
   if (!page) n.mapQueue=prior.mapQueue;
   if (page?.hooks) n.hooks=mergeHooks(n.hooks,page.hooks);
@@ -1087,8 +1195,10 @@ export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revisi
     receipt=syncNarrativeOps(next,kit,a,env);
     const last=receipt.verdicts.at(-1);
     if (a.type==='world_op' && last && !last.ok && !receipt.verdicts.some(v=>v.ok)) return {reason:last.why??'unavailable'};
-    const text=receipt.hooks.map(h=>h.text).join(' ')||last?.why||
-      (a.type==='world_op'?OP_INDEX.get(a.op.op)?.label:undefined)||'世界记录已更新。';
+    // 静默步行照常提交位置、修订和动画路径。跨界、换区及实际事件以本次新回执为准。
+    const step=a.type==='world_op'&&cityStep(receipt.ops[0]);
+    const label=a.type==='world_op'?OP_INDEX.get(a.op.op)?.label:undefined;
+    const text=receipt.hooks.map(h=>h.text).join(' ')||last?.why||(step?'':label||'世界记录已更新。');
     turn={text,from:worldPlace(before),to:worldPlace(next.v2),ticks:env.tick-before.tick,
       souls:next.v2.pack.zhan-before.pack.zhan,sanity:next.v2.pc.sanity.cur-before.pc.sanity.cur};
   } else {
@@ -1107,7 +1217,9 @@ export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revisi
         const returned=opBus(kit).route({op:'city'})!.handler(env,{op:'city',action:'return'});
         if (!returned.ok) return {reason:'blocked_layout'};
       }
+      finishDepth(env,before,{op:a.type},receipt.hooks,before.tick);
       opBus(kit).advance(env,receipt.hooks);
+      if (!turn.text && receipt.hooks.length) turn.text=receipt.hooks.map(h=>h.text).join(' ');
     }
   }
   const state=next.v2;
@@ -1118,7 +1230,7 @@ export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revisi
   }
   updateClock(next,kit,env.tick,scopedRegistry(state));
   // 生成地图通过 facts 按当前楼层交接。跨层重放整串回执会把私信和旧屋内容带入新场景。
-  if (!turn.topic && (a.type==='world_op'||!isWorldAction(a) && cityVisit(state))) queueMapAction(state,revision,turn.text);
+  if (turn.text && !turn.topic && (a.type==='world_op'||!isWorldAction(a) && cityVisit(state))) queueMapAction(state,revision,turn.text);
   // 第三方资料可能省略可选字段，统一落为无 undefined 的 JSON 值再进入 Journal。
   next.v2=JSON.parse(JSON.stringify(state)) as WorldState;
   commitScene(s,next);

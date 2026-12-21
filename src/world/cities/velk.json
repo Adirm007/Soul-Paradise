@@ -722,6 +722,7 @@
   "buildings": [
     {
       "id": "velk.b.central_furnace",
+      "interiorPlan": {"archetype": "tower", "width": 28, "depth": 26, "mirror": false, "stair": "return", "names": ["白炉主厅", "主阀室", "避风门厅", "司炉更衣室", "泵机室", "压表廊", "回水控制室"]},
       "name": "中央白炉",
       "district": "velk.d.mainshaft",
       "kind": "landmark",
@@ -768,6 +769,7 @@
     },
     {
       "id": "velk.b.heat_committee",
+      "interiorPlan": {"archetype": "manor", "width": 32, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "供暖委员会",
       "district": "velk.d.committee_ledge",
       "kind": "civic",
@@ -795,6 +797,7 @@
     },
     {
       "id": "velk.b.boiler_union",
+      "interiorPlan": {"archetype": "nave", "width": 30, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "锅炉工会所（示威现场）",
       "district": "velk.d.boiler_ward",
       "kind": "guild",
@@ -822,6 +825,7 @@
     },
     {
       "id": "velk.b.whitefire_parish",
+      "interiorPlan": {"archetype": "cloister", "width": 32, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "白火教区教堂",
       "district": "velk.d.parish_ice",
       "kind": "religious",
@@ -849,6 +853,7 @@
     },
     {
       "id": "velk.b.bell_niche",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-3,3]},
       "name": "裂钟暗祠（检修道）",
       "district": "velk.d.boiler_ward",
       "kind": "hidden",
@@ -872,6 +877,7 @@
     },
     {
       "id": "velk.b.cable_station",
+      "interiorPlan": {"archetype": "quay", "width": 30, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "白崖缆道站",
       "district": "velk.d.cable_station",
       "kind": "landmark",
@@ -919,6 +925,7 @@
     },
     {
       "id": "velk.b.mirror_works",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 12, "mirror": true, "portalCenters": [3]},
       "name": "银背镜片坊",
       "district": "velk.d.workshop_ledges",
       "kind": "industry",
@@ -944,6 +951,7 @@
     },
     {
       "id": "velk.b.cloak_tailor",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-3]},
       "name": "厚呢斗篷店",
       "district": "velk.d.ring_market",
       "kind": "commerce",
@@ -967,6 +975,7 @@
     },
     {
       "id": "velk.b.smokehouse",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-2,4]},
       "name": "风干肉坊",
       "district": "velk.d.ring_market",
       "kind": "food",
@@ -990,6 +999,7 @@
     },
     {
       "id": "velk.b.ration_hall",
+      "interiorPlan": {"archetype": "exchange", "width": 28, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "配给所",
       "district": "velk.d.middle_ring",
       "kind": "food",
@@ -1020,6 +1030,7 @@
     },
     {
       "id": "velk.b.long_table",
+      "interiorPlan": {"archetype": "exchange", "width": 22, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "长桌食堂",
       "district": "velk.d.lower_timber",
       "kind": "food",
@@ -1044,6 +1055,7 @@
     },
     {
       "id": "velk.b.hunters_cache",
+      "interiorPlan": {"archetype": "archive", "width": 24, "depth": 20, "mirror": true, "stair": "wing"},
       "name": "猎队冰窖",
       "district": "velk.d.mine_gate",
       "kind": "guild",
@@ -1067,6 +1079,7 @@
     },
     {
       "id": "velk.b.steam_sauna",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 24, "mirror": true, "stair": "return", "names": ["松木汤堂", "蒸汽浴间", "冷水间", "西暖室", "雪靴门厅", "桦枝库", "休息阁", "更衣间"]},
       "name": "蒸汽浴场",
       "district": "velk.d.boiler_ward",
       "kind": "entertainment",
@@ -1094,6 +1107,7 @@
     },
     {
       "id": "velk.b.furnace_school",
+      "interiorPlan": {"archetype": "forge", "width": 32, "depth": 22, "mirror": false, "stair": "return"},
       "name": "炉工学堂",
       "district": "velk.d.workshop_ledges",
       "kind": "school",
@@ -1121,6 +1135,7 @@
     },
     {
       "id": "velk.b.heat_ticket_den",
+      "interiorPlan": {"archetype": "lodge", "width": 26, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "暖票牌室",
       "district": "velk.d.lower_timber",
       "kind": "gambling",
@@ -1148,6 +1163,7 @@
     },
     {
       "id": "velk.b.frostlamp_inn",
+      "interiorPlan": {"archetype": "manor", "width": 32, "depth": 30, "mirror": false, "stair": "wing"},
       "name": "霜灯旅馆",
       "district": "velk.d.middle_ring",
       "kind": "lodging",
@@ -1175,6 +1191,7 @@
     },
     {
       "id": "velk.b.heatpipe_press",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-3]},
       "name": "《暖管通报》",
       "district": "velk.d.middle_ring",
       "kind": "civic",
@@ -1198,6 +1215,7 @@
     },
     {
       "id": "velk.b.post_relay",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 12, "mirror": false, "portalCenters": [1]},
       "name": "缆道邮驿",
       "district": "velk.d.cable_station",
       "kind": "civic",
@@ -1221,6 +1239,7 @@
     },
     {
       "id": "velk.b.ice_clinic",
+      "interiorPlan": {"archetype": "ward", "width": 28, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "冻伤诊所",
       "district": "velk.d.middle_ring",
       "kind": "medical",
@@ -1248,6 +1267,7 @@
     },
     {
       "id": "velk.b.snow_armory",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-4]},
       "name": "雪原军械铺",
       "district": "velk.d.mine_gate",
       "kind": "commerce",
@@ -1271,6 +1291,7 @@
     },
     {
       "id": "velk.b.mine_office",
+      "interiorPlan": {"archetype": "court", "width": 28, "depth": 24, "mirror": true, "stair": "return"},
       "name": "雪矿矿务所",
       "district": "velk.d.mine_gate",
       "kind": "industry",
@@ -1298,6 +1319,7 @@
     },
     {
       "id": "velk.b.rim_lookout",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-3,3]},
       "name": "井沿瞭望台",
       "district": "velk.d.well_rim",
       "kind": "boundary",
@@ -1321,6 +1343,7 @@
     },
     {
       "id": "velk.b.notary_cell",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": true, "portalCenters": [2]},
       "name": "公证代办处",
       "district": "velk.d.committee_ledge",
       "kind": "civic",
@@ -1345,6 +1368,7 @@
     },
     {
       "id": "velk.b.sunwell_tea_hall",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-2,3]},
       "name": "井底热麦酒馆",
       "district": "velk.d.well_floor",
       "kind": "food",
@@ -1368,6 +1392,7 @@
     },
     {
       "id": "velk.b.well_oil_booth",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [3]},
       "name": "井心封盏灯油行",
       "district": "velk.d.well_floor",
       "kind": "commerce",
@@ -1391,6 +1416,7 @@
     },
     {
       "id": "velk.b.frost_notary_desk",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-4,2]},
       "name": "井底配给核验亭",
       "district": "velk.d.well_floor",
       "kind": "civic",
@@ -1414,6 +1440,7 @@
     },
     {
       "id": "velk.b.valve_foundry",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "铜阀抢修工坊",
       "district": "velk.d.mainshaft",
       "kind": "industry",
@@ -1437,6 +1464,7 @@
     },
     {
       "id": "velk.b.stoker_mess",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 12, "mirror": true, "portalCenters": [-1]},
       "name": "司炉工热汤食堂",
       "district": "velk.d.mainshaft",
       "kind": "food",
@@ -1461,6 +1489,7 @@
     },
     {
       "id": "velk.b.dried_meat_stall",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-3,4]},
       "name": "雪鹿肉干铺",
       "district": "velk.d.ring_market",
       "kind": "commerce",
@@ -1484,6 +1513,7 @@
     },
     {
       "id": "velk.b.copper_pipe_depot",
+      "interiorPlan": {"archetype": "forge", "width": 24, "depth": 24, "mirror": true, "stair": "return"},
       "name": "热水铜管料栈",
       "district": "velk.d.workshop_ledges",
       "kind": "industry",
@@ -1507,6 +1537,7 @@
     },
     {
       "id": "velk.b.trestle_watch",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": true, "portalCenters": [0]},
       "name": "铁廊除冰哨房",
       "district": "velk.d.iron_galleries",
       "kind": "civic",
@@ -1530,6 +1561,7 @@
     },
     {
       "id": "velk.b.gallery_lantern_shop",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 10, "mirror": false, "portalCenters": [2]},
       "name": "廊桥防风灯铺",
       "district": "velk.d.iron_galleries",
       "kind": "commerce",
@@ -1553,6 +1585,7 @@
     },
     {
       "id": "velk.b.steam_noodle_bar",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-2]},
       "name": "暖管热面摊",
       "district": "velk.d.iron_galleries",
       "kind": "food",
@@ -1576,6 +1609,7 @@
     },
     {
       "id": "velk.b.fur_trapper_guild",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 12, "mirror": true, "portalCenters": [3]},
       "name": "雪原猎皮交易所",
       "district": "velk.d.upper_terraces",
       "kind": "commerce",
@@ -1600,6 +1634,7 @@
     },
     {
       "id": "velk.b.ledge_bunkhouse",
+      "interiorPlan": {"archetype": "lodge", "width": 24, "depth": 24, "mirror": false, "stair": "return"},
       "name": "上层避风旅舍",
       "district": "velk.d.upper_terraces",
       "kind": "lodging",
@@ -1623,6 +1658,7 @@
     },
     {
       "id": "velk.b.votive_chandlery",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": false, "portalCenters": [1]},
       "name": "雪烛与祷具铺",
       "district": "velk.d.parish_ice",
       "kind": "commerce",
@@ -1647,6 +1683,7 @@
     },
     {
       "id": "velk.b.warm_reading_room",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-4,3]},
       "name": "冰教区暖炉阅览室",
       "district": "velk.d.parish_ice",
       "kind": "civic",
@@ -1670,6 +1707,7 @@
     },
     {
       "id": "velk.b.cable_freight_shed",
+      "interiorPlan": {"archetype": "tower", "width": 24, "depth": 20, "mirror": false, "stair": "wing"},
       "name": "索道货包寄存库",
       "district": "velk.d.cable_station",
       "kind": "transport",
@@ -1693,6 +1731,7 @@
     },
     {
       "id": "velk.b.rope_ticket_booth",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": true, "portalCenters": [4]},
       "name": "索桥检票亭",
       "district": "velk.d.rope_platform",
       "kind": "transport",
@@ -1716,6 +1755,7 @@
     },
     {
       "id": "velk.b.pulley_smith",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": false, "portalCenters": [0]},
       "name": "滑轮缆具修配棚",
       "district": "velk.d.rope_platform",
       "kind": "industry",
@@ -1739,6 +1779,7 @@
     },
     {
       "id": "velk.b.windbreak_soup",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": true, "portalCenters": [2]},
       "name": "风口热汤棚",
       "district": "velk.d.rope_platform",
       "kind": "food",
@@ -1762,6 +1803,7 @@
     },
     {
       "id": "velk.b.ridge_rescue_hut",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 20, "mirror": true, "stair": "return"},
       "name": "雪脊救援整备屋",
       "district": "velk.d.well_rim",
       "kind": "guild",
@@ -1786,6 +1828,7 @@
     },
     {
       "id": "velk.b.rim_lamp_depot",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 12, "mirror": false, "portalCenters": [3]},
       "name": "井沿界灯军需铺",
       "district": "velk.d.well_rim",
       "kind": "commerce",
@@ -1812,6 +1855,7 @@
   "properties": [
     {
       "id": "velk.p.timber_bunk",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 24, "mirror": false, "stair": "return"},
       "name": "底层木屋铺（只租，有停暖风险）",
       "city": "velk",
       "district": "velk.d.lower_timber",
@@ -1841,6 +1885,7 @@
     },
     {
       "id": "velk.p.ring_flat",
+      "interiorPlan": {"archetype": "manor", "width": 26, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "中环岩室",
       "city": "velk",
       "district": "velk.d.middle_ring",
@@ -1875,6 +1920,7 @@
     },
     {
       "id": "velk.p.terrace_house",
+      "interiorPlan": {"archetype": "archive", "width": 22, "depth": 24, "mirror": false, "stair": "wing"},
       "name": "上环红漆屋",
       "city": "velk",
       "district": "velk.d.upper_terraces",
@@ -1909,6 +1955,7 @@
     },
     {
       "id": "velk.p.ledge_suite",
+      "interiorPlan": {"archetype": "tower", "width": 28, "depth": 28, "mirror": false, "stair": "return"},
       "name": "委员会岩台套房",
       "city": "velk",
       "district": "velk.d.committee_ledge",

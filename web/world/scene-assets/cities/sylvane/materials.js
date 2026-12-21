@@ -3,29 +3,54 @@ import { getLightingPreset } from '../../city-kit-base.js'
 const dyes={
   heart:['cedarWood',0xffdda2], spur:['wood',0xf8c497], peel:['bark',0xcab9a3],
   tar:['darkWood',0x918e98], cane:['bamboo',0xffdfad], knot:['thatch',0xedcb98],
-  sap:['water',0x68ef98], crown:['leaf',0xb2e391], shade:['moss',0x82a8ab],
-  bog:['mud',0x8a9884], pool:['glass',0x549576], flask:['glass',0x9dfafa],
+  sap:['crystal',0x87e9a7], crown:['leaf',0xb2e391], shade:['moss',0x82a8ab],
+  bog:['mud',0x8a9884], lens:['copperPatina',0x84c3af], marsh:['water',0xffffff], flask:['glass',0x9dfafa],
   verdigris:['copperPatina',0x9ef2bc], wire:['brass',0xffdc94], kettle:['copper',0xffbb8c],
   chain:['iron',0xa4beb7], orchid:['velvet',0xd187af], cream:['velvet',0xffefbf],
   oath:['parchment',0xf3d388], dawnleaf:['leaf',0xfffe91], bloom:['crystal',0xd0ffae]
 }
 const times={
-  dawn:{key:0xffcf92,keyIntensity:.86,ambient:0x78957e,fog:0x68887e,dir:[.78,.37,.36],lampBoost:.62,spot:0xffdc91},
-  noon:{key:0xeaffb4,keyIntensity:1.28,ambientIntensity:.76,fogFar:92,lampBoost:.26,spot:0xebff9b},
-  dusk:{key:0xff994a,keyIntensity:.78,dir:[-.82,.29,.37],sky:0x84514c,fog:0x745558,lampBoost:.95,spot:0xff974c},
-  night:{sky:0x10182b,fog:0x172b32,key:0x6b93b3,keyIntensity:.33,ambient:0x345658,ambientIntensity:.48,lampBoost:1.28,spot:0x92dcbc}
+  dawn:{sky:0xc5b990,key:0xffcd86,keyIntensity:1.05,ambient:0x849995,ambientIntensity:.64,fog:0x889f8e,dir:[.83,.46,.31],lampBoost:.62},
+  noon:{sky:0x9fbfac,key:0xfff3bc,keyIntensity:1.35,ambient:0x779a91,ambientIntensity:.75,fog:0x779d89,dir:[.39,.86,.48],lampBoost:.26},
+  dusk:{sky:0xb8785a,key:0xffa554,keyIntensity:.96,ambient:0x817585,ambientIntensity:.56,dir:[-.82,.39,.32],fog:0x966c60,lampBoost:.91},
+  night:{sky:0x10182b,fog:0x172f39,key:0x90b6da,keyIntensity:.42,ambient:0x54737f,ambientIntensity:.42,dir:[-.34,.79,-.47],lampBoost:1.14}
+}
+const grading={
+  dawn:{exposure:1.06,bloom:.43,density:.016,shafts:.092},
+  noon:{exposure:.99,bloom:.32,density:.011,shafts:.075},
+  dusk:{exposure:1.07,bloom:.49,density:.017,shafts:.074},
+  night:{exposure:1.2,bloom:.61,density:.022,shafts:.045}
 }
 const floor=/\.(mire_edge|root_quarter|whisper_hollows?|sawmill_clearing|moth_lodge|root_\w+|mire_watch|winch_station)(\.|$)/
 export function lightingPreset(time,ctx={}) {
   if (typeof time==='object' && time) return lightingPreset(time.timeOfDay,time)
   const clock=ctx.localMinuteOfDay??ctx.localMinute
   const hour=typeof time==='number'?time:ctx.localHour??(clock!=null?clock/60:null)
-  const scheduled=hour==null?null:hour<6||hour>=20?'night':hour<9?'dawn':hour<17?'noon':'dusk'
+  const scheduled=hour==null?null:hour<6||hour>=18?'night':hour<8?'dawn':hour<16?'noon':'dusk'
   const named=({morning:'dawn',day:'noon',cityNight:'night',evening:'dusk'})[time]??time
   const period=Object.hasOwn(times,named)?named:scheduled??'noon'
-  const low=ctx.level===0 || floor.test(ctx.id) || floor.test(ctx.districtId??ctx.district)
-  return {...getLightingPreset('sylvaneCanopyDapple'),...(times[period]??times.noon),low,
-    ...(low?{fog:0x172c27,fogNear:7,fogFar:41,ambient:0x42635a,keyIntensity:.19,lampBoost:1.14,spot:0x69eb9b}:{})}
+  const low=ctx.level===0 || ctx.terrainProfile==='forest_mire' || floor.test(ctx.id) || floor.test(ctx.districtId??ctx.district)
+  const room=!!ctx.room || /\.i\.main$/.test(ctx.id)
+  const dark=room && ['dark','pitch'].includes(ctx.lit)
+  const sun=times[period],grade=grading[period],day=period!=='night'
+  const snow=/snow|雪/.test(ctx.weather?.kind??ctx.weather)
+  const wet=/rain|shower|storm|雨/.test(ctx.weather?.kind??ctx.weather)
+  const lampBoost=low?Math.max(.68,sun.lampBoost):sun.lampBoost
+  const hd2d={
+    day:day&&!dark,exposure:room?(dark?1.13:1):grade.exposure+(low?.06:0),
+    ambient:room?(dark?.11:.31):sun.ambientIntensity*(low?.78:1),
+    lampGain:room?1:lampBoost,
+    bloom:{threshold:1.05,knee:.55,intensity:room?.45:grade.bloom,tint:[1,.92,.64],mix:.48,haze:low?.31:.24},
+    fog:{density:room?.005:Math.max(wet?.026:0,grade.density+(low?.011:0)),falloff:room?0:low?.21:.14,baseY:0,inscatter:low?.29:.36},
+    water:{deep:day?'#0e3833':'#071d22',shallow:day?'#519d78':'#19534c',foam:'#d7f0d9',flow:[[.09,.036],[-.04,.071]]},
+    grade:{shadows:[.83,.99,1.08],highlights:[1.08,1.025,.86],saturation:1.03,contrast:1.07,vignette:room?.29:.24},
+    shafts:room?(dark?.045:.12):grade.shafts,
+    particles:room?['dust']:wet?['spore','rain']:snow?['spore','snow']:['spore']
+  }
+  return {...getLightingPreset('sylvaneCanopyDapple'),...sun,low,lampBoost,hd2d,
+    keyIntensity:sun.keyIntensity*(low?.65:1),
+    ambientIntensity:hd2d.ambient,
+    fog:low?(day?0x496d60:0x102932):sun.fog,fogNear:low?8:15,fogFar:low?52:86}
 }
 
 // 保留 P1 的纹理、法线与干湿响应。染色进入 instanceColor 或合批顶点色。
@@ -75,11 +100,18 @@ export function paint(k,ctx={}) {
       }})
     } else place(pivot[0]+(state.x??0),pivot[1]+(state.y??0),pivot[2]+(state.z??0),draw,state.yaw,state.scale)
   }
-  function light(name,position,color,intensity,distance,pulse=0,frequency=1) {
-    const emit=typeof ctx.light==='function'?ctx.light:ctx.addLight
-    if (lod>0 && intensity>0 && typeof emit==='function') emit({id:ctx.id+'.'+name,position,color,intensity,distance,pulse,frequency})
+  // 扩展件与替代几何共用挂点、朝向和缩放。灯具由场景分配光池。
+  function model(id,opt,fallback) {
+    if(!k.hasModel(id)) return k.withTransform(opt,()=>fallback(p))
+    return k.addModel(id,{lights:false,...opt})
   }
-  const p={k,ctx,phase,lod,fine:lod>1,box,ball,cyl,ring,rod,curve,place,motion,light}
+  function light(name,position,color,intensity,distance,pulse=0,frequency=1,options={}) {
+    const emit=typeof ctx.light==='function'?ctx.light:ctx.addLight
+    if (lod>0 && intensity>0 && typeof emit==='function') emit({
+      kind:options.kind??'lamp',direction:options.direction,shaft:options.shaft,
+      drop:options.drop,pool:options.pool,id:ctx.id+'.'+name,position,color,intensity,distance,pulse,frequency})
+  }
+  const p={k,ctx,phase,lod,fine:lod>1,model,box,ball,cyl,ring,rod,curve,place,motion,light}
   return p
 }
 export function slug(ctx) {

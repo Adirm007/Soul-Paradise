@@ -262,7 +262,7 @@ function episode(t:FieldTurn,rest:boolean,danger:boolean){
   if(rest&&!managed)s.pc.stamina.cur=Math.min(s.pc.stamina.max,s.pc.stamina.cur+4);
   if(l.lit){
     if(c.delayOil)c.delayOil--;
-    else l.oilTicks=Math.max(0,l.oilTicks-(s.relics.stitched ? .5 : 1));
+    else l.oilTicks=Math.max(0,l.oilTicks-(s.relics.stitched ? .5 : 1)*mod(t,'oilMul',1));
     if(!l.oilTicks){l.lit=false;if(wild&&!s.where.tags.includes('ambient_light'))s.where.lit='pitch';emit(t,'blackout','提灯耗尽最后一滴油。');}
   }
   if(s.magic.heat>0&&s.where.civic&&s.magic.heat>=3&&draw(t,'inquiry')<.15){
@@ -389,7 +389,9 @@ function act(t:FieldTurn){
         emit(t,'scout',tracks.join(' ')||'脚边没有留下新的印痕。');break;
       }
       case 'advance_s1':case 'sanity':case 'rest':
-        s.sanity.tick=t.tick+amount(op.ticks??1);break;
+        s.sanity.tick=t.tick+amount(op.ticks??1);
+        if(op.op==='rest'&&s.sanity.tick-t.tick>=12)emit(t,'slept','休整后恢复火候。',{at:s.sanity.tick,civic:s.where.civic,quality:s.where.civic?1:s.where.wild?.anchored?.5:.25});
+        break;
       default:combatAction(t);
     }
   }
@@ -510,7 +512,7 @@ export function s1View(state:V2State,r:WorldRegistry){
   const weapon=r.weapons.get(s.arms.weapon==='none'?s.pack.weapons[0]?.id??'':s.arms.weapon);
   const foes=f.foes.filter(x=>!x.owner||x.owner==='pc').map(x=>{
     const def=r.monsters.get(x.kind),move=def?.moves[x.move];
-    return {id:x.id,kind:x.kind,name:def?.name,art:def?.art,hp:x.hp,cell:x.cell,owner:x.owner,stun:x.stun,
+    return {id:x.id,kind:x.kind,name:x.name??def?.name,art:def?.art,anomalies:x.anomalies??[],initial:x.initial??true,hp:x.hp,cell:x.cell,owner:x.owner,stun:x.stun,
       line:x.owner?null:attackLine(f,x,weapon),
       gauge:x.gauge,action:move?.name,tell:move?.tell,intent:x.intent,power:move?.power,weak:x.weak,
       anomaly:library.campaign.anomalies.find(y=>y.behavior===x.odd)?.name,mask:library.campaign.masks.find(y=>y.behavior===x.mask)?.name};

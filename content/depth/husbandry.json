@@ -1,0 +1,69 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.husbandry",
+  "name": "四时田畜",
+  "version": 1,
+  "items": [
+    {"id":"itm.seed.wheat","name":"麦种","category":"seed","price":[16,20],"stackable":true,"effects":[],"tags":["seed"],"description":"麦种"},
+    {"id":"crop.wheat","name":"麦","category":"food","price":[32,40],"stackable":true,"effects":[],"tags":["crop","wheat"],"description":"麦"},
+    {"id":"itm.seed.beet","name":"甜菜种","category":"seed","price":[23,29],"stackable":true,"effects":[],"tags":["seed"],"description":"甜菜种"},
+    {"id":"crop.beet","name":"甜菜","category":"food","price":[45,56],"stackable":true,"effects":[],"tags":["crop","beet"],"description":"甜菜"},
+    {"id":"itm.seed.bitterroot","name":"苦根种","category":"seed","price":[31,39],"stackable":true,"effects":[],"tags":["seed"],"description":"苦根种"},
+    {"id":"crop.bitterroot","name":"苦根","category":"herb","price":[62,78],"stackable":true,"effects":[],"tags":["crop","bitterroot"],"description":"苦根"},
+    {"id":"itm.seed.rush","name":"灯芯草种","category":"seed","price":[25,31],"stackable":true,"effects":[],"tags":["seed"],"description":"灯芯草种"},
+    {"id":"crop.rush","name":"灯芯草","category":"material","price":[50,63],"stackable":true,"effects":[],"tags":["crop","rush"],"description":"灯芯草"},
+    {"id":"itm.seed.spice","name":"香料种","category":"seed","price":[34,43],"stackable":true,"effects":[],"tags":["seed"],"description":"香料种"},
+    {"id":"crop.spice","name":"香料","category":"food","price":[68,85],"stackable":true,"effects":[],"tags":["crop","spice"],"description":"香料"},
+    {"id":"itm.seed.snowcap","name":"雪菌种","category":"seed","price":[47,59],"stackable":true,"effects":[],"tags":["seed"],"description":"雪菌种"},
+    {"id":"crop.snowcap","name":"雪菌","category":"food","price":[94,118],"stackable":true,"effects":[],"tags":["crop","snowcap"],"description":"雪菌"},
+    {"id":"itm.seed.tea","name":"宵见茶种","category":"seed","price":[37,46],"stackable":true,"effects":[],"tags":["seed"],"description":"宵见茶种"},
+    {"id":"crop.tea","name":"宵见茶","category":"food","price":[73,91],"stackable":true,"effects":[],"tags":["crop","tea"],"description":"宵见茶"},
+    {"id":"itm.seed.grape","name":"葡萄种","category":"seed","price":[36,45],"stackable":true,"effects":[],"tags":["seed"],"description":"葡萄种"},
+    {"id":"crop.grape","name":"葡萄","category":"food","price":[72,90],"stackable":true,"effects":[],"tags":["crop","grape"],"description":"葡萄"},
+    {"id":"itm.seed.mint","name":"薄荷种","category":"seed","price":[18,23],"stackable":true,"effects":[],"tags":["seed"],"description":"薄荷种"},
+    {"id":"crop.mint","name":"薄荷","category":"herb","price":[36,45],"stackable":true,"effects":[],"tags":["crop","mint"],"description":"薄荷"},
+    {"id":"itm.seed.thistle","name":"魂蓟种","category":"seed","price":[58,73],"stackable":true,"effects":[],"tags":["seed"],"description":"魂蓟种"},
+    {"id":"crop.thistle","name":"魂蓟","category":"herb","price":[116,145],"stackable":true,"effects":[],"tags":["crop","thistle"],"description":"魂蓟"},
+    {"id":"itm.compost","name":"熟堆肥","category":"material","price":[28,35],"stackable":true,"effects":[],"tags":["fertilizer"],"description":"熟堆肥"},
+    {"id":"prod.milk","name":"鲜奶","category":"food","price":[55,69],"stackable":true,"effects":[],"tags":["milk"],"description":"鲜奶"},
+    {"id":"prod.egg","name":"鲜蛋","category":"food","price":[55,69],"stackable":true,"effects":[],"tags":["egg"],"description":"鲜蛋"},
+    {"id":"prod.honey","name":"花蜜","category":"food","price":[55,69],"stackable":true,"effects":[],"tags":["honey"],"description":"花蜜"},
+    {"id":"prod.wool","name":"暖毛","category":"material","price":[55,69],"stackable":true,"effects":[],"tags":["wool"],"description":"暖毛"},
+    {"id":"prod.meat","name":"兔肉","category":"food","price":[55,69],"stackable":true,"effects":[],"tags":["meat"],"description":"兔肉"},
+    {"id":"prod.straw","name":"稻草","category":"material","price":[2,3],"stackable":true,"effects":[],"tags":["straw"],"description":"稻草"},
+    {"id":"prod.manure","name":"粪料","category":"material","price":[2,3],"stackable":true,"effects":[],"tags":["manure"],"description":"粪料"},
+    {"id":"prod.spoiled","name":"腐坏食物","category":"material","price":[2,3],"stackable":true,"effects":[],"tags":["spoiled"],"description":"腐坏食物"},
+    {"id":"prod.wick","name":"编灯芯","category":"material","price":[55,69],"stackable":true,"effects":[],"tags":["wick"],"description":"编灯芯"}
+  ],
+  "homeMods": [
+    {"id":"mod.garden","name":"露天菜圃","cost":1200,"ticks":4,"slots":1,"effect":{"plots":4}},
+    {"id":"mod.greenhouse","name":"玻璃暖房","cost":5000,"ticks":7,"slots":2,"effect":{"garden":true,"plots":4,"greenhouse":true}},
+    {"id":"mod.compost","name":"七日堆肥桶","cost":400,"ticks":2,"slots":1,"effect":{"compost":true}},
+    {"id":"mod.pen","name":"分栏畜舍","cost":2200,"ticks":6,"slots":1,"effect":{"pen":6}},
+    {"id":"mod.ledger_desk","name":"账房台","cost":1100,"ticks":3,"slots":1,"effect":{"batch":true}}
+  ],
+  "depth": {
+    "crops": [
+      {"id":"crop.wheat","name":"麦","days":[1,1,2,1],"base":6,"weight":2,"seed":"itm.seed.wheat","material":false},
+      {"id":"crop.beet","name":"甜菜","days":[1,2,2,2],"base":4,"weight":3,"seed":"itm.seed.beet","material":false},
+      {"id":"crop.bitterroot","name":"苦根","days":[2,2,1,1],"base":3,"weight":1,"seed":"itm.seed.bitterroot","material":true},
+      {"id":"crop.rush","name":"灯芯草","days":[1,2,3,1],"base":5,"weight":1,"seed":"itm.seed.rush","material":true},
+      {"id":"crop.spice","name":"香料","days":[2,2,2,1],"base":4,"weight":1,"seed":"itm.seed.spice","material":false},
+      {"id":"crop.snowcap","name":"雪菌","days":[2,1,1,2],"base":4,"weight":1,"seed":"itm.seed.snowcap","material":false,"city":"velk"},
+      {"id":"crop.tea","name":"宵见茶","days":[2,3,2,2],"base":5,"weight":1,"seed":"itm.seed.tea","material":false},
+      {"id":"crop.grape","name":"葡萄","days":[2,2,3,2],"base":5,"weight":2,"seed":"itm.seed.grape","material":false},
+      {"id":"crop.mint","name":"薄荷","days":[1,1,1,1],"base":4,"weight":1,"seed":"itm.seed.mint","material":false},
+      {"id":"crop.thistle","name":"魂蓟","days":[2,2,3,1],"base":2,"weight":1,"seed":"itm.seed.thistle","material":true,"soul":5}
+    ],
+    "livestock": [
+      {"id":"hen","name":"暖棚鸡","product":"prod.egg","price":350,"adultDays":6,"perishable":true},
+      {"id":"cow","name":"灰纹牛","product":"prod.milk","price":1200,"adultDays":12,"perishable":true},
+      {"id":"sheep","name":"卷茸羊","product":"prod.wool","price":820,"adultDays":12,"perishable":false},
+      {"id":"revived_hare","name":"旧纪野兔","product":"prod.meat","price":null,"adultDays":12,"perishable":false},
+      {"id":"revived_goat","name":"旧纪山羊","product":"prod.milk","price":null,"adultDays":12,"perishable":true},
+      {"id":"revived_horse","name":"旧纪驮马","product":"freight","price":null,"adultDays":12,"perishable":false},
+      {"id":"revived_bees","name":"旧纪蜂群","product":"prod.honey","price":null,"adultDays":12,"perishable":false},
+      {"id":"revived_stag","name":"旧纪雪鹿","product":"prod.wool","price":null,"adultDays":12,"perishable":false}
+    ]
+  }
+}

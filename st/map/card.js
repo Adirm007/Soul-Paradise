@@ -19,5 +19,12 @@ async function load(url) {
   if(file.origin!==host.origin || !open) throw Error('未登记的地图模块 '+file.pathname);
   return open();
 }
-globalThis.__soulMap=Object.freeze({...host,uuid,load});
+// srcdoc 与宿主的 ArrayBuffer 构造函数不同。交给 GLTFLoader 前转回本窗口，
+// 即使宿主包缺文件也绝不退回网络加载。
+function resource(url,expected) {
+  const data=host.resource(url,expected);
+  if(new URL(url,host.origin).pathname.endsWith('/manifest.json')) return data;
+  return new Uint8Array(data).buffer;
+}
+globalThis.__soulMap=Object.freeze({...host,uuid,load,resource});
 DefaultLoadingManager.setURLModifier(host.asset);

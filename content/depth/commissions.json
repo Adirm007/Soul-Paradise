@@ -1,0 +1,27 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.commissions",
+  "name": "十二族委托",
+  "version": 1,
+  "depth": {
+    "commissionFamilies": [
+      {"id":"fam.cull","name":"清剿","multiplier":1,"days":5,"issuers":["org.long_road","tavern"],"rule":"只记入场名册中的初始敌人，援军与召唤物不计","reward":"另付两成魂","title":"扫清灯桩周围的夜生群"},
+      {"id":"fam.bounty","name":"指名讨伐","multiplier":1.6,"days":8,"issuers":["org.inquisition","org.black_sea"],"rule":"击杀登记的异常个体，同季同种铭片递减","reward":"铭片","title":"追回刻在角上的通缉号"},
+      {"id":"fam.escort","name":"护送","multiplier":1.3,"days":10,"issuers":["org.long_road","org.notary"],"rule":"同行者与护送人都须活着抵达","reward":"另付两成目的城本地币","title":"为夜路上的旅客掌灯"},
+      {"id":"fam.deliver","name":"递送","multiplier":1,"days":7,"issuers":["org.notary","post"],"rule":"向指定收件人交付原件，押金为估值","reward":"退押金与邮局声望","title":"护住铅封，按址交件"},
+      {"id":"fam.retrieve","name":"取物","multiplier":1.1,"days":6,"issuers":["org.night_societies","org.long_table_order"],"rule":"从指定持有者手中取得目标，方式自选","reward":"旧纪古籍","title":"找回失散的档案匣"},
+      {"id":"fam.supply","name":"供货","multiplier":0.9,"qualityBonus":0.1,"days":6,"issuers":["org.gear_guild","org.long_table_order"],"rule":"可分批交货，只计达标品质，超额按单价的 1.2 倍收购","reward":"订货方价格优惠","title":"补足行会库房的缺口"},
+      {"id":"fam.harvest","name":"采收","multiplier":0.8,"days":3,"issuers":["jobboard","farm"],"rule":"只计租田实收重量，离场即结算","reward":"麦种与本地币","title":"赶在灯油耗尽前收麦"},
+      {"id":"fam.perform","name":"演出","multiplier":0.9,"days":3,"issuers":["theater","salon","inn"],"rule":"在指定场馆累积分数，改舞更快，打赏减半","reward":"按观众反应打赏","title":"为夜班客人演一场"},
+      {"id":"fam.defuse","name":"拆除","multiplier":1.2,"days":5,"issuers":["org.gear_guild","jobboard"],"rule":"原生陷阱按难度计，深坑十倍，自设不计，离场即结算","reward":"铭片和旧纪古籍，超过目标 125% 加一片","title":"清除旧路暗桩"},
+      {"id":"fam.survey","name":"测绘","multiplier":1.4,"days":10,"issuers":["org.long_road","org.notary"],"rule":"插稳界灯或完成格子测绘，撤灯扣回","reward":"长路商盟活路图","title":"为行商续绘灯路"},
+      {"id":"fam.salvage","name":"打捞","multiplier":1.2,"days":7,"issuers":["org.black_sea","org.night_societies"],"rule":"从船骸或废城带出打捞物，按重量结算","reward":"市价收购带回的打捞物","title":"搬回旧纪机件"},
+      {"id":"fam.cook","name":"料理","multiplier":0.8,"qualityBonus":0.1,"days":4,"issuers":["org.long_table_order","org.white_see"],"rule":"按品类和品质验收料理","reward":"食堂声望","title":"替施餐所备一锅热食"}
+    ],
+    "escortTemplates": [
+      {"id":"escort.express","name":"急件信使","ambush":1.5,"days":0.5,"pay":1.5},
+      {"id":"escort.guest","name":"危客","ambush":1,"days":1,"pay":1},
+      {"id":"escort.guide","name":"向导","ambush":0.5,"days":1,"pay":1}
+    ]
+  }
+}

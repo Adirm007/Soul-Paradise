@@ -122,7 +122,7 @@ export function newWorldState(kit:Library):WorldState {
   pc.hp.cur=pc.hp.max=kit.opening.hp;
   pc.stamina.cur=pc.stamina.max=kit.opening.stamina;
   pc.sanity.cur=kit.opening.sanity;
-  return {version:2,rev:0,base:0,minute:0,tick:time.tick,where,time,pc,pack,party,present,
+  return {version:2,depthVersion:1,rev:0,base:0,minute:0,tick:time.tick,where,time,pc,pack,party,present,
     sanity:{tick:time.tick,processed:time.tick},needs:{tick:time.tick,anchor:time.tick,lastSleep:time.tick}};
 }
 export function cityVisit(v:V2State) {return (v as CityLedger).cities?.visit;}

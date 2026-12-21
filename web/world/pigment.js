@@ -1,4 +1,87 @@
 import * as T from './three.module.js';
+import {hd2dMaterial,disposeCityMaterial} from './scene-assets/city-kit-base.js';
+import {kitRevision} from './scene-assets/models.js';
+
+// 反射光和直接光共用同层公开格遮罩与径向衰减。材质的光池尺度只能缩小规则半径。
+export const fieldLampGLSL=/* glsl */`
+  uniform float spPoolMeters;
+  vec3 spBounce(vec3 p,vec3 n) {
+    if(spPoolMeters<=0.0 || spStake.w<=0.0 || spLamp[0].w<=0.0 || !spReceives(0,p)) return vec3(0.);
+    vec3 offset=p-spStake.xyz;
+    float range=length(offset.xz);
+    float floorWeight=smoothstep(-.46,-.04,offset.y)*(1.-smoothstep(.45,2.,offset.y));
+    float up=.16+.84*max(0.,n.y);
+    float amount=spStakeFalloff(range)*(1.-smoothstep(.70,1.,range/spPoolMeters))/(1.+.12*range*range);
+    return spFlame[0]*vec3(.78,.91,1.03)*amount*up*floorWeight;
+  }
+`;
+
+// 保留 T1 的三向投影、法线和 ORM。土壤顶点保存踩实与磨损的相对系数，崖面顶点保存
+// 石色，GLB 则由共享着色器解读顶点 AO。三者不共用染色公式。
+export function fieldSurface(source,params,{ground,windGLSL,projectGLSL,surfaceGLSL,lampGLSL}) {
+  const stake=source.name==='earth/stake';
+  const soil=!stake && source.name.startsWith('earth/') && ground!=='lane' && source.name!=='earth/lane';
+  const cliff=source.name==='地层/cliff' && !source.userData.valley;
+  let base=source;
+  if(!source.userData.hd2d) {
+    if(!(soil || cliff || stake) || !kitRevision()) return;
+    const kind=cliff?(ground==='clay'?'mud':'ash'):
+      ground==='slate'?'granite':ground==='forest'?'moss':'mud';
+    base=hd2dMaterial(kind);
+    if(!base.userData.hd2d) {disposeCityMaterial(base);return;}
+  }
+  const mat=base.clone();
+  if(base!==source) mat.addEventListener('dispose',()=>disposeCityMaterial(base));
+  mat.defines={...base.defines};
+  mat.name=source.name;
+  mat.side=source.side;
+  mat.vertexColors=source.vertexColors;
+  if(stake) {
+    mat.transparent=source.transparent;
+    mat.depthWrite=source.depthWrite;
+    mat.alphaTest=source.alphaTest;
+  }
+  const key=base.customProgramCacheKey();
+  mat.customProgramCacheKey=()=>key+'/wild/'+(stake?'stake':soil?'soil':cliff?'cliff':'model');
+  mat.onBeforeCompile=(shader,renderer)=>{
+    base.onBeforeCompile.call(mat,shader,renderer);
+    Object.assign(shader.uniforms,params);
+    shader.vertexShader=windGLSL+shader.vertexShader.replace('#include <project_vertex>',projectGLSL);
+    // 露天高度按地形、桥板、屋檐逐点读取，整片树冠共用风向，湿雪只结在朝上且未遮蔽处。
+    const body=shader.fragmentShader.indexOf('void main()');
+    const head=shader.fragmentShader.slice(0,body);
+    const main=shader.fragmentShader.slice(body)
+      .replace(/\bwetness\b/g,'spWet').replace(/\bsnowCover\b/g,'spCoverSnow')
+      .replace('void main() {',`void main() {
+        vec4 spLevel=spExposure(spWorld);
+        float openSky=spLevel.a>.5?smoothstep(-.16,-.02,spWorld.y-spLevel.x):1.;
+        float spWet=wetness*openSky;
+        float spCoverSnow=snowCover*openSky;`)
+      .replace('hdDyeColor=vColor.rgb;',soil?`
+        hdStrength=0.;
+        vec3 wear=clamp(vColor.rgb,vec3(.36),vec3(2.6));
+        float track=smoothstep(.65,1.66,wear.r);
+        vec3 loam=vec3(.128,.081,.049)*(.66+dot(hdTex.rgb,vec3(1.3,2.3,1.1))+hdNoise*.17);
+        hdTex.rgb=mix(hdTex.rgb*sqrt(wear),loam,track*.84);
+      `:stake?'hdDyeColor=vColor.rgb; hdTex.a*=vColor.a;':'hdDyeColor=vColor.rgb;')
+      .replace('#include <opaque_fragment>',`
+        vec3 spN=normalize(transformDirectionByInverseViewMatrix(normal,viewMatrix));
+        vec3 spEye=normalize(cameraPosition-spWorld);
+        vec3 glow=spLamps(spWorld,spN,spEye,.24+spWet*.7)+spBounce(spWorld,spN);
+        vec2 sole=(spWorld.xz-spContactBounds.xy)*spContactBounds.zw;
+        float floorMask=(1.-smoothstep(.04,.21,abs(spWorld.y-spContactLight.x)))*max(0.,spN.y);
+        vec3 contact=vec3(0.);
+        if(spContactBounds.z>0. && min(sole.x,sole.y)>0. && max(sole.x,sole.y)<1.)
+          contact=texture2D(spGroundContact,sole).rgb*floorMask;
+        outgoingLight+=glow*(diffuseColor.rgb+vec3(.024));
+        outgoingLight*=1.-contact.r*.66;
+        float fresnel=pow(1.-clamp(dot(spN,spEye),0.,1.),3.);
+        outgoingLight+=spHaze*spWet*(1.-hdFrost)*(.035+.25*fresnel);
+        #include <opaque_fragment>`);
+    shader.fragmentShader=surfaceGLSL+lampGLSL+head+main;
+  };
+  return mat;
+}
 
 // 街道、内景、山壁和器物共用的绘制通道。成百种原料只换图和数值。
 // 保留工厂顶点色、图集矩形、金属/粗糙度与法线浮雕，阴影仍取实际的世界光栅。
@@ -114,27 +197,26 @@ const fragment=/* glsl */`
     vec3 outgoingLight=diffuseColor.rgb*shade*(1.-metalnessFactor*.53)+polish+spEmber;
     if(spSource.w>0.5) diffuseColor.a*=.32+1.87*(1.-NoV)*(1.-NoV);
     // SP_FINISH
-    // 金属高光有压缩余量，石木的暗部保留冷色。避免在线性缓冲中先将亮窗截成纯白。
-    vec3 lightExcess=max(outgoingLight-.68,0.0);
-    outgoingLight=min(outgoingLight,vec3(.68))+lightExcess/(1.0+lightExcess*2.93);
-    gl_FragColor=vec4(outgoingLight,diffuseColor.a);
+    // 把光芯和湿石高光完整交给 HDR 辉光。仅无浮点目标时由渲染器做色调映射。
+    gl_FragColor=vec4(max(vec3(0.),outgoingLight),diffuseColor.a);
+    #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #ifdef USE_FOG
       if(spNature.w>0.5) {
         // 远坡后面是连续的群山轮廓。根脚先没入山岚，越过雾带的枝尖和屋脊仍有受光侧。
-        // 保持预乘透明度，直出与景深缓冲用相同的消隐距离，不让坡底露在天幕上。
+        // 直出与景深缓冲用相同的消隐距离，不让坡底露在天幕上。
         float span=(vFogDepth-fogNear)/(fogFar-fogNear);
         float crest=smoothstep(-3.24,.68,spWorld.y);
         float haze=smoothstep(-.17,.82,span);
         float fall=smoothstep(.16+.23*crest,.81+.18*crest,span);
         vec3 distant=fogColor*(.28+.24*crest+.09*spUp);
         gl_FragColor.rgb=mix(gl_FragColor.rgb,distant,haze*.70);
-        gl_FragColor*=1.0-fall;
+        gl_FragColor.a*=1.0-fall;
       } else {
         #include <fog_fragment>
         if(spValley>0.5) {
           float fall=smoothstep(fogNear+2.9,fogFar,vFogDepth);
-          gl_FragColor*=1.0-fall;
+          gl_FragColor.a*=1.0-fall;
         }
       }
     #endif
@@ -179,6 +261,9 @@ export function paintSurfaces({windGLSL,projectGLSL,surfaceGLSL,lampGLSL,coatGLS
       for(const k of ['side','shadowSide','transparent','opacity','depthTest','depthWrite','depthFunc',
         'polygonOffset','polygonOffsetFactor','polygonOffsetUnits','blending','forceSinglePass','colorWrite',
         'premultipliedAlpha','visible','alphaToCoverage']) m[k]=source[k];
+      if(source.userData.valley || params.spNature.value.w>.5) {
+        m.transparent=true;m.depthWrite=false;m.premultipliedAlpha=false;
+      }
       // 投影程序仍按原料裁切枝叶和织物的透明区。
       if(alphaTest>0) {m.map=map;m.alphaTest=alphaTest;}
       m.userData=source.userData;

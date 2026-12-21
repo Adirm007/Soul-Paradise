@@ -1,10 +1,13 @@
 import * as T from '../three.module.js';
 import {construction,sceneKits,sceneOrders,sceneUses} from '../scene-catalog.js';
+import {loadKits,disposeKits,kitRevision} from './models.js';
+import {setSurfaceWeather} from '../hd2d/surface.js';
 
 const mounted=new Set(Object.values(sceneUses).flat());
 
 // 批次入口不同。只在本场确实要用时导入。材质未就绪时仍可操作原有简化几何。
 async function prepare(batch) {
+  if(batch==='hd2d') return {art:await loadKits(),release:disposeKits};
   if(batch==='timber-wall') return {art:await import('./kits/B1033/source/walls.mjs'),release(){}};
   const spec=sceneKits[batch];
   const art=await import(new URL('../'+spec.entry,import.meta.url));
@@ -262,6 +265,10 @@ export function createLibrary(canvas) {
     }
     function commit(redraw) {
       if (generation!==epoch) return;
+      // makeDeck 此时已写入公开环境。野地与溪流需要自然套件和水面贴图，
+      // 普通生成房间只用自身订单，刷新时不再顺带下载整城。主城由 cityChunk 持有。
+      const env=frame.environment;
+      if(typeof window!=='undefined' && (env?.kind==='wild' || env?.stream)) get('hd2d');
       // 先放掉各实例独有的几何，再回收上个地点不用的共享材质。
       for (const [key,item] of objects) if (!kept.has(key)) {
         retire(item);objects.delete(key);
@@ -305,7 +312,8 @@ export function createLibrary(canvas) {
         fixed:(...args)=>fixed(scope,...args),
         record:(...args)=>record(scope,...args)};
     }
-    return scoped(Array.isArray(context)?context:[context]);
+    const frame=scoped(Array.isArray(context)?context:[context]);
+    return frame;
   }
   function detach() {
     // 这些根各有回收入口。留在舞台上会随全场清理一并回收实例缓冲。
@@ -335,9 +343,9 @@ import {cityStreetBed,commonCityFront,commonCityInfill} from './streets.js';
 import {commonCityRoom,commonCityFurniture} from './building.js';
 
 // 每个动态件自有一个可运动的子批次。父节点只承担门槛的平移、朝向，避免 update 重写世界变换。
-export function cityChunk(scene,assets,lod,weather,reducedMotion,old) {
+export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
   const plan=cityPlan(scene,lod,weather,reducedMotion);
-  if(old && old.key===plan.key && old.assets===assets) return old;
+  if(old && old.key===plan.key && old.assets===assets && !old.outdated()) return old;
   const {seed,timeOfDay}=plan.context;
   const root=new T.Group(),lights=[],motions=[],built=[];
   const fallback=timeOfDay==='night'?'cityNight':timeOfDay;
@@ -345,18 +353,28 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old) {
     assets?.mod.lightingPreset?.(timeOfDay,plan.context)??
       getLightingPreset(scene.lightingPreset==='noon'?fallback:scene.lightingPreset,fallback);
   const known=id=>!!assets?.hooks.has(id) && !!assets.mod.hooks[id];
+  const revision=kitRevision(),entry=typeof window==='undefined'?null:retain('hd2d');
+  const outdated=()=>revision!==kitRevision();
+  let released=false;
+  if(refresh && entry?.pending) void entry.pending.then(()=>{
+    if(!released && outdated()) refresh();
+  });
   function release() {
+    if(released) return;
+    released=true;
     root.removeFromParent();
     disposeCityKit(root);
     root.clear();
     motions.length=lights.length=0;
+    if(entry) drop(entry);
   }
   function batchInto(parent,draw) {
-    const k=createCityKit({seed,lod});
+    const k=createCityKit({seed,lod,city:scene.cityId});
     try {draw(k);} finally {parent.add(k.finish());}
     return parent.children.at(-1);
   }
   try {
+    setSurfaceWeather({...weather,indoor:!!scene.room});
     batchInto(root,k=>{
       if(!scene.room) cityStreetBed(k,plan.context,known(scene.landmarkModel),assets?.mod?.ownsStreetBed===true);
       for(const job of plan.jobs) {
@@ -402,7 +420,22 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old) {
       }
     });
     root.name=scene.room?.id??scene.district;
-    return {root,lights,built,preset,release,key:plan.key,assets,
+    const pivots=[];
+    root.updateMatrixWorld();
+    root.traverse(node=>{
+      if(!node.userData.cityBatch) return;
+      for(const p of node.userData.pivots??[]) pivots.push({...p,parent:node});
+      for(const spec of node.userData.lights??[]) {
+        const point=spec.point.clone().applyMatrix4(node.matrixWorld);
+        const id=spec.id??root.name+'/model/'+lights.length;
+        lights.push({...spec,id,point});
+        if(node.parent!==root && !reducedMotion) motions.push(()=>{
+          node.updateWorldMatrix(true,false);
+          point.copy(spec.point).applyMatrix4(node.matrixWorld);
+        });
+      }
+    });
+    return {root,lights,pivots,built,preset,release,key:plan.key,assets,outdated,
       animate(seconds){for(const update of motions) update(seconds);},
       animated:motions.length>0||lights.some(l=>l.pulse)};
   } catch(e) {release();throw e;}

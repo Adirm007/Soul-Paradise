@@ -75,6 +75,26 @@ test('离线重开已联动聊天 · 当前模式、短时等待和高额赠礼�
   assert.equal(h.model.prompts.length,4);
 });
 
+test('纯酒馆降级对新增深度动作明确拒绝，保留余额与物品，不发起额外请求',async t=>{
+  const h=await tavern(t,{offline:true});
+  const base=await h.say('到奥尔登。',arrival);
+  for(const ops of [
+    ['train','absorb','feat','forge','salvage_gear','bless','cleanse','cook','brew','throw_vial','purge','choose_mark','shed_mark'],
+    ['delve','deepen','set_trap','defuse','commission','arena','gather','revive','farm','ranch','shop','workshop','exhibit','tax','fine','penance'],
+    ['avatar','retinue','strengthen','equip'],
+  ]) {
+    const stat=await h.say('查看可用服务。',answer('柜台暂时无人。',...ops.map(op=>({op}))));
+    assert.deepEqual(stat.verdict.map(v=>v.op),ops);
+    for(const verdict of stat.verdict) {
+      assert.equal(verdict.ok,false);
+      assert.match(verdict.why??'',/需连接本地服务/);
+    }
+    assert.deepEqual(stat.pack,base.pack);
+    assert.equal(stat.pending.length,0);
+  }
+  assert.equal(h.requests.length,0);
+});
+
 test('纯酒馆观测术 · 不受伪造光照影响，不得调用悬灯，目击者在场时背身也不能施法',async t=>{
   const h=await tavern(t,{offline:true});
   const start=await h.say('进奥尔登。',arrival);

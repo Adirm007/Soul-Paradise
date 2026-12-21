@@ -4,11 +4,13 @@ import { constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileInfo, verifyFiles } from '../../src/verify-files.ts';
-import { card, cardFile, bookFile, coverFile, pictureCard, pictureFile, worldBook } from '../../src/world/card.ts';
+import { card } from '../../st/legacy.mjs';
+import { cardFile, bookFile, coverFile, pictureCard, pictureFile, worldBook } from '../../src/world/card.ts';
 import { edition,WorldGame } from '../../src/world/game.ts';
 import { readContent } from '../../src/world/content-pack.ts';
 import { pack,check } from '../../src/world/transfer.ts';
 import { completeDelivery } from './world-art.ts';
+import files from './character-assets.json' with {type:'json'};
 import { library } from '../../src/world/library.ts';
 import { checkReleaseText,copyWorld, project, runtimeFiles, worldVersion } from './world-files.ts';
 
@@ -79,18 +81,19 @@ function assetsForRelease(root:string,assets:ReturnType<typeof copyWorld>) {
   };
   const sheets=Object.entries(art).map(([key,use])=>({...fileInfo(root,'web/'+key+'.png'),use}));
   assert.deepEqual(sheets.map(f=>f.path).sort(),runtimeFiles.filter(p=>/^web\/[^/]+\.png$/.test(p)).sort());
-  const {version,author,usage,origin,files}=JSON.parse(readFileSync(join(project,'docs/M10.14/角色交件/角色资源.json'),'utf8'));
   const roles=runtimeFiles.filter(p=>p.startsWith('web/world/characters/')).sort();
-  assert.equal(roles.length,39);
+  assert.equal(roles.length,84);
   assert.deepEqual(files.map((row:{path:string})=>row.path).sort(),roles);
   for(const {path,bytes,sha256} of files) assert.deepEqual(fileInfo(root,path),{path,bytes,sha256},path);
-  const characters={version,author,usage,origin,files};
+  const characters={version:'64x64',author:'Soul Paradise',usage:'项目内角色图集与肖像',origin:'项目角色制作管线',files};
   // copyWorld 已逐城核对模块白名单。按实际随包路径登记，计入场景文件和字节总数。
   const cities=runtimeFiles.filter(path=>path.startsWith('web/world/scene-assets/cities/'))
     .sort().map(path=>fileInfo(root,path));
   assert.equal(cities.length,64);
-  const totals={...assets.totals,files:assets.totals.files+cities.length,
-    bytes:assets.totals.bytes+cities.reduce((n,f)=>n+f.bytes,0)};
+  const kits=runtimeFiles.filter(path=>/^web\/world\/scene-assets\/(models(?:\.js|\/)|textures\/)/.test(path))
+    .sort().map(path=>fileInfo(root,path));
+  const totals={...assets.totals,files:assets.totals.files+cities.length+kits.length,
+    bytes:assets.totals.bytes+[...cities,...kits].reduce((n,f)=>n+f.bytes,0)};
   // 完整交付单、成本及挂点留在开发清单。随包只写来源摘要、实际装配分类和版本，不带原稿路径或备注。
   const batches=assets.batches.map(({batch,delivery,entry,files,tickets})=>({
     batch,delivery,entry,files,tickets:tickets.map(({id,version,receipt,kind,place,parts})=>
@@ -99,7 +102,7 @@ function assetsForRelease(root:string,assets:ReturnType<typeof copyWorld>) {
   return {version:worldVersion,source:'项目自制环境工件与既有 AI 辅助画稿，限本机验证。未确认原图另行分发权限。',
     cover:{...fileInfo(root,'tavern/'+pictureFile),use:'用户指定卡面，832 × 1216。原稿移除六个生成信息文本块，主卡仅追加 V2 chara。',
       original:fileInfo(project,coverFile).sha256},
-    sheets,characters,scene:{totals,adapters:assets.adapters,batches,cities,
+    sheets,characters,scene:{totals,adapters:assets.adapters,batches,cities,kits,
       generated:assets.generated,finishResponse:assets.finishResponse},
     licenses:['runtime/LICENSE.txt','node_modules/three/LICENSE']};
 }
@@ -111,9 +114,9 @@ async function stage(root:string) {
   const read=(path:string)=>JSON.parse(readFileSync(join(project,path),'utf8'));
   const three=read('node_modules/three/package.json').version;
   assert.equal(three,read('package.json').dependencies.three);
-  assert.deepEqual(read('tavern/world/'+cardFile),card,'请重新制卡');
-  assert.deepEqual(read('tavern/world/'+bookFile),worldBook);
-  assert.ok(pictureCard().equals(readFileSync(join(project,'tavern/world',pictureFile))));
+  assert.deepEqual(read('st/test/compat/'+cardFile),card,'请重新制卡');
+  assert.deepEqual(read('st/test/compat/'+bookFile),worldBook);
+  assert.ok(pictureCard(card).equals(readFileSync(join(project,'st/test/compat',pictureFile))));
   assert.equal(card.data.character_version,worldVersion);
   const guide=readFileSync(join(project,'release-assets/生成世界-开始游玩.txt'),'utf8');
   assert.ok(guide.includes(worldVersion) && guide.includes(card.data.character_book.entries.length+' 条见闻'),'随包说明版本或世界书条数不符');
@@ -128,7 +131,7 @@ async function stage(root:string) {
   copy(join(project,'release-assets/LICENSE-node-24.22.1.txt'),'runtime/LICENSE.txt');
   copy(join(project,'release-assets/生成世界-开始游玩.txt'),'开始游玩.txt');
   copy(join(project,'src/verify-files.ts'),'src/verify-files.ts');
-  for (const file of tavern) copy(join(project,'tavern/world',file),'tavern/'+file);
+  for (const file of tavern) copy(join(project,'st/test/compat',file),'tavern/'+file);
   for (const file of extras) copy(join(project,file),file);
   readContent(join(root,example));
   const index=assetsForRelease(root,assets);

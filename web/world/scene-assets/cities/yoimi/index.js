@@ -52,11 +52,7 @@ for (const part of [streets, monuments, buildings, rooms]) {
 for (const [key, shell] of Object.entries(shellKit)) {
   const id = 'mdl.' + cityId + '.' + key + '.i.main'
   entries[id] = { id, shell, doorZ:2, width:6, depth:4, build(k, ctx = {}) {
-    const [w,,d] = cityPartDimensions[shell]
-    k.withTransform({scale:[6/w,1,4/d]},()=>{
-      k.add(shell, {seed:ctx.seed})
-      rooms.fitShell(k, key, {...ctx, id, hookId:id})
-    })
+    rooms.fitShell(k,key,{...ctx,id,hookId:id,shellKit:shell},cityPartDimensions[shell])
   } }
 }
 export const hooks = Object.freeze(entries)

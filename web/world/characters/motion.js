@@ -1,5 +1,5 @@
 // 同一姿势表同时给手绘稿装配和显示层定位。脚点以靴底下缘计，格外留白不计身高。
-export const cell=Object.freeze({w:48,h:48,x:24,y:45,columns:22,rows:16,perFace:88,unit:25});
+export const cell=Object.freeze({w:64,h:64,x:32,y:60,columns:22,rows:16,perFace:88,unit:44});
 export const faces=Object.freeze(['front','right','back','left']);
 export const clips=Object.freeze({
   idle:{first:0,count:10,duration:4800,loop:true},
@@ -132,20 +132,28 @@ export const poses=[
   [1,1,2,5,-1,2,0,9,26,6,24,3,0],
 ];
 export function anchors(face,i,art) {
-  const [dy,head,wind,stepR,stepL,liftR,liftL,rx,ry,lx,ly,lean]=poses[i];
-  const side=face==='right'?1:face==='left'?-1:0;
-  const hand=face==='back'?1:-1;
-  const short=art==='child'?6:art==='granny'?3:0;
-  const rung=i>=38&&i<=45 || i>=84;
-  const scale=art==='child' ? .8 : 1;
-  const dx=side*lean;
-  const wrist=(reach,height,right)=>{
-    const s=right?hand:-hand;
-    const extent=rung?6:i>=54&&i<=59?right?7:3:i>=64&&i<=75?Math.round(5+Math.abs(reach)*.58):Math.round(7+Math.abs(reach)*.25);
-    const x=side ? side*reach+(rung?(right?1:-1):0) : s*extent;
-    return [24+Math.round(x*scale),Math.min(43,height+Math.round(short*Math.min(1,(45-height)/20)))];
+  const [, , , , , , ,rx,ry,lx,ly,lean] = poses[i];
+  const side = face==='right'?1:face==='left'?-1:0;
+  const hand = face==='back'?1:-1;
+  const rung = (i>=38 && i<=45) || i>=84;
+  const short = art==='child'?9:art==='granny'?4:art==='liftwright'?6:0;
+  const scale = (44-short)/44;
+  const wrist = (reach,height,right) => {
+    const sign = right?hand:-hand;
+    // 侧面持物手前送，另一手随步态后摆。正背视投影收短，保证不挡住眼睛。
+    const lamp = art==='lamplighter' && right && i<38;
+    const held = right && i>=46 && i<=49;
+    const rest = i<10;
+    const extent = rung?10:held?13:lamp?12:i>=54 && i<=59?right?10:5:
+      i>=60 && i<=75?6+Math.abs(reach)*.62:8+Math.abs(reach)*.36;
+    const forward = lamp?10+reach*.65:held?reach*.88+3:
+      rest?(right?4+reach:-4+reach):reach*1.22+(rung?2:right?1:-1);
+    const x = side ? side*forward : sign*extent;
+    const y = 44+(height-29)*1.16-(lamp?2:0);
+    return [32+Math.round(x*scale), Math.min(57,60+Math.round((y-60)*scale))];
   };
-  return {dx,short,scale,side,hand,rung,grip:wrist(rx,ry,true),off:wrist(lx,ly,false)};
+  return {dx:Math.round(side*lean*scale),short,scale,side,hand,rung,
+    grip:wrist(rx,ry,true),off:wrist(lx,ly,false)};
 }
 const wrap=(value,n)=>((value%n)+n)%n;
 const finite=n=>Number.isFinite(n)?n:0;

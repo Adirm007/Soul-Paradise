@@ -1235,6 +1235,55 @@ export function streetHouses(root,scene,env,frame,sections,selectable) {
 }
 
 // 按数据驱动的 terrainProfile 构造真实城市地形与外围纵深，彻底移除八城共用的平板+盒房背景。
+// 聚落外沿按岩层走向排布。先留出过街桥与对岸门楼的整段缺口，
+// 再向内错开崖脚与碎石滩。所有尺寸都在沿岸局部坐标中计算。
+function townEscarpment(k,c,kind,low) {
+  const {town:t,width,depth,seed}=c;
+  if(t.water)return;
+  const snow=kind==='snow',mine=kind==='mine';
+  const rock=snow?'granite':'basalt',tint=snow?0xacbdcd:mine?0x777f97:0x828694;
+  function bank(x,z,yaw,span,gate,front=false) {
+    k.withTransform({x,z,yaw},()=>{
+      const end=span/2+8;
+      let left=-end;
+      for(let i=0;left<end;i++){
+        const code=stableCode([seed,kind,x,z,i].join('/'));
+        if(gate&&left===-10)left=10;
+        const a=left,b=Math.min(gate&&left<0?-10:end,left+12+code%12);
+        left=b;
+        if(b-a<5)continue;
+        const u=(a+b)/2,w=b-a+3;
+        const skew=((code>>>8)%19-9)*.026,reach=10+((code>>>16)%7);
+        const depth=10+((code>>>12)%6);
+        const peak=front?-4+code%6:(snow&&low<-20?8:mine?11:15)+((code>>>5)%14)+5*Math.cos(u*.09+yaw);
+        const lift=peak-low,step=low+lift*(.54+((code>>>20)%17)*.01);
+        const toe=front?peak-3:Math.min(step-2,2+code%8);
+        // 粗砌底层没入河床，出露的折面和断口用同批次的低模山脊。
+        k.withTransform({x:u,z:-reach-4,yaw:skew},()=>{
+          k.box(rock,0,(low+step)/2-1,0,w,step-low+2,depth,0,0,0,tint);
+          const ledge=(id,px,base,pz,wide,h,d,angle=0)=>{
+            if(k.hasModel(id))k.addModel(id,{x:px,y:base,z:pz,w:wide,h,d,yaw:angle,lod:1,lights:false,tint});
+            else k.box(rock,px,base+h*.45,pz,wide,h*.9,d,.06,angle,.09,tint);
+          };
+          ledge(code&1?'nature.strataRidge':'nature.faultBand',0,step-3,0,w+2,peak-step+4,depth+2);
+          ledge('nature.faultBand',-skew*w,low-1,depth*.42,w*.92,step-low+4,depth*.74,-skew*1.6);
+          ledge('nature.strataRidge',skew*w*.66,low-1,reach-2,w*.83,toe-low+1,6,-skew);
+          if(snow){
+            // 雪从岩肩滑向脚下，保留背风面裸岩。
+            ledge('nature.snowApron',0,step-1.6,depth*.49,w*.86,4.8,depth*.82,-skew);
+            ledge('nature.snowApron',skew*w*.66,toe-2,reach-1,w*.78,3.4,6,-skew);
+          }else if(c.lod){
+            ledge('nature.scree',0,toe-2,reach-1,w*.7,2.7,5,-skew);
+          }
+        });
+      }
+    });
+  }
+  if(kind!=='gorge')bank(0,-depth/2,0,width,t.north);
+  for(const side of both)bank(side*width/2,0,-side*Math.PI/2,depth,side<0?t.west:t.east);
+  if(mine)bank(0,depth/2,Math.PI,width,true,true);
+}
+
 function lowerCity(k,c) {
   const {width:w,depth:d,roads,span,neck,seed}=c;
   const profile=c.terrainProfile||(span?'gorge':roads.some(r=>r.kind==='quay')||c.tags?.includes('harbor')?'harbor':
@@ -1244,14 +1293,23 @@ function lowerCity(k,c) {
   const drop=Math.max(0,...roads.flatMap(r=>r.path.map(p=>-p.y)));
   const box=(mat,x,y,z,a,h,b,tint,rx=0,ry=0,rz=0)=>k.box(mat,x,y,z,a,h,b,rx,ry,rz,tint);
   const hw=w/2,hd=d/2;
+  const town=c.town;
+  const cut=(side,x)=>town&&(town.water||Math.abs(x)<12&&(side<0?town.north:town.south));
+  const cliff=(side,z)=>town&&(town.water||Math.abs(z)<13&&(side<0?town.west:town.east));
 
   if(profile==='cavern') {
     // 莫恩霍尔：地下三百米天然溶洞——四壁围合岩墙、辉光矿脉、洞顶垂悬钟乳与无源白昼裂隙，绝不放室外盒房。
     box('basalt',0,-26,0,w+260,1.2,d+260,0x1d2028);
     box('basalt',0,-13.5,0,w-.2,26,d-.2,0x3c414d);
+    if(town) {
+      townEscarpment(k,c,'mine',-26);
+      box('water',0,-18,hd+16,w+90,.6,24,0x233c4d);
+      return;
+    }
     for(const side of both) {
       for(let i=-5;i<=5;i++) {
         const x=i*(w/9),code=stableCode([seed,'cav',side,i].join('/'));
+        if(cut(side,x)) continue;
         const h=26+(code%11)*1.4,rad=5.5+(code%4)*1.1;
         // 北侧主岩壁与垂悬钟乳、发光矿缝
         if(side<0) {
@@ -1272,7 +1330,7 @@ function lowerCity(k,c) {
       // 东西两侧弧形洞壁与无源穹光带
       for(let j=-3;j<=3;j++) {
         const z=j*10,code=stableCode([seed,'cw',side,j].join('/'));
-        if(Math.abs(z)<5) continue;
+        if(Math.abs(z)<5||cliff(side,z)) continue;
         const x=side*(hw+10+(code%4)),h=24+(code%9)*1.3;
         k.cylinder('basalt',x,h*.38-8,z,4.8,6.8,h+14,7,0x353b48);
         if(c.lod && j<=1) {
@@ -1282,7 +1340,7 @@ function lowerCity(k,c) {
       }
       // 矿井南缘下方发光暗河与深矿轨槽
       box('water',0,-18,hd+16,w+90,.6,24,0x233c4d);
-      box('iron',side*(hw+3),-8,0,1.2,18,d+6,0x494d59);
+      if(!cliff(side,0)) box('iron',side*(hw+3),-8,0,1.2,18,d+6,0x494d59);
     }
     return;
   }
@@ -1291,11 +1349,13 @@ function lowerCity(k,c) {
     // 布莱克韦尔：黑水大峡谷与层叠九桥——垂直黑石崖壁、下方低跨石桥与煤气灯串、峡底翻涌雾河。
     const riverY=profile==='gorge_water'?-7.5:-34;
     box('water',0,riverY,0,w+280,1.2,d+320,0x1a2c38);
-    if(c.lod) for(let i=-6;i<=6;i++) box('daylight',i*14,riverY+.75,((i*17)%5-2)*12,9,.18,1.8,0x7399ab);
+    if(c.lod&&!town) for(let i=-6;i<=6;i++) box('daylight',i*14,riverY+.75,((i*17)%5-2)*12,9,.18,1.8,0x7399ab);
     // 东西峡谷绝壁（垂直拔起，显出骑跨峡谷的惊险纵深）
-    for(const side of both) {
+    if(town)townEscarpment(k,c,'gorge',riverY);
+    else for(const side of both) {
       for(let j=-6;j<=6;j++) {
         const z=j*14,code=stableCode([seed,'gorge',side,j].join('/'));
+        if(cliff(side,z)) continue;
         const x=side*(hw+16+(code%6)*1.4),h=Math.abs(riverY)+28+(code%9)*2.2;
         k.cylinder('basalt',x,riverY+h*.5,z,7.2,9.8,h,7,0x2c303a);
         if(c.lod && j%2===0) {
@@ -1306,8 +1366,15 @@ function lowerCity(k,c) {
     }
     // 非桥跨的悬崖平台（钟楼尖区等）保留峭壁承托拱；并统一在南北下方画出层叠下层石桥！
     if(!span) {
-      box('basalt',0,(riverY-.5)/2,0,w-.4,Math.abs(riverY)+.5,d-.4,0x363a45);
-      for(const side of both) for(let u=-hw+6;u<hw;u+=10) {
+      box('basalt',0,(riverY-.5)/2-(town?.25:0),0,w-.4,Math.abs(riverY)+.5,d-.4,0x363a45);
+      if(town) {
+        for(const side of both)for(let u=-hw+7;u<hw;u+=15){
+          const code=stableCode([seed,'buttress',side,u].join('/'));
+          if(cut(side,u))continue;
+          regional(k,'nature.faultBand',{x:u,y:riverY-1,z:side*(hd-.5),yaw:side<0?Math.PI:0,
+            w:15+code%7,d:5+code%4,h:Math.abs(riverY)*(.66+.03*(code%10)),lod:1});
+        }
+      } else for(const side of both) for(let u=-hw+6;u<hw;u+=10) {
         box('weatheredStone',u,(riverY-.4)/2,side*(hd+.4),2.4,Math.abs(riverY),2.2,0x4c4f5c);
       }
     }
@@ -1326,6 +1393,10 @@ function lowerCity(k,c) {
       }
       // 桥上低剪影书店/塔尖，让九桥重城一眼可辨
       if(c.lod) for(let bx=-32;bx<=32;bx+=16) {
+        if(town) {
+          if(bx)regional(k,'arch.cornerHouse',{x:bx,y:dy+.1,z:bz-1.6,w:8,d:5,lod:1,lights:false});
+          continue;
+        }
         const bh=6+(stableCode([seed,dy,bx].join('/'))%5);
         box('brick',bx,dy+bh/2,bz-2.6,10,bh,4.2,0x4e3c42);
         box('light',bx,dy+bh*.45,bz-.4,1.2,1.5,.18,0xffca7a);
@@ -1338,7 +1409,7 @@ function lowerCity(k,c) {
     // 阿什港：宽阔深水港湾、白沫海面、木码头桩与停泊铁壳渔船，北侧阶梯海蚀崖。
     const seaY=profile==='harbor_cliff'?-12:-2.6;
     box('water',0,seaY,0,w+320,1.2,d+320,0x1f495e);
-    if(c.lod) for(let i=-9;i<=9;i++) for(let j=-3;j<=3;j++) {
+    if(c.lod&&!town?.water) for(let i=-9;i<=9;i++) for(let j=-3;j<=3;j++) {
       const z=hd+8+j*12+((i*7)%5),x=i*11;
       if(z>hd+3) box('daylight',x,seaY+.65,z,4.8,.12,.55,0xbde4f0);
     }
@@ -1346,14 +1417,15 @@ function lowerCity(k,c) {
     const bankW=neck?w/2-neck.halfLength:w;
     for(const dir of neck?both:[0]) {
       const cx=dir*(w-bankW)/2;
-      box('weatheredStone',cx,(seaY-4)/2,0,bankW-.1,Math.abs(seaY)+4,d-.1,0x5c6068);
+      box('weatheredStone',cx,(seaY-4)/2-(town?.25:0),0,bankW-.1,Math.abs(seaY)+4,d-.1,0x5c6068);
       for(const s of both) for(let px=cx-bankW/2+4;px<=cx+bankW/2-4;px+=6) {
+        if(cut(s,px)) continue;
         k.cylinder('darkWood',px,seaY/2-.6,s*(hd+1.1),.38,.46,Math.abs(seaY)+3.2,8,0x4b382e);
       }
     }
     // 停泊在南/东水面旁的真实铁壳/木壳船体与桅杆（就在俯瞰和码头视线里！）
     const ships=profile==='harbor_cliff'?[[-28,hd+22,0.18],[30,hd+26,-0.12]]:[[-28,hd+13,0.08],[24,hd+15,-0.1],[hw+15,4,Math.PI/2]];
-    for(const [sx,sz,syaw] of ships) {
+    for(const [sx,sz,syaw] of town?[]:ships) {
       if(roads.some(r=>r.path.some(p=>Math.hypot(p.x-sx,p.z-sz)<10))) continue;
       k.withTransform({x:sx,y:seaY+.8,z:sz,yaw:syaw},()=>{
         box('iron',0,1.1,0,15,2.4,4.8,0x3b444f);
@@ -1367,6 +1439,7 @@ function lowerCity(k,c) {
     // 北侧海蚀崖与错层灯港石屋（绝不在南侧海面上建盒房！）
     for(let i=-6;i<=6;i++) {
       const x=i*11,code=stableCode([seed,'hc',i].join('/'));
+      if(cut(-1,x)) continue;
       const z=-hd-14-(code%4)*2,h=profile==='harbor_cliff'?16+(code%7)*1.8:9+(code%6)*1.4;
       k.cylinder('basalt',x,h*.4-4,z,4.6,6.4,h+8,7,0x49505c);
       if(c.lod && Math.abs(x)>8 && i%2===0) {
@@ -1382,26 +1455,31 @@ function lowerCity(k,c) {
     // 维尔克：雪山天坑日井——弧形冰岩井壁、嵌入崖壁的红木暖屋与粗铜热管；井沿区可见深坑井底。
     const low=profile==='sinkhole_rim'?-34:-12;
     box('snow',0,low,0,w+280,1.2,d+280,profile==='sinkhole_rim'?0x485e70:0x9eb4c4);
-    box('granite',0,(low-.4)/2,0,w-.2,Math.abs(low)+.4,d-.2,0x5a6875);
+    box('granite',0,(low-.4)/2-(town?.25:0),0,w-.2,Math.abs(low)+.4,d-.2,0x5a6875);
     // 环绕北、东、西三面的天坑雪岩井壁
-    for(let i=-7;i<=7;i++) {
-      const t=i/7,x=t*(hw+18),z=-hd-12-(1-t*t)*8;
-      const code=stableCode([seed,'well',i].join('/'));
-      const h=(profile==='sinkhole_rim'?14:26)+(code%7)*1.8+Math.abs(t)*8;
-      k.cylinder('granite',x,h*.42-6,z,5.4,7.8,h+12,7,0x566878);
-      k.cylinder('snow',x,h*.88,z,4.8,6.2,2.4,7,0xdbe9f4);
-      if(c.lod && i%2===0 && Math.abs(x)>7) {
-        const ly=h*.45;
-        box('brick',x,ly,z+4.4,7.4,4.2,4.4,0x7d362d);
-        box('snowRoof',x,ly+2.7,z+4.4,8.2,1.2,5.1,0xd8e6f2);
-        box('light',x,ly,z+6.7,1.4,1.3,.16,0xffc777);
+    if(town)townEscarpment(k,c,'snow',low);
+    else {
+      for(let i=-7;i<=7;i++) {
+        const t=i/7,x=t*(hw+18),z=-hd-12-(1-t*t)*8;
+        if(cut(-1,x)) continue;
+        const code=stableCode([seed,'well',i].join('/'));
+        const h=(profile==='sinkhole_rim'?14:26)+(code%7)*1.8+Math.abs(t)*8;
+        k.cylinder('granite',x,h*.42-6,z,5.4,7.8,h+12,7,0x566878);
+        k.cylinder('snow',x,h*.88,z,4.8,6.2,2.4,7,0xdbe9f4);
+        if(c.lod && i%2===0 && Math.abs(x)>7) {
+          const ly=h*.45;
+          box('brick',x,ly,z+4.4,7.4,4.2,4.4,0x7d362d);
+          box('snowRoof',x,ly+2.7,z+4.4,8.2,1.2,5.1,0xd8e6f2);
+          box('light',x,ly,z+6.7,1.4,1.3,.16,0xffc777);
+        }
       }
-    }
-    for(const side of both) for(let j=-3;j<=3;j++) {
-      if(Math.abs(j)===0) continue;
-      const z=j*11,x=side*(hw+14+Math.abs(j)*1.5),h=22+(Math.abs(j)*3);
-      k.cylinder('granite',x,h*.4-6,z,5.2,7.2,h+12,7,0x536675);
-      k.cylinder('snow',x,h*.86,z,4.6,5.8,2.2,7,0xdce9f5);
+      for(const side of both) for(let j=-3;j<=3;j++) {
+        if(Math.abs(j)===0) continue;
+        const z=j*11,x=side*(hw+14+Math.abs(j)*1.5),h=22+(Math.abs(j)*3);
+        if(cliff(side,z)) continue;
+        k.cylinder('granite',x,h*.4-6,z,5.2,7.2,h+12,7,0x536675);
+        k.cylinder('snow',x,h*.86,z,4.6,5.8,2.2,7,0xdce9f5);
+      }
     }
     // 井沿/索道南侧下方露出深井暖管环与炉光
     if(profile==='sinkhole_rim') {
@@ -1418,8 +1496,19 @@ function lowerCity(k,c) {
     // 南北两侧紧贴护岸的发光熔岩/热渣沟（街景与俯瞰立即可辨！）
     for(const s of both) {
       const lz=s*(hd+6.5);
+      if(town?.water)continue;
       box('cinder',0,-3.2,lz,w+40,1.2,8.5,0x382420);
-      box('light',0,-2.45,lz,w+36,.35,3.2,0xff6224);
+      if(town){
+        // 热沟保留冷渣外皮。发光层仅从局部裂隙露出，避免俯瞰时连成过曝白带。
+        box('lavaGlass',0,-2.5,lz,w+36,.28,5,0xdd6336);
+        for(let i=-8;i<=8;i++){
+          const x=i*(w+36)/17,code=stableCode([seed,'seam',s,i]);
+          const z=lz+(code%11-5)*.23;
+          box('slagSeam',x,-2.34,z,7.8,.18,2+code%3,0xcb7c57,0,(code%5-2)*.15);
+          if(code%3)box('cinder',x,-2.21,z+.3,4+code%3,.14,.46,0xff7135,0,(code%7-3)*.17);
+          if(c.lod&&i%2===0)regional(k,'nature.basaltOrgan',{x,y:-3.35,z:lz+s*2.35,lod:1,scale:.67});
+        }
+      }else box('light',0,-2.45,lz,w+36,.35,3.2,0xff6224);
       for(let i=-6;i<=6;i++) {
         const x=i*11,code=stableCode([seed,'vol',s,i].join('/'));
         if(Math.abs(x)<7) continue;
@@ -1447,12 +1536,19 @@ function lowerCity(k,c) {
     for(let i=-7;i<=7;i++) for(const side of both) {
       const code=stableCode([seed,'can',side,i].join('/'));
       const x=i*13+(side>0?4:-4),z=side*(hd+10+(code%4)*5);
+      if(cut(side,x)) continue;
       if(Math.abs(x)<6 && side>0) continue;
       const topY=profile==='canopy'?4+(code%7)*2.2:14+(code%7)*2;
       const trunkH=topY-low;
       k.cylinder('bark',x,low+trunkH*.5,z,1.8,3.1,trunkH,8,0x593728);
-      k.ball('leaf',x,topY,z,6.8+(code%4),3.6,6.5,code%2?0x457348:0x345e3d);
-      if(c.lod) k.ball('moss',x+2.4,topY-3.2,z-1.8,5.4,2.8,5.2,0x5c8b52);
+      if(town&&k.hasModel('nature.tree.giant.sylvane')) {
+        const scale=.5+(code%7)*.048;
+        k.addModel('nature.tree.giant.sylvane',{x,y:topY-19*scale,z,scale,yaw:i*1.38,lod:1});
+        if(c.lod)regional(k,'nature.vine.hang',{x:x+2,y:topY-5,z:z-side*2,scale:1.9,lod:1});
+      }else{
+        k.ball('leaf',x,topY,z,6.8+(code%4),3.6,6.5,code%2?0x457348:0x345e3d);
+        if(c.lod) k.ball('moss',x+2.4,topY-3.2,z-1.8,5.4,2.8,5.2,0x5c8b52);
+      }
     }
     // 树冠下方铺满俯瞰可见的林冠绿海（让高空悬桥和林海纵深极具冲击力）
     if(profile==='canopy') {
@@ -1471,11 +1567,19 @@ function lowerCity(k,c) {
     box(profile==='harbor_slope'?'water':'moss',0,seaY,0,w+320,1.2,d+320,profile==='harbor_slope'?0x20455a:0x2d4234);
     box('granite',0,-7.2,0,w-.2,14,d-.2,0x646266);
     // 北侧高阶石垣（+2.6m 与 +6.4m）+ 竹杉与朱红鸟居剪影
-    box('granite',0,1.3,-hd-6,w+30,3.2,12,0x6e6c70);
-    box('granite',0,3.4,-hd-17,w+50,7.2,12,0x5b5a5f);
+    if(town?.water)return;
+    if(town?.north) {
+      for(const side of both) {
+        box('granite',side*(hw+20)/2,1.3,-hd-6,hw+10,3.2,12,0x6e6c70);
+        box('granite',side*(hw+30)/2,3.4,-hd-17,hw+20,7.2,12,0x5b5a5f);
+      }
+    } else {
+      box('granite',0,1.3,-hd-6,w+30,3.2,12,0x6e6c70);
+      box('granite',0,3.4,-hd-17,w+50,7.2,12,0x5b5a5f);
+    }
     for(let i=-6;i<=6;i++) {
       const x=i*11,code=stableCode([seed,'yn',i].join('/'));
-      if(Math.abs(x)<7) continue;
+      if(Math.abs(x)<7||cut(-1,x)) continue;
       if(code%3===0) {
         k.cylinder('bamboo',x,8.5,-hd-14,.26,.34,11,6,0x527a48);
         k.ball('leaf',x,13.2,-hd-14,3.8,2.4,3.8,0x3c633b);
@@ -1486,11 +1590,12 @@ function lowerCity(k,c) {
       }
     }
     // 南侧：港町/栈桥直接临海开阔港湾（不叠放屋顶）；坡道/温泉区顺山坡跌落两级石垣台与下层黑瓦町屋
-    if(profile==='harbor_slope') {
+    if(profile==='harbor_slope'&&!town?.south) {
       box('water',0,-2.1,hd+36,w+260,.8,72,0x20455a);
       return;
     }
     for(const [tier,ty,tz] of [[1,-4.2,hd+10],[2,-9.2,hd+23]]) {
+      if(town?.south)continue;
       box('granite',0,ty-3,tz,w+24,6.4,11,0x5f5e64);
       for(let i=-5;i<=5;i++) {
         const x=i*12+tier*3,code=stableCode([seed,'ys',tier,i].join('/'));
@@ -1503,7 +1608,7 @@ function lowerCity(k,c) {
     return;
   }
 
-  // 奥尔登（平原麦城）及默认生成聚落：金黄麦田梯地、灌溉渠与暖色白石红瓦屋群
+  // 奥尔登平原麦城：金黄麦田梯地、灌溉渠与暖色白石红瓦屋群。
   const low=-drop-8;
   box('thatch',0,low-.5,0,w+320,1,d+320,0x9b824a);
   box('sandstone',0,(low-.4)/2,0,w-.2,-low,d-.2,0x9c8e78);
@@ -1511,6 +1616,7 @@ function lowerCity(k,c) {
     // 城外金黄条田与白石矮墙
     for(let i=-6;i<=6;i++) {
       const x=i*14,z=side*(hd+14),code=stableCode([seed,'pl',side,i].join('/'));
+      if(cut(side,x))continue;
       if(Math.abs(x)<7) continue;
       if(code%3!==0) {
         box('thatch',x,low+1.4,z,11.5,1.8,9.5,i%2?0xc49c48:0xb28a3d);
@@ -1521,6 +1627,255 @@ function lowerCity(k,c) {
         if(c.lod) box('light',x,low+3.4,z-side*3.2,1.2,1.4,.15,0xffd286);
       }
     }
+  }
+}
+
+// 共用 city-kit 的实例池和材质租约。清单未就绪时仍保留地形、可走路面和门牌。
+function regional(k,id,options={},fallback) {
+  if(id&&k.hasModel(id)) k.addModel(id,options);
+  else if(fallback) k.add(fallback,options);
+}
+
+function townPaving(k,c) {
+  const {town:t,width:w,depth:d,streetLayout:form,seed}=c;
+  const hw=w/2,hd=d/2;
+  k.box(t.walk,0,-.36,0,w,.67,d);
+  const lane=t.compact?4.4:t.plaza?6:5.2;
+  // 材质按世界坐标投射。V 轴车辙铺纵路，横路沿 X 另嵌两道轮槽。
+  const strip=(x,z,run,yaw)=>{
+    k.withTransform({x,z,yaw},()=>{
+      k.box(yaw?t.walk:t.lane,0,-.025,0,lane,.05,run,0,0,0,0xd4cbbd);
+      for(const s of both) {
+        if(yaw)k.box(t.walk,s*1.2,-.012,0,.28,.03,run,0,0,0,0x9d8b79);
+        k.box(t.footing,s*(lane/2+.3),-.025,0,.6,.044,run);
+        k.box(t.trim,s*(lane/2+.07),-.008,0,.08,.02,run);
+        if(c.lod) for(let j=2;j<run-1;j+=5) {
+          const along=j-run/2;
+          k.box('iron',s*(lane/2+.3),-.008,along,.33,.016,.72);
+          for(const n of [-1,0,1]) k.box('soot',s*(lane/2+.3),.002,along+n*.19,.24,.012,.08);
+        }
+      }
+    });
+  };
+  const r=t.plaza?4.8:3.25;
+  for(const s of both){
+    strip(s*(hw+r)/2,0,hw-r,Math.PI/2);
+    if(s<0?t.north:t.south)strip(0,s*(hd+r)/2,hd-r,0);
+    // 沿街铺面与转角之间的排水和磨损。略暗的路肩与檐下干区共用一张连续铺装。
+    k.box(t.footing,0,-.024,s*(hd-1.1),w,.025,2.2);
+    for(const side of both) {
+      const width=hw-r;
+      k.box(t.walk,side*(hw+r)/2,-.026,s*(lane/2+1.96),width,.04,2.6,0,0,0,
+        ((seed+side+s)&2)?0xc8b9aa:0xd6d3cb);
+    }
+  }
+  k.box(t.plaza?'pilgrimSlab':t.lane,0,-.018,0,2*r,.04,2*r);
+  if(t.plaza||t.water||form==='ore_spine') {
+    const radius=t.plaza?3.25:2.15;
+    const sides=form==='sun_court'?16:8;
+    k.cylinder(t.walk,0,.002,0,radius,radius,.024,sides);
+    for(const scale of [.39,.95])k.ring(t.accent,0,.014,0,radius*scale,.035,Math.PI/2);
+    for(let i=0;i<sides;i++){
+      const a=i*Math.PI*2/sides;
+      k.withTransform({yaw:a},()=>{
+        const long=i%2===0;
+        k.box(long?t.trim:t.accent,0,.017,radius*.67,long?.16:.08,.016,radius*(long?.45:.25));
+      });
+    }
+  }
+  if(['kalmor','mornhall'].includes(t.id)||form==='ore_spine'){
+    for(const s of both) {
+      k.box('iron',0,.015,s*1.22,w,.045,.115);
+      if(c.lod) for(let x=-hw+1;x<hw;x+=2)k.box('rust',x,.026,s*1.22,.2,.031,.38);
+    }
+  }
+  if(t.id==='sylvane'){
+    for(const x of [-hw*.78,0,hw*.78])for(const s of both){
+      const h=c.terrainProfile==='canopy'?26:5;
+      k.cylinder('bark',x,-h/2,s*(hd-2),1,2.4,h-.4,9);
+      for(const sign of both)k.rod('splitLog',[x,-4,s*(hd-2)],[x+sign*5,-.5,s*hd],.38);
+    }
+  }
+  if(c.ruined||!c.infill.some(p=>p.fixture==='market'))return;
+  if(t.plaza||t.id==='yoimi') {
+    regional(k,'street.festivalLine',{z:t.plaza?-5.6:-4.94,w:8.25});
+  } else if(c.lod&&['sylvane','ashport','blackwell'].includes(t.id)){
+    // 挂在两幢北铺的转角上，最低点高出地面三米。
+    const north=[...c.doors,...c.infill].filter(p=>!p.fixture&&p.at.z<0)
+      .sort((a,b)=>Math.abs(a.at.x)-Math.abs(b.at.x));
+    if(north.length>=2){
+      const a=north.find(p=>p.at.x<0)?.at,b=north.find(p=>p.at.x>0)?.at;
+      if(a&&b){
+        const dz=b.z-a.z;
+        regional(k,'street.stringLights',{x:0,y:3.76,z:(a.z+b.z)/2+.3,w:9.4,yaw:-Math.atan2(dz,9.4)});
+      }
+    }
+  }
+}
+
+// 临水区使用同一水位穿过各桥拱。沿真实台面四边对接垂直护岸，桥墩一直沉入河床。
+function townShore(k,c) {
+  const {town:t,width:w,depth:d,terrainProfile:land,lod}=c;
+  const sea=land==='harbor'||land==='harbor_slope';
+  if(!t.water&&!sea)return;
+  const y=land==='harbor'?-2:-1.85;
+  if(land!=='harbor')k.box('water',0,y-.3,0,w+240,.6,d+240,0,0,0,0x346875);
+  for(const s of both)for(const eastWest of [true,false]){
+    const width=eastWest?d:w,half=(eastWest?w:d)/2;
+    const yaw=eastWest?s*Math.PI/2:s>0?0:Math.PI;
+    k.withTransform({x:eastWest?s*half:0,z:eastWest?0:s*half,yaw},()=>{
+      k.box('weatheredStone',0,-1.45,-.45,width,2.84,1);
+      const n=Math.ceil(width/4);
+      if(lod) for(let i=0;i<n;i++)regional(k,'arch.quayWall',{
+        x:width*((i+.5)/n-.5),y:y-.16,z:-.2,w:width/n,h:-y+.12,lod:1});
+      if(!eastWest&&s===1) {
+        for(const dir of both){
+          const x=dir*Math.round(width*.28);
+          regional(k,'arch.fishingPier',{x,y:-1.65,z:2.7,yaw:Math.PI/2});
+          regional(k,'street.quayBitts',{x:x+dir,y:-.2,z:4.3,yaw:Math.PI/2});
+          regional(k,'street.mooredSkiff',{x:x+dir*3.3,y:y-.32,z:3.65,yaw:dir*.07});
+          if(k.hasModel('arch.quaySteps'))k.addModel('arch.quaySteps',{x:x-dir*4,y:-1.8,z:2});
+          else for(let i=0;i<10;i++)k.box('granite',x-dir*4,-.15-.18*i,.2+.4*i,3.6,.3,.4);
+          if(lod)regional(k,'nature.bankRoots',{x:x-dir*8,y:y-.24,z:.8});
+        }
+      } else if(eastWest){
+        regional(k,s<0?'arch.canalLock':'arch.waterwheel',{x:width*.29,y:y-.22,z:1.12,lod:1});
+      }
+      if(lod)for(let j=-width/2+3;j<width/2;j+=4){
+        if(Math.abs(j)<4)continue;
+        k.box('daylight',j,y+.022,.55+Math.sin(j)*.18,1.3+Math.cos(j),.024,.16,0,0,0,0x89c0ba);
+      }
+    });
+  }
+}
+
+function townSkyline(k,c) {
+  const {town:t,depth:d,width:w,seed,streetLayout:form,coreLandmark:landmark}=c;
+  const hd=d/2,hw=w/2,far={lod:1,lights:false};
+  const base={alden:'sandstone',ashport:'weatheredStone',velk:'driftSnow',kalmor:'basalt',
+    sylvane:'rootLoam',blackwell:'slate',mornhall:'granite',yoimi:'granite'}[t.id]??'stone';
+  const crag={alden:'nature.ochreCap',ashport:'nature.seaReef',velk:'nature.snowApron',kalmor:'nature.gullyKiln',
+    sylvane:'nature.buttressRoots',blackwell:'nature.faultBand',mornhall:'nature.strataRidge',yoimi:'nature.mossFalls'}[t.id];
+  const ruin=c.ruined||form==='rebuilt_keep';
+  if(t.water) {
+    // 远岸延出镜头；孤立的灯台、民居、自流闸借低堤与后排街坊相接。
+    const riverfront=t.id==='ashport'||t.id==='yoimi';
+    for(const side of both) {
+      const x=side*(hw/2+6),z=-hd-24;
+      k.box(base,x,-2,z,hw+1.2,5,16);
+      k.box(t.walk,x,.45,z,hw+1.3,.3,16);
+      for(let i=0;i<4;i++){
+        const u=side*(9+i*9),v=z-2-Math.cos(seed+i*2)*2;
+        const house=i===3&&riverfront&&side>0?'arch.watchTower':
+          t.id==='yoimi'?'arch.machiya':i%2?'arch.cornerHouse':'arch.redBrick.t2';
+        regional(k,house,{...far,x:u,y:.6,z:v,yaw:side*.08});
+        if(c.lod)regional(k,t.tree,{...far,x:u+side*3,y:.6,z:v+3.2,scale:t.id==='sylvane'?.42:.77});
+      }
+      for(let i=0;i<5;i++){
+        const px=side*(hw+14+Math.sin(i+seed+side)*3),pz=(i-2)*13+side*2;
+        if(!i||i===2)continue;
+        regional(k,'nature.seaReef',{...far,x:px,y:-2.25,z:pz,scale:1+.44*Math.cos(seed+i+side),yaw:side*i});
+        if(riverfront&&i===3)regional(k,'street.fishingBoat',{x:px-side*6,y:-2,z:pz,yaw:side*.8,lod:1});
+      }
+    }
+  }
+  // 沿北缘错开两级台基；中间给街口留出开阔视线。双岸越过水道再起抬升的对岸。
+  for(const side of both) {
+    const x=side*(12+seed%4),z=-hd-(t.water?15:5.5);
+    const top=(side<0?1:3)+(seed%3),h=top+(t.water?3:32);
+    k.box(base,x,top-h/2,z,11,h,10);
+    k.box(t.footing,x,top-.15,z,11.4,.3,10.4);
+    regional(k,'arch.slopeFoot',{x,y:top-2.14,z:z+4.15,w:10,lod:1});
+    const house=ruin?'nature.roadRuin':side<0?(landmark??t.landmark):t.id==='yoimi'?'arch.machiya':
+      t.id==='velk'?'arch.snowDome':t.id==='kalmor'?'arch.forgeTower':t.id==='mornhall'?'arch.mineBell':'arch.cornerHouse';
+    regional(k,house??'arch.watchTower',{...far,x,y:top,z,yaw:-side*.12},'spire');
+    if(c.lod) {
+      regional(k,crag,{...far,x:x+side*3.2,y:top-1.15,z:z+4.6,scale:.77});
+      regional(k,t.tree,{...far,x:x-side*4,y:top,z:z+3,scale:t.id==='sylvane'?.51:1.1});
+    }
+    // 两翼及南边留出过街带和相机视线。
+    for(const sign of both) {
+      const px=side*(hw+4.5),pz=sign*(hd-6);
+      const level=t.water?-2:sign>0?-4.8:-.35;
+      if(!t.water){
+        if(['sinkhole','sinkhole_rim','gorge','gorge_water','cavern'].includes(c.terrainProfile)){
+          k.box(base,px,level-16,pz,6,32,7,0,side*sign*.18);
+          regional(k,crag,{...far,x:px,y:level-9,z:pz,w:11,h:9.4,d:10,yaw:side*.51});
+        }else k.cylinder(base,px,level-16,pz,4.4,6,32,8);
+      }
+      regional(k,t.water?'nature.seaReef':sign>0?crag:t.tree,{...far,x:px,y:level,z:pz,scale:t.id==='sylvane'?.6:1.28});
+      if(sign<0&&c.lod&&!t.water) {
+        const industry={velk:'arch.heatPipe',kalmor:'arch.forgeFlue',mornhall:'nature.mileStele',
+          sylvane:'nature.fernBed',yoimi:'street.stoneLantern',ashport:'arch.portBeacon'};
+        regional(k,industry[t.id]??'nature.bush.3',{...far,x:px-side*2,y:level,z:pz+2.4});
+      }
+    }
+  }
+}
+
+function townCrossing(k,c,road) {
+  const {start:a,end:b,run,rise,width,kind}=road;
+  const yaw=Math.atan2(b.x-a.x,b.z-a.z);
+  k.withTransform({x:a.x,z:a.z,yaw},()=>{
+    const count=Math.max(1,Math.round(run/8)),step=run/count;
+    const bridge=kind==='bridge',lift=road.shaft,walk=kind==='gallery';
+    const arch=bridge?'arch.canalSpan':'arch.canopyJoint';
+    if((bridge||walk)&&k.hasModel(arch)) {
+      const n=bridge?count:Math.max(1,Math.round(run/4));
+      for(let i=0;i<n;i++) {
+        k.addModel(arch,{z:run*(i+.5)/n,y:bridge?-2.4:-3.5,yaw:Math.PI/2,w:run/n,d:width,lod:c.lod===2&&i<2?0:1});
+        if(i)for(const sign of both)k.cylinder(bridge?'weatheredStone':'splitLog',
+          sign*width*.37,bridge?-2.6:-14,run*i/n,.34,.72,bridge?4.65:27.4,8);
+      }
+    } else if(lift) {
+      const h=Math.abs(rise),lo=Math.min(0,rise),mid=run/2;
+      // 两侧落台延到笼门，悬吊框架开口沿 Z，笼底与下方承台同高。
+      for(const end of [0,1]){
+        const y=end*rise,length=mid-1.16;
+        k.box('darkWood',0,y-.2,end?run-length/2:length/2,width,.4,length);
+        k.box('iron',0,y-.2,mid+(end?1:-1)*1.75,width+.8,.39,1.2);
+        for(const s of both) {
+          const x=s*width/2;
+          k.rod('iron',[x,y+.95,end*run],[x,y+.95,mid+(end?1:-1)*1.25],.07);
+          for(let j=0;j<=3;j++)k.cylinder('iron',x,y+.48,end*run+(end?-1:1)*j*length/3,.08,.09,1,8);
+        }
+      }
+      const scaleY=(h+2.94)/(6.26-.575);
+      if(k.hasModel('arch.liftHead'))k.addModel('arch.liftHead',{z:mid,y:lo-.575*scaleY,scale:[1.1,scaleY,1]});
+      else k.add('lift',{z:mid,y:lo,h:h+3.25});
+      for(const s of both) {
+        k.box('iron',s*2,lo-12,mid,.45,24,3);
+        k.rod('brass',[s*1.46,lo,mid],[s*1.46,lo+h+2.8,mid],.065);
+      }
+    } else {
+      k.box(kind==='street'?c.town.lane:'darkWood',0,-.2,run/2,width,.4,run);
+      for(const sign of both) {
+        k.rod(c.town.trim,[sign*width/2,.97,0],[sign*width/2,.97,run],.075);
+        for(let i=0;i<=count*2;i++)k.cylinder(c.town.trim,sign*width/2,.5,i*step/2,.09,.115,1.08,8);
+      }
+      for(let i=1;i<count;i++)k.box('weatheredStone',0,-15,step*i,width-.5,29.35,1.2);
+    }
+    // 相邻街区单独装卸，先在接缝外补上相同标高的门楼和路基。
+    townLanding(k,c,run,rise);
+    if(bridge)for(const sign of both)regional(k,'arch.portBeacon',{x:sign*(width/2+.48),z:run+.8,y:rise});
+  });
+}
+
+function townLanding(k,c,run,y) {
+  const t=c.town;
+  if(t.id==='sylvane'){
+    k.cylinder('bark',0,y-19,run+5,4.5,6,37,9);
+    k.cylinder('splitLog',0,y-.38,run+5,6.5,6,.75,10);
+    regional(k,'nature.tree.giant.sylvane',{y:y-.4,z:run+7,scale:.6,lod:1});
+    regional(k,'arch.canopyJoint',{y:y-3.5,z:run+1.97,yaw:Math.PI/2,lod:1},'gallery');
+    return;
+  }
+  k.box(t.footing,0,y-15.01,run+5,12,30,10);
+  k.box(t.walk,0,y-.23,run+5,12.5,.46,10);
+  regional(k,t.id==='yoimi'?'arch.torii.yoimi':'arch.stoneGate',{y,z:run+2,yaw:Math.PI,lod:1},'stoneArchway');
+  for(const s of both) {
+    regional(k,'arch.slopeFoot',{x:s*4.3,y:y-2.09,z:run,w:3.8,lod:1});
+    if(c.lod)regional(k,t.tree,{x:s*4,y,z:run+6,scale:.76,lod:1});
   }
 }
 
@@ -1540,7 +1895,11 @@ export function cityStreetBed(k,c,custom,ownsBed=false) {
   const material=c.weather?.kind==='snow'?'snow':c.weather?.kind==='rain'?'wetCobble':(matMap[profile]||'weatheredStone');
   const slab=(x,width)=>k.box(material,x,-.34,0,width,.64,d);
   // 树冠城高空木台及自行接管承台（ownsStreetBed）的专属城模块由 districts.js 自铺地面与地形，不压共用地基。
-  if(!customBed) {
+  if(c.town) {
+    townPaving(k,c);
+    townShore(k,c);
+    townSkyline(k,c);
+  } else if(!customBed) {
     if(neck) {
       const bank=w/2-neck.halfLength;
       if(bank>0) for(const dir of [-1,1]) slab(dir*(w-bank)/2,bank);
@@ -1549,6 +1908,10 @@ export function cityStreetBed(k,c,custom,ownsBed=false) {
   }
   for(const road of c.roads) {
     const {width,path,shaft,steps,folded}=road;
+    if(c.town&&(shaft||!road.rise)) {
+      townCrossing(k,c,road);
+      continue;
+    }
     for(let i=1;i<path.length;i++) {
       const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
       const length=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
@@ -1569,8 +1932,21 @@ export function cityStreetBed(k,c,custom,ownsBed=false) {
         }
       });
     }
+    if(c.town) {
+      const {start:a,end:b}=road;
+      const yaw=Math.atan2(b.x-a.x,b.z-a.z);
+      k.withTransform({x:a.x,z:a.z,yaw},()=>{
+        const n=Math.ceil(road.run/4);
+        for(let j=1;j<=n;j++){
+          const z=road.run*(j-.5)/n,y=road.rise*(j-.5)/n-1.2;
+          k.box(c.town.footing,0,y-14,z,width-.5,28,road.run/n+.02);
+          for(const side of both)k.box('granite',side*(width/2-.3),y-.4,z,.6,1.55,road.run/n);
+        }
+        townLanding(k,c,road.run,road.rise);
+      });
+    }
   }
-  if(custom) return;
+  if(custom||c.town) return;
   for(const side of [-1,1]) {
     for(let x=-w/2+6;x<w/2;x+=9) if(Math.abs(x)>4) {
       const z=side*(d/2-3);
@@ -1582,7 +1958,260 @@ export function cityStreetBed(k,c,custom,ownsBed=false) {
   }
 }
 
+// 十字口的市集地块已有 4×3 米占地，按母城用途改装，不向路面添新障碍。
+function cornerTrade(k,t) {
+  const fixture={
+    alden:'street.cart',ashport:'street.mooringPost',velk:'nature.snowCedar',
+    blackwell:'street.cart',mornhall:'street.oreCart',yoimi:'street.stoneLantern',
+    sylvane:'street.streetPlanter'
+  }[t.id];
+  if(!fixture||!k.hasModel(fixture))return false;
+  k.box(t.footing,0,.048,0,3.9,.096,2.86);
+  const wharf=t.id==='ashport',lamps=t.id==='yoimi',grove=t.id==='sylvane';
+  if(wharf){
+    for(const s of both) {
+      k.addModel(fixture,{x:s*1.32,y:.096,z:.82});
+      k.add('barrelStack',{x:s*.93,y:.096,z:-.57,scale:.86});
+    }
+    k.rod('thatch',[-1.32,.69,.82],[0,.35,.82],.05);
+    k.rod('thatch',[0,.35,.82],[1.32,.69,.82],.05);
+  }else if(lamps){
+    for(const s of both){
+      k.addModel(fixture,{x:s*1.38,y:.096,z:.38});
+      k.cylinder('lacquer',s*1.53,1.75,-.74,.072,.111,3.45,8);
+    }
+    regional(k,'street.stringLights',{y:2.81,z:-.74,w:3.06});
+    regional(k,'street.flowerBox',{y:.096,z:.63});
+  }else{
+    if(t.id==='velk')k.addModel(fixture,{y:.096,w:2.62,d:2.37,h:4.7});
+    else if(t.id==='alden'){
+      k.addModel(fixture,{y:.096,z:-.45});
+      for(const s of both)regional(k,'street.flowerBox',{x:s*.86,y:.096,z:.92});
+    }else k.addModel(fixture,{y:.096,z:grove?.64:0,yaw:t.id==='blackwell'?.2:0});
+    if(grove)regional(k,'nature.tree.oak',{y:.096,z:-.51,w:3.54,h:4.4,d:1.56});
+    if(t.id==='velk')for(const s of both)
+      regional(k,'nature.snowApron',{x:s*1.22,y:.096,w:1.29,d:2.32,h:.76});
+  }
+  return true;
+}
+
+// 市井小件与建筑共用门牌的占地表。行人走到地摊前，灯、推车与井沿不会落在脚点上。
+function townFixture(k,lot,c) {
+  const {town:t,lod}=c,{fixture,solid:{width:w,depth:d}}=lot;
+  k.contact(0,0,0,w+.45,d+.5);
+  if(fixture==='yard') {
+    const turned=Math.abs(Math.sin(lot.yaw))>.5;
+    const wide=turned?d:w,deep=turned?w:d;
+    k.box(t.footing,0,.42,0,wide,.84,deep);
+    for(const s of both)k.box(t.trim,s*(wide/2-.12),.92,0,.24,.24,deep);
+    if(t.water){
+      regional(k,'arch.fishingPier',{x:-wide*.21,y:.84,z:-deep*.14,scale:.88});
+      regional(k,'street.mooredSkiff',{x:wide*.19,y:.86,z:.5,yaw:.55});
+      regional(k,'street.winch.t2',{x:-wide*.23,y:.84,z:deep*.2});
+      regional(k,'arch.portBeacon',{x:wide*.37,y:.84,z:-deep*.32});
+      k.add('barrelStack',{x:0,y:.84,z:deep*.3});
+    }else{
+      regional(k,t.high?'nature.tree.giant.sylvane':'nature.roadRuin',{y:.84,scale:t.high?.54:1});
+      regional(k,'nature.fernBed',{y:.84,x:wide*.25,z:deep*.25});
+    }
+    return;
+  }
+  if(fixture==='nursery'||fixture==='dock'||fixture==='smithy'){
+    k.box(t.footing,0,.15,0,w,.3,d);
+    if(fixture==='smithy'){
+      k.add('boiler',{x:-.75,y:.3,scale:.89});
+      k.add('pipes',{x:.65,y:.3,z:-.65});
+      regional(k,'street.signSmith',{x:.99,y:.3,z:.6,scale:.8});
+      k.box('light',-.75,.88,.89,.72,.14,.08);
+    }else if(fixture==='nursery'){
+      regional(k,'nature.tree.oak',{y:.3,scale:.75});
+      regional(k,'nature.buttressRoots',{y:.3,scale:.67});
+      regional(k,'nature.fernBed',{x:.55,y:.3,z:.82,scale:.8});
+      regional(k,'nature.wardLamp',{x:-1.3,y:.3,z:.7,scale:.66});
+    }else{
+      regional(k,'street.signFish',{x:-.85,y:.3,z:-.42,scale:.9});
+      k.add('barrelStack',{x:.88,y:.3,z:-.5});
+      k.add('crates',{x:.31,y:.3,z:.72,scale:.68});
+    }
+    return;
+  }
+  if(fixture==='lamp') {
+    if(t.id==='yoimi')regional(k,'street.stoneLantern',{},'gasLamp');
+    else k.add('gasLamp',{city:t.id});
+    return;
+  }
+  if(fixture==='market'){
+    if(c.ruined){
+      regional(k,'nature.fallenLog',{w:3.6,d:1.7},'crates');
+      regional(k,'nature.fernBed',{z:.47});
+      return;
+    }
+    if(c.map?.[0]?.id===c.district&&w>=4&&d>=3&&cornerTrade(k,t))return;
+    const reed=['ashport','sylvane','alden'].includes(t.id);
+    const cover=reed?'street.awningReed':'street.awningSilk';
+    if(k.hasModel(cover)) {
+      k.addModel(cover,{z:-.42,w:3.9});
+      // 柜台上分格陈列当地作物、锻坯或鱼货。
+      k.box('darkWood',0,.42,.54,3.3,.84,.94);
+      k.box('wood',0,.88,.54,3.48,.12,1.08);
+      for(let i=-1;i<=1;i++){
+        const x=i*1.08;
+        k.box('wood',x,.99,.55,1,.14,.84);
+        k.box('darkWood',x,1.07,.98,1.04,.18,.08);
+        const goods={smith:['iron','brass','copper'],fish:['slate','ice','copperPatina'],
+          herb:['moss','leaf','velvet'],grocer:['lacquer','thatch','leaf']}[t.trade];
+        for(let j=0;j<(lod?7:3);j++){
+          const xx=x+(j%3-1)*.28,y=1.17+(j===6?.18:0),z=.39+(j>2?.33:0);
+          if(t.trade==='smith')k.box(goods[i+1],xx,y,z,.24,.16,.31);
+          else k.ball(goods[i+1],xx,y,z,.14,t.trade==='fish'?.08:.14,t.trade==='fish'?.26:.15);
+        }
+      }
+      if(lod){
+        const sign={smith:'street.signSmith',fish:'street.signFish',herb:'street.signHerb'}[t.trade];
+        if(sign)regional(k,sign,{x:1.53,z:.95,w:.9,h:2.45});
+        else regional(k,'street.flowerBox',{x:1.16,z:-.08,scale:.75});
+      }
+    }else k.add('marketStall',{});
+    if(lod) {
+      k.add('lantern',{x:-1.38,y:2.74,z:.6,scale:.7});
+      k.add('crates',{x:-1.45,z:-.54,scale:.48});
+    }
+    return;
+  }
+  if(fixture==='street.coveredWagon'||fixture==='street.oreCart'&&w>4){
+    regional(k,fixture,{w:fixture==='street.oreCart'?2.7:4.72},'crates');
+    return;
+  }
+  if(d<2) {
+    regional(k,fixture,{},'barrelStack');
+    if(fixture==='street.streetPlanter'&&['alden','sylvane','yoimi'].includes(t.id)) {
+      regional(k,t.id==='sylvane'?'nature.tree.oak':t.tree,{y:.5,scale:.45,lod:1});
+    }
+    return;
+  }
+  k.cylinder(t.footing,0,.05,0,1.78,1.8,.12,8);
+  k.ring(t.trim,0,.12,0,1.56,.045,Math.PI/2);
+  const wide=['arch.sunWell','arch.plazaFountain'].includes(fixture);
+  regional(k,fixture,{y:.11,...(wide?{scale:.87}:{})},'sundial');
+  if(t.compact)k.add('gasLamp',{city:t.id,x:1.22,y:.1,z:-1.04,scale:.9});
+  if(lod&&!wide)for(const s of both){
+    const id={ashport:'street.rope',velk:'nature.snowApron',kalmor:'nature.scree',sylvane:'nature.fernBed',
+      blackwell:'street.flowerBox',mornhall:'nature.iceShard'}[t.id]??'nature.bush.1';
+    regional(k,id,{x:s*1.1,y:.1,z:.94,w:.94,d:.67,h:.72});
+  }
+}
+
+// 将门牌实尺矩形转回正脸坐标。转角屋沿 X 开门，世界宽深与正脸宽深互换。
+function townHouse(k,c,lot) {
+  const {town:t,lod}=c,at=lot?.at??c.anchor,solid=lot?.solid??c.solid;
+  if(!solid)return;
+  const yaw=lot?.yaw??c.yaw,turned=Math.abs(Math.sin(yaw))>.5;
+  const w=turned?solid.depth:solid.width,d=turned?solid.width:solid.depth;
+  const front=d/2-Math.hypot(solid.x-at.x,solid.z-at.z);
+  const code=stableCode([c.cityId,lot?.id??c.owner]),type=c.shellKit;
+  const services=c.services??[];
+  const forge=type==='shellWorkshop'||type==='shellWarehouse';
+  const sacred=type==='shellShrine'||type==='shellGuild';
+  const hall=services.some(s=>['theater','inn','arena','station','school'].includes(s));
+  const store=type==='shellShop'||type==='shellTavern'||services.includes('dock');
+  const floors=lot?.stories??(at.z>0?1:hall?3:forge||sacred||!t.compact||code%2?2:1);
+  const wall=code%3?t.wall:t.wing,trim=t.trim;
+  const window=t.id==='yoimi'?'paperWindow':sacred?'stainedWindow':'glassWindow';
+  const h=floors*3.25;
+  k.withTransform({z:front},()=>{
+    k.contact(0,0,-d/2,w+1.6,d+1.6);
+    // 旧档没有独立摊位碰撞。在原补位地块内退一跨开檐铺，不向旧脚点加障碍。
+    if(lot&&!c.infill.some(p=>p.fixture)&&lot===c.infill.find(p=>p.at.z<0)){
+      const model=t.id==='yoimi'?'arch.machiya':'arch.cornerHouse';
+      if(k.hasModel(model)){
+        k.box(t.footing,0,.12,-d/2,w,.24,d);
+        k.addModel(model,{z:-(d+4)/2,w,d:d-4,h:7.2});
+        k.add('marketStall',{x:w*.24,y:.24,z:-2,city:t.id});
+        k.add('gasLamp',{x:-1.4,y:.24,z:-.92,city:t.id});
+        regional(k,'street.coveredWagon',{x:-w*.27,y:.24,z:-1.9},'crates');
+        return;
+      }
+    }
+    if(lot&&(turned||lot.variant%3===0)){
+      const model=t.id==='yoimi'?'arch.machiya':'arch.cornerHouse';
+      if(k.hasModel(model)){
+        k.addModel(model,{z:-d/2,w,d,h:lot.lowFront?5.6:8.6,lod:lot.lowFront?1:undefined});
+        k.box(t.footing,0,.19,-d/2,w,.38,d);
+        return;
+      }
+    }
+    const tallRoof=['alden','velk','blackwell'].includes(t.id);
+    const height=tallRoof?3:2.3;
+    const roof=t.id==='yoimi'?'pagodaRoof':tallRoof||forge||code%3===0?'pitchedRoof':'hipRoof';
+    // 前殿与偏房有独立檐高，基脚始终与 solid 重合。
+    const wings=w>=12&&(hall||sacred||forge||code%3===0);
+    const mid=wings?w*.55:w;
+    const sections=wings?[[0,mid,h],...both.map(s=>[s*(w+mid)/4,(w-mid)/2,h>4?h-2.35:h-.45])]:[[0,w,h]];
+    k.box(t.footing,0,.31,-d/2,w,.62,d);
+    for(const [x,width,top] of sections){
+      const heightRoof=x?1.45:height;
+      k.box(x?t.wing:wall,x,(top+.62)/2,-d/2,width,top-.62,d);
+      k.box(trim,x,top-.19,-d/2,width+.26,.31,d+.32);
+      const tiles=code%4===0&&t.id!=='velk'?(t.id==='sylvane'?'moss':'slate'):t.roof;
+      k.add(x?'hipRoof':roof,{city:t.id,x,y:top-.03,z:-d/2,w:width+.74,h:heightRoof,d:d+.9,mat:tiles});
+      const n=Math.max(1,Math.round(width/2.8));
+      for(let j=0;j<n;j++)regional(k,'arch.eave.'+t.id,
+        {x:x+width*((j+.5)/n-.5),y:top-.59,z:.14,w:width/n});
+      if(lod&&!x){
+        regional(k,'arch.ridgeCap',{x,y:top+heightRoof-.18,z:-d/2,w:roof==='pitchedRoof'?width:width*.5});
+        if(tallRoof&&top>4)for(const s of both)regional(k,'arch.dormer',{
+          x:s*width*.24,y:top+.48,z:-d*.11,w:1.72,d:d*.22});
+      }
+    }
+    const edge=sections.at(-1)[2];
+    for(const s of both){
+      const x=s*(w/2-.26);
+      k.box(trim,x,edge/2,-d/2,.31,edge,d+.08);
+      if(lod)regional(k,'arch.quoin',{x,z:0,h:edge-.33});
+      for(let j=0;j<floors;j++){
+        const wy=j*3.25+.83,wx=s*mid*.283;
+        k.add(window,{city:t.id,x:wx,y:wy,z:.06,w:Math.min(1.92,mid*.18),h:1.7,lights:j===0&&!lot});
+        if(wings&&wy+1.6<edge)k.add(window,{city:t.id,x:s*(mid+w)/4,y:wy,z:.06,w:1.45,h:1.7,lights:false});
+        if(!lod)continue;
+        if(wy+1.58<edge)for(const frac of [.25,.72]){
+          k.add(window,{city:t.id,x:s*(w/2+.02),y:wy,z:-d*frac,yaw:s*Math.PI/2,w:1.5,h:1.65,lights:false});
+        }
+        k.add(window,{city:t.id,x:wx,y:wy,z:-d-.02,yaw:Math.PI,w:1.45,h:1.72,lights:false});
+        if(j===1&&!forge&&code%2)regional(k,'arch.windowBox',{x:wx,y:wy-.5,z:.22});
+      }
+      if(lod&&t.id==='yoimi')regional(k,'street.paperLantern',{x:s*1.57,y:3.02,z:.66});
+      if(lod&&t.id==='sylvane')regional(k,'nature.vine.hang',{x,y:edge-2.6,z:.26});
+    }
+    for(let j=1;j<floors;j++) {
+      const y=j*3.25;
+      k.box(trim,0,y-.1,-d/2,mid+.15,.19,d+.31);
+      if(lod)regional(k,'arch.cornice',{y:y-.26,z:.1,w:mid+.18,h:.36});
+      if(j===1&&(hall||!forge&&code%2===0)) {
+        k.add('balcony',{city:t.id,y,z:.64,w:Math.min(4.4,mid*.48)});
+        k.add(window,{city:t.id,y:y+.2,z:.03,w:1.68,h:2.32,lights:false});
+      }else if(sacred)k.add('roseWindow',{y:y+1.52,z:.14,scale:.88});
+    }
+    k.add('doorFrame',{city:t.id,z:.04,w:1.94,h:2.62});
+    k.box(t.footing,0,.036,.27,2.65,.09,.66);
+    if(!lot||lod)shopHardware(k,c,1.46,.08);
+    if(store||lot&&code%2) {
+      if(k.hasModel('street.awning.stripe'))k.addModel('street.awning.stripe',{y:2.86,z:.15,w:mid*.84});
+      else k.box('velvet',0,2.77,.77,mid*.84,.13,1.5,.24);
+    }else if(sacred||hall) {
+      k.add('arch',{w:3.2,h:3.2,z:.15,mat:t.footing});
+      if(lod)regional(k,'street.stringLights',{y:3.13,z:.6,w:mid*.84});
+    }
+    if(forge){
+      regional(k,'arch.forgeFlue',{x:w*.34,y:edge-.3,z:-d*.64},'chimney');
+      if(lod)k.add('pipes',{x:-w*.31,y:edge-.14,z:-d*.58});
+    }else if(sacred&&t.id!=='yoimi')k.add('spire',{y:h+height-.68,z:-d/2,scale:.62});
+    else if(lod&&code%3===1)k.add('chimney',{x:w*.33,y:edge-.48,z:-d*.62,scale:.54});
+    if(lod&&t.id==='velk')regional(k,'arch.heatPipe',{x:0,y:.11,z:-d-.26,w:w*.65,h:1.44,d:.56});
+  });
+}
+
 export function commonCityInfill(k,lot,ctx) {
+  if(ctx.town)return lot.fixture?townFixture(k,lot,ctx):townHouse(k,ctx,lot);
   const roll=stableCode([ctx.cityId,lot.id,lot.variant].join('/'));
   const w=Math.min(16,lot.solid.width-1.2),d=Math.min(12,lot.solid.depth-1);
   const floors=lot.stories||2,h=floors*3.3;
@@ -1591,25 +2220,39 @@ export function commonCityInfill(k,lot,ctx) {
   const wall=walls[roll%walls.length],roof=roofs[(roll>>>3)%roofs.length];
   k.box(wall,0,h/2,-d/2,w,h,d);
   k.add(roll%2?'pitchedRoof':'hipRoof',{y:h,z:-d/2,w:w+.8,d:d+.8,mat:roof});
-  k.box('darkWood',0,1.25,-.05,1.6,2.5,.18);
+  if(k.hasModel('arch.doorFrame.t2')) k.add('doorFrame',{z:.01,w:1.85});
+  else k.box('darkWood',0,1.25,-.05,1.6,2.5,.18);
   for(const s of both) {
     k.box('darkWood',s*(w/2-.14),h/2,-.08,.26,h,.26);
     for(let f=0;f<floors;f++) {
       const wy=f*3.3+1.65;
-      k.box('darkWood',s*w*.28,wy,-.06,1.45,1.65,.14);
-      k.box('light',s*w*.28,wy,.02,1.15,1.35,.08);
+      if(k.hasModel('arch.glassWindow.t2')) {
+        k.add('glassWindow',{x:s*w*.28,y:wy-.82,z:.025,w:1.45,h:1.65,lights:f===0});
+      } else {
+        k.box('darkWood',s*w*.28,wy,-.06,1.45,1.65,.14);
+        k.box('light',s*w*.28,wy,.02,1.15,1.35,.08);
+      }
     }
   }
   // 檐口、条纹雨棚与招牌，保证非可进街屋同样具备商业级沿街细部。
-  k.box(roll%2?'velvet':'lacquer',0,2.85,.65,w*.68,.16,1.45,.24);
+  if(k.hasModel('street.awning.stripe')) k.addModel('street.awning.stripe',{y:2.79,w:w*.68});
+  else k.box(roll%2?'velvet':'lacquer',0,2.85,.65,w*.68,.16,1.45,.24);
   if(ctx.lod) {
-    k.add('signboard',{x:w*.3,y:2.6,z:.35});
-    k.add('lantern',{x:-w*.28,y:2.55,z:.3});
+    shopHardware(k,ctx,w*.39,0);
     k.box('brick',w*.32,h+1.4,-d*.6,1.1,2.4,1.1);
   }
 }
 
+function shopHardware(k,ctx,x,z) {
+  const sign='street.shopSign.'+(ctx.town?.id??ctx.cityId);
+  if(k.hasModel(sign)) k.addModel(sign,{x,y:2.6,z});
+  else k.add('signboard',{x,z:z+.75});
+  if(k.hasModel('street.lampPost.wall')) k.addModel('street.lampPost.wall',{x:-x,y:2.32,z});
+  else k.add('lantern',{x:-x,y:2.55,z:z+.3});
+}
+
 export function commonCityFront(k,ctx) {
+  if(ctx.town)return townHouse(k,ctx);
   const type=ctx.shellKit,roll=stableCode([ctx.architectureStyle,ctx.interiorTheme,ctx.owner]);
   const w=8+roll%5,d=6+(roll>>>4)%5,h=3.5+(roll%2)*3.1;
   const wall=['brick','plaster','sandstone','cedarWood'][roll%4];
@@ -1621,8 +2264,7 @@ export function commonCityFront(k,ctx) {
     for(let y=.84;y<h-1.5;y+=3) k.add(type==='shellShrine'?'stainedWindow':'glassWindow',{x:side*w*.28,y,z:-.15,h:1.58});
   }
   if(ctx.lod) {
-    k.add('signboard',{x:1.7,z:.2});
-    k.add('lantern',{x:-1.4,y:2.4,z:.2});
+    shopHardware(k,ctx,w*.17,-.2);
     if(type==='shellWorkshop') k.add('pipes',{x:w*.4,z:-d/2,y:h});
     if(type==='shellWarehouse') k.add('crates',{x:-w*.41,z:.62});
   }

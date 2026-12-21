@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
+import { avatarKeys,characterFiles } from '../../web/world/characters/catalog.js';
 import { staticFiles } from '../../src/world/server.ts';
 import { cityHooks, cityManifest, atlas } from '../../src/world/cities/registry.ts';
 import { worldRegistry } from '../../src/world/components.ts';
@@ -16,11 +17,18 @@ async function inspectResources(frame) {
     return {path:file.replace(/^web\/(?:world\/)?/,'/'),bytes:image.length,
       width:image.readUInt32BE(16),height:image.readUInt32BE(20),sha:createHash('sha256').update(image).digest('hex')};
   }));
+  const models=staticFiles.filter(file=>file.endsWith('.glb')).map(file=>file.slice('web/world'.length));
+  assert.equal(characterFiles.length,84);
+  assert.equal(models.length,380);
   const kits=Object.values(sceneKits).map(kit=>'/'+kit.entry);
-  const result=await frame.evaluate(async({images,kits})=>{
+  const result=await frame.evaluate(async({images,kits,models})=>{
     const map=globalThis.__soulMap;
     const {cities}=await map.request({op:'cities'});
     const hooks={};
+    for(const path of models) {
+      const data=new DataView(map.resource(path));
+      if(data.getUint32(0)!==0x676c5446 || data.getUint32(8,true)!==data.byteLength) throw Error('模型错误 '+path);
+    }
     for(const city of cities) {
       const art=await map.load(city.module),rows=map.hooks(city.hooksUrl);
       if(art.cityId!==city.id || typeof art.buildHook!=='function') throw Error('城市模块缺失 '+city.id);
@@ -47,7 +55,7 @@ async function inspectResources(frame) {
       }
     }));
     return {hooks,signed:!!crypto.subtle};
-  },{images,kits});
+  },{images,kits,models});
   const expected=Object.fromEntries(cityManifest.cities.map(({id})=>[id,cityHooks(atlas(worldRegistry(),id)).sort()]));
   assert.deepEqual(result.hooks,expected);
   console.log('包内资源', {cities:Object.keys(expected).length,hooks:Object.values(expected).flat().length,
@@ -65,6 +73,18 @@ async function start(page,id,wild) {
   assert.equal(await frame.locator('#origins [data-origin]').count(),cityManifest.cities.length);
   await frame.locator('#origins [data-origin="'+id+'"]').click();
   assert.equal(await form.locator('[name=city]').inputValue(),id);
+  if(id===cityManifest.cities[0].id&&!wild) {
+    const portraits=form.locator('.avatar-picker img');
+    assert.equal(await portraits.count(),6);
+    await portraits.evaluateAll(icons=>Promise.all(icons.map(img=>img.decode())));
+    for(const key of avatarKeys) {
+      await form.locator('button[data-avatar="'+key+'"]').click();
+      const img=frame.locator('#origins .arrival-likeness[data-avatar="'+key+'"] img');
+      assert.match(await img.getAttribute('src'),/^blob:/);
+      await img.evaluate(el=>el.decode());
+      assert.equal(await form.locator('.traveler-turns canvas[data-art="'+key+'"]').count(),4);
+    }
+  }
   if(wild) await form.locator('[name=start]').selectOption('wild');
   await form.locator('button[type=submit]').click();
   await frame.locator('main[data-version="1"][data-ready=yes]:not([aria-busy=true])').waitFor();
@@ -111,7 +131,7 @@ test('实物主卡 · 八城与野地逐次启程，包内组件、挂点、图�
     page.setDefaultTimeout(45000);
     page.on('pageerror',e=>errors.push(e.stack??e.message));
     page.on('console',m=>{
-      if(m.type()==='error'||m.type()==='warning'&&/立体地图|未能装入城市|场景资源未能载入|场景采用简化件|道具图集|城市立体视图|WebGL: INVALID/.test(m.text()))
+      if(m.type()==='error'||m.type()==='warning'&&/立体地图|未能装入城市|场景资源未能载入|场景采用简化件|道具图集|城市立体视图|HD-2D 套件采用回退|WebGL: INVALID/.test(m.text()))
         errors.push(m.text().slice(0,320));
     });
     page.on('request',r=>{

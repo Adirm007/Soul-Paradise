@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {library} from '../../src/world/library.ts';
 import {travel,fit} from '../fixtures/v2-browser.ts';
 
-for(const width of [1366,390,320]) test('默认资金 · '+width+' 选择族脉、逛街、买桩、回到街上，18 页均可打开',async t=>{
+for(const width of [1366,390,320]) test('默认资金 · '+width+' 选择族脉、逛街、买桩、回到街上，24 页均可打开',async t=>{
   const r=await travel(t,{width}),p=r.page;
   await r.begin('alden','race.beastfolk');
   const wallet=library.opening.souls-library.opening.dayCost;
@@ -14,6 +14,7 @@ for(const width of [1366,390,320]) test('默认资金 · '+width+' 选择族脉�
   await p.locator('#ledgerFold summary').click();
   await r.chapter('city');
   const chapters=await p.locator('#worldChapter option').evaluateAll(opts=>opts.map(e=>(e as HTMLOptionElement).value));
+  assert.equal(new Set(chapters).size,24);
   for(const key of chapters) {
     await r.chapter(key);
     assert.ok(await p.locator('#detail').innerText());

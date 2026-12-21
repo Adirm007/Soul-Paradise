@@ -1,5 +1,7 @@
 import {roomActions,passageFigure,accessOptions} from './rooms.js';
-import {signature,participant} from './visitors.js';
+import {signature,participant,avatarPicker,mapPortrait} from './visitors.js';
+import {avatarOf,avatarPresets,dialogueArt} from './characters/catalog.js';
+import {skillOptions} from './depth-panels.js';
 
 const effects={heal:'恢复生命',delay:'拖慢对方',guard:'格挡伤害',shine:'照亮周围'};
 const sides={east:'东',west:'西',south:'南',north:'北'};
@@ -598,7 +600,33 @@ export function openingPanel(v) {
   }
   const city=field('故乡','city','select'),summary=line('','meta');
   const wheel=document.getElementById('origins');
-  wheel.replaceChildren();
+  const likeness=node('div',null,'arrival-likeness');
+  wheel.replaceChildren(likeness);
+  const caption=line('','meta'),turns=node('div',null,'traveler-turns');
+  caption.setAttribute('aria-live','polite');
+  let avatar=avatarOf(game.statData?.pc?.avatar??game.depthView?.avatar);
+  function dress(key) {
+    avatar=key;
+    const preset=avatarPresets.find(x=>x.key===key);
+    const art=dialogueArt(key),image=node('img',null,'speaker-illustration');
+    image.alt=preset.label+'的对话立绘';
+    image.decoding='async';
+    image.onerror=()=>image.replaceWith(line('对话立绘暂时无法显示。','meta'));
+    image.src=art.illustration;
+    likeness.replaceChildren(image);
+    likeness.dataset.avatar=key;
+    caption.textContent=preset.description;
+    turns.replaceChildren();
+    for(const [i,label] of ['正面','右侧','背面','左侧'].entries()) {
+      const tile=mapPortrait(node,{id:'player',name:'旅人',art:key},i*Math.PI/2);
+      if(tile) {tile.setAttribute('aria-label',preset.label+' · '+label);turns.append(tile);}
+    }
+    if(!turns.childElementCount) turns.append(line('四向地图精灵暂时无法显示。','meta'));
+  }
+  dress(avatar);
+  const picker=avatarPicker(v,avatar,dress);
+  form.insertBefore(picker,city.parentElement);
+  picker.after(turns,caption);
   for(const [index,entry] of cities.entries()) {
     const b=button(entry.name,()=>{city.value=entry.id;city.onchange();},{origin:entry.id});
     b.append(node('small',entry.alias??''));
@@ -612,15 +640,28 @@ export function openingPanel(v) {
   form.append(summary);
   city.onchange=()=>{
     const x=cities[city.selectedIndex];
-    for(const b of wheel.children) b.setAttribute('aria-pressed',String(city.value===b.dataset.origin));
+    for(const b of wheel.querySelectorAll('[data-origin]')) b.setAttribute('aria-pressed',String(city.value===b.dataset.origin));
     summary.textContent=x?[name(x.climate),x.levels?x.levels+' 层':'',x.addresses?.length?x.addresses.length+' 处门牌':''].filter(Boolean).join('　'):'未读到开局城市。';
   };
   city.onchange();
   const race=field('种族','race','select'),lineage=field('支脉','lineage','select');
   choices(race,races);
-  const traits=line('','meta');form.append(traits);
+  const traits=line('','meta'),affinities=node('fieldset',null,'affinities');
+  affinities.append(node('legend','人类亲和 · 可选三项'));
+  const options=skillOptions(game.depthView?.catalog,v.name);
+  const slots=Array.from({length:3},(_,i)=>{
+    const select=node('select');
+    select.name='affinity';
+    select.setAttribute('aria-label','亲和技能 '+(i+1));
+    choices(select,[{id:'',name:'不指定'},...options]);
+    select.value=game.statData?.pc?.affinity?.[i]??'';
+    affinities.append(select);
+    return select;
+  });
+  form.append(traits,affinities);
   race.onchange=()=>{
     const r=races[race.selectedIndex],rows=r?.lineages??[];
+    affinities.hidden=r?.id!=='race.human';
     choices(lineage,rows);
     lineage.parentElement.hidden=!rows.length;
     lineage.onchange=()=>{
@@ -650,7 +691,9 @@ export function openingPanel(v) {
   form.append(submit);
   form.onsubmit=e=>{
     e.preventDefault();
-    const op={op:'begin',city:city.value,race:race.value};
+    const op={op:'begin',city:city.value,race:race.value,avatar};
+    const affinity=[...new Set(slots.map(x=>x.value).filter(Boolean))];
+    if(race.value==='race.human'&&affinity.length) op.affinity=affinity;
     for(const input of [hero,lineage,belief,origin]) if(input.value.trim()) op[input.name]=input.value.trim();
     if(start.value==='wild') op.wild=true;
     if(start.value==='settlement') op.settlement=village.value.trim();

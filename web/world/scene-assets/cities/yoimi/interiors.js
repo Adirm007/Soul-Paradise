@@ -1,425 +1,432 @@
-import { buildModel, kit, sides, half } from './materials.js'
-import { shoji } from './facades.js'
-import { prop } from './props.js'
+import {assembleCityRoom, commonCityFurniture} from '../../building.js'
+import {kit, sides, half} from './materials.js'
+import {prop, steam} from './props.js'
 
-// 低案、榻榻米边条、门槛均使用真实厚度。主过道 x=0，右梯与后廊遵循 cityInterior。
-function tatami(g,x,y,z,cols,rows){
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-    const a=x+(i-(cols-1)/2)*1.83, d=z+(j-(rows-1)/2)*.934
-    g.b('reed',a,y+.038,d,1.824,.076,.926)
-    for(const s of sides)g.b('silk',a,y+.078,d+s*.432,1.824,.012,.053)
-    if(g.fine)for(let n=-2;n<=2;n++)g.b('cedar',a-.81,y+.082,d+n*.13,.031,.016,.036)
-  }
-}
-function bedding(g,x,y,z,cloth){
-  g.b('rice',x,y+.144,z,1.43,.24,2.37)
-  g.b(cloth,x,y+.31,z+.27,1.52,.23,1.84)
-  g.b('screen',x,y+.43,z-.54,1.49,.037,.27)
-  g.o('rice',x,y+.39,z-.88,.54,.14,.21)
-  for(const s of sides)g.b('goldLeaf',x+s*.61,y+.438,z+.41,.036,.026,1.31)
-}
-function lowTable(g,x,y,z,item){
-  g.b('wine',x,y+.43,z,1.94,.146,1.23)
-  for(const s of sides) {
-    g.b('ink',x+s*.81,y+.21,z,.14,.42,1.14)
-    g.b('silk',x,y+.09,z+s*1.12,.88,.18,.81)
-  }
-  prop(g,item,x,y+.51,z)
-}
-function outsidePool(g,scale){
-  // 后壁换竹篱，借开天井露出汤池与出水口。池边有可绕行的踏板。
-  g.b('rain',-4,.024,4.43,7.42,.043,4.83)
-  prop(g,'hotSpring',-4.18,.046,4.52,scale)
-  prop(g,'bamboo',-7.25,0,5.34,.62)
-  prop(g,'stoneLight',-6.67,0,2.65,.72)
-  prop(g,'cedarPail',-1.26,.06,4.39,.89)
-  for(let j=0;j<16;j++)g.c('jade',-7.51,1.08,2.16+j*.29,.13,.13,2.16,8)
-  for(const y of [.47,1.56])g.b('reed',-7.39,y,4.37,.11,.12,4.61)
-}
-function roomFrame(g,floor,trim){
-  const {b,at,c,r,lod,k}=g, western=floor==='port'
-  b(western?'rain':floor,0,-.15,0,16,.3,14)
-  b(trim,0,2.85,-5,16,.3,4)
-  b(western?'port':'rice',0,3,-7,16,6,.26)
-  b('ink',0,2.81,-3.04,16,.22,.17)
-  b('ink',0,5.96,-6.89,16,.22,.32)
-  for(const s of sides) {
-    b(trim,s*4.72,.36,6.91,6.52,.72,.18)
-    b('ink',s*7.92,.46,0,.16,.92,14)
-    b(trim,s*7.92,3,-5,.16,6,4)
-    for(let i=0;i<4;i++) b('cedar',s*7.7,1.5,5-i*3.94,.24,3,.24)
-    b(trim,s*1.47,1.32,6.86,.19,2.64,.21)
-    b('mirrored',s*1.47,.18,6.86,.26,.36,.28)
-    for(const y of [0,3]){
-      for(const x of [-6,-2,2,6]) if(x*s>0) {
-        at(x,y+.44,-6.79,()=>shoji(g,3.64,2.16))
-        b(trim,x,y+.34,-6.7,3.94,.18,.45)
-      }
-      for(const x of [-7.87,-4,0,4,7.87])if(s===1)b(trim,x,y+1.5,-6.79,.16,3,.24)
-    }
-    if(lod)prop(g,'furin',s*7.68,3,1.08,1.33)
-  }
-  b('rain',0,.016,6.27,2.81,.036,1.38)
-  b('cedar',0,.07,5.66,2.81,.11,.16)
-  for(const x of [-7.66,-1.94,4.79,7.71])b(trim,x,1.35,-3.19,.24,2.7,.25)
-  for(const y of [3.16,3.89])b(trim,-1.53,y,-3.05,12.77,.13,.13)
-  for(let i=0;i<17;i++)b(trim,-7.78+i*.78,3.51,-3.05,.082,.91,.096)
-  for(let i=0;i<20;i++){
-    const y=.15*(i+1),z=3-.3*(i+.5)
-    b(trim,6,y-.08,z,2,.16,.307)
-    if(lod)b('reed',6,y+.008,z+.117,2,.019,.053)
-  }
-  for(const x of [5,7]){
-    r('ink',[x,-.064,3],[x,2.91,-3],.107)
-    r(trim,[x,.96,3],[x,3.96,-3],.062)
-    for(let i=0;i<=5;i++) c(trim,x,.48+.6*i,3-i*1.2,.062,.071,.96,8)
-  }
-  for(const x of [-7,4.43])prop(g,'crestLantern',x,2.72,-3.01,.68)
-  if(western){
-    for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2)b('rice',i-3,.011,4-j,.99,.026,.99,0,0,0)
-    k.add('chandelier',{x:-2,y:5.96,z:-5})
-  } else if(floor==='cedar'){
-    tatami(g,-4.16,0,-.17,3,4)
-    tatami(g,-3.69,3,-5.1,4,3)
-  }
-  g.light([-3,2.48,-1.22],0xffb372,1.28,5.3)
-  g.light([2,5.2,-5.42],0xffce88,1,5)
-}
-const points=[[-4,0,1],[0,0,-2],[3,3,-4]]
-// 最后一个值是案面高度。0 表示落地物件。标记 z 永远在可操作侧后方一米。
-function station(g,index,[,item,height,scale=1]){
-  const [x,y,front]=points[index],z=front-1
-  g.k.contact(x,y+.08,z,2.36,1.26)
-  if(height) {
-    g.b('ink',x,y+height/2,z,2.14,height,1.06)
-    g.b('wine',x,y+height-.06,z,2.23,.13,1.16)
-    for(const s of sides)g.b('goldLeaf',x+s*.92,y+height/2,z+.54,.041,height,.04)
-  }
-  if(item==='futon'){
-    tatami(g,x,3,-5.56,1,3)
-    bedding(g,x,3.09,-5.66,'silk')
-  }else if(item==='frame'){
-    for(const s of sides)g.b('cedar',x+s,4.06,z,.11,2.12,.15)
-    g.b('ink',x,5.12,z,2.43,.14,.16)
-    for(let j=-1;j<=1;j++)prop(g,'crestLantern',x+j*.62,5.05,z,.72)
-  }else if(item==='calendar'){
-    prop(g,'writingSet',x,y+height,z)
-    g.t('goldLeaf',x,y+1.64,z-.41,.71,.037)
-    for(let i=0;i<12;i++)g.o(i%3?'rice':'wine',x+.62*Math.sin(i*Math.PI/6),y+1.64+.62*Math.cos(i*Math.PI/6),z-.39,.083,.083,.046)
-  }else if(item==='tap'){
-    g.r('jade',[x-1,y+1,z],[x+1,y+1,z],.12)
-    g.t('mirrored',x,y+1.28,z+.14,.32,.036)
-    g.b('cedar',x,y+1.28,z+.14,.68,.089,.081)
-    prop(g,'cedarPail',x+.66,y+height,z+.27,.74)
-  }else prop(g,item,x,y+(height||.08),z,scale)
+// 蓝图分室顺序。@ 为室内套件，+ 为案上小物。独立包间有各自的茶食或伎艺。
+const fittings={
+  grand_shrine:'sunShrine handBasin stage offeringBox prayerBoard @archive',
+  tram_line:'timetable clockCase',
+  town_council:'@reception +writingSet clockCase @refectory @archive',
+  priest_manor:'+writingSet +clock @archive gohei mothScreen incenseDesk sunShrine @cabinet.t2',
+  exorcist_dojo:'+writingSet bladeRack @archive gohei +teaService @refectory @cabinet.t2 +judgeScales @daybed',
+  ryokan_moon:'front handBasin +teaService dressing moonBed petalBed',
+  ryokan_cedar:'prayerBoard handBasin dressing +sweets reedBed moonBed',
+  public_sento:'front dressing +teaService @cedarBath reedBed @cabinet.t2',
+  soba_shop:'noodleRack +soba +sake +charcoal front strawBundle +soba @cabinet.t2',
+  tea_house:'+teaService @hearth +sweets +charcoal dressing strawBundle @kotatsu +teaService',
+  western_clockshop:'clockCase +balanceWheel @cabinet.t2 @reception +writingSet +clock @archive',
+  lantern_atelier:'foldingFrame +writingSet @archive front +silkRolls lampStand @cabinet.t2',
+  bamboo_smith:'@hearth bladeRack',
+  umbrella_shop:'parasols +silkRolls',
+  hanafuda_den:'front +hanafuda +sake +judgeScales @archive lampStand +writingSet @cabinet.t2',
+  akamaku_theater:'front stage +sake +stageFan shamisen oldMirror +teaService dressing',
+  curio_blackmarket:'@cabinet.t2 +judgeScales +teaService @archive oldMirror mothScreen',
+  moth_hermitage:'mothScreen incenseDesk',
+  ocean_office:'front +writingSet +buoy @cabinet.t2 timetable +judgeScales @archive +clock',
+  slope_evening_press:'@archive +writingSet',
+  post_office:'front @archive',
+  yokocho_izakaya:'prayerBoard barrels +sake +charcoal +soba @cabinet.t2',
+  harbor_fishcake:'+soba +charcoal',
+  pier_customs_shed:'+judgeScales +writingSet',
+  seaside_tea_booth:'+teaService +sweets',
+  tram_ticket_house:'timetable front',
+  brick_bakery_yoimi:'+sweets @hearth',
+  sake_barrel_shop:'barrels +sake',
+  oilpaper_umbrella:'parasols foldingFrame',
+  rain_matcha_house:'+sweets +teaService',
+  kimono_draper:'dressing +silkRolls',
+  antique_appraiser:'oldMirror +judgeScales',
+  incense_booth:'incenseDesk @apothecary',
+  talisman_stationer:'+writingSet @archive',
+  slope_bath_stall:'+teaService +charcoal',
+  torii_amulet_stall:'gohei prayerBoard',
+  step_sweet_tea:'+sake +sweets',
+  lantern_chandler_yoimi:'lampStand foldingFrame',
+  shrine_treasury:'prayerBoard offeringBox',
+  ridge_lantern_post:'lampStand +incense',
+  bamboo_watch_hut:'bladeRack +writingSet',
+  'p.longhouse_room':'+teaService @kotatsu +writingSet +soba reedBed dressing moonBed @archive',
+  'p.machiya':'@kotatsu +teaService +writingSet +sake petalBed @archive',
+  'p.concession_villa':'@refectory @daybed +writingSet +teaService @daybed clockCase petalBed @archive',
+  'p.onsen_annex':'+sweets @kotatsu +writingSet +teaService moonBed @archive'
 }
 
-const rooms={
-  grand_shrine:['cedar','vermilion',
-    ['净手钵','handBasin',0],['参拜殿','offeringBox',0],['签文阁','prayerBoard',0],
-    g=>{
-      prop(g,'sacredRope',0,2.53,-2.89)
-      for(const x of [-6,3]){
-        prop(g,'bonbori',x,0,3.8)
-        prop(g,'incense',x,0,5)
-      }
-      for(const x of [-6,-2])g.c('vermilion',x,4.5,-5.2,.18,.22,3)
-      g.o('goldLeaf',-4,4.63,-6.49,1.18,1.18,.09)
-      prop(g,'gohei',-4,0,4.27)
-      prop(g,'sacredRope',-4,5.84,-5)
-    }],
-  priest_manor:['cedar','wine',
-    ['访客名帖','writingSet',.57],['历法桌','calendar',.61],['家传仪具','gohei',0],
-    g=>{
-      lowTable(g,-4,0,4.36,'teaService')
-      tatami(g,2.56,0,2.58,2,4)
-      bedding(g,2.49,.08,2.56,'silk')
-      prop(g,'mothScreen',-6,3,-5.68)
-      prop(g,'prayerBoard',-3,3,-5.86)
-    }],
-  exorcist_dojo:['port','ink',
-    ['报名册','writingSet',.74],['试刀台','bladeRack',.48],['除厄考席','writingSet',.54],
-    g=>{
-      g.b('tramGreen',-4.3,1.55,-6.72,4.63,1.88,.154)
-      for(let i=0;i<5;i++)g.b('rice',-4.27,1.06+i*.24,-6.63,2.87+i*.18,.034,.02)
-      for(const x of [-5.58,-2.85,2.51])for(const z of [2.71,4.8]){
-        g.b('cedar',x,.41,z,1.69,.82,.84)
-        prop(g,'writingSet',x,.83,z,.68)
-        g.k.add('chair',{x,z:z+.81,yaw:Math.PI})
-      }
-      tatami(g,-3,3,-5.11,4,4)
-      prop(g,'bladeRack',-4,3.12,-6,1.54)
-      prop(g,'gohei',1.02,3,-5.61)
-      prop(g,'sacredRope',-3,5.71,-5.94)
-    }],
-  ryokan_moon:['cedar','wine',
-    ['前台','writingSet',.86],['露天汤口','handBasin',0],['月见榻','futon',0],
-    g=>{
-      outsidePool(g,1.02)
-      for(const x of [-5,-2.81])bedding(g,x,3.09,-5.1,'petal')
-      lowTable(g,2.76,0,3.54,'sweets')
-      prop(g,'combStand',-6.25,.1,-.92)
-      prop(g,'silkRolls',-3,3.18,-6.31)
-      prop(g,'noren',0,2.68,-2.74,.73)
-    }],
-  ryokan_cedar:['cedar','cedar',
-    ['木牌柜','prayerBoard',0],['杉汤阀','tap',.71],['草席铺','futon',0],
-    g=>{
-      prop(g,'hinokiTub',-4,0,4.11,1.64)
-      prop(g,'bathStool',-1.71,0,5.34)
-      for(const x of [-6,-4,-2])bedding(g,x,3.08,-5.11,'silk')
-      prop(g,'bamboo',-7,0,4,.68)
-      for(let i=0;i<3;i++)prop(g,'cedarPail',2.22+i*.87,0,4.12)
-      prop(g,'noren',0,2.68,-2.74,.73)
-    }],
-  soba_shop:['ink','cedar',
-    ['荞麦案','noodleRack',0],['兑餐台','soba',.91],['窗边席','sake',.55],
-    g=>{
-      g.b('cedar',-6.53,.5,.69,1.3,1,6.3)
-      for(const z of [-1.42,0,1.42,2.88])prop(g,'soba',-6.53,1,z)
-      for(const x of [-3.47,2.81])lowTable(g,x,0,4,'soba')
-      prop(g,'charcoal',-3,0,-5)
-      prop(g,'noren',0,2.66,-2.85,.8)
-      prop(g,'strawBundle',-6,3,-5)
-    }],
-  western_clockshop:['port','tramGreen',
-    ['洋钟柜','clockCase',0],['维修桌','clock',.82],['齿轮匣','balanceWheel',.63],
-    g=>{
-      for(const x of [-6,-4,-2,1])prop(g,'clockCase',x,3,-6,.86)
-      for(const x of [-6,-3,2.74]){
-        g.b('cedar',x,.53,4,1.8,1.06,.83)
-        prop(g,'balanceWheel',x,1.07,4)
-        g.b('ripple',x,1.57,4,1.88,.99,.92)
-      }
-      prop(g,'clock',-4,0,-6.53,1.42)
-    }],
-  lantern_atelier:['cedar','ink',
-    ['竹骨架','foldingFrame',.45],['糊纸案','silkRolls',.77],['家纹灯架','frame',0],
-    g=>{
-      g.r('reed',[-7.6,3,1.26],[-1.96,2.64,-3],.067)
-      for(let i=0;i<5;i++)prop(g,'crestLantern',-7.6+i*1.41,3-i*.09,1.26-i*1.065,.72)
-      lowTable(g,2.72,0,4,'writingSet')
-      for(const x of [-6,-4,-2])prop(g,'foldingFrame',x,0,4,1.25)
-      prop(g,'kasa',-5,3,-5)
-    }],
-  hanafuda_den:['cedar','wine',
-    ['取筹柜','diceCup',.61],['花札席','hanafuda',.56],['记分台','writingSet',.61],
-    g=>{
-      for(const x of [-4.3,2.58]){
-        tatami(g,x,0,4,2,4)
-        lowTable(g,x,.08,4,'hanafuda')
-      }
-      lowTable(g,-4,3.09,-5.1,'diceCup')
-      prop(g,'stageFan',-4,3.52,-6.53,1.78)
-      prop(g,'bonbori',-6,0,.36)
-    }],
-  akamaku_theater:['ink','wine',
-    ['票根箱','offeringBox',0],['赤幕舞台','shamisen',.19],['帘后包间','combStand',.61],
-    g=>{
-      g.b('wine',-4,3.13,-5.03,6.79,.26,3.77)
-      for(const x of [-1.15,1.15])g.b('wine',x,1.32,-3.29,.49,2.64,.36)
-      for(const x of [2,4])g.b('wine',x,4.38,-5.67,.22,2.77,1.69)
-      for(let i=-5;i<=5;i++)g.b(i%2?'wine':'vermilion',-4+i*.57,4.67,-6.49,.61,2.58,.21,0,i*.066)
-      prop(g,'stageFan',-4,3.55,-6.16,2.17)
-      for(const x of [-6.67,-1.31])prop(g,'bonbori',x,3.27,-5)
-      for(const x of [-5,-2.51,2.51])for(const z of [2.61,4.46]){
-        g.b('cedar',x,.21,z,1.96,.42,.84)
-        g.b('wine',x,.47,z,1.94,.11,.83)
-      }
-    }],
-  curio_blackmarket:['ink','cedar',
-    ['器物箱','incense',.61],['秤面判官祭案','judgeScales',.66],['旧镜柜','oldMirror',.61],
-    (g,ctx)=>{
-      for(const x of [-6,-3,2.61])g.k.add('cabinet',{x,z:-6.12})
-      for(const x of [-5,-2.51,2.51])prop(g,'strawBundle',x,0,4)
-      prop(g,'mothScreen',-4,3,-6)
-      prop(g,'bladeRack',-1,3,-6)
-      if(ctx.tags?.includes('smiling_mirror')) {
-        g.o('rice',3.16,4.79,-4.68,.19,.23,.03)
-        g.path('wine',.015,[3,4.82,-4.63],[3.16,4.69,-4.63],[3.32,4.82,-4.63])
-      }
-    }],
-  yokocho_izakaya:['cedar','ink',
-    ['接单板','prayerBoard',0],['酒樽','sake',.87],['夜行众席','charcoal',.59],
-    g=>{
-      g.b('ink',-5.82,.54,4.2,1.46,1.08,4.48)
-      for(const z of [2.54,3.71,4.87,5.86]){
-        prop(g,'sake',-5.82,1.09,z)
-        prop(g,'bathStool',-4.33,0,z)
-      }
-      lowTable(g,2.84,0,3.32,'charcoal')
-      lowTable(g,-3.69,3.09,-5.13,'soba')
-      prop(g,'prohibition',-6,2.47,-6.49)
-    }],
-  // 地契槽先排门两侧 z=6，操作面 z=5。固定卧具与浴池在侧厅。
-  'p.longhouse_room':['cedar','ink',
-    ['补衣','silkRolls',.39],['用餐','soba',.39],['整装','combStand',.51],
-    g=>{
-      bedding(g,-5,0,-4.34,'silk')
-      prop(g,'charcoal',2.48,0,1.46)
-      prop(g,'strawBundle',-6.5,0,1.43)
-      prop(g,'cedarPail',-6,3,-5)
-    }],
-  'p.machiya':['cedar','cedar',
-    ['待客','teaService',.47],['备餐','charcoal',.64],['誊家书','writingSet',.49],
-    g=>{
-      bedding(g,-4,0,-4.4,'petal')
-      prop(g,'hinokiTub',2.72,0,1.24)
-      prop(g,'bamboo',-7.09,0,1.72,.58)
-      prop(g,'combStand',-6,0,-4)
-      prop(g,'noren',0,2.64,-2.87,.73)
-    }],
-  'p.concession_villa':['port','tramGreen',
-    ['保养座钟','clockCase',0],['会客','teaService',.72],['收藏鉴定','oldMirror',.57],
-    g=>{
-      g.k.add('bed',{x:-5.21,z:-4.86,tier:3})
-      g.k.add('piano',{x:2.67,z:1.03})
-      g.k.add('bookcase',{x:2.61,z:-6,tier:3})
-      prop(g,'bonbori',-6,0,2.11)
-      prop(g,'stageFan',-4,4.49,-6.56)
-    }],
-  'p.onsen_annex':['cedar','wine',
-    ['梳洗','combStand',.59],['焚香','incense',.61],['茶席','teaService',.57],
-    g=>{
-      bedding(g,-5.4,0,-4.61,'petal')
-      prop(g,'hotSpring',2.72,.03,1.42,.86)
-      prop(g,'bamboo',-7,0,1.76,.68)
-      prop(g,'cedarPail',1.31,0,-.63)
-      prop(g,'stoneLight',4.37,0,-1,.77)
-      prop(g,'sacredRope',-4,5.89,-6.6)
-    }]
+// 离线资产索引沿用三个服务挂点，实际建造读取场景传入的全套工作面。
+const preview={
+  "grand_shrine":[["净手钵",-14,0,0,-13,0],["参拜殿",-3,0,2,-3,3],["签文阁",6,3,-14,6,-13]],
+  "priest_manor":[["访客名帖",-3,0,2,-3,3],["历法桌",11,0,-6,12,-6],["家传仪具",-6,3,-13,-6,-12]],
+  "exorcist_dojo":[["报名册",3,0,2,3,3],["试刀台",-14,0,-9,-13,-9],["除厄考席",-6,3,-13,-6,-12]],
+  "ryokan_moon":[["前台",-4,0,0,-4,1],["露天汤口",-10,0,-12,-10,-11],["月见榻",6,3,-12,6,-11]],
+  "ryokan_cedar":[["木牌柜",-3,0,10,-3,9],["杉汤阀",-9,0,-10,-9,-9],["草席铺",-5,3,-10,-5,-9]],
+  "soba_shop":[["荞麦案",-3,0,2,-3,3],["兑餐台",-7,0,-13,-7,-12],["窗边席",5,3,-13,5,-12]],
+  "western_clockshop":[["洋钟柜",-3,0,2,-3,3],["维修桌",12,0,-3,13,-3],["齿轮匣",-7,3,-13,-7,-12]],
+  "lantern_atelier":[["竹骨架",-3,0,2,-3,3],["糊纸案",-12,0,-7,-11,-7],["家纹灯架",5,3,-12,5,-11]],
+  "hanafuda_den":[["取筹柜",-3,0,2,-3,3],["花札席",-12,0,-6,-11,-6],["记分台",5,3,-10,5,-9]],
+  "akamaku_theater":[["票根箱",-3,0,2,-3,3],["赤幕舞台",-15,0,-7,-14,-7],["帘后包间",6,3,-13,6,-12]],
+  "curio_blackmarket":[["器物箱",-3,0,2,-3,3],["秤面判官祭案",-9,0,-12,-9,-11],["旧镜柜",-6,3,-12,-6,-11]],
+  "yokocho_izakaya":[["接单板",-3,0,2,-3,3],["酒樽",-15,0,0,-14,0],["夜行众席",6,3,-11,6,-10]],
+  "p.longhouse_room":[["会客厅",3,0,2,3,3],["起居间",-10,0,-5,-9,-5],["卧房",-4,3,-9,-4,-8]],
+  "p.machiya":[["会客厅",-3,0,10,-3,9],["起居间",-11,0,-7,-10,-7],["卧房",-5,3,-10,-5,-9]],
+  "p.concession_villa":[["会客厅",-3,0,2,-3,3],["起居间",13,0,-6,12,-6],["卧房",-4,3,-11,-4,-10]],
+  "p.onsen_annex":[["会客厅",-3,0,11,-3,10],["起居间",-7,0,-11,-7,-10],["卧房",9,3,-11,9,-10]],
 }
 export const zones={},models={}
-for(const [name,[floor,trim,...plan]] of Object.entries(rooms)){
-  const key=name+'.i.main'
-  zones['mdl.yoimi.'+key]=points.map((position,i)=>({position,front:position,at:[position[0],position[1],position[2]-1],label:plan[i][0]}))
-  models[key]=(g,ctx)=>{
-    roomFrame(g,floor,trim)
-    points.forEach((_,i)=>station(g,i,plan[i]))
-    plan[3](g,ctx)
-    if(name.startsWith('p.'))decorate(g,ctx)
+for(const [key,points] of Object.entries(preview)) {
+  models[key+'.i.main']=build
+  zones['mdl.yoimi.'+key+'.i.main']=points.map(([label,x,y,z,u,v],i)=>({
+    id:key+'.zone.'+i,label,at:[x,y,z],front:[u,y,v],level:y/3
+  }))
+}
+
+function lowDesk(g,h=.45,w=2.19,d=1.09) {
+  for(const s of sides) {
+    g.b('ink',s*w*.39,(h-.11)/2,0,.127,h-.11,d*.79)
+    g.b('goldLeaf',s*w*.39,.09,0,.135,.041,d*.8)
   }
+  g.b('wine',0,h-.062,0,w,.124,d)
+  g.b('mirrored',0,h-.069,0,w+.012,.019,d+.012)
 }
-// S4 投影中，跨门或跨层的槽要分开落件。连在一起的槽共用一件、朝向实际操作面。
-const [wood,metal,trim,cloth,pillow,wall,enamel,fire,water,glass]=["cedar","ink","goldLeaf","silk","screen","rice","wine","candle","bath","ripple"]
-function onDesk(g,item,scale){
-  g.b(wood,0,.38,0,.83,.76,.69)
-  g.b(trim,0,.786,0,.93,.082,.81)
-  prop(g,item,0,.83,0,scale)
-}
-const furnishings={
-  altar:g=>onDesk(g,'gohei',.73),
-  workshop:g=>onDesk(g,'bladeRack',.46),
-  alchemy:g=>{onDesk(g,'incense',.82);prop(g,'sake',-.2,.83,.16,.41)},
-  clockwork:g=>onDesk(g,'balanceWheel',.57),
-  tailor:g=>{onDesk(g,'silkRolls',.62);g.t('mirrored',0,1.21,-.19,.29,.037)},
-  storage:g=>{g.b('cedar',0,.77,0,.89,1.54,.81);for(let i=0;i<4;i++)g.b('wine',0,.24+.33*i,.42,.31,.076,.08)},
-  hearth:g=>{onDesk(g,'charcoal',.75);g.c('mirrored',0,1.68,-.27,.12,.19,1.31)},
-  kitchen:g=>{onDesk(g,'soba',.87);prop(g,'noren',0,2.11,-.31,.33)},
-  cellar:g=>{for(const y of [0,.69]){g.b('cedar',0,y+.06,0,.91,.11,.81);prop(g,'sake',0,y+.13,0,.76)}},
-  lamp:g=>prop(g,'bonbori',0,0,0,.84),
-  chime:g=>{g.b('ink',0,1,-.31,.12,2,.13);g.b('cedar',0,2,0,.14,.14,.76);prop(g,'furin',0,2,.21,1.27)},
-  vault:g=>{g.b('ink',0,.63,0,.93,1.26,.84);prop(g,'balanceWheel',0,.32,.47,.57)},
-  darkroom(g){
-    g.b(metal,0,1.18,0,.94,2.36,.83)
-    for(const s of sides)g.b(cloth,s*.24,1.11,.43,.44,2.22,.073,0,s*.21)
-    g.b(trim,0,2.24,.44,.98,.077,.1)
-  },
-  lock(g){
-    g.b(wood,0,.68,0,.89,1.36,.46)
-    g.t(trim,0,.87,.32,.24,.06)
-    g.b(metal,0,.56,.32,.68,.43,.21)
-    g.o(trim,0,.59,.44,.061,.071,.021)
-  },
-  bath(g){
-    g.c(trim,0,.36,0,.46,.39,.72)
-    g.c(water,0,.73,0,.42,.42,.034)
-    g.t(enamel,0,.74,0,.46,.049,half)
-    g.r(metal,[-.26,.47,-.34],[-.26,1.06,-.34],.034)
-    g.r(trim,[-.26,1.06,-.34],[-.26,1.06,0],.034)
-  },
-  study(g){
-    g.b(wood,0,.42,0,.9,.84,.8)
-    for(const y of [.91,1.43,1.95])g.b(wood,0,y,-.21,.95,.081,.37)
-    for(let i=-3;i<=3;i++)g.b(i%2?cloth:pillow,i*.117,1.15,-.22,.09,.47,.25)
-    g.b(pillow,0,.88,.19,.58,.07,.31)
-  },
-  guest(g){
-    furnishings.bed(g)
-    for(const s of sides)g.b(wood,s*.42,1,-.38,.084,2,.084)
-    g.b(cloth,0,1.94,-.34,.94,.33,.12)
-  },
-  greenhouse(g){
-    g.b(wood,0,.28,0,.92,.56,.86)
-    for(const s of sides){
-      g.b(metal,s*.44,.96,0,.047,1,.82)
-      g.b(glass,s*.23,1.61,0,.58,.086,.84,0,0,-s*.72)
-      g.b(glass,0,.98,.42*s,.9,.89,.036)
-      g.o('leaf',s*.17,.91,0,.18,.33,.2)
-    }
-  },
-  seal(g){
-    g.b(wall,0,1.14,0,.91,2.28,.31)
-    for(const x of [-.39,0,.39])g.b(wood,x,1.14,.18,.066,2.31,.12)
-    g.b(trim,0,.67,.24,.96,.1,.069)
-  },
-  bed(g){
-    g.b(wood,0,.26,0,.96,.52,.9)
-    g.b(pillow,0,.56,0,.94,.17,.89)
-    g.b(cloth,.092,.69,0,.77,.14,.93)
-    g.o(pillow,-.33,.73,0,.126,.14,.32)
-  },
-  phonograph(g){
-    g.b(wood,0,.53,0,.86,1.06,.79)
-    g.c(metal,0,1.09,0,.33,.33,.056)
-    g.r(trim,[-.29,1.06,-.31],[-.19,1.54,0],.055)
-    g.c(trim,0,1.66,0,.42,.09,.52,12)
-    g.c(metal,0,1.93,0,.32,.32,.019)
-    g.o(fire,0,1.95,0,.066,.027,.066)
-  }
-}
-function decorate(g,ctx){
-  for(const {mod,slots} of ctx.furniture??[]){
-    const name=mod.replace(/^mod\./,'')
-    const shape=Object.hasOwn(furnishings,name)?furnishings[name]:furnishings.storage
-    const spans=[]
-    for(const {at,front} of slots??[]){
-      const prior=spans.at(-1)
-      if(prior&&prior.y===at.y&&prior.z===at.z&&prior.x+prior.width===at.x)prior.width++
-      else spans.push({...at,width:1,front})
-    }
-    for(const {x,y,z,width,front} of spans){
-      const yaw=Math.atan2(front.x-x,front.z-z),center=x+(width-1)/2
-      g.at(center,y,z,()=>shape(g),yaw,[width,1,1])
-      if(name==='lamp'||name==='hearth')g.light([center,y+1.58,z],0xffbc6c,.89,3.5)
-    }
+
+function futon(g,item) {
+  const cloth=item==='petalBed'?'petal':item==='reedBed'?'reed':'silk'
+  g.b('rice',0,.12,0,2.23,.223,1.16)
+  g.o('mulberry',-.83,.295,0,.21,.144,.44)
+  g.b(cloth,.24,.303,0,1.76,.211,1.18)
+  g.b('rice',-.51,.415,0,.25,.044,1.17)
+  for(const s of sides) g.b('goldLeaf',.32,.417,s*.45,1.39,.021,.031)
+  if(cloth!=='reed') {
+    g.c('mulberry',.44,.418,0,.272,.272,.021,24)
+    g.c(cloth,.368,.429,0,.239,.239,.013,24)
   }
 }
 
-const accents={
-  tram_line:['stationSign',-2.66,0,-1.02,.95], town_council:['writingSet',0,.91,-1.14],
-  public_sento:['hinokiTub',3.51,0,-.47,.74,half], tea_house:['teaService',0,1.13,-1.78,.95],
-  bamboo_smith:['bladeRack',1.91,.97,-1.2], umbrella_shop:['kasa',2.43,0,1.06,.96],
-  moth_hermitage:['mothScreen',0,1.44,-2.27], ocean_office:['buoy',2.48,0,-1.63,1.34],
-  slope_evening_press:['silkRolls',-1.38,1.63,-1.19], post_office:['clockCase',1.67,1.12,-1.23,.76],
-  harbor_fishcake:['soba',0,1.12,-1.74,1.05], pier_customs_shed:['harborRope',2.2,0,-1.4,.95],
-  seaside_tea_booth:['teaService',.2,1.12,-1.75,.95], tram_ticket_house:['clock',0,1.5,-2.2,1.1],
-  brick_bakery_yoimi:['sweets',0,1.05,-1.1,1.15], sake_barrel_shop:['sake',0,1.05,-1.1,1.1],
-  oilpaper_umbrella:['borrowedUmbrella',2.1,0,-1.1,.95], rain_matcha_house:['sweets',-.3,1.12,-1.75,1.05],
-  kimono_draper:['silkRolls',0,1.08,-1.1,1.15], antique_appraiser:['judgeScales',0,1.05,-1.1,.95],
-  incense_booth:['incense',0,1.05,-1.1,1.1], talisman_stationer:['writingSet',0,1.04,-1.1,1.05],
-  slope_bath_stall:['cedarPail',2.2,0,-1.2,1.25], torii_amulet_stall:['gohei',0,1.25,-2.1,.92],
-  step_sweet_tea:['teaService',-.2,1.12,-1.75,1.0], lantern_chandler_yoimi:['foldingFrame',0,1.02,-1.1,.95],
-  shrine_treasury:['prayerBoard',0,1.15,-2.2,.82], ridge_lantern_post:['stoneLight',2.1,0,-1.4,.85],
-  bamboo_watch_hut:['bladeRack',1.9,0,-1.2,1.05]
-}
-export function fitShell(k,key,ctx){
-  const g=kit(k,ctx)
-  prop(g,...(accents[key]??['teaService',0,1.12,-1.75,.95]))
-  for(const s of sides) {
-    prop(g,'furin',s*1.68,3,2.26)
-    prop(g,'crestLantern',s*2.8,3.27,.54,.74)
+function stage(g,shrine) {
+  g.b('ink',0,.116,0,2.29,.232,1.16)
+  for(let i=-4;i<=4;i++) {
+    g.b(shrine?'vermilion':'wine',i*.234,1.32,-.43,.237,2.18,.088,0,(i%2)*.34)
   }
-  prop(g,'noren',0,3.15,2.37,.73)
+  for(const s of sides) {
+    g.b('ink',s*1.057,1.37,-.41,.115,2.31,.18)
+    g.b('goldLeaf',s*1.057,2.197,-.41,.13,.176,.2)
+    if(shrine) prop(g,'gohei',s*.878,.23,.17,.61)
+  }
+  g.b('cedar',0,2.424,-.421,2.33,.119,.235)
+  if(shrine) {
+    g.o('goldLeaf',0,1.572,-.32,.553,.553,.049)
+    g.t('mirrored',0,1.572,-.28,.612,.027)
+    prop(g,'sacredRope',0,2.35,-.201,.545)
+    prop(g,'offeringBox',0,.23,.161,.736)
+  } else {
+    prop(g,'stageFan',.235,.551,0,.959)
+    prop(g,'shamisen',-.689,.23,.191,.911)
+    g.b('ink',.235,.384,0,.38,.31,.29)
+  }
 }
-export function build(k,ctx){return buildModel(models,k,ctx)}
+
+function station(g,item,fit) {
+  if(item.startsWith('@')) return fit('interior.'+item.slice(1))
+  if(item.startsWith('+')) {
+    const name=item.slice(1),h=/judge|balance|clock|writing/.test(name) ? .819:.47
+    lowDesk(g,h)
+    prop(g,name,0,h,0,.89)
+    if(/sake|teaService|soba|sweets/.test(name)) {
+      for(const s of sides) {
+        g.b('mulberry',s*.827,h+.015,0,.28,.027,.61)
+        for(const offset of sides) g.b('ink',s*.827+offset*.026,h+.033,0,.016,.018,.56)
+      }
+    }
+  } else if(item.endsWith('Bed')) futon(g,item)
+  else switch(item) {
+    case 'stage': case 'sunShrine': stage(g,item==='sunShrine'); break
+    case 'front':
+      g.b('cedar',0,.379,0,2.14,.758,.86)
+      for(let i=-8;i<=8;i++) g.b('ink',i*.119,.36,.451,.045,.682,.049)
+      g.b('wine',0,.811,0,2.29,.111,1.12)
+      prop(g,'writingSet',-.286,.87,0,.78)
+      prop(g,'combStand',.653,.87,0,.56)
+      break
+    case 'lampStand':
+      g.b('ink',0,.097,0,2.25,.194,.95)
+      for(let i=-1;i<=1;i++) {
+        const h=i?1.16:1.67,x=i*.71
+        g.c('wine',x,.195+h*.26,0,.051,.079,h*.53)
+        g.c(i?'lantern':'screen',x,.195+h*.75,0,.255,.255,h*.49,12)
+        for(const q of [.51,.75,1]) g.t('ink',x,.195+h*q,0,.256,.021,half)
+        g.c('ink',x,.221+h,0,.082,.329,.113,8)
+      }
+      break
+    case 'incenseDesk':
+      lowDesk(g,.65)
+      prop(g,'incense',0,.65,0,1.13)
+      for(const s of sides) prop(g,'gohei',s*.8,.65,0,.64)
+      break
+    case 'parasols':
+      g.b('ink',0,.165,0,2.08,.33,.74)
+      for(let i=-2;i<=2;i++) prop(g,'borrowedUmbrella',i*.408,.33,0,.68+i*.054)
+      break
+    case 'timetable':
+      prop(g,'stationSign',-.59,0,0,.757)
+      prop(g,'clockCase',.491,0,0,.955)
+      break
+    case 'barrels':
+      for(const s of sides) {
+        g.c('reed',s*.537,.55,0,.487,.468,1.1,16)
+        for(const y of [.186,.945]) g.t('ink',s*.537,y,0,.476,.037,half)
+        g.b('rice',s*.537,.55,.48,.438,.532,.04)
+        g.b('wine',s*.537,.55,.51,.245,.245,.024,0,0,Math.PI/4)
+      }
+      prop(g,'sake',-.521,1.1,0,.732)
+      break
+    case 'dressing':
+      lowDesk(g,.57)
+      prop(g,'silkRolls',-.499,.57,0,.89)
+      prop(g,'combStand',.519,.57,0,.812)
+      break
+    case 'handBasin': prop(g,item,0,0,0,[1,.95,.803]); break
+    case 'prayerBoard':
+      prop(g,item,0,0,0,.9)
+      // 杉汤寄牌柜朝向街门，内侧也挂一排浴签。
+      for(let i=-3;i<=3;i++) {
+        g.b('reed',i*.259,1.067,-.086,.174,.637,.047,0,0,i*.018)
+        g.b('wine',i*.259,1.162,-.118,.104,.104,.019,0,0,Math.PI/4)
+      }
+      g.b('ink',0,1.71,0,2.303,.097,.358)
+      break
+    default: prop(g,item,0,0,0,.96)
+  }
+  return true
+}
+
+// 池底的实心石台与 bath.0 完全等宽等深。围石、竹篱、出水口均向池内收。
+function pool(g,key,w,d) {
+  const stone=key==='ryokan_moon'||key==='p.onsen_annex',moon=key==='ryokan_moon'
+  const edge=stone ? .573:Math.min(.207,w*.096),h=stone ? .36:.529
+  const a=w/2,b=d/2
+  g.b(stone?'rain':'ink',0,.092,0,w,.184,d)
+  g.b('seabed',0,h/2+.03,0,w-edge,h-.08,d-edge)
+  g.b('bath',0,h,0,w-edge*1.52,.042,d-edge*1.52)
+  if(stone) {
+    for(const s of sides) {
+      // 石块分列长边和短边，转角不重复落石。
+      for(const cross of [true,false]) {
+        const span=cross?w:d-2*edge,n=Math.ceil(span/.66),step=span/n
+        for(let i=0;i<n;i++) {
+          const u=(i+.5)*step-span/2
+          const x=cross?u:s*(a-edge/2),z=cross?s*(b-edge/2):u
+          const high=.21+.03*Math.sin(i*5+s)
+          g.b('ashlar',x,.244,z,cross?step-.012:edge,.182,cross?edge:step-.012)
+          g.o(i%3?'curb':'rain',x,.334,z,cross?step*.49:edge*.491,high,cross?edge*.491:step*.49)
+          if(i%3===1) g.o('lichen',x,.31+high,z,.145,.043,.167)
+        }
+      }
+    }
+    if(moon) {
+      // 竹篱、苔石灯及手桶同处池台，不占北侧干板。
+      for(let i=-7;i<=7;i++) {
+        const z=i*(d-.47)/14,y=1.303+.048*Math.sin(i)
+        g.c('jade',-a+.111,y,z,.095,.097,2*y-.714,8)
+        for(const dy of [.82,1.54,2.025]) g.c('reed',-a+.111,dy,z,.102,.103,.039,8)
+      }
+      for(const dy of [.89,1.74]) g.b('cedar',-a+.226,dy,0,.078,.068,d-.139)
+      const x=-a+1.16,z=-b+.394
+      g.c('ashlar',x,.785,z,.151,.23,.637,8)
+      g.b('curb',x,1.112,z,.57,.138,.56)
+      g.b('candle',x,1.355,z,.328,.367,.328)
+      for(const dx of sides) for(const dz of sides) g.b('rain',x+dx*.191,1.36,z+dz*.191,.068,.419,.068)
+      g.c('sumi',x,1.693,z,.111,.38,.309,6)
+      g.o('curb',x,1.91,z,.094,.116,.094)
+      g.light([x,1.35,z],0xffbd71,1.16,4.63,{kind:'paper',pool:2.7})
+      prop(g,'cedarPail',a-.313,.515,-b+1.36,.72)
+    }
+  } else {
+    // 町屋、钱汤和杉之汤保留各自桶宽。每道压条与板缝按实际周长放样。
+    for(const s of sides) for(const cross of [true,false]) {
+      const span=cross?w:d-2*edge,n=Math.ceil(span/.222)
+      for(let i=0;i<n;i++) {
+        const u=(i+.5)*span/n-span/2
+        g.b(i%4?'cedar':'reed',cross?u:s*(a-edge/2),.339,cross?s*(b-edge/2):u,
+          cross?span/n-.006:edge,.572,cross?edge:span/n-.006)
+      }
+      for(const dy of [.232,.524,.632]) g.b(dy>.62?'reed':'mirrored',cross?0:s*(a-edge/2),
+        dy,cross?s*(b-edge/2):0,cross?span:edge,.042,cross?edge:span)
+    }
+  }
+  if(stone&&g.fine) {
+    for(let i=0;i<22;i++) {
+      const a0=i*2.4,px=Math.sin(a0)*(a-edge-.14),pz=Math.cos(a0)*(b-edge-.12)
+      g.b('ripple',px,h+.027,pz,.121+(i%3)*.081,.008,.023,0,Math.sin(i)*.32)
+      if(i%3===0) g.o('blossom',px+.079,h+.033,pz+.075,.068,.013,.036)
+    }
+  }
+  const x=a*.46,z=-b+edge*.53
+  g.c('jade',x,.873,z,.069,.081,.829)
+  g.r('reed',[x,1.253,z],[x,1.142,z+.543],.081)
+  g.c('ripple',x,(1.145+h)/2,z+.543,.047,.032,1.145-h,10)
+  for(const r of [.103,.197]) g.t('ripple',x,h+.026,z+.543,r,.009,half)
+  steam(g,-a*.273,h+.065,0,Math.min(.49,a*.282))
+  if(w>3.8) steam(g,a*.313,h+.068,b*.149,.38)
+}
+
+// 附件逐一依照实册放置。两片坐垫分别占用低案前后的独立包围盒。
+function bathFixture(g,key,solid) {
+  const {x,y,z,halfX:a,halfZ:b,source}=solid
+  g.at(x,y,z,()=>{
+    if(source==='bath.0') return pool(g,key,2*a,2*b)
+    if(key==='ryokan_moon') {
+      if(source==='bath.1') prop(g,'combStand',0,0,0,1.08)
+      if(source==='bath.2') {
+        g.b('silk',0,.041,0,2*a,.082,2*b)
+        // 模型高度含茶杯，桌板位于模型本地 y=.4215。
+        const top=.082+.4215*.474/.528
+        g.model('interior.kotatsu',{y:.082,w:2.09,h:.474,d:1.681},()=>lowDesk(g,top,2.09,1.681))
+        prop(g,'sweets',-.238,top,.016,.614)
+        prop(g,'sake',.345,top,.177,.471)
+      }
+      if(source==='bath.3'||source==='bath.4') {
+        g.b('wine',0,.089,0,2*a,.178,2*b)
+        g.b('petal',0,.181,0,2*a-.066,.022,2*b-.066)
+      }
+      if(source==='bath.5') prop(g,'bonbori',0,0,0,[.506,.828,.7])
+    } else if(key==='ryokan_cedar') {
+      if(source==='bath.1') prop(g,'bathStool',0,0,0,[.88,1,.68],half)
+      if(source==='bath.2') {
+        g.b('ashlar',0,.143,0,2*a,.286,2*b)
+        prop(g,'bamboo',0,.282,0,[.23,.34,.42])
+      }
+      if(source==='bath.3') {
+        g.b('cedar',0,.053,0,2*a,.106,2*b)
+        for(let i=-1;i<=1;i++) prop(g,'cedarPail',i*.87,.106,0)
+      }
+    } else if(key==='p.onsen_annex') {
+      if(source==='bath.1') prop(g,'bathStool',0,0,0)
+      else prop(g,'cedarPail',0,0,0,1.19)
+    } else prop(g,'cedarPail',0,0,0,source==='bath.1' ? .537:.63)
+  })
+  return true
+}
+
+// 畳敷き。交替铺成纵横两组，留出四周木缘、入口和回廊，避开梯段投影。
+function mats(g,room,area) {
+  const {x0,x1,z0,z1,y,name}=area
+  if(!/客|茶|憩|房|席|寝|榻|座|书|起居|上厅|正厅|演习|静祷|议事|包厢|膳间|阁间|食厅|拜殿|礼拜/.test(name)) return
+  const x=(x0+x1)/2,z=(z0+z1)/2
+  const cols=Math.min(5,Math.floor((x1-x0-1.2)/1.82))
+  const rows=Math.min(4,Math.floor((z1-z0-1.2)/1.82))
+  const holes=[...room.stairs.flatMap(s=>s.runs),...room.corridors.filter(c=>c.y===y)]
+  for(const s of room.solids) if(s.kind==='fixture'&&s.y===y)
+    holes.push({x0:s.x-s.halfX,x1:s.x+s.halfX,z0:s.z-s.halfZ,z1:s.z+s.halfZ})
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+    const u=x+(i-(cols-1)/2)*1.82,v=z+(j-(rows-1)/2)*1.82
+    if(holes.some(a=>u+.93>a.x0&&u-.93<a.x1&&v+.93>a.z0&&v-.93<a.z1)) continue
+    g.at(u,y,v,()=>{
+      for(const s of sides) {
+        const dx=.455*s
+        const plain=()=>{
+          g.b('reed',dx,.002,0,.902,.004,1.812)
+          for(const t of sides) g.b('silk',dx+t*.42,.005,0,.043,.002,1.81)
+        }
+        if(g.fine) g.model('interior.tatami',{x:dx,w:.902,d:1.812,h:.006},plain)
+        else plain()
+      }
+    },(i+j)%2?half:0)
+  }
+}
+
+function lintels(g,room,shrine,western) {
+  if(western) return
+  for(const wall of room.partitions) for(const {center,width} of wall.openings) {
+    const along=wall.axis==='x',x=along?center:wall.at,z=along?wall.at:center
+    // 拉门收在两侧。门楣外悬短暖帘，最低边仍高于 2.2 米。
+    g.at(x,wall.y,z,()=>{
+      const span=width/2
+      for(const s of sides) {
+        const depth=s*.237
+        g.b(shrine?'vermilion':'cedar',0,2.612,depth,width+.24,.131,.106)
+        for(const t of sides) g.b('goldLeaf',t*span,2.613,depth,.08,.143,.126)
+        if(shrine) prop(g,'sacredRope',0,2.601,depth+s*.077,[width/4,.312,.53])
+        else if(g.lod) {
+          g.at(0,2.606,depth+s*.074,()=>{
+            prop(g,'noren',0,0,0,[width*.287,.338,.49])
+          },s<0?Math.PI:0)
+        }
+      }
+    },along?0:-half)
+  }
+}
+
+function entrance(g,surface,shrine) {
+  if(surface.floor!==0) return
+  const {x,z}=g.ctx.room.door
+  g.b('rain',x,.021,z-.74,2.124,.033,1.19)
+  for(let i=-4;i<=4;i++) g.b('cedar',x+i*.229,.043,z-.811,.184,.02,.76)
+  for(const side of sides) g.b(shrine?'vermilion':'ink',x,.043,z-.741+side*.505,2.127,.024,.086)
+}
+
+// 榻前祭席与两列悬灯只占拜殿的挑空区。
+function shrineCanopy(g,room) {
+  const {x,z}=room.zones.find(q=>q.roomId===room.subRooms[0].id).at
+  g.at(x,0,z,()=>{
+    g.b('ink',0,2.721,0,5.56,.182,.374)
+    g.b('vermilion',0,2.863,0,5.94,.132,.435)
+    for(const s of sides) {
+      g.b('vermilion',s*1.022,2.53,-.028,.14,.245,.169)
+      g.b('goldLeaf',s*2.612,2.85,0,.126,.331,.46)
+      for(const t of sides) {
+        const dx=s*(1.986+t*.392)
+        g.c('goldLeaf',dx,2.585,0,.056,.039,.23,8)
+        g.c('screen',dx,2.387,0,.188,.188,.342,10)
+        for(const h of [2.201,2.563]) g.c('wine',dx,h,0,.17,.17,.052,10)
+      }
+      const u=s*.742
+      g.b('wine',u,.009,3.64,1.44,.009,5.82)
+      for(const t of sides) g.b('goldLeaf',u+t*.621,.018,3.64,.047,.008,5.804)
+      for(let i=0;i<5;i++) {
+        const v=1.42+i*1.102
+        g.t('goldLeaf',u,.019,v,.316,.014,half)
+        for(let j=0;j<6;j++) {
+          const a=j*Math.PI/3
+          g.b('mulberry',u+Math.sin(a)*.161,.019,v+Math.cos(a)*.161,.051,.009,.223,0,a)
+        }
+      }
+    }
+  })
+}
+
+function furnish(raw,ctx,key) {
+  const g=kit(raw,ctx),{room}=ctx,items=fittings[key].split(' ')
+  if(!room) {
+    if(!station(g,items[0],()=>false)) prop(g,'writingSet',0,0,0)
+    return
+  }
+  const shrine=/shrine|priest|dojo|torii|hermitage/.test(key)
+  const western=/western|villa|brick|tram|ocean/.test(key)
+  const bath=room.solids.some(s=>s.source==='bath.0')
+  const red=/theater|den|izakaya|lantern|soba/.test(key)
+  const luxurious=/moon|annex|kimono|matcha|tea_house/.test(key)
+  assembleCityRoom(raw,ctx,{
+    style:western?'timber':'shoji',wall:western?'plaster':'shoji',trim:shrine?'lacquer':western?'darkWood':'cedarWood',
+    floor:western?'herringbone':bath?'cedarWood':shrine?'darkWood':'wood',upper:western?'herringbone':'cedarWood',
+    metal:shrine||luxurious?'gold':'bronze',window:western?'glassWindow':'paperWindow',
+    runner:shrine?0xa33120:red?0x842138:luxurious?0xa16074:bath?0x316764:western?0x604757:0x344265,
+    surface:b=>entrance(g,b,shrine),
+    decorate:area=>{if(!western) mats(g,room,area)},
+    fixture:s=>bathFixture(g,key,s),
+    zone({area,fit,zone}) {
+      const item=items[room.subRooms.indexOf(area)]
+      if(item==='lampStand'||item==='sunShrine') {
+        const {x,y,z}=zone.at
+        g.light([x,y+1.52,z],0xffa760,1.19,6,{kind:'paper',pool:2.31})
+      }
+      return item&&station(g,item,fit)
+    }
+  })
+  lintels(g,room,shrine,western)
+  if(key==='grand_shrine') shrineCanopy(g,room)
+  commonCityFurniture(raw,ctx)
+}
+
+export function fitShell(k,key,ctx) { furnish(k,ctx,key) }
+export function build(k,ctx) {
+  const id=ctx.room?.model??ctx.hookId??ctx.id
+  furnish(k,ctx,id.slice('mdl.yoimi.'.length,-'.i.main'.length))
+}

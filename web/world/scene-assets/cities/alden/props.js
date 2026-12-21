@@ -5,7 +5,21 @@ const flat=PI/2
 // 陈设按底面中心锚定，可摆在柜台、楼板、街边或壁龛上。
 export function prop(k,ctx,name,x=0,y=0,z=0,scale=1,yaw=0) {
   const p=studio(k,ctx)
-  p.at(x,y,z,()=>props[name](p),yaw,scale)
+  p.at(x,y,z,()=>{
+    const draw=()=>props[name](p)
+    if(name==='bounty')p.model('street.noticeBoard',{w:2.24,h:2.14},draw)
+    else if(name==='cot')k.add('bed',{yaw:PI/2,w:1.04,d:2.21,h:.91})
+    else if(name==='lantern')k.add('lantern',{y:1.09,scale:[1.08,1.32,1.08],lights:false})
+    else if(name==='stationClock'){
+      p.c('ink',0,.67,0,.16,.31,1.34)
+      k.add('clockFace',{y:2,scale:.87})
+    } else if(name==='sheaf') {
+      p.model('nature.grass.tuft.3',{y:.02,w:1.16,h:1.66,d:.76,remap:{leaf:'thatch',moss:'thatch'}},()=>{
+        for(const u of sides)p.r('harvest',[u*.15,0,0],[u*.41,1.63,.1],.093)
+      })
+      draw()
+    } else draw()
+  },yaw,scale)
 }
 
 export const props={
@@ -34,9 +48,14 @@ export const props={
     s('sun',0,1.34,0,.22);
     for(let i=0;i<3;i++){o('gilt',0,1.07,0,.49+i*.26,.024,flat+i*.18);s(i===1?'patina':'berry',(.49+i*.26)*cos(i*2),1.07,(.49+i*.26)*sin(i*2),.11)}
   },
-  sheaf({o,r,s}) {
-    for(let i=-4;i<5;i++){r('harvest',[i*.08,0,0],[i*.14,1.53+.12*cos(i),.14*sin(i)],.068);s('saffron',i*.14,1.59+.12*cos(i),.14*sin(i),.095,.29,.09)};
-    o('wine',0,.72,0,.49,.077,flat)
+  sheaf({o,r,lod}) {
+    const n=lod>1?15:8
+    for(let i=0;i<n;i++) {
+      const a=i*tau/n,u=sin(a),v=cos(a),h=1.47+.17*cos(3*a)
+      r('harvest',[u*.32,0,v*.28],[u*.47,h,v*.36],.043)
+      r('saffron',[u*.47,h,v*.36],[u*.57,h+.32,v*.44],.065)
+    }
+    for(const y of [.64,.76])o('wine',0,y,0,.391,.046,flat)
   },
   loaves({b,s}) {
     b('oak',0,.08,0,1.7,.16,.89);
@@ -69,7 +88,7 @@ export const props={
     b('wine',0,.42,0,1.33,.52,.76);
     for(const u of sides)b('gilt',u*.33,.86,0,.85,.13,1,0,0,-u*.54);
     o('gilt',0,.48,.41,.19,.047);
-    s('sky',0,.48,.42,.113)
+    s('patina',0,.48,.42,.113)
   },
   folioCase({b,s}) {
     b('ink',0,.43,0,1.68,.86,.9);

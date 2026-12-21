@@ -39,6 +39,7 @@ export const defaultJobs:Shift[]=trades.map(row=>{
    ...(specialty?{specialty,starts:[...(row.starts??work.starts)]}:{})}
 })
 
+defaultJobs.push({id:'job.penance',name:'圣座劳役',workplace:'temple',shiftTicks:4,per:'shift',wage:[0,0],risk:0,ranks:['劳役']})
 export const defaultS3Pack:ContentExtensionPack={
  ...life.pack,properties:defaultProperties,homeMods:defaultHomeMods,
  courses:defaultCourses,casinoGames:defaultCasinoGames,facilities:defaultFacilities,jobs:defaultJobs,items:serviceItems
@@ -61,6 +62,7 @@ export function registerS3(reg:WorldRegistry){
 function onboard(d:Desk,j:Shift){
  if(j.retired||j.city?.length&&!j.city.includes(d.city)||!d.site)return false
  const kinds=d.site.facilities
+ if(j.id==='job.penance')return d.site.kind==='religious'||d.site.owner==='org.white_see'||kinds.some(x=>['temple','church','chapel','shrine'].includes(x))
  return kinds.includes('jobboard')||!!j.workplace&&kinds.includes(j.workplace)||j.outdoor&&kinds.includes('notary')
 }
 function startWait(d:Desk,j:Shift){
@@ -69,6 +71,10 @@ function startWait(d:Desk,j:Shift){
 }
 export function applyWork(d:Desk){
  const {s,r,o}=d,j:Shift=live(r.jobs.get(ask(o.job??o.id))),pc=s.pc
+ if(j.id==='job.penance'){
+   check(onboard(d,j)||s.where.tags.includes('temple'),'请到白日圣座教堂或宗教设施 temple 执行 1 班劳役') // gate:G2
+   d.duration=j.shiftTicks;note(d,'完成圣座劳役 1 班','job',{job:j.id,skill:j.id});return
+ }
  check(onboard(d,j),'请到招工板或岗位所在地接班')
  const wait=startWait(d,j)
  if(wait&&o.wait!==true)throw new Error('距下一班还有'+wait+'段，可选等候或接零工')
@@ -128,7 +134,7 @@ export function applyWork(d:Desk){
  if(j.org)pc.rep[j.org]=(pc.rep[j.org]??0)+Math.round((accident?work.injury.reputation:work.reputation)*Number(mods?.repGainMul??1))
  s.needs.fatigue+=Math.round(j.shiftTicks*pace.fatigue)
  note(d,j.name+' · '+(promotion?'晋升':'')+j.ranks[record.rank]+'，'+(accident?'工伤，':'')+'工资'+gross+'厘，扣分账与自付项后净得'+(net-spent)+'厘。','job',
-   {id:j.id,rank:record.rank,injury:accident,net:net-spent})
+   {id:j.id,job:j.id,skill:j.specialty??j.id,rank:record.rank,injury:accident,net:net-spent})
 }
 
 function diet(d:Desk){return d.r.races.get(d.s.pc.race)?.diet??d.s.pc.hunger.diet??'meals'}
@@ -150,8 +156,18 @@ export function nourish(d:Desk,soul:number,comfort:number,dish:string){
  }
  note(d,dish+' · 摄入'+soul+'厘魂，尚欠'+pc.hunger.debt+'厘。','eat')
 }
+import { edible } from './depth-bus.ts'
 function eat(d:Desk){
  const {o,s,r}=d,p=s.pack
+ if(typeof o.item==='string'&&edible(o.item)){
+   const row=p.items.find(x=>x.id===o.item&&x.n>0&&(o.q==null||x.q===o.q))
+   check(row,'还差 1 份所选品质的料理或药剂，可在厨房制作') // gate:G1
+   const actor=String(o.actor??'pc')
+   check(actor==='pc'||s.party.some(x=>x.id===actor),'请从旅人和同行者中选择 1 位食用者') // gate:G5
+   if(!--row.n)p.items.splice(p.items.indexOf(row),1)
+   note(d,actor+' 食用 '+(r.items.get(row.id)?.name??row.id)+'，品质 '+(row.q??1),'eat',{actor,item:row.id,q:row.q??1})
+   return
+ }
  if(diet(d)==='soul_charge'){
    const cost=Number(r.races.get(s.pc.race)?.mods.chargeLi??UNIT)
    pay(d,cost,'上弦',true)
@@ -300,10 +316,10 @@ function advance(d:Desk,to:number){
  casinoClock(d);syncHome(d)
  s.needs.events=d.hooks.slice(-32)
 }
-export function advanceS3(state:V2State,reg:WorldRegistry,tick:number,seed?:string):V2State{
+export function advanceS3(state:V2State,reg:WorldRegistry,tick:number,seed?:string,events:Hook[]=[]):V2State{
  if(!state.pc||!state.pack||!state.where)return state
  const d=draft(state,reg,{op:'advance'},{tick:Number(state.needs?.tick??0),rev:state.rev,...(seed?{seed}:{})})
- advance(d,tick);return d.s
+ advance(d,tick);events.push(...d.hooks.filter(h=>h.meta?.breach));return d.s
 }
 
 export const s3Ops=life.operations
@@ -383,6 +399,11 @@ export function resolveS3(state:V2State,reg:WorldRegistry,op:WorldOp,ctx?:Contex
    for(let i=0;i<shifts;i++){
      if(i)d.o={...d.o,wait:true}
      perform(d)
+     if(d.sleeping&&d.duration>=12) {
+       const quality=d.site?.facilities.includes('sanatorium')||d.s.needs.comfort>=80?1.25:
+         d.s.where.civic?1:d.s.where.wild?.anchored?.5:.25
+       note(d,'睡眠 '+d.duration+' 段，床位品质 '+quality,'slept',{quality,civic:d.s.where.civic,at:d.now+d.duration})
+     }
      advance(d,d.now+d.duration)
      if(!d.s.pc.hp.cur)break
    }
@@ -399,7 +420,7 @@ export function projectS3(state:V2State,reg:WorldRegistry):Partial<StatData>{
  const d=draft(state,reg,{op:'project'}),{s}=d,{economy:e}=s
  const assets:StatData['assets']={
    homes:Object.values(s.housing.homes).map(h=>({id:h.id,mods:h.mods,tenure:h.tenure,...(h.until?{until:String(h.until)}:{})})),
-   bills:e.bills,contracts:e.contracts.map(c=>({id:c.id,kind:c.kind,summary:c.summary,...(c.due?{due:String(c.due)}:{})})),
+   bills:[...e.bills,...((s.assets as StatData['assets']|undefined)?.bills??[]).filter(b=>b.id.startsWith('tax.'))],contracts:e.contracts.map(c=>({id:c.id,kind:c.kind,summary:c.summary,...(c.due?{due:String(c.due)}:{})})),
    debts:e.debts.map(b=>({id:b.id,zhan:b.zhan,creditor:b.creditor,due:String(b.due)})),
    bets:s.casino.bets.map(b=>({id:b.id,game:b.game,zhan:b.zhan,target:b.target})),
    courses:Object.entries(s.schools.records).map(([id,p])=>({id,attended:p.attended,of:p.of,exam:p.exam}))
@@ -441,7 +462,7 @@ export function s3Menu(state:V2State,reg:WorldRegistry):Menu[]{
  out.push({label:wind?'上弦':'进食一盏魂',op:{op:'eat'}},{label:'开封入餐壶',op:{op:'fill_jug',amount:UNIT},fields:{amount:'厘'}})
  if(!wind)for(const x of s.pack.items){
    const item=d.r.items.get(x.id)
-   if(item&&nutrition.edible.includes(item.category))out.push({label:'食用 '+item.name+' ×'+x.n,op:{op:'eat',item:x.id}})
+   if(item&&(edible(item.id)||nutrition.edible.includes(item.category)))out.push({label:'食用 '+item.name+' ×'+x.n,op:{op:'eat',item:x.id}})
  }
  if(!s.where.building||!s.housing.homes[s.where.building])out.push({label:d.site?.facilities.includes('inn')?'住店':'小憩',op:{op:'rest'}})
  const coins=[...reg.currencies.keys()].filter(id=>{try{rate(d,id);return true}catch{return false}})

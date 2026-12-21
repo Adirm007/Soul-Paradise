@@ -77,7 +77,7 @@ export function applyStudy(d:Desk){
    else p.attended=Math.min(p.of,p.attended+1)
    d.duration=Math.max(1,c.sessionTicks-(speed>0?1:0))
    p.exam=p.attended<p.of?'听课':'待考'
-   note(d,c.name+' '+p.attended+'/'+p.of+' · 实习'+p.practice+'次。'+title+' 讲义要点为'+answers.slice(0,-1).join(' → ')+'。','study',{id});return
+   note(d,c.name+' '+p.attended+'/'+p.of+' · 实习'+p.practice+'次。'+title+' 讲义要点为'+answers.slice(0,-1).join(' → ')+'。','study',{id,skill:c.exam.check});return
  }
  check(p.attended>=p.of,'尚缺'+(p.of-p.attended)+'课')
  if(action==='apprentice'){
@@ -85,7 +85,7 @@ export function applyStudy(d:Desk){
    const count=posTerms(o.terms??1,c.apprentice-p.terms)
    d.duration=SEASON*count;d.apprentice=true;p.terms+=count;p.practice+=count
    income(d,count*seasonDays*academy.apprenticeDaily,'行会包食宿学徒津贴')
-   note(d,c.name+' · 驻厂轮岗'+count+'季，计入学籍共'+p.terms+'/'+c.apprentice+'季。','study',{id,elapsed:d.duration});return
+   note(d,c.name+' · 驻厂轮岗'+count+'季，计入学籍共'+p.terms+'/'+c.apprentice+'季。','study',{id,skill:c.exam.check,elapsed:d.duration});return
  }
  check(action==='exam','未知课程操作')
  check(p.terms>=(c.apprentice??0),'五年学徒期未满，完成实操后可按季驻厂推进')

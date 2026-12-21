@@ -219,6 +219,15 @@ import { castAction } from './magic.ts';
 import { relicAction } from './relics.ts';
 import { resolveDevotion } from './devotion.ts';
 
+import { actorData } from './growth.ts';
+import { forgeModule, gearStats, versus } from './forge.ts';
+import { chooseAct, situationOf, tacticSeed, retinueModule } from './retinue.ts';
+import { arenaModule } from './arena.ts';
+import { delveModule } from './delve.ts';
+import { commissionsModule } from './commissions.ts';
+import { makeAnomalous, anomalyEffects } from './anomaly.ts';
+import { depthMods } from './depth-bus.ts';
+import { vialHit, vialEffect } from './cookery.ts';
 export const tacticalRadius=4;
 // 以落脚格为圆心，只保留导航图确实联通的边，楼梯和上下层同平面坐标不会合并。
 export function tacticalScene(space:Space,radius=tacticalRadius,ambient:LightLevel='pitch'):Cell[]{
@@ -259,6 +268,7 @@ function refreshGrid(t:FieldTurn){
     const daylight=(s.where.civic||s.where.tags.includes('ambient_light'))&&!s.where.tags.includes('lamp_only');
     const ambient=daylight?s.where.lit:source?.light??(d<=radius+1?'dark':'pitch');
     c.light=d<radius||ambient==='bright'?'bright':d===radius?'dim':ambient;
+    if ((f.dimUntil?.[c.id]??-1)>=f.round) c.light='dim';
     c.edge=c.light==='dim';
   }
   for(const c of f.board)if(c.light==='dark')c.edge=c.links.some(id=>get(t,id)?.light==='bright');
@@ -300,7 +310,8 @@ function telegraph(t:FieldTurn,x:Threat){
     return Math.abs(c.x-line.x)===Math.abs(c.z-line.z);
   }).map(c=>c.id);
 }
-function spawn(t:FieldTurn,m:Monster,pursuit=false){
+type Encounter={id:string;anomalies:string[];hpMul:number;initial:boolean};
+function spawn(t:FieldTurn,m:Monster,pursuit=false,plan?:Encounter){
   const {s}=t,f=s.combat;
   const valid=f.board.filter(c=>free(t,c)&&(!pursuit||!['dim','bright'].includes(c.light)));
   const edge=valid.filter(c=>c.edge);
@@ -309,7 +320,13 @@ function spawn(t:FieldTurn,m:Monster,pursuit=false){
   const at=m.personalOnly?player(t):sample(t,pool.length?pool:valid,'arrival/'+n);
   const x:Threat={id:'foe.r'+s.rev+'.n'+n+'.t'+f.round+'.k'+f.history.length,kind:m.id,hp:m.hp,cell:at.id,gauge:0,beat:0,move:0,intent:[],stun:0,slow:0,weak:0,bleed:0};
   if(m.personalOnly)x.owner='pc';
-  anomaly(t,m,x);
+  x.initial=plan?.initial??(!pursuit&&!f.round);
+  if (plan) {
+    const variant=makeAnomalous(t.r,m,plan.id,plan.anomalies);
+    Object.assign(x,{id:plan.id,name:variant.name,anomalies:variant.anomalies,tags:variant.tags,hp:Math.ceil(m.hp*plan.hpMul)});
+    if (variant.tags.length) emit(t,'anomaly',variant.name+' · '+variant.effects.join('，'),{foe:x.id});
+  } else anomaly(t,m,x);
+  x.maxHp=x.hp;
   if(m.signature==='gravity_snow'){s.where.tags.push('reverse_snow');emit(t,'omen','雪从木板缝里升起，钢索正把声音传向远处。');}
   if(m.signature==='rail_vibration'&&f.trainMoving)x.gauge=80;
   if(m.signature==='bridge_bearing')emit(t,'warning','杯中水面正在倾斜。杀死或惊走支撑桥面的东西会切断退路。');
@@ -318,7 +335,7 @@ function spawn(t:FieldTurn,m:Monster,pursuit=false){
 }
 export function forceThreats(t:FieldTurn){
   const {s,r}=t,f=s.combat;
-  if(!f.active||!f.board.length)return;
+  if(!f.active||!f.board.length||arenaModule.read(s).active)return;
   if(s.monsters.nightmare.pc!==undefined&&!f.foes.some(x=>x.owner==='pc')){
     const nightmare=[...r.monsters.values()].find(x=>x.personalOnly&&!x.retired);
     if(nightmare)spawn(t,nightmare);
@@ -333,9 +350,10 @@ export function forceThreats(t:FieldTurn){
 function engage(t:FieldTurn){
   const {s,r,op}=t;
   demand(!s.combat.active,'已经身在战斗。');
-  const site=s.where.zone;
+  const bout=arenaModule.read(s).active,a=delveModule.read(s).active;
+  const site=bout?.id??(a?a.id+'.'+a.floor:s.where.zone);
   const id=arg(op.monster??op.target??op.kind??op.id);
-  if(r.nightKings.has(id)||s.nightKings.active!=='none'&&s.monsters.nightmare.pc===undefined&&!s.monsters.forced.length){kingAction({...t,op:{op:'challenge',king:id&&r.nightKings.has(id)?id:s.nightKings.active}});return;}
+  if(!bout&&!a&&(r.nightKings.has(id)||s.nightKings.active!=='none'&&s.monsters.nightmare.pc===undefined&&!s.monsters.forced.length)){kingAction({...t,op:{op:'challenge',king:id&&r.nightKings.has(id)?id:s.nightKings.active}});return;}
   if(s.combat.site===site&&(s.combat.foes.length||s.combat.pursuit.length)){
     s.combat.active=true;refreshGrid(t);return;
   }
@@ -355,9 +373,34 @@ function engage(t:FieldTurn){
   f.position=s.monsters.scene.length?f.board[0]!.id:Math.floor(f.board.length/2);
   if(s.monsters.closedRoutes.includes(site))f.blocked.push(...f.board.filter(x=>x.bridge).map(x=>x.id));
   refreshGrid(t);
-  for(const friend of s.party??[]){
-    const place=f.board.find(c=>player(t).links.includes(c.id)&&free(t,c));
+  if (bout) {
+    if (bout.line==='ward') {f.friends[bout.member]=f.position;f.allyHp[bout.member]=20;}
+    spawn(t,r.monsters.get(bout.monster)!,false,{id:bout.foe,anomalies:[],initial:true,hpMul:1});
+    const foe=f.foes[0]!;
+    foe.cell=player(t).links[0]!;
+    telegraph(t,foe);
+    emit(t,'encounter','斗坑单挑 · '+foe.name,{ids:[foe.id],actor:bout.member});
+    return;
+  }
+  const escorts=Object.values(retinueModule.read(s).members).filter(m=>m.temp&&m.temp.hp>0);
+  for(const friend of [...s.party??[],...escorts]){
+    const place=f.board.find(c=>player(t).links.includes(c.id)&&free(t,c))??f.board.find(c=>free(t,c));
     if(place){f.friends[friend.id]=place.id;f.allyHp[friend.id]=carry.allyHp[friend.id]??20;}
+  }
+  if (a) {
+    const group=a.plan.foes.filter(x=>x.room===a.room);
+    const foes=group.length?group:a.plan.foes;
+    demand(foes.length,'本层初始敌人已清空，请前往下一层。'); // gate:G8
+    for (const x of foes) spawn(t,r.monsters.get(x.monster)!,false,x);
+    emit(t,'encounter',f.foes.map(x=>x.name).join('、'),{ids:f.foes.map(x=>x.id)});
+    return;
+  }
+  const marks=Object.values(commissionsModule.read(s).orders).filter(c=>!c.progress&&c.settledAt==null&&c.foe&&c.monster&&c.zone===s.where.wild?.regionId);
+  if (marks.length) {
+    const c=marks.find(c=>c.foe===id||c.monster===id)??marks[0]!;
+    spawn(t,r.monsters.get(c.monster!)!,false,{id:c.foe!,initial:true,anomalies:c.anomalies??[],hpMul:1});
+    emit(t,'encounter',c.title,{ids:[c.foe]});
+    return;
   }
   const forced=s.monsters.forced.splice(0),pool=encounterPool(t);
   const nightmare=[...r.monsters.values()].find(x=>x.personalOnly&&!x.retired);
@@ -369,7 +412,9 @@ function engage(t:FieldTurn){
   }
   const ids=forced.length?forced:wanted;
   demand(!s.where.civic||forced.length||s.where.tags.includes('infiltration'),'运转中的聚落不会自然生怪。');
-  const count=ids.length||Math.min(4,biome(t)?.dangerTier??2,f.board.filter(c=>free(t,c)).length);
+  const city=r.regions.get(s.where.wild?.regionId??'')?.nearestCityId;
+  const surge=delveModule.read(s).events[city??'']?.effects.wildFoes??0;
+  const count=ids.length||Math.min(Math.min(4,biome(t)?.dangerTier??2)+surge,f.board.filter(c=>free(t,c)).length);
   demand(count>0&&count<=f.board.length,'附近没有可交锋的位置。');
   for(let i=0;i<count;i++){
     const m=ids[i]?r.monsters.get(ids[i]!):sample(t,pool,'species/'+i);
@@ -394,6 +439,12 @@ function pursuit(t:FieldTurn){
 }
 function enemyTurn(t:FieldTurn,x:Threat){
   const {s}=t,f=s.combat,m=spec(t,x),p=player(t),at=get(t,x.cell),move=m.moves[x.move]!;
+  const bout=arenaModule.read(s).active;
+  if (bout?.line==='ward') {
+    const ally=bout.member;
+    f.allyHp[ally]=Math.max(0,f.allyHp[ally]!-Math.max(0,move.power-f.teamGuard-(equipped(t,ally,'armor')?.stats.guard??0)));
+    x.beat++;telegraph(t,x);return;
+  }
   if(x.stun>0){x.stun--;return;}
   if(m.signature==='rail_vibration'&&!f.trainMoving&&f.lure<0)return;
   if(m.personalOnly){x.cell=p.id;x.intent=[p.id];}
@@ -409,14 +460,17 @@ function enemyTurn(t:FieldTurn,x:Threat){
     const landed=x.intent.includes(p.id);
     monsterEffect(t,x,m,move,landed,p);
     if(landed){
+      const fx=anomalyEffects(t.r,x.anomalies??[],'hit');
+      s.pack.lamp.oilTicks=Math.max(0,s.pack.lamp.oilTicks-fx.oil);
+      if(fx.corrode)emit(t,'corrode','夜蚀 +'+fx.corrode,{amount:fx.corrode});
       const raw=move.power+Number(!!x.odd)+(move.effect==='dive'&&!s.pack.lamp.lit?3:0);
-      const armor=gear(t),guard=(m.personalOnly?0:f.guard+f.teamGuard+(armor?.guard??0)+Number(!!armor?.traits.includes('resist:'+move.wound)));
+      const armor=gear(t),guard=(m.personalOnly?0:f.guard+f.teamGuard+(equipped(t,'pc','armor')?.stats.guard??armor?.guard??0)+Number(!!armor?.traits.includes('resist:'+move.wound)));
       hit(t,Math.max(0,raw-guard),move.wound,move.wound==='fracture'?'right_leg':'torso');
       if(!m.personalOnly&&f.stance==='counter'&&dist(p,at)<=1)x.hp-=3;
     }
     if(!m.personalOnly)for(const [id,index] of Object.entries(f.friends)){
       if(!x.intent.includes(index))continue;
-      const loss=Math.max(0,move.power-f.teamGuard);
+      const loss=Math.max(0,move.power-f.teamGuard-(equipped(t,id,'armor')?.stats.guard??0));
       if(f.protect===id)hit(t,Math.max(0,loss-f.guard),move.wound,'left_arm');
       else f.allyHp[id]=Math.max(0,(f.allyHp[id]??20)-loss);
     }
@@ -425,7 +479,9 @@ function enemyTurn(t:FieldTurn,x:Threat){
     const target=m.senses.includes('sound')&&f.lure>=0?get(t,f.lure)??p:p;
     const path=f.board.filter(c=>free(t,c)&&(!edge||c.edge)&&(x.odd==='blink'?c.light!=='bright':at.links.includes(c.id)))
       .sort((a,b)=>dist(a,target)-dist(b,target));
-    if(path[0]&&(edge||dist(p,at)>1||x.odd==='blink'))x.cell=path[0].id;
+    if(path[0]&&(edge||dist(p,at)>1||x.odd==='blink')){
+      x.cell=path[0].id;f.noise+=anomalyEffects(t.r,x.anomalies??[],'move').noise;
+    }
   }
   if(x.bleed>0){x.hp-=2;x.bleed--;}
   x.beat++;telegraph(t,x);
@@ -434,7 +490,19 @@ function turns(t:FieldTurn,n:number){
   const {s}=t,f=s.combat;
   for(let step=0;step<n&&s.pc.hp.cur&&f.active;step++){
     f.round++;refreshGrid(t);casualties(t);forceThreats(t);
-    const aid=Object.values(f.allyHp).some(n=>n>0);
+    const bout=arenaModule.read(s).active;
+    emit(t,'round','交锋第 '+f.round+' 回合',{actors:bout?[bout.member]:['pc',...Object.keys(f.friends)]});
+    for (const id of Object.keys(f.friends)) if ((f.allyHp[id]??0)>0) companionTurn(t,id);
+    casualties(t);
+    for(const x of [...f.foes]) {
+      const fx=anomalyEffects(t.r,x.anomalies??[],'round',{round:f.round});
+      if (fx.sanity) emit(t,'anomaly','异变影响全队理智 '+fx.sanity,{sanityParty:fx.sanity});
+      if (fx.summon&&f.board.some(c=>free(t,c))) {
+        const m=[...t.r.monsters.values()].find(m=>m.tier===1&&!m.personalOnly&&!m.retired);
+        if (m) spawn(t,m);
+      }
+    }
+    const aid=!bout&&Object.values(f.allyHp).some(n=>n>0);
     const broken=s.pc.wounds.some(x=>x.kind==='fracture');
     const order:{x:Threat,when:number}[]=[];
     for(const x of f.foes){
@@ -455,7 +523,7 @@ function turns(t:FieldTurn,n:number){
     f.torch=Math.max(0,f.torch-1);f.root=Math.max(0,f.root-1);f.hideName=Math.max(0,f.hideName-1);f.revealed=Math.max(0,f.revealed-1);
     if(f.round%4===0)s.sanity.tick++;
     if(f.lure>=0&&f.foes.some(x=>spec(t,x).senses.includes('sound')&&dist(get(t,x.cell),get(t,f.lure)??player(t))<=1))f.lure=-1;
-    casualties(t);pursuit(t);
+    casualties(t);if(!bout)pursuit(t);
     f.active=s.pc.hp.cur>0&&(f.foes.length>0||f.pursuit.length>0);
     if(!f.active&&s.pc.hp.cur>0&&f.round%4)s.sanity.tick++;
   }
@@ -463,17 +531,22 @@ function turns(t:FieldTurn,n:number){
 
 function weapon(t:FieldTurn){
   const {s,r,op}=t;
-  const id=arg(op.weapon)||(s.arms.weapon!=='none'?s.arms.weapon:s.pack.weapons[0]?.id);
+  const gear=forgeModule.read(s).gear;
+  const available=s.pack.weapons.filter(x=>!x.uid||!gear[x.uid]?.holder||gear[x.uid]?.holder==='pc');
+  const id=arg(op.weapon)||(s.arms.weapon!=='none'?s.arms.weapon:available[0]?.id);
   const w=id&&r.weapons.get(id);
-  demand(w&&!w.retired&&(s.pack.weapons.some(x=>x.id===id)||s.pack.items.some(x=>x.id===id&&x.n>0)),'需要携带这件武器。');
+  demand(w&&!w.retired&&(available.some(x=>x.id===id)||s.pack.items.some(x=>x.id===id&&x.n>0)),'需要携带这件武器。');
   demand(!w.mountedOnly||shipBattle(t),'这件武装只能装在船上。');
   s.arms.weapon=w.id;return w;
 }
 function gunData(t:FieldTurn,w:Weapon){
-  const gun=t.s.pack.weapons.find(x=>x.id===w.id),spec=w.firearm;
+  const uid=equipped(t,'pc','weapon',w.id)?.g.uid;
+  const gear=forgeModule.read(t.s).gear;
+  const gun=t.s.pack.weapons.find(x=>uid?x.uid===uid:x.id===w.id&&(!x.uid||!gear[x.uid]?.holder)),spec=w.firearm;
   demand(gun&&spec,'需要可装填的枪械。');
-  if(t.s.arms.rounds[gun.id]?.length!==gun.loaded)t.s.arms.rounds[gun.id]=Array.from({length:gun.loaded},()=>spec.ammo[0]!);
-  const rounds=t.s.arms.rounds[gun.id]!;
+  const key=gun.uid??gun.id;
+  if(t.s.arms.rounds[key]?.length!==gun.loaded)t.s.arms.rounds[key]=Array.from({length:gun.loaded},()=>spec.ammo[0]!);
+  const rounds=t.s.arms.rounds[key]!;
   return {gun,spec,rounds};
 }
 function reload(t:FieldTurn){
@@ -488,7 +561,7 @@ function reload(t:FieldTurn){
     else {demand(gun.ammo[id]!>0,'备弹不足。');gun.ammo[id]!--;}
     gun.loaded++;rounds.push(id);
   }
-  const time=spec.reloadTicksPerRound*n;
+  const time=spec.reloadTicksPerRound*n*(equipped(t,'pc','weapon',w.id)?.stats.reloadMul??mod(t,'reloadMul',1));
   if(!s.combat.active){
     s.arms.reload+=time;const whole=Math.floor(s.arms.reload+1e-9);s.sanity.tick+=whole;s.arms.reload=Math.max(0,s.arms.reload-whole);
   }
@@ -544,7 +617,11 @@ function attack(t:FieldTurn,action:string){
   demand(s.pc.stamina.cur>=cost,'体力不足，先守住架势。');
   s.pc.stamina.cur-=cost;
   const effects=[...w.traits];
-  let damage=w.damage[0]+Math.floor(draw(t,'attack')*(1+w.damage[1]-w.damage[0]));
+  const equippedWeapon=equipped(t,'pc','weapon',w.id),st=equippedWeapon?.stats;
+  const dmg=st?.dmg??w.damage;
+  let damage=dmg[0]+Math.floor(draw(t,'attack')*(1+dmg[1]-dmg[0]));
+  if (!st&&(shot||w.cls==='bow')) damage+=mod(t,'aimDmg');
+  if (st) damage+=versus(st.vs,spec(t,x).tier,[...x.tags??[],...spec(t,x).habitat,...x.mask?['mask']:[],...x.odd?['odd']:[]]);
   let wound=w.wound[0];
   if(shot){
     const {gun,spec:fire,rounds}=gunData(t,w);
@@ -561,14 +638,15 @@ function attack(t:FieldTurn,action:string){
     if(draw(t,'misfire')<risk){emit(t,'misfire','击锤只响了一声。哑弹卡在退壳口，损失一发。',{risk,weapon:w.id,ammo:ammo.id});return;}
     damage+=(ammo.damageBonus??0)+(aimed?4:0);
     const cartridge=ammo as typeof ammo & {noise?:number};
-    f.noise=Math.max(0,Math.max(w.noise,cartridge.noise??0)-f.mute);f.mute=0;
+    f.noise=Math.max(0,Math.max(st?.noise??w.noise,cartridge.noise??0)-f.mute);f.mute=0;
     if(effects.includes('knockdown'))x.stun++;
     if(effects.includes('pin'))x.slow+=2;
   }else{
     if(effects.includes('bolt')){
       const ammo=r.ammo.get(w.traits.find(x=>x.startsWith('requires:'))?.slice(9)??'');demand(ammo,'没有匹配弩矢。');take(s,ammo.id);damage+=mod(t,'bow');
     }
-    damage+=skill(t,w.cls)+skill(t,'strength')+mod(t,'burst')+(s.party?.length?mod(t,'packHunt'):0);
+    if(!st) damage+=skill(t,w.cls)+(w.cls==='bow'?0:skill(t,'strength')+mod(t,'burst'));
+    if(s.party?.length)damage+=mod(t,'packHunt');
     if(heavy)damage+=4+mod(t,'maul');
     if(f.stance==='brace'&&effects.includes('brace'))damage+=3;
     if(effects.includes('bleed'))x.bleed=2;
@@ -580,12 +658,19 @@ function attack(t:FieldTurn,action:string){
   if(p.y>c.y)damage+=2;
   if(s.race.weakUntil>t.tick)damage=Math.ceil(damage*.6);
   if(s.pc.sanity.cur<=15)damage=Math.floor(damage*mod(t,'frenzyDamageMul',1));
-  x.hp-=damage;
+  const accuracy=(st?.hit??mod(t,'hit'))+(shot?mod(t,'ranged'):0);
+  const critical=draw(t,'critical')<mod(t,'crit');
+  if(critical) damage=Math.ceil(damage*1.5);
+  x.hp-=damage;x.lastActor='pc';
+  const reaction=anomalyEffects(r,x.anomalies??[],'hurt',{first:!x.reflected,damage,hpRatio:x.hp/(x.maxHp??spec(t,x).hp)});
+  x.reflected=true;
+  if(reaction.reflect)hit(t,reaction.reflect,'cut');
+  if(reaction.flee) x.cell=f.board.filter(c=>free(t,c)).sort((a,b)=>dist(b,p)-dist(a,p))[0]?.id??x.cell;
   if(effects.some(v=>['sweep','spread','blast'].includes(v)))for(const other of f.foes){
     if(other!==x&&!other.owner&&dist(get(t,other.cell),c)<=1)other.hp-=Math.ceil(damage/2);
   }
-  if(!blessing(t,'unbreakable'))s.arms.wear[w.id]=(s.arms.wear[w.id]??0)+1;
-  emit(t,shot?'shot':'strike',x.owner?'武器穿过了影子，必须恢复理智。':w.name+'命中'+spec(t,x).name+'，造成 '+damage+' 点伤害。',{target:x.id,damage:x.owner?0:damage,wound});
+  if(!st&&!blessing(t,'unbreakable'))s.arms.wear[w.id]=(s.arms.wear[w.id]??0)+1;
+  emit(t,shot||w.cls==='bow'?'shot':'strike',x.owner?'武器穿过了影子，必须恢复理智。':w.name+(critical?'暴击':'命中')+spec(t,x).name+'，造成 '+damage+' 点伤害。',{target:x.id,damage:x.owner?0:damage,wound,weapon:w.id,uid:equippedWeapon?.g.uid,hit:accuracy,critical});
 }
 function rescue(t:FieldTurn,action:string){
   const {s,op}=t,f=s.combat,target=arg(op.target)||'pc',mate=s.party?.find(x=>x.id===target);
@@ -644,6 +729,7 @@ export function combatAction(t:FieldTurn){
   const {s,r,op}=t,f=s.combat,l=s.pack.lamp;
   const action=op.op==='combat'?arg(op.action):op.op;
   if(action==='fight'){engage(t);return;}
+  if(arenaModule.read(s).active?.line==='ward'){turns(t,1);return;}
   if(action==='claim'){
     const n=Math.min(f.remains,s.pack.jug.capacity-s.pack.jug.stored);
     demand(f.site===s.where.zone&&n>0,'没有能装进餐壶的残魂。');
@@ -677,6 +763,9 @@ export function combatAction(t:FieldTurn){
       }else gunData(t,weapon(t)).gun.damp=false;
       s.sanity.tick++;break;
     }
+    case 'throw_vial':
+      demand(op.op==='throw_vial','请选择 1 瓶随身药剂投掷。'); // gate:G5
+      throwVial(t,op.target,op.effect as ReturnType<typeof vialEffect>,'pc');break;
     case 'attack':case 'heavy':case 'fire':case 'shoot':attack(t,action);break;
     case 'stance':demand(['counter','brace','neutral'].includes(arg(op.stance)),'请选择架势。');f.stance=arg(op.stance);f.guard+=3;break;
     case 'guard':f.guard+=5+(r.weapons.get(s.arms.weapon)?.traits.includes('cover')?4:0);s.pc.stamina.cur+=4;break;
@@ -746,7 +835,7 @@ export function projectCombat(state:V2State,r:WorldRegistry):Partial<StatData>{
   const hooks=f.foes.filter(x=>f.active&&(!x.owner||x.owner==='pc')).map(x=>{
     const m=r.monsters.get(x.kind)!;
     const warned=f.revealed||traits(s,r).hearing;
-    return {id:'h.'+x.id,kind:x.owner?'vision':'intent',text:m.name+'。'+m.moves[x.move]!.tell,must:true,
+    return {id:'h.'+x.id,kind:x.owner?'vision':'intent',text:(x.name??m.name)+'。'+m.moves[x.move]!.tell,must:true,
       meta:{target:x.id,kind:x.kind,hp:x.hp,cell:x.cell,cells:x.intent,owner:x.owner??null,
         next:warned?m.moves[(x.move+1)%m.moves.length]!.tell:null}};
   });
@@ -788,7 +877,7 @@ export function combatMenu(state:V2State,r:WorldRegistry){
       add(art.name,'divine',{deity:g.id,art:art.id});
   }
   for(const x of f.foes.filter(x=>!x.owner)){
-    const name=r.monsters.get(x.kind)?.name+' · '+x.cell+'格';
+    const name=(x.name??r.monsters.get(x.kind)?.name)+' · '+x.cell+'格';
     for(const [op,label] of Object.entries({attack:'攻击',heavy:'重击',aim:'瞄准',shoot:'开枪',scare:'逼退'}))add(label+name,op,{target:x.id});
     if(x.mask){
       add('不理会怪谈','mask',{action:'ignore',target:x.id});
@@ -809,4 +898,81 @@ export function combatMenu(state:V2State,r:WorldRegistry){
     add('引铃至 '+c.id,'ring',{cell:c.id});add('抛灯至 '+c.id,'throw_lamp',{cell:c.id});
   }
   return rows;
+}
+
+function equipped(t:FieldTurn,id:string,slot:string,base?:string) {
+  const g=Object.values(forgeModule.read(t.s).gear).find(x=>x.holder===id&&x.slot===slot&&(!base||x.base===base));
+  if (!g) return;
+  const a=actorData(t.s,t.r,id);
+  return {g,stats:gearStats(t.r,g,a.skills,a.attrs)};
+}
+function throwVial(t:FieldTurn,target:unknown,effect:ReturnType<typeof vialEffect>,actor:string) {
+  const f=t.s.combat,cell=get(t,f.foes.find(x=>x.id===target)?.cell??Number(target));
+  demand(cell&&effect,'请选 1 个战场格或在场敌人。'); // gate:G5
+  if (effect.light) (f.dimUntil??={})[cell.id]=f.round+(effect.rounds??6);
+  for(const x of f.foes) {
+    const inside=x.cell===cell.id||(effect.area==='adjacent'&&cell.links.includes(x.cell))||
+      (effect.area==='square'&&dist(get(t,x.cell),cell)<=1);
+    if(!inside||x.owner)continue;
+    const hp=x.hp;
+    Object.assign(x,vialHit(x,effect));
+    if(hp>x.hp||effect.bleed)x.lastActor=actor;
+    emit(t,'vial_hit','药瓶命中 '+(x.name??spec(t,x).name)+'，伤害 '+(hp-x.hp),{actor,target:x.id,damage:hp-x.hp});
+  }
+}
+function companionTurn(t:FieldTurn,id:string) {
+  const {s,r}=t,f=s.combat,member=retinueModule.read(s).members[id];
+  if(!member)return;
+  const {act,because}=chooseAct(member,situationOf(s,id),tacticSeed(s,id));
+  emit(t,'tactic',member.name+' · '+because,{member:id,tactic:act});
+  const w=equipped(t,id,'weapon'),gun=w&&s.pack.weapons.find(x=>x.uid===w.g.uid);
+  const at=get(t,f.friends[id]!);
+  const targets=f.foes.filter(x=>x.hp>0&&!x.owner).sort((a,b)=>dist(at,get(t,a.cell))-dist(at,get(t,b.cell)));
+  const target='target' in act?act.target==='self'?id:act.target:'pc';
+  const heal=(amount:number)=>{
+    if (target==='pc') s.pc.hp.cur=Math.min(s.pc.hp.max,s.pc.hp.cur+amount);
+    else f.allyHp[target]=Math.min(20,(f.allyHp[target]??0)+amount);
+  };
+  switch(act.act) {
+    case 'guard':case 'protect':f.teamGuard+=3;break;
+    case 'reload':if(gun) {
+      const spare=Object.keys(gun.ammo).find(k=>gun.ammo[k]!>0);
+      if(spare){gun.ammo[spare]!--;gun.loaded++;}
+    }break;
+    case 'bandage':take(s,'itm.bandage');heal(5);break;
+    case 'feed_hot':take(s,'itm.hot_meal');heal(2);mind(s,-3);break;
+    case 'call_name':mind(s,-4);break;
+    case 'raise_lamp':s.pack.lamp.lit=true;f.raised=true;break;
+    case 'retreat':{
+      const x=targets[0];if(!x)break;
+      const choices=at.links.map(k=>get(t,k)).filter(c=>free(t,c));
+      const p=get(t,x.cell);f.friends[id]=choices.sort((a,b)=>dist(b,p)-dist(a,p))[0]?.id??at.id;break;
+    }
+    case 'throw_vial':{
+      const vial=s.pack.items.find(x=>x.n>0&&x.id.startsWith('vial.')&&vialEffect(r,x.id).throwable);
+      if (vial&&targets[0]) {take(s,vial.id);throwVial(t,targets[0].id,vialEffect(r,vial.id,vial.q),id);}
+      break;
+    }
+    case 'attack':case 'shoot':{
+      if(act.pick==='weakest')targets.sort((a,b)=>a.hp-b.hp);
+      else if(act.pick==='strongest')targets.sort((a,b)=>b.hp-a.hp);
+      const x=(act.pick.startsWith('tag:')&&targets.find(y=>y.tags?.includes(act.pick.slice(4))))||targets[0];
+      if(!x)break;
+      const p=get(t,x.cell);
+      if(act.act==='attack'&&dist(at,p)>1) {
+        const choices=at.links.map(k=>get(t,k)).filter(c=>free(t,c));
+        f.friends[id]=choices.sort((a,b)=>dist(a,p)-dist(b,p))[0]?.id??at.id;break;
+      }
+      if(act.act==='shoot'&&gun)gun.loaded--;
+      const st=w?.stats;
+      let damage=st?st.dmg[0]+Math.floor(draw(t,id)*(st.dmg[1]-st.dmg[0]+1))+versus(st.vs,spec(t,x).tier,x.tags??[]):2+member.level;
+      const critical=draw(t,'critical.'+id)<(depthMods(s,r,id).crit??0);
+      if(critical) damage=Math.ceil(damage*1.5);
+      x.hp-=damage;x.lastActor=id;
+      emit(t,act.act==='shoot'?'shot':'strike',member.name+' 命中，伤害 '+damage,
+        {actor:id,weapon:w?.g.base,uid:w?.g.uid,target:x.id,damage,hit:st?.hit??0,critical});
+      break;
+    }
+  }
+  f.allyStamina[id]=Math.max(0,Math.min(10,(f.allyStamina[id]??10)+(['shoot','attack'].includes(act.act)?-1:2)));
 }

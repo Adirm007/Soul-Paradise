@@ -9,7 +9,8 @@ import {projectS2Inventory} from '../../src/world/newspaper.ts';
 import {priceScale,defaultPriceIndices} from '../../src/world/economy.ts';
 import {atlas,cityManifest,cityResidents,measuredDistrictMetrics,settlementData,STREET_VIEW_WIDTH_1366,validateAtlas} from '../../src/world/cities/index.ts';
 import {blankStat,EXPRESSIONS,OP_SPECS,parseReply,SP_SEGMENTS} from '../../src/world/narrative-sync.ts';
-import {card,cardFile,bookFile,worldBook} from '../../src/world/card.ts';
+import {card} from '../../st/legacy.mjs';
+import {cardFile,bookFile,worldBook} from '../../src/world/card.ts';
 import {staticFiles} from '../../src/world/server.ts';
 
 const read=f=>readFileSync(new URL('../../'+f,import.meta.url),'utf8');
@@ -153,7 +154,7 @@ const generated={scales:settlementData.scales.length,cultures:settlementData.cul
   crises:settlementData.crises.length,streets:count(settlementData.cultures.flatMap(c=>c.streetLayouts))};
 check('中小聚落',generated.scales>=4&&generated.cultures>=8&&generated.prototypes>=40&&generated.crises>=20&&generated.streets>=5);
 console.log('S4 合计',JSON.stringify(sum),'生成器',JSON.stringify(generated));
-const story=read('src/world/story.ts'),link=read('src/world/narrative-sync.ts'),bridge=read('tavern/world/bridge.js');
+const story=read('src/world/story.ts'),link=read('src/world/narrative-sync.ts'),bridge=read('st/test/compat/bridge.js');
 // 只检查分段和进城函数，避免把协议单轮操作数或逐楼变量的体积保护混进来。
 function inspect(file,source,visit){
   const root=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
@@ -214,8 +215,8 @@ check('分段模板',SP_SEGMENTS.length===8&&SP_SEGMENTS.filter(s=>s.budget>0).l
 check('随卡 89+8',Object.keys(worldBook.entries).length===97&&card.data.character_book.entries.length===97&&
   card.data.character_book.entries.filter(e=>e.comment.startsWith('SP·')).length===8);
 for (const row of Object.values(original)) assert.deepEqual(worldBook.entries[row.uid],row);
-assert.deepEqual(JSON.parse(read('tavern/world/'+cardFile)),card);
-assert.deepEqual(JSON.parse(read('tavern/world/'+bookFile)),worldBook);
+assert.deepEqual(JSON.parse(read('st/test/compat/'+cardFile)),card);
+assert.deepEqual(JSON.parse(read('st/test/compat/'+bookFile)),worldBook);
 check('开局',v('cities').every(c=>card.data.first_mes.includes(c.name))&&card.data.first_mes.includes('自定义开局'));
 const leakedInstr=/呈现|语感|篇章|本聚落|风格指令|写作指令|风物提示/u;
 check('开场白无写作指令',!leakedInstr.test(card.data.first_mes)&&card.data.alternate_greetings.every(g=>!leakedInstr.test(g)));

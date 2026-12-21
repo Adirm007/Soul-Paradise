@@ -40,9 +40,13 @@ function report(t:Turn,events:Hook[]) {
   for(const e of events) {
     const city=field(e.meta?.city)||t.city
     // 私信、隐秘调查、祈愿不能当作公开报道。
-    if(!newspaper.reportKinds.includes(e.kind) || e.meta?.private===true) continue
+    if(e.kind!=='rumor'&&!newspaper.reportKinds.includes(e.kind) || e.meta?.private===true) continue
     b.inbox.push({city,kind:e.kind,text:e.text,tick:t.tick})
   }
+}
+export function relayRumors(s:Ledger,r:WorldRegistry,hooks:Hook[],tick:number) {
+  const news=hooks.filter(h=>h.kind==='rumor')
+  if(news.length) report({s,r,op:{op:'news'},tick,seed:'',hooks:[],city:s.where.city??''},news)
 }
 function respond(t:Turn,ad:Ad,b:Newsroom) {
   const skill=adTypes.get(ad.kind)?.skill
@@ -254,6 +258,7 @@ export function advanceS2(state:V2State,r:WorldRegistry,tick:number,seed='solan'
     external(t,events);settleContracts(t)
     t.s.press!.events=localHooks(t).slice(-32)
   })(state,r,{op:'advance_s2'},{rev:state.rev,tick,seed})
+  events.push(...result.hooks.filter(h=>h.kind==='inquiry'&&h.meta?.crossed))
   return result.state
 }
 type RequestContext=NonNullable<Parameters<DomainResolver>[3]> & {confirmed?:boolean}
@@ -412,7 +417,7 @@ export function s2Menu(state:V2State,r:WorldRegistry):Menu[] {
       const tag=story?' · '+story.title:''
       if(w) {
         add('交差 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id},'第 '+w.due+' 段 · '+order.place+tag)
-        if(tick<w.due) add('随队办差至交单 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id,onDuty:true},
+        if(tick<w.due&&!(s.commissions as {orders?:Record<string,unknown>})?.orders?.[w.id]) add('随队办差至交单 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id,onDuty:true},
           '跟班 '+(w.due-tick)/2+' 小时，路费与医疗按公证书分摊。')
       }
       else add(badge+' · '+order.title,{op:'guild',action:'accept',org:g.id,order:order.id},
@@ -496,7 +501,8 @@ export function s2View(state:V2State,r:WorldRegistry) {
   })
   const mail=((s.transport?.mail??[]) as {id:string,recipient:string,to:string,status:string,receipt:boolean,sent:number}[])
     .map(m=>({id:m.id,to:m.to,recipient:m.recipient,sent:m.sent,receipt:m.receipt,
-      status:m.status==='returned'||m.status==='received'&&m.receipt?m.status:'sent'}))
+      status:m.status==='returned'||m.status==='received'&&m.receipt?m.status:'sent',
+      ...(m.recipient==='pc'&&m.id.startsWith('h.standing.')?{words:(m as {words?:string}).words}:{})}))
   const names=deityView(s,r,city,'pc')
   const view=projectS2(state,r)
   const clues=(s.faith?.clues??[]) as string[]

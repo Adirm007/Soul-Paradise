@@ -200,7 +200,8 @@ export function relicAction(t:FieldTurn){
       if(s.pc.sanity.cur<=15){s.magic.blindUntil=tick+4;s.magic.foldedUntil=-1;}
       break;
     case 'half_oil_unseen':
-      demand(p.lamp.oilTicks>0,'请先添加灯油。');b.stitched=!b.stitched;p.lamp.lit=b.stitched;refreshRelics(t);break;
+      demand(p.lamp.oilTicks>0,'请先添加灯油。');b.stitched=!b.stitched;p.lamp.lit=b.stitched;
+      if(b.stitched)emit(t,'corrode','缝合消解夜蚀 5 点。',{amount:-5});refreshRelics(t);break;
     case 'mask_true_name':
       if(b.inscriptions.length>=8){f.noise=4;f.hideName=0;mind(s,8);emit(t,'true_name','扇后响起自己的嗓音，连声呼喊'+s.pc.name+'。');}
       else {b.inscriptions.push(f.history.at(-1)??('第'+tick+'段，经过'+s.where.zone));f.hideName=3;}
@@ -213,7 +214,7 @@ export function relicAction(t:FieldTurn){
         emit(t,'foresight','红墨写着接下来要发生的事。'+text);
       }break;
     }
-    default:{const [kind,rule,cost]=def.mechanic.split(':');demand(kind==='minor'&&rule&&cost,'没有匹配的遗物机制。');minor(t,rule,cost);}
+    default:{const [kind,rule,cost]=def.mechanic.split(':');demand(kind==='minor'&&rule&&cost,'没有匹配的遗物机制。');minor(t,rule,cost);emit(t,'corrode','小遗物引起夜蚀 +2。',{amount:2});}
   }
   emit(t,'relic',def.name+'。'+def.rule+def.cost,{id});
 }

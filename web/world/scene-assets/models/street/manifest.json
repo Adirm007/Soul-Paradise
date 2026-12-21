@@ -1,0 +1,2133 @@
+{
+  "version": 1,
+  "kit": "street",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "street.gasLamp.t2": {
+      "file": "gasLamp.t2.glb",
+      "part": "gasLamp",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.7,
+        3.0,
+        0.7
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brass",
+        "bronze",
+        "copper",
+        "glass",
+        "iron",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 1536
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            2.46,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffd489",
+          "distance": 9,
+          "intensity": 1,
+          "pool": 3.5
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e4373806f191ea316d8f0645bef15d621a75152a0cf85c1873f3b2955f51e5e2"
+    },
+    "street.gasLamp.blackwell": {
+      "file": "gasLamp.blackwell.glb",
+      "part": "gasLamp",
+      "tier": 2,
+      "variant": "blackwell",
+      "dimensions": [
+        0.7,
+        3.0,
+        0.7
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brass",
+        "glass",
+        "iron",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 1464
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            2.46,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffd489",
+          "distance": 9,
+          "intensity": 1,
+          "pool": 3.5
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4c5746af1508d50f74b9275f3f82a2a3581d1aed5316a51ce634e816673081c9"
+    },
+    "street.boiler.t2": {
+      "file": "boiler.t2.glb",
+      "part": "boiler",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        3.0,
+        2.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt",
+        "brass",
+        "cinder",
+        "copper",
+        "iron",
+        "marble"
+      ],
+      "triangles": {
+        "lod0": 1464
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.846,
+            0.995
+          ],
+          "kind": "fire",
+          "color": "#ff752e",
+          "distance": 5,
+          "intensity": 1.35,
+          "pool": 2.4
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "201ea29c9d8679fbe7a181e650af26c0cce44d9966ed17800b73ac18ce0eb330"
+    },
+    "street.pipes.t2": {
+      "file": "pipes.t2.glb",
+      "part": "pipes",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.0,
+        1.8,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "copper",
+        "iron",
+        "lacquer",
+        "marble"
+      ],
+      "triangles": {
+        "lod0": 1064
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "valve",
+          "point": [
+            0,
+            0.566,
+            0.262
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "lacquer"
+          ]
+        }
+      ],
+      "collider": "none",
+      "sha256": "41d41748124fde45044893cf2a5057e93b7bc807b9b39f4316666df92dd77a2a"
+    },
+    "street.lantern.t2": {
+      "file": "lantern.t2.glb",
+      "part": "lantern",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.5,
+        0.8,
+        0.5
+      ],
+      "anchor": "top-center",
+      "materials": [
+        "bamboo",
+        "darkWood",
+        "lacquer",
+        "paper"
+      ],
+      "triangles": {
+        "lod0": 1552
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            -0.401,
+            0
+          ],
+          "kind": "paper",
+          "color": "#ffae62",
+          "distance": 6,
+          "intensity": 0.84,
+          "pool": 2.35
+        }
+      ],
+      "pivots": [
+        {
+          "name": "pendant",
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": []
+        }
+      ],
+      "collider": "none",
+      "sha256": "9a973b861161ec534b739c6c01dbad86b76bffefc00cf71de6c672d9336f2ed0"
+    },
+    "street.tram.t2": {
+      "file": "tram.t2.glb",
+      "part": "tram",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.0,
+        0.2,
+        2.0
+      ],
+      "anchor": "road-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "iron",
+        "rust",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1368
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "59886828148fa63b321c8a7f78798c01e803d60f4559456dc99517e25e5f38f7"
+    },
+    "street.cableCar.t2": {
+      "file": "cableCar.t2.glb",
+      "part": "cableCar",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.2,
+        3.9,
+        1.9
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "copperPatina",
+        "darkWood",
+        "glass",
+        "iron",
+        "lacquer"
+      ],
+      "triangles": {
+        "lod0": 3240
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "carrier",
+          "point": [
+            0,
+            3.68,
+            0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": []
+        }
+      ],
+      "collider": "none",
+      "sha256": "7cda0571af5944068ca0b39ccdeef9b80a679895d22f549ff85badb3a66cc3f3"
+    },
+    "street.winch.t2": {
+      "file": "winch.t2.glb",
+      "part": "winch",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.8,
+        2.6,
+        1.8
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "thatch",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1436
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "drum",
+          "point": [
+            0,
+            1.199,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "materials": [
+            "bronze",
+            "thatch"
+          ]
+        }
+      ],
+      "collider": "none",
+      "sha256": "0d0797204bc9d8312d887251275830fea005bd8bd895390f451102b1018859b4"
+    },
+    "street.signboard.t2": {
+      "file": "signboard.t2.glb",
+      "part": "signboard",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.2,
+        2.8,
+        1.4
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 752
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "b50e64f833e5c4c3a7b5a7d1474c50b2ab0a8bbf67954ddee90f3299bb801c17"
+    },
+    "street.crates.t2": {
+      "file": "crates.t2.glb",
+      "part": "crates",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.8,
+        1.5,
+        1.4
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1404
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "5f02b79afc6ffcc170f5fdc3248ba4d728c7d984927c6ec88f61a744d544d761"
+    },
+    "street.barrelStack.t2": {
+      "file": "barrelStack.t2.glb",
+      "part": "barrelStack",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.6,
+        1.7,
+        0.9
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1428
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "b286294828f4a9967ffd14c8d599c5b4475f377ceb2549d931f65331f3ee20d4"
+    },
+    "street.marketStall.t2": {
+      "file": "marketStall.t2.glb",
+      "part": "marketStall",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.5,
+        2.6,
+        2.2
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "brass",
+        "carpet",
+        "cedarWood",
+        "darkWood",
+        "lacquer",
+        "leaf",
+        "parchment",
+        "thatch",
+        "velvet",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 3504
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "213b2cb595f10b9f8d32e2bb00f9cd5bff03e6de494d14c67cc3977b152da503"
+    },
+    "street.stoneLantern": {
+      "file": "stoneLantern.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.908,
+        2.104,
+        0.908
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "granite",
+        "light",
+        "stone",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 1044
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            1.342,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbf79",
+          "distance": 5,
+          "intensity": 0.78,
+          "pool": 2.1
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "ed152d1427c7a0ed40927b3eafb31ee01604026af06259efbc869487e17acd95"
+    },
+    "street.paperLantern": {
+      "file": "paperLantern.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.614,
+        1.19664,
+        0.614
+      ],
+      "anchor": "top-center",
+      "materials": [
+        "bamboo",
+        "darkWood",
+        "lacquer",
+        "paper"
+      ],
+      "triangles": {
+        "lod0": 1624
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            -0.56,
+            0
+          ],
+          "kind": "paper",
+          "color": "#ffae62",
+          "distance": 6,
+          "intensity": 0.84,
+          "pool": 2.35
+        }
+      ],
+      "pivots": [
+        {
+          "name": "pendant",
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": []
+        }
+      ],
+      "collider": "none",
+      "sha256": "57b1703b74e2d3c2408e5a3a8bc5c1f607b8b37e70d7d42c6dabbf7cbc80a76f"
+    },
+    "street.stringLights": {
+      "file": "stringLights.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.0,
+        0.64491,
+        0.152
+      ],
+      "anchor": "top-center",
+      "materials": [
+        "brass",
+        "darkWood",
+        "iron",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 1436
+      },
+      "lights": [
+        {
+          "point": [
+            -1.75,
+            -0.26741,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            -1.25,
+            -0.41366,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            -0.75,
+            -0.51116,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            -0.25,
+            -0.55991,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            0.25,
+            -0.55991,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            0.75,
+            -0.51116,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            1.25,
+            -0.41366,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        },
+        {
+          "point": [
+            1.75,
+            -0.26741,
+            0
+          ],
+          "kind": "lamp",
+          "color": "#ffbe6d",
+          "distance": 3,
+          "intensity": 0.32,
+          "pool": 1.24
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "958a550fc2ddd4b2d12bba90c0e5d97ba73610887099ad7ca415bee0f5f95547"
+    },
+    "street.bench": {
+      "file": "bench.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.08,
+        1.03116,
+        0.75512
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1372
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "28cb3ca84b515de0bd8314e50064d390ffa09cb89f8c27cd63e9f05938ca9d47"
+    },
+    "street.bollard": {
+      "file": "bollard.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.51,
+        1.013,
+        0.43178
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 748
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "44da1be3e9725a16f2a1a64cbc904cd300e9ff3ccc9df846cf654026dd7da252"
+    },
+    "street.mooringPost": {
+      "file": "mooringPost.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.928,
+        0.839,
+        0.61
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "iron",
+        "rust",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 864
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "2adc55305101ac98f973ef439ff2ca2844e706bb88869b3b51011731cefcc541"
+    },
+    "street.hydrant": {
+      "file": "hydrant.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.794,
+        1.0585,
+        0.5508
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "iron",
+        "lacquer"
+      ],
+      "triangles": {
+        "lod0": 1104
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6edd151ac81f289aa0a1d5ebde9213932e3c69e066f5974419c468883c83cfd2"
+    },
+    "street.noticeBoard": {
+      "file": "noticeBoard.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.326,
+        2.392,
+        0.678
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "lacquer",
+        "parchment",
+        "plaster",
+        "slate",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1428
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "dfbd3f14f495617c4ddec61e946989623821adefacee42a751738655ce5741fe"
+    },
+    "street.awning.stripe": {
+      "file": "awning.stripe.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.1631,
+        1.0125,
+        1.375
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "carpet",
+        "darkWood",
+        "iron",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1338
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "e65e22f8ce5c97f4afef221db470131512bd685df0999a91b6130235cf548870"
+    },
+    "street.flowerBox": {
+      "file": "flowerBox.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.60548,
+        0.84515,
+        0.552
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "gold",
+        "iron",
+        "lacquer",
+        "leaf",
+        "mud",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1478
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "7bd155c015934a705255e196b9d04d025245501b9f525205ee236674b699a09b"
+    },
+    "street.cart": {
+      "file": "cart.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.21424,
+        1.8449,
+        1.697
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "brass",
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "parchment",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2744
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "wheels",
+          "point": [
+            -0.572,
+            0.483,
+            0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "bronze",
+            "brass"
+          ]
+        }
+      ],
+      "collider": "none",
+      "sha256": "3ee81a257f31d3d2cc3874a5a8c01f0e218fefd5d93e5948549463a3879f7982"
+    },
+    "street.rowboat": {
+      "file": "rowboat.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.95598,
+        0.88626,
+        1.462
+      ],
+      "anchor": "waterline-center",
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1668
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "roll",
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "materials": []
+        }
+      ],
+      "collider": "none",
+      "sha256": "e0b912b2306dc65ae55d87a650ecb2aa26b60e6faf9518bda25cf608d42c1083"
+    },
+    "street.fishingBoat": {
+      "file": "fishingBoat.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.87879,
+        4.57227,
+        2.64
+      ],
+      "anchor": "waterline-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "darkWood",
+        "glass",
+        "lacquer",
+        "parchment",
+        "thatch",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 3901
+      },
+      "lights": [],
+      "pivots": [
+        {
+          "name": "roll",
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "materials": []
+        }
+      ],
+      "collider": "none",
+      "sha256": "0d391d977904c9f8455d47ff3e363f1ac29173eeb01c2d68b82a24d643d24ff3"
+    },
+    "street.pierPost": {
+      "file": "pierPost.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.55778,
+        1.599,
+        0.56187
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "rust",
+        "thatch",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 778
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "b2568018c450e618a598e92a8bc8c032120b2029f87770826005ac657c2dadff"
+    },
+    "street.rope": {
+      "file": "rope.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.16965,
+        0.17214,
+        0.96579
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bronze",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 1252
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "533f2b46b1efc1100f9190dbec7aa56fc6913123d22769a357c73463198426ee"
+    },
+    "street.anchor": {
+      "file": "anchor.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.62141,
+        1.74163,
+        0.225
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 920
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "efff9d29060ec75bfdb8392b331b0bc22718f83a49d6eb926ae0ffe3422f33b6"
+    },
+    "street.lampPost.wall": {
+      "file": "lampPost.wall.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.58,
+        1.117,
+        0.931
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "glass",
+        "iron",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 844
+      },
+      "lights": [
+        {
+          "point": [
+            0,
+            0.257,
+            0.641
+          ],
+          "kind": "lamp",
+          "color": "#ffd489",
+          "distance": 9,
+          "intensity": 1,
+          "pool": 3.5
+        }
+      ],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "275b64b463851c8767c3e1aa1d159065698588e68597773cb4ee557ca3d1b005"
+    },
+    "street.shopSign.blackwell": {
+      "file": "shopSign.blackwell.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "blackwell",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "iron",
+        "slate"
+      ],
+      "triangles": {
+        "lod0": 768
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "65555f63f404dbf135af5dbfaa7c040d2ffc88d1de22da5cabab055962006360"
+    },
+    "street.shopSign.yoimi": {
+      "file": "shopSign.yoimi.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "yoimi",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "bronze",
+        "gold",
+        "iron",
+        "lacquer"
+      ],
+      "triangles": {
+        "lod0": 660
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "3e3af29f3eeec3210af5e1fcfdcc238db24cdffd3e5a1da2dc2f8277dd8b4910"
+    },
+    "street.shopSign.alden": {
+      "file": "shopSign.alden.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "alden",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "bronze",
+        "darkWood",
+        "gold",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 644
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "830fd006644c0d7e48f99a4032a581be5d38f18e0d2de24953c4474db97b210e"
+    },
+    "street.shopSign.ashport": {
+      "file": "shopSign.ashport.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "ashport",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "bronze",
+        "copperPatina",
+        "darkWood",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 656
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "f11f55707e01780decacad7670e76a7f185cad97b0c426e403e2c9e55d669396"
+    },
+    "street.shopSign.kalmor": {
+      "file": "shopSign.kalmor.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "kalmor",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "basalt",
+        "bronze",
+        "copper",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 592
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "4e852d0ac9da0025813e42272eef3b27b50b2dbe2117f22a865d7109bcf0f807"
+    },
+    "street.shopSign.mornhall": {
+      "file": "shopSign.mornhall.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "mornhall",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "bronze",
+        "iron",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 620
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "7fbdea2ee78b2e94d0844a6be75f19b9b7fb89a59c744d14418ca4c79e453833"
+    },
+    "street.shopSign.sylvane": {
+      "file": "shopSign.sylvane.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "sylvane",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "iron",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 596
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0c07424b310b5419d697b68bb74d0e8350b379536688ca450cf699b7129336eb"
+    },
+    "street.shopSign.velk": {
+      "file": "shopSign.velk.glb",
+      "part": null,
+      "tier": 2,
+      "variant": "velk",
+      "dimensions": [
+        0.202,
+        0.91205,
+        1.4005
+      ],
+      "anchor": "wall-center",
+      "materials": [
+        "bronze",
+        "iron",
+        "lacquer",
+        "marble"
+      ],
+      "triangles": {
+        "lod0": 692
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "c8bc15ab44d8bd7fcbcad3850fdbe2d0ae9cec8080bf19f4ccd7db2a4a05750c"
+    },
+    "street.coveredWagon": {
+      "file": "coveredWagon.glb",
+      "bytes": 245184,
+      "dimensions": [
+        4.734834,
+        2.571451,
+        2.0
+      ],
+      "materials": [
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "parchment",
+        "velvet",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 3244,
+        "lod1": 1252
+      },
+      "sha256": "9aa0f626aa5371b768fff6ff004a151e95102a48481fc33c95f8e04fb77f25f0",
+      "lod1": {
+        "file": "coveredWagon.lod1.glb",
+        "bytes": 103280,
+        "dimensions": [
+          4.738942,
+          2.541351,
+          2.0
+        ],
+        "materials": [
+          "bronze",
+          "cedarWood",
+          "darkWood",
+          "iron",
+          "parchment",
+          "velvet",
+          "wood"
+        ],
+        "sha256": "e741a73aae0a742f4f46c360acc7be9b71a5b8066c9ce85dd4345038ea1fad7e"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.cart"
+    },
+    "street.quayBitts": {
+      "file": "quayBitts.glb",
+      "bytes": 65872,
+      "dimensions": [
+        1.84,
+        1.19,
+        0.92
+      ],
+      "materials": [
+        "iron",
+        "rust",
+        "thatch",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 876,
+        "lod1": 292
+      },
+      "sha256": "b0ee1b07bd19d1b42f3e0bb10bfd142591b86580027b946179afc4b9cdeb5ea0",
+      "lod1": {
+        "file": "quayBitts.lod1.glb",
+        "bytes": 24700,
+        "dimensions": [
+          1.84,
+          1.19,
+          0.92
+        ],
+        "materials": [
+          "iron",
+          "thatch",
+          "weatheredStone"
+        ],
+        "sha256": "8bb2647a5819172644aeb402b0a7401b1b89ae40eb90ea1bb9ad2b8f98eda2a2"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.mooringPost"
+    },
+    "street.mooredSkiff": {
+      "file": "mooredSkiff.glb",
+      "bytes": 68568,
+      "dimensions": [
+        2.065754,
+        1.962345,
+        5.781753
+      ],
+      "materials": [
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "paper",
+        "thatch",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 860,
+        "lod1": 416
+      },
+      "sha256": "d6c4888a1b2564078eff424cc6f1f9a8980413df20f109bb1a5e82eebe208a65",
+      "lod1": {
+        "file": "mooredSkiff.lod1.glb",
+        "bytes": 38088,
+        "dimensions": [
+          2.066252,
+          1.967,
+          5.776263
+        ],
+        "materials": [
+          "bronze",
+          "cedarWood",
+          "darkWood",
+          "paper",
+          "thatch",
+          "wood"
+        ],
+        "sha256": "230db484b728dc2a243f40efafcc6a4d42af52948260cdf0db1e97000da263c5"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            0.41786,
+            1.64,
+            -2.01097
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {
+        "waterY": 0.32,
+        "bow": "+Z"
+      },
+      "fallback": "street.rowboat"
+    },
+    "street.festivalLine": {
+      "file": "festivalLine.glb",
+      "bytes": 110312,
+      "dimensions": [
+        7.34,
+        4.21,
+        0.418465
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "lacquer",
+        "light",
+        "paper",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1556,
+        "lod1": 700
+      },
+      "sha256": "4d82390a1eaf86e914aa6f76c32c26c8e3013488ecf93b430bbad559d3fc1ffa",
+      "lod1": {
+        "file": "festivalLine.lod1.glb",
+        "bytes": 58388,
+        "dimensions": [
+          7.34,
+          4.21,
+          0.418465
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "darkWood",
+          "lacquer",
+          "light",
+          "paper"
+        ],
+        "sha256": "24bc74754698d028b192e569bf3d0576dc898d08666e36c5f49fd1d1ca2033c8"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            -2.625,
+            3.52898,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            -1.75,
+            3.31844,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            -0.875,
+            3.19211,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            0.0,
+            3.15,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            0.875,
+            3.19211,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            1.75,
+            3.31844,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            2.625,
+            3.52898,
+            0.0
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {
+        "axis": "Z",
+        "clearWidth": 6.63,
+        "clearHeight": 2.32
+      },
+      "fallback": "street.stringLights"
+    },
+    "street.guildBoard": {
+      "file": "guildBoard.glb",
+      "bytes": 155872,
+      "dimensions": [
+        3.2,
+        3.14,
+        1.13
+      ],
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "granite",
+        "lacquer",
+        "paper",
+        "parchment",
+        "tile"
+      ],
+      "triangles": {
+        "lod0": 1980,
+        "lod1": 380
+      },
+      "sha256": "e4941cf90b7742d21c3f3dd7ee14ec55f8d13708aead85669b466f1391f4e009",
+      "lod1": {
+        "file": "guildBoard.lod1.glb",
+        "bytes": 35336,
+        "dimensions": [
+          3.2,
+          3.1,
+          1.13
+        ],
+        "materials": [
+          "cedarWood",
+          "darkWood",
+          "granite",
+          "lacquer",
+          "paper",
+          "parchment",
+          "tile"
+        ],
+        "sha256": "982be96502916a035148e91d5f13cf33bacd6fa3a2b5c7762070708e37919511"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.noticeBoard"
+    },
+    "street.drawWell": {
+      "file": "drawWell.glb",
+      "bytes": 154096,
+      "dimensions": [
+        3.1,
+        3.72,
+        2.41
+      ],
+      "materials": [
+        "darkWood",
+        "granite",
+        "iron",
+        "thatch",
+        "tile",
+        "water",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2008,
+        "lod1": 532
+      },
+      "sha256": "049e6c8620a656b732a8a0f521dd5c75f20ce7432b3887459f30a3d197867e43",
+      "lod1": {
+        "file": "drawWell.lod1.glb",
+        "bytes": 45040,
+        "dimensions": [
+          3.1,
+          3.68,
+          2.41
+        ],
+        "materials": [
+          "darkWood",
+          "granite",
+          "iron",
+          "thatch",
+          "tile",
+          "water",
+          "wood"
+        ],
+        "sha256": "c060a54f979eff3fa4b4d6b540ed682421c31a30fbb020f9512d842c5ca1ca7e"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.barrelStack.t2"
+    },
+    "street.oreCart": {
+      "file": "oreCart.glb",
+      "bytes": 107452,
+      "dimensions": [
+        2.693401,
+        2.079472,
+        2.02
+      ],
+      "materials": [
+        "basalt",
+        "brass",
+        "crystal",
+        "iron",
+        "obsidian",
+        "rust"
+      ],
+      "triangles": {
+        "lod0": 1384,
+        "lod1": 632
+      },
+      "sha256": "1f17d33485f663bc1b3a84a96184bfa0505897282f1e807cae416592086c1d9e",
+      "lod1": {
+        "file": "oreCart.lod1.glb",
+        "bytes": 53664,
+        "dimensions": [
+          2.70708,
+          2.03794,
+          2.02
+        ],
+        "materials": [
+          "basalt",
+          "brass",
+          "crystal",
+          "iron",
+          "obsidian",
+          "rust"
+        ],
+        "sha256": "b2861aeca3871c95e0d720e793e645ab020337995d7258e4f4affd5fad4edeef"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.cart"
+    },
+    "street.streetPlanter": {
+      "file": "streetPlanter.glb",
+      "bytes": 169956,
+      "dimensions": [
+        2.910982,
+        1.37,
+        1.222942
+      ],
+      "materials": [
+        "granite",
+        "leaf",
+        "mud",
+        "paper",
+        "terracotta",
+        "velvet",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 1696,
+        "lod1": 554
+      },
+      "sha256": "b25f16480ed37e4359b39e89f1623ef02c2deaf781b81ea5d8f4439b37dc8291",
+      "lod1": {
+        "file": "streetPlanter.lod1.glb",
+        "bytes": 61608,
+        "dimensions": [
+          2.920803,
+          1.37,
+          1.230477
+        ],
+        "materials": [
+          "granite",
+          "leaf",
+          "mud",
+          "paper",
+          "terracotta",
+          "velvet",
+          "weatheredStone"
+        ],
+        "sha256": "8beca67b4cb2c0e0a02707650642cf089ae3cf8261929d3b16aca39e43935f7a"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.flowerBox"
+    },
+    "street.snowLantern": {
+      "file": "snowLantern.glb",
+      "bytes": 34240,
+      "dimensions": [
+        1.98,
+        2.91,
+        1.98
+      ],
+      "materials": [
+        "granite",
+        "light",
+        "slate",
+        "snow"
+      ],
+      "triangles": {
+        "lod0": 384,
+        "lod1": 178
+      },
+      "sha256": "a234a112ea1fb487ffee7719c9551d3622b736374bf06a96774aba23521b8c39",
+      "lod1": {
+        "file": "snowLantern.lod1.glb",
+        "bytes": 17648,
+        "dimensions": [
+          1.790927,
+          2.91,
+          1.883092
+        ],
+        "materials": [
+          "granite",
+          "light",
+          "slate",
+          "snow"
+        ],
+        "sha256": "22eb90291cc5d2995239b72a40c0b9aaf4cc885568c9f4428ceaeee5551f1e52"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            0.0,
+            1.81,
+            0.29
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {},
+      "fallback": "street.stoneLantern"
+    },
+    "street.awningReed": {
+      "file": "awningReed.glb",
+      "bytes": 61864,
+      "dimensions": [
+        4.22,
+        3.24307,
+        1.979707
+      ],
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "darkWood",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 1048,
+        "lod1": 348
+      },
+      "sha256": "b73d44f5affc920fbc57212a40f316708ca00dd53a1c14ec09231fff3910755d",
+      "lod1": {
+        "file": "awningReed.lod1.glb",
+        "bytes": 23308,
+        "dimensions": [
+          4.22,
+          3.247864,
+          1.984431
+        ],
+        "materials": [
+          "bamboo",
+          "cedarWood",
+          "darkWood",
+          "thatch"
+        ],
+        "sha256": "b57bc26573abe17233d6e7515273feb6e2bef86d771821052af94cf723500a2d"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.awning.stripe"
+    },
+    "street.awningSilk": {
+      "file": "awningSilk.glb",
+      "bytes": 83216,
+      "dimensions": [
+        4.22,
+        3.24307,
+        2.096113
+      ],
+      "materials": [
+        "bamboo",
+        "bronze",
+        "cedarWood",
+        "darkWood",
+        "paper",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 1312,
+        "lod1": 484
+      },
+      "sha256": "936a4768de34ab61514d66fe6365ea8e93669aedd263cb676409bc95e55866c5",
+      "lod1": {
+        "file": "awningSilk.lod1.glb",
+        "bytes": 36248,
+        "dimensions": [
+          4.22,
+          3.247864,
+          2.100907
+        ],
+        "materials": [
+          "bamboo",
+          "bronze",
+          "cedarWood",
+          "darkWood",
+          "paper",
+          "parchment",
+          "velvet"
+        ],
+        "sha256": "e52d98a779b2bd422852355c49927aeb5f0d423e132ea9f0da832646fd290073"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            -1.67,
+            2.07,
+            0.87926
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        },
+        {
+          "point": [
+            1.67,
+            2.07,
+            0.87926
+          ],
+          "kind": "lamp",
+          "color": "#ffcb82",
+          "intensity": 0.6,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {},
+      "fallback": "street.awning.stripe"
+    },
+    "street.signSmith": {
+      "file": "signSmith.glb",
+      "bytes": 36656,
+      "dimensions": [
+        2.11,
+        3.22,
+        0.44059
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "iron",
+        "lacquer",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 416,
+        "lod1": 164
+      },
+      "sha256": "33de1c267ef6642e309a185457819425e72ed39614eb2d4f26bd7703d7509112",
+      "lod1": {
+        "file": "signSmith.lod1.glb",
+        "bytes": 18036,
+        "dimensions": [
+          2.11,
+          3.22,
+          0.444
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "darkWood",
+          "iron",
+          "lacquer",
+          "wood"
+        ],
+        "sha256": "a6392fac2bf063c35875c5594106cf6088d5e0b473be3c318a6bba8501a45890"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.shopSign.kalmor"
+    },
+    "street.signHerb": {
+      "file": "signHerb.glb",
+      "bytes": 48160,
+      "dimensions": [
+        2.11,
+        3.22,
+        0.491286
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "iron",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 616,
+        "lod1": 284
+      },
+      "sha256": "26dde21b5557c61107f22041eee066a93199b9074f250a9e0924201e7ac67765",
+      "lod1": {
+        "file": "signHerb.lod1.glb",
+        "bytes": 26480,
+        "dimensions": [
+          2.11,
+          3.22,
+          0.496
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "darkWood",
+          "iron",
+          "leaf"
+        ],
+        "sha256": "bf010ea342de135b1696426a6cc0db3c210719ecded0374efa52a3c2f36ca970"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.shopSign.sylvane"
+    },
+    "street.signFish": {
+      "file": "signFish.glb",
+      "bytes": 27884,
+      "dimensions": [
+        2.11,
+        3.22,
+        0.3696
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "darkWood",
+        "iron"
+      ],
+      "triangles": {
+        "lod0": 334,
+        "lod1": 146
+      },
+      "sha256": "a77e1a6b10cf3c25dd00a1bfee4c791a4f4c3613f3156d726114f20eef2ddfe0",
+      "lod1": {
+        "file": "signFish.lod1.glb",
+        "bytes": 14852,
+        "dimensions": [
+          2.11,
+          3.22,
+          0.3696
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "darkWood",
+          "iron"
+        ],
+        "sha256": "23178d8dea162482f014b225fd4878632fb19641b3ef487e2d77514110d341ba"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "street.shopSign.ashport"
+    }
+  }
+}

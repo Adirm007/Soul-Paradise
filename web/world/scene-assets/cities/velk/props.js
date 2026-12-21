@@ -1,4 +1,4 @@
-import {around,sides,tau,motion} from './materials.js'
+import {around,sides,tau,detail} from './materials.js'
 
 export function put(k,name,x,y,z,scale=1,yaw=0) {
   k.at(x,y,z,props[name],yaw,scale)
@@ -18,24 +18,45 @@ export function icicles(k,x,y,z,w,n=8) {
     k.cylinder('floe',x+w*((i+.5)/n-.5),y-h/2,z,.08,.006,h,5)
   }
 }
-export function plume(k,ctx,id,x,y,z,r=1) {
-  if(!k.lod)return
-  if(k.lod<2) {
-    for(let j=0;j<4;j++) {
-      const w=(.18+j*.108)*r
-      k.ball('steam',x+Math.sin(j)*w*.51,y+j*.43*r,z+Math.cos(j)*w*.42,w,w*1.25,w*.75)
-    }
-    return
+// 排气口可见的是内衬、泄压阀和防雪罩。空气中的光散射交给场景管线。
+export function reliefCap(k,x,y,z,r,hot) {
+  k.at(x,y,z,()=>{
+    k.cylinder('hoist',0,0,0,.35,.38,.16,10)
+    k.cylinder(hot?'cinder':'underIce',0,.09,0,.27,.27,.04,10)
+    for(const s of sides)k.rod('feed',[s*.29,0,0],[s*.29,.39,0],.036)
+    k.cylinder('feed',0,.42,0,.12,.46,.23,10)
+    k.cylinder('bank',0,.51,0,.11,.36,.16,10)
+  },0,r)
+}
+
+export function snowLine(k,a,b,r) {
+  const lift=p=>[p[0],p[1]+r*.92,p[2]]
+  k.rod('bank',lift(a),lift(b),r*.51)
+}
+
+// 屋脊沿 X，前坡向街面。端墙和下檐随屋顶一起缩放。
+export function lodgeRoof(k,w,d,h,bays=0) {
+  k.add('pitchedRoof',{tier:2,w,d,h,mat:'snowRoof',trim:'cedarWood',
+    remap:{bronze:'copper',darkWood:'cedarWood'},lights:false})
+  if(!k.hasModel('arch.pitchedRoof.t2')) {
+    for(let j=0;j<10;j++) k.box('barkSeal',0,h*(j+.5)/10,0,w-.4,h/10,(d-.24)*(1-j/10))
   }
-  for(let i=0;i<k.lod;i++) {
-    motion(k,ctx,id+i,[x,y,z],s=>{
-      for(let j=0;j<5;j++) {
-        const w=(.18+j*.108)*r
-        s.ball('steam',Math.sin(j+i*3)*w*.51,j*.43*r,Math.cos(j)*w*.42,w,w*1.25,w*.75)
-      }
-    },t=>{
-      const a=t*1.72+i*Math.PI
-      return {x:.19*Math.sin(a)*r,y:r*(.25+.28*Math.cos(a)),scale:[.92+.19*Math.sin(a),1+.2*Math.cos(a),1]}
+  const n=Math.ceil(w/3.6)
+  for(let i=0;i<n;i++) {
+    const x=w*((i+.5)/n-.5),span=w/n
+    detail(k,'arch.eave.velk',{x,y:-.32,z:d*.5-.19,w:span,h:.49},()=>{
+      k.box('oxblood',x,-.13,d*.5-.17,span,.3,.31)
+    })
+    if(k.lod && bays) detail(k,'arch.ridgeCap',{x,y:h*.92,z:0,w:span,remap:{slate:'snowRoof',copperPatina:'copper'}},
+      ()=>k.box('bank',x,h,0,span,.22,.36))
+    if(k.lod && i%2===0) icicles(k,x,-.09,d/2+.05,span*.74,4+i%3)
+  }
+  if(k.lod && bays) for(let i=0;i<bays;i++) {
+    const x=(i-(bays-1)*.5)*w/(bays+1),y=h*.26,z=d*.36
+    detail(k,'arch.dormer',{x,y,z,w:2.08,h:1.78,d:2.1,remap:{slate:'snowRoof',darkWood:'lacquer'}},()=>{
+      k.box('oxblood',x,y+.59,z,1.52,1.18,1.76)
+      k.box('blueRoof',x,y+1.23,z,1.83,.2,2)
+      k.box('lampwick',x,y+.57,z+.9,1,.8,.06)
     })
   }
 }
@@ -195,7 +216,7 @@ export const props={
   silverLens(k) {
     rail(k,1.06,.7)
     k.ring('brass',0,.72,.12,.52,.047)
-    k.ball('mirror',0,.72,.1,.5,.5,.09)
+    k.rod('mirror',[0,.72,.07],[0,.72,.15],.49)
     k.rod('hoist',[0,.18,0],[0,.7,0],.046)
   },
   cloak(k) {
@@ -253,7 +274,7 @@ export const props={
   },
   ladle(k) {
     tub(k,'barkSeal',.37,.56)
-    k.cylinder('water',0,.57,0,.33,.33,.023)
+    k.cylinder('glass',0,.57,0,.33,.33,.023)
     k.rod('barkSeal',[.08,.53,0],[.61,.84,0],.047)
     k.ball('feed',.55,.82,0,.13,.083,.13)
   },
@@ -312,14 +333,14 @@ export const props={
   },
   sunSeal(k) {
     k.ring('brass',0,.85,0,.48,.06)
-    k.ball('mirror',0,.85,0,.34,.34,.09)
+    k.rod('mirror',[0,.85,-.04],[0,.85,.06],.34)
     around(12,(x,y,a,i)=>k.rod(i%2?'feed':'brass',[x*.48,.85+y*.48,0],[x*.85,.85+y*.85,0],.041))
   },
   votive(k) {
     tub(k,'enamel',.35,.74)
     around(5,(x,y,a,i)=>{
       k.cylinder('notice',x*.2,.88,y*.2,.05,.05,.48+i*.08)
-      k.ball('lampwick',x*.2,1.17+i*.04,y*.2,.047,.12,.047)
+      k.cylinder('lampwick',x*.2,1.17+i*.04,y*.2,.006,.049,.21,5)
     })
   },
   ridgeSign(k) {
@@ -360,9 +381,19 @@ export const props={
     }
   },
   travelClock(k) {
-    dial(k,.45,'notice')
-    for(const s of sides) k.rod('hoist',[0,.45,.17],[s*.2,s*.13+.63,.17],.026)
-    k.ring('barkSeal',0,1.01,0,.14,.031)
+    // 两只斜撑托住钟壳下弧，提环铰座穿入外圈。
+    k.box('hoist',0,.068,.064,1.09,.136,.53)
+    k.box('feed',0,.152,.064,1.01,.056,.46)
+    for(const s of sides) {
+      k.rod('hoist',[s*.43,.16,.06],[s*.26,.42,.06],.076)
+      k.rod('brass',[s*.35,.31,-.03],[s*.35,.31,.158],.05)
+    }
+    k.at(0,.213,0,()=>{
+      dial(k,.45,'notice')
+      for(const s of sides) k.rod('hoist',[0,.45,.17],[s*.2,s*.13+.63,.17],.026)
+      k.cylinder('feed',0,.93,.067,.074,.106,.136,8)
+      k.ring('brass',0,1.1,.067,.14,.031)
+    })
   },
   petition(k) {
     props.ledger(k)
@@ -436,7 +467,7 @@ export const props={
   },
   washBasin(k){
     k.cylinder('enamel',-.35,.17,0,.46,.34,.34)
-    k.cylinder('water',-.35,.35,0,.41,.41,.017)
+    k.cylinder('glass',-.35,.35,0,.41,.41,.017)
     put(k,'salves',.54,0,0,.61,tau/4)
   },
   mineChart(k){

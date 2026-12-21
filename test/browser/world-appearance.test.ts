@@ -13,7 +13,7 @@ async function poses(page:Page) {
     const {prepareArt,sampleActor,drawing,inkAt,clips}=await load('atlas');
     const {tokenFrame}=await load('sprites');
     const {figure}=await load('figures'),T=await load('three.module');
-    const {castKeys}=await load('characters/catalog');
+    const {castKeys,revivedArt}=await load('characters/catalog');
     if(!await prepareArt(['pilgrims','crew','herd','ray'])) throw Error('运行图集缺失');
     const root=new T.Group(),issues=new Set<string>();
     const still=document.createElement('canvas');still.width=7;still.height=11;
@@ -32,7 +32,7 @@ async function poses(page:Page) {
       if(!cel.pixel||cel.art!==key||!drawing(cel)) issues.add('缺图 '+key);
       tape.add(cel.sheet);
     }
-    if(tape.size!==33) issues.add('居民图集未分开');
+    if(tape.size!==56) issues.add('居民图集未分开');
     const camera=new T.OrthographicCamera(-2,2,2,-2,.01,10);
     camera.position.set(0,0,4);camera.lookAt(0,0,0);camera.updateMatrixWorld();
     const ray=new T.Raycaster();
@@ -51,7 +51,7 @@ async function poses(page:Page) {
         if(tile!==drawing(cel)) issues.add('重复创建同一帧');
         const foot=Array.from(p.getImageData(0,cel.h*cel.base-1,cel.w,1).data).join(',');
         if(!atRest) atRest=foot;
-        if(foot!==atRest || cel.foot!==.5 || cel.h*cel.base!==53) issues.add('靴底抖动 '+i);
+        if(foot!==atRest || cel.foot!==.5 || cel.w*cel.foot!==44 || cel.h*cel.base!==68) issues.add('靴底抖动 '+i);
         frames.add(cel.pose);
         if(j) continue;
         root.updateMatrixWorld(true);
@@ -80,13 +80,14 @@ async function poses(page:Page) {
       const held=sampleActor('player-lit',{id:'player',yaw,motion:'hold',progress:1}).cel;
       if(!climbing.gear.some((g:any)=>g.index>=3&&g.index<=5)) issues.add('攀梯没有挂灯');
       if(!held.gear.some((g:any)=>g.index<=2&&String(g.point)===String(held.grip))) issues.add('手灯没有跟随握点');
+      if(sampleActor('lamplighter',{yaw,lit:true,reduced:true}).cel.gear.length) issues.add('自带罩灯又叠加了腰灯');
       for(const key of ['child','granny','knight','fisher']) {
         const routine=sampleActor(key,{id:key,yaw,lit:true,reduced:true}).cel;
         const lift=sampleActor(key,{id:key,yaw,motion:'hold',progress:1}).cel;
         if(!routine.gear.some((g:any)=>g.index>=3&&g.index<=5)) issues.add('灯与职业工具抢手');
         if(!lift.gear.some((g:any)=>g.index<=2&&String(g.point)===String(lift.grip))) issues.add('身高修正漏手');
       }
-      for(const motion of ['melee','cast','fall']) for(const beast of ['wing','herd']) {
+      for(const motion of ['melee','cast','fall']) for(const beast of ['wing','herd',...revivedArt]) {
         for(const reduced of [false,true]) {
           const {cel}=sampleActor(beast,{id:beast,yaw,motion,progress:1,reduced});
           if(cel.art!==beast||cel.pose<0||cel.pose>15||!drawing(cel)) issues.add('非人形播放缺失');
@@ -226,7 +227,7 @@ test('正式图集四向与双轮待机、手册三种画稿、同名切页与�
       assert.equal(await el('#guestUseIllustration').count(),0);
       await click('#guestSave');await version(1);
     } else {
-      await p.route('**/characters/traveler-portrait.png',route=>route.abort());
+      await p.route('**/characters/portraits/traveler_m1-portrait.png',route=>route.abort());
       await p.reload();await version(0);
       await click('[data-tab=world]');await click('[data-chapter=people]');
       await profile.click();

@@ -1,12 +1,13 @@
 import { paint, repeat, sides, slug } from './materials.js'
 import { prop } from './props.js'
 import { vault } from './landmarks.js'
+import { quayWaterY } from './districts.js'
 const {PI,sin,cos}=Math
 const fronts={
-  sanatorium:[18,15,4,'bone','ward','shadeLamp'],
+  sanatorium:[18,15,4,'bone','ward','flowerBox'],
   throat_altar:[10,11,2,'coal','shut','tongue'],
   judges_court:[18,15,3,'key','court','gavel'],
-  nobles_assembly:[16,12,3,'arch','manor','candelabra'],
+  nobles_assembly:[16,12,3,'arch','manor','gasLamp'],
   book_street:[19,13,3,'brick','books','rareBooks'],
   sealed_archive:[15,14,4,'pier','glass','doubleCase'],
   arch_market:[17,15,2,'pier','market','contraband'],
@@ -19,41 +20,124 @@ const fronts={
   fogmoor_inn:[14,14,4,'brick','inn','luggage'],
   blackwater_press:[13,13,3,'brick','press','playbill'],
   post_office:[12,11,2,'arch','postal','letterBox'],
-  cold_parish:[13,16,3,'arch','parish','candelabra'],
-  coroner:[11,14,2,'pier','clinic','trolley'],
+  cold_parish:[13,16,3,'arch','parish','gasLamp'],
+  coroner:[11,14,2,'pier','clinic','noticeBoard'],
   tea_parlour:[12,11,2,'lintel','parasol','tea'],
   rail_station:[19,16,3,'brick','rail','timetable'],
   gaslamp_mains:[16,15,2,'pier','mains','gauge'],
-  spire_lamp_depot:[13,12,2,'pier','utility','soulLamp'],
+  spire_lamp_depot:[13,12,2,'pier','utility','gasLamp'],
   belfry_coffee_house:[14,11,3,'brick','coffee','tea'],
   barrister_chambers:[14,12,3,'key','chambers','scales'],
   gavel_tea_room:[13,11,2,'lintel','parasol','tea'],
   silk_milliner:[13,12,3,'arch','milliner','coatRack'],
-  linen_apothecary:[13,12,3,'bone','clinic','shadeLamp'],
+  linen_apothecary:[13,12,3,'bone','clinic','flowerBox'],
   seal_engraver:[12,11,2,'coal','engraver','sealPress'],
   gorge_coach_inn:[15,12,3,'brick','inn','luggage'],
   gate_oil_store:[13,11,2,'pier','oilStore','valve'],
   surgical_cutler:[13,11,2,'pier','cutler','scalpelCase'],
-  fog_tobacco_pub:[14,12,3,'brick','pub','candelabra'],
-  oldspan_chandler:[12,11,2,'arch','oilStore','soulLamp'],
+  fog_tobacco_pub:[14,12,3,'brick','pub','gasLamp'],
+  oldspan_chandler:[12,11,2,'arch','oilStore','gasLamp'],
   bridge_soup_stall:[13,11,2,'brick','soupStall','tea'],
   pawn_vault_arch:[13,12,2,'pier','vault','safe'],
   velvet_wine_bar:[14,12,3,'coal','wineBar','wine'],
   mask_costume_shop:[13,11,2,'brick','costume','mirror'],
   ferryman_boathouse:[14,12,2,'pier','boathouse','bollard'],
   arch_watch_shack:[12,11,2,'arch','watchShack','gauge'],
-  deep_oil_shelter:[12,11,2,'pier','oilStore','soulLamp'],
+  deep_oil_shelter:[12,11,2,'pier','oilStore','gasLamp'],
   arch_garret:[9,11,2,'pier','garret','bollard'],
   cliff_apartment:[12,13,3,'key','balconies','coatRack'],
   bridge_rowhouse:[16,14,3,'brick','row','letterBox'],
-  manor_lease:[18,16,4,'coal','manor','candelabra']
+  manor_lease:[18,16,4,'coal','manor','gasLamp']
 }
+// 窗芯在窗框后约 10 厘米。把窗框整体移到饰面之外，避免墙体挡住背光板。
+// 立面用暖纸调低整片窗户的亮度，门灯单独照亮台阶。
+function windowLight(lit) {
+  return {lights:false,remap:{light:lit?'paper':'darkWood'}}
+}
+function sash(p,x,y,z,w,h,lit,yaw=0) {
+  p.k.add('glassWindow',{x,y,z,yaw,w,h,d:.3,...windowLight(lit)})
+}
+function planter(p,x,y,z) {
+  p.model('arch.windowBox',{x,y,z},()=>prop(p,'flowerBox',0,0,0,.85))
+}
+function wallLight(p,x,y,z,shaded=false) {
+  const lit=p.phase.lit
+  const remap=lit?(shaded?{light:'paper'}:{}):{light:'parchment'}
+  p.model('street.lampPost.wall',{x,y,z,lights:lit&&!shaded,remap},()=>{
+    p.rod('shaft',[0,0,0],[0,.14,.64],.052)
+    p.cyl(lit?(shaded?'paper':'gas'):'penny',0,.26,.64,.16,.11,.45,6)
+  })
+  if(lit&&shaded){
+    // 关闭模型自带点光，把柔光中心移到罩外，留出柱槽的明暗差。
+    const drop=y+.257
+    p.light('porch'+Math.sign(x),[x,drop,z+1.23],0xffce97,.48,5.4,0,1,{kind:'paper',drop,pool:2.24})
+  }
+}
+function ironBalcony(p,x,y,z,w,d=1.4) {
+  p.k.add('balcony',{x,y:y-.12,z:z+d*.47,w,d,tier:2})
+  for(const s of sides)p.rod('shaft',[x+s*w*.37,y-.11,z+d*.84],[x+s*w*.37,y-.76,z],.069)
+}
+function mouldings(p,w,h,d,front,floors) {
+  const {box,model}=p
+  // 雨檐的齿距随分段取整，转角隅石半埋在两面墙交线上。
+  for(const s of sides){
+    const z=s===1?front:-d,yaw=s===1?0:PI
+    const n=Math.ceil(w/2.24)
+    repeat(n,i=>{
+      const x=(i+.5-n/2)*w/n
+      model('arch.eave.blackwell',{x,y:h-.4,z:z+s*.19,w:w/n,yaw},
+        ()=>box('crown',0,.24,0,w/n,.48,.46))
+      if(s===1&&floors>1)model('arch.cornice',{x,y:h/floors-.34,z:z+.17,w:w/n,h:.37,d:.38},
+        ()=>box('key',0,.18,0,w/n,.36,.38))
+    })
+    for(const t of sides)repeat(floors*2,i=>{
+      const dy=h/(2*floors)
+      model('arch.quoin',{x:t*(w/2-.13),y:i*dy,z:z-s*.122,h:dy,yaw:yaw+(t===s?0:-PI/2)},
+        ()=>box('arch',0,dy/2,0,.47,dy,.48))
+    })
+    const side=s*(w/2-.79)
+    box('shaft',side,h*.5,front+.17,.088,h,.102)
+    repeat(floors,j=>box('penny',side,j*h/floors+.63,front+.17,.139,.103,.17))
+    box('arch',s*(w/2+.022),.25,(front-d)/2,.16,.5,d+front)
+  }
+}
+// 轮廓保留玻璃车棚、双山墙、四坡和陡坡四族。街屋低檐与坡脊之间由实心封板收口。
+function crown(p,roof,w,h,d,front) {
+  const {k,model,box}=p
+  if(!k.hasModel('arch.pitchedRoof.blackwell'))return roof(p,w,h,d)
+  const z=(front-d)/2,depth=d+front+1.1,width=w+.81
+  const optics=windowLight(p.phase.lit)
+  box('crown',0,h+.054,z,w+.61,.17,depth-.16)
+  if(roof===trainShed) {
+    k.add('greenhouse',{y:h,z,yaw:PI/2,w:depth-.33,h:Math.min(4.6,w*.31),d:width-.4})
+  }else if(roof===twinGables){
+    const rise=Math.min(width*.32,5.3)
+    for(const s of sides) {
+      const x=s*width*.25
+      k.add('pitchedRoof',{x,y:h,z,yaw:s*PI/2,w:depth,h:rise,d:width*.502,...optics})
+      sash(p,x,h+.33,front+.21,1.25,rise*.38,p.phase.lit)
+      k.add('spire',{x,y:h+rise*.75,z:front-.18,w:.83,h:1.61,d:.83})
+    }
+  }else{
+    const pitched=roof===mansard
+    const rise=Math.min(pitched?4.6:4.12,depth*.4)
+    k.add(pitched?'pitchedRoof':'hipRoof',{y:h,z,w:width,h:rise,d:depth,...optics})
+    if(p.lod)for(const s of sides) {
+      const x=s*w*.305
+      model('arch.dormer',{x,y:h+.53,z:front-1.21,w:1.68,h:1.62,d:2.23,...optics},
+        ()=>dormer(p,0,.53,0,p.phase.lit))
+    }
+  }
+  if(w>7&&roof!==trainShed)k.add('chimney',{x:-w*.27,y:h-.52,z:z-depth*.18,w:1.12,h:5.07,d:1.14})
+}
+
 // 窗台在局部 y=0，墙面 z=0。短压条也用直板合批，弧顶与窗棂共用端点。
 function strip(p,mat,x0,y0,x1,y1,z,width,depth) {
   p.box(mat,(x0+x1)/2,(y0+y1)/2,z,Math.hypot(x1-x0,y1-y0)+.014,width,depth,0,0,Math.atan2(y1-y0,x1-x0))
 }
 
 function gothicLancetBay(p,w,h,mat,street=true) {
+  if(p.k.hasModel('arch.glassWindow.blackwell'))return sash(p,0,0,.157,w,h*1.17,mat==='gas')
   const {box,fine}=p,lights=w>1.69?3:2,step=w/lights
   const spring=h*.68,peak=h*.94,top=h*1.22
   box('lintel',0,-.08,.16,w+.38,.18,.42)
@@ -100,7 +184,9 @@ function victorianOrielBay(p,w,h,mat,street=true) {
       strip(p,'shaft',0,h*.69,s*span*.47,h*.99,.09,.033,.052)
     }
   }
-  place(0,0,depth,()=>pane(mid))
+  if(p.k.hasModel('arch.glassWindow.t2')){
+    p.k.add('glassWindow',{city:'',y:.01,z:depth+.051,w:mid,h,d:.2,...windowLight(mat==='gas')})
+  }else place(0,0,depth,()=>pane(mid))
   for(const s of sides) {
     place(s*(mid+side)/2,0,depth/2,()=>pane(Math.hypot(side,depth)),s*Math.atan2(depth,side))
     box('key',s*w*.31,-.22,depth*.36,.21,.46,depth*.82,.64)
@@ -113,7 +199,7 @@ function victorianOrielBay(p,w,h,mat,street=true) {
     const x=w*.56
     box('shaft',x,h-.15,.26,.063,.062,.54)
     box('shaft',x,h-.29,.47,.04,.29,.045)
-    box(p.phase.lit?'gas':'mist',x,h-.52,.47,.19,.29,.19)
+    box(p.phase.lit?'gas':'pane',x,h-.52,.47,.19,.29,.19)
     box('shaft',x,h-.36,.47,.27,.072,.26)
   }
 }
@@ -157,14 +243,14 @@ function turret(p,x,y,z,r,h){
   const {cyl,ring}=p
   cyl('pier',x,y+h/2,z,r*.92,r,h,8)
   cyl('key',x,y+h,z,r*1.14,r*1.05,.62,8)
-  cyl('crown',x,y+h+1.56*r,z,.025,r*1.18,3.14*r,8)
+  p.k.add('spire',{x,y:y+h,z,scale:[r*1.18,r*.53,r*1.18],remap:{tile:'slate'}})
   ring('penny',x,y+h+1.23*r,z,r*.73,.058,PI/2)
   p.ball('penny',x,y+h+3.16*r,z,.15,.29,.15)
   if(p.lod)repeat(4,(i,a)=>{
     // 八角筒的窗面落在平边而非尖角。
     const yaw=a+PI/8
     p.place(x+sin(yaw)*r*.86,y+h-2.61,z+cos(yaw)*r*.86,
-      ()=>gothicLancetBay(p,r*.56,1.65,p.phase.lit&&i%2===0?'gas':'mist',false),yaw)
+      ()=>gothicLancetBay(p,r*.56,1.65,p.phase.lit&&i%2===0?'gas':'pane',false),yaw)
   })
 }
 
@@ -182,7 +268,7 @@ function chimneyCluster(p,x,y,z) {
 
 function dormer(p,x,y,z,lit) {
   p.box('arch',x,y,z-.57,1.63,1.69,1.42)
-  p.rod(lit?'gas':'mist',[x,y,z+.13],[x,y,z+.22],.625)
+  p.rod(lit?'gas':'pane',[x,y,z+.13],[x,y,z+.22],.625)
   p.ring('penny',x,y,z+.27,.65,.091)
   for(const s of sides) {
     strip(p,'crown',x+s*1.02,y+.58,x,y+1.14,z-.45,.16,1.79)
@@ -243,7 +329,7 @@ function twinGables(p,w,h,d) {
       // 山墙与斜坡对齐，正背面均封口。
       repeat(n,i=>box('arch',x,h+rise*(i+.5)/n,z,run*2*(1-i/n),rise/n+.04,.24))
       for(const q of sides) strip(p,'lintel',x+q*run,h+.12,x,h+rise,z+t*.28,.25,.42)
-      if(p.lod) p.place(x,h+.37,z+t*.18,()=>gothicLancetBay(p,run*.61,rise*.38,p.phase.lit?'gas':'mist',false),t===1?0:PI)
+      if(p.lod) p.place(x,h+.37,z+t*.18,()=>gothicLancetBay(p,run*.61,rise*.38,p.phase.lit?'gas':'pane',false),t===1?0:PI)
     }
     box('key',x,h+rise-.18,.26,.48,1.32,.66)
     p.cyl('arch',x,h+rise+.98,.26,.045,.51,1.62,8)
@@ -261,14 +347,14 @@ function trainShed(p,w,h,d,rise=Math.min(4.6,w*.3)) {
   repeat(n,i=>{
     const a=i*PI/n,b=(i+1)*PI/n,x0=r*cos(a),x1=r*cos(b)
     const y0=h+rise*sin(a),y1=h+rise*sin(b)
-    strip(p,'mist',x0,y0,x1,y1,-d*.5,.081,d+.16)
+    strip(p,'pane',x0,y0,x1,y1,-d*.5,.081,d+.16)
     if(i) box('shaft',x0,y0,-d*.5,.11,.13,d+.39)
     repeat(ribs+1,j=>{
       const z=.12-j*(d+.24)/ribs
       strip(p,'shaft',x0,y0,x1,y1,z,.26,.16)
       if(j===0||j===ribs) {
         const height=(y0+y1)*.5-h
-        box('mist',(x0+x1)*.5,h+height*.5,z,x0-x1,height,.088)
+        box('pane',(x0+x1)*.5,h+height*.5,z,x0-x1,height,.088)
         if(i) box('shaft',x0,(h+y0)*.5,z,.11,y0-h,.18)
       }
     })
@@ -291,7 +377,7 @@ function slatePavilion(p,w,h,d) {
     const theta=a+PI/8
     p.place(x,h+2.35,z,()=>{
       box('shaft',0,.44,r*.9,r*.78,.94,.15)
-      box(p.phase.lit?'gas':'mist',0,.46,r*.98,r*.49,.63,.06)
+      box(p.phase.lit?'gas':'pane',0,.46,r*.98,r*.49,.63,.06)
     },theta)
   })
   box('penny',x,h+5.29,z,.11,.87,.11)
@@ -310,23 +396,46 @@ function frontage(type) {
   const roof=gables.has(type)?twinGables:sheds.has(type)?trainShed:pavilions.has(type)?slatePavilion:mansard
   return {window,roof}
 }
+// 灰泥墙用浅石错缝分隔窗间，挑檐下沿压一道暗色。
+function wardCourses(p,w,h) {
+  const tones=[0xccc6ba,0xc1bcb4,0xd2cdc3,0xbbb9b4,0xc9c3bc]
+  for(let y=0;y<h;y+=3.6){
+    const top=y+3.6
+    p.box('mortar',0,top-.32,-1.536,w-.72,.23,.059)
+    p.box('arch',0,top-.23,-1.503,w-.72,.092,.108)
+    for(const s of sides){
+      // 窗间墙的短石和长石交替嵌接，避开中轴玫瑰窗。
+      repeat(6,i=>{
+        const span=i%2?.83:1.19
+        const tint=tones[(i*3+Math.round(y)+s+1)%tones.length]
+        p.box('plaster',s*(5.4+.072*sin(i+y)),y+.61+i*.46,-1.537,span,.447,.062,0,0,0,tint)
+      })
+      p.box('lintel',s*5.4,y+.423,-1.481,1.33,.14,.16)
+      p.box('lintel',s*5.4,y+3.08,-1.481,1.33,.17,.16)
+    }
+  }
+}
 function facade(p,type,w,d,h) {
   const {box,rod,ball,cyl,ring,curve,place,lod}=p
   const x=w*.32
   function marquee(mat,n,depth=1.9) {
+    if(p.k.hasModel('street.awning.stripe')){
+      const count=Math.ceil(w/4.12)
+      repeat(count,i=>p.k.addModel('street.awning.stripe',{
+        x:(i+.5-count/2)*w/count,y:3.24,z:-1.5,w:w/count,d:depth,
+        remap:mat==='vellum'?{velvet:'plaster'}:mat==='ink'?{velvet:'darkWood'}:{}
+      }))
+      return
+    }
     repeat(n,i=>{
       const u=(i+.5)*w/n-w/2
       box(i%2?mat:'plush',u,3.06,-depth*.46,w/n,.13,depth,-.24)
       ball(i%2?mat:'plush',u,2.79,.032,w/n*.5,.28,.12)
     })
   }
-  function balcony(x,y,w){
-    box('key',x,y,-.68,w,.23,1.63)
-    box('shaft',x,y+1,.06,w,.081,.094)
-    repeat(11,i=>rod('shaft',[x+w*(i/10-.5),y,.06],[x+w*(i/10-.5),y+1,.06],.033))
-    for(const s of sides)rod('shaft',[x+s*w*.4,y-.04,.06],[x+s*w*.4,y-.91,-1.44],.082)
-  }
+  function balcony(x,y,w){ironBalcony(p,x,y,-1.55,w,1.55)}
   function rosette(y,r,m) {
+    if(p.k.hasModel('arch.roseWindow.t2'))return p.k.add('roseWindow',{y,z:-1.16,w:2*r,h:2*r,lights:false})
     rod('shaft',[0,y,-1.41],[0,y,-1.18],r)
     ring('penny',0,y,-1.14,r,.095)
     repeat(10,(i,a)=>{
@@ -336,16 +445,21 @@ function facade(p,type,w,d,h) {
   }
   const accents={
     ward(){
+      wardCourses(p,w,h)
       for(const s of sides){
         turret(p,s*7.08,h-2,-5.1,1.84,2.82)
         for(const y of [3.6,7.2,10.8]){
           balcony(s*4.97,y,6.35)
-          prop(p,'curtain',s*4.94,y+.33,-.91)
+          planter(p,s*(y===7.2?6.34:3.68),y+.48,.12)
         }
-        prop(p,'shadeLamp',s*2,0,-.67,1.49)
+        wallLight(p,s*2.21,2.27,-1.53,true)
+        p.k.add('column',{x:s*1.66,z:-.91,h:3.32,r:.2})
+        p.model('nature.ivy.wall',{x:s*8.02,y:1.95,z:-1.18,scale:[.68,1.64,.86]},()=>box('leaf',0,1.2,0,.34,2.4,.15))
       }
-      p.k.vault('glass',0,h+2.41,-7.52,3.06,2.52)
-      p.light('ward',[0,4,.37],0xfff6df,6,10)
+      p.k.add('dome',{y:h+2.4,z:-7.52,scale:[.52,.64,.52]})
+      p.k.add('roseWindow',{y:4.85,z:-1.23,scale:.99,lights:false})
+      p.model('street.stringLights',{y:3.19,z:-.69,w:3.31,...windowLight(p.phase.lit)},
+        ()=>rod('shaft',[-1.66,3.16,-.69],[1.66,3.16,-.69],.024))
     },
     shut(){
       box('shaft',0,3,-.93,6.18,.2,2.27)
@@ -378,7 +492,7 @@ function facade(p,type,w,d,h) {
     },
     glass(){
       for(const s of sides){
-        for(const z of [-.47,-.87])box('mist',s*4.39,6.93,z,5.14,13.48,.07)
+        for(const z of [-.47,-.87])box('pane',s*4.39,6.93,z,5.14,13.48,.07)
         repeat(7,i=>box('shaft',s*4.39,2*i+.93,-.39,5.3,.089,.09))
       }
       prop(p,'safe',0,4.32,-.66,1.44)
@@ -403,17 +517,17 @@ function facade(p,type,w,d,h) {
     cards(){
       balcony(0,3.6,8.31)
       repeat(5,i=>{
-        box('linen',(i-2)*1.43,7.79,-.76,1.52,2.41,.16,0,0,(2-i)*.2)
+        box('vellum',(i-2)*1.43,7.79,-.76,1.52,2.41,.16,0,0,(2-i)*.2)
         box(i%2?'claret':'ink',(i-2)*1.43,7.79,-.64,.71,.71,.13,0,0,.8)
       })
-      for(const s of sides)prop(p,'candelabra',s*3,.08,-.42,1.35)
+      for(const s of sides)prop(p,'gasLamp',s*3,.08,-.42,1.35)
     },
     study(){prop(p,'brassPlaque',1.98,1.31,-1.21,1.27);balcony(-2.44,3.64,3.55)
       rod('shaft',[2.42,2.6,-.16],[2.42,4.2,-1.37],.052);ring('penny',2.42,3.16,-.23,.76,.14)},
     lancet(){for(const s of sides)turret(p,s*5.47,h-5,-2.04,1.37,7.38)
       curve('penny',18,t=>[3*cos(t*PI),3.64+6.27*sin(t*PI),-.71],.1);rosette(6.74,1.91,'poppy')},
     vault(){rosette(4.69,1.36,'surgical');prop(p,'safe',-2.16,0,-.84)},
-    utility(){for(const s of sides){prop(p,'soulLamp',s*3.13,0,-.59,1.63)
+    utility(){for(const s of sides){prop(p,'gasLamp',s*3.13,0,-.59,1.63)
       rod('penny',[s*3.13,3.9,-1.21],[s*4.95,h+4,-1.21],.19)}},
     inn(){for(const y of [3.6,7.2,10.8])balcony(0,y,9.62)
       prop(p,'keys',0,h-2.29,-.53,1.36)},
@@ -421,13 +535,13 @@ function facade(p,type,w,d,h) {
     postal(){marquee('claret',11)
       box('vellum',0,5,-1.13,4,2.08,.21)
       for(const s of sides)rod('penny',[s*2,6,-.96],[0,4.57,-.96],.079)},
-    parish(){turret(p,0,h,-5,2.81,5.42);rosette(6.81,2.71,'mist')},
+    parish(){turret(p,0,h,-5,2.81,5.42);rosette(6.81,2.71,'pane')},
     clinic(){repeat(5,i=>box('bone',i*.24-.48,4.75,-.91,.15,1.52-.16*Math.abs(i-2),.16))
-      prop(p,'shadeLamp',-2.24,0,-.5,1.43)},
-    parasol(){marquee('linen',12);balcony(0,3.62,6.31);prop(p,'tea',0,4,-.74,2.12)},
+      wallLight(p,-2.18,2.22,-1.54)},
+    parasol(){marquee('vellum',12);balcony(0,3.62,6.31);prop(p,'tea',0,4,-.74,2.12)},
     rail(){
       for(const s of sides){
-        box('mist',s*4.67,4,-6.38,8.85,.11,13,.12)
+        box('pane',s*4.67,4,-6.38,8.85,.11,13,.12)
         turret(p,s*7.62,h-1,-7,1.71,4.63)
       }
       repeat(5,i=>curve('shaft',14,t=>[8.84*cos(t*PI),4.1+3.41*sin(t*PI),-i*2.82],.14))
@@ -444,14 +558,14 @@ function facade(p,type,w,d,h) {
       box('shaft',s*5.8,-5,-1.12,.56,11,.76)}},
     row(){for(const s of sides){
       box('brick',s*5.26,5.22,-.89,4.69,10.42,1.75)
-      repeat(3,i=>place(s*5.26,.58+i*3.6,.01,()=>victorianOrielBay(p,2.49,1.98,i===1?'gas':'mist')))
+      repeat(3,i=>place(s*5.26,.58+i*3.6,.01,()=>victorianOrielBay(p,2.49,1.98,i===1?'gas':'pane')))
       for(const t of sides)rod('key',[s*5.26+t*2.48,10.39,0],[s*5.26,13.6,0],.16)
     }},
     coffee(){
       marquee('claret',10)
       balcony(0,3.62,7.2)
       prop(p,'brassPlaque',-2.6,3.95,-.95,1.15)
-      for(const s of sides) prop(p,'soulLamp',s*4.2,0,-.52,.78)
+      for(const s of sides) prop(p,'gasLamp',s*4.2,0,-.52,.78)
     },
     chambers(){
       for(const s of sides) {
@@ -462,7 +576,7 @@ function facade(p,type,w,d,h) {
       prop(p,'scales',0,4.1,-.75,1.05)
     },
     milliner(){
-      marquee('linen',10)
+      marquee('vellum',10)
       balcony(0,3.6,6.8)
       for(const s of sides) {
         box('ink',s*3.6,1.5,-.92,2.6,2.1,.52)
@@ -479,7 +593,7 @@ function facade(p,type,w,d,h) {
     oilStore(){
       marquee('ink',9)
       for(const s of sides) {
-        prop(p,'soulLamp',s*3.4,0,-.52,.92)
+        prop(p,'gasLamp',s*3.4,0,-.52,.92)
         cyl('penny',s*4.5,h*.5,-1.1,.22,.28,h*.95,8)
       }
       prop(p,'brassPlaque',0,3.95,-.96,1.15)
@@ -496,7 +610,7 @@ function facade(p,type,w,d,h) {
       marquee('claret',10)
       balcony(0,3.6,8.2)
       for(const s of sides) {
-        prop(p,'soulLamp',s*4.6,0,-.55,.86)
+        prop(p,'gasLamp',s*4.6,0,-.55,.86)
         rod('shaft',[s*3.2,2.8,-.18],[s*3.2,4.3,-1.2],.05)
       }
       prop(p,'brassPlaque',-3.2,3.4,-.24,.95)
@@ -505,13 +619,13 @@ function facade(p,type,w,d,h) {
       marquee('claret',10)
       box('ink',-2.4,.52,-.62,3.6,1.04,.95)
       cyl('penny',-2.8,1.35,-.62,.36,.44,.65,8)
-      prop(p,'soulLamp',2.8,0,-.52,.84)
+      prop(p,'gasLamp',2.8,0,-.52,.84)
     },
     wineBar(){
       marquee('claret',11)
       balcony(0,3.6,7.6)
       rosette(h-1.8,1.45,'poppy')
-      for(const s of sides) prop(p,'candelabra',s*3.2,.06,-.52,1.15)
+      for(const s of sides) prop(p,'gasLamp',s*3.2,.06,-.52,1.15)
     },
     costume(){
       marquee('claret',10)
@@ -525,7 +639,7 @@ function facade(p,type,w,d,h) {
       place(0,h+.55,-1,()=>vault(p,w*.86,3.4,1.4,'round','arch'))
       for(const s of sides) {
         prop(p,'bollard',s*4.2,0,-.45,1.15)
-        prop(p,'soulLamp',s*5.2,0,-.55,.82)
+        prop(p,'gasLamp',s*5.2,0,-.55,.82)
       }
     },
     watchShack(){
@@ -538,60 +652,74 @@ function facade(p,type,w,d,h) {
 }
 
 function steps(p) {
+  // 渡口和低街共用水位 -1.40 m。石阶止于系船平台，栏杆留出宽 5 m 的视线。
+  const {model,box,k,rod}=p
   for(const s of sides) {
-    p.rod('shaft',[s*3.25,1.1,0],[s*3.25,-1.96,-10],.066)
-    repeat(6,i=>p.box('pier',s*3.25,.48-.6*i,-i*2,.28,1.25,.28))
-    prop(p,'bollard',s*4,0,-1.12,1.46)
+    model('arch.stepRun.stone',{x:s*1.25,y:-1.2,z:-2.35,w:2.5,h:1.2,d:4.7},
+      ()=>repeat(10,i=>box('arch',0,1.2-i*.12-.085,2.115-i*.47,2.5,.17,.474)))
+    rod('shaft',[s*2.51,1,0],[s*2.51,-.2,-4.7],.065)
+    repeat(6,i=>box('key',s*2.51,.46-.24*i,-i*.94,.18,1.08,.18))
+    prop(p,'mooringPost',s*3.47,-1.18,-5.68)
+    prop(p,'rope',s*2.41,-1.18,-6.56,.8)
+    for(const dx of [3.83,7.21]) {
+      model('street.pierPost',{x:s*dx,y:-1.95,z:-7.26},()=>p.cyl('ink',0,.81,0,.22,.26,1.62))
+    }
+    box('ink',s*6.3,-1.36,-4.12,3.8,.36,7.96)
+    k.add(s>0?'winch':'barrelStack',{x:s*6.39,y:-1.18,z:-2.09,scale:.79})
+    prop(p,'gasLamp',s*6.28,-1.18,-6,.88)
+    p.model('nature.reeds',{x:s*4.14,y:-1.92,z:-3.09},()=>p.cyl('leaf',0,.67,0,.21,.42,1.4))
+    box('arch',s*4.09,-1.7,-2.46,.67,.29,3.91)
   }
-  repeat(20,i=>p.box('quay',0,-.16-.15*i,-.25-i*.5,6.52,.32,.51))
-  p.box('tide',0,-3.21,-13,18,.33,9)
-  p.box('calf',0,-3.11,-12.5,9,.22,5)
+  box('darkWood',0,-1.35,-6.39,8.86,.34,3.45)
+  box('pier',0,-1.64,-7.84,8.94,.14,1.82)
+  // 两艇均以吃水线为原点，舱底由船体自带，随低街水面一同定位。
+  model('street.rowboat',{x:1.29,y:quayWaterY,z:-9.25,yaw:-.18},()=>box('ink',0,.18,0,3.97,.6,1.36))
+  model('street.fishingBoat',{x:-4.86,y:quayWaterY,z:-11.38,yaw:1.13},()=>box('ink',0,.26,0,6.53,.68,2.2))
 }
 export function build(k,ctx) {
   const p=paint(k,ctx),id=slug(ctx)
   if(id==='river_steps')return steps(p)
   const [w,d,n,wall,type,sign]=fronts[id],h=3.6*n
   const {window:bay,roof}=frontage(type)
-  const ward=type==='ward',lit=ward?'surgical':p.phase.lit?'gas':'mist'
-  p.box('pier',0,-.57,-d*.5,w+.63,1.14,d+.09)
-  p.box(wall,0,h/2,-(d+1.55)/2,w,h,d-1.55)
+  const ward=type==='ward',lit=p.phase.lit?'gas':'pane'
+  p.box('pier',0,-.61,-d*.5,w+.63,1.18,d+.09)
+  if(ward)p.box('plaster',0,h/2,-(d+1.55)/2,w,h,d-1.55,0,0,0,0xdad6cd)
+  else p.box(wall==='brick'?'sootBrick':wall,0,h/2,-(d+1.55)/2,w,h,d-1.55)
+  mouldings(p,w,h,d,-1.55,n)
   k.contact(0,0,-d*.5,w*1.14,d*1.23)
   const count=w>13?5:3
   repeat(n,j=>{
     const y=3.6*j
-    p.box(ward?'bone':'key',0,y+.21,-d*.5-.55,w+.47,.34,d-.73)
+    p.box(j?'arch':'pier',0,y+.21,-d*.5-.64,w+.34,.34,d-1.02)
     repeat(count,i=>{
       const x=(i-(count-1)/2)*w/count
-      const pane=ward?'surgical':(j===0 && (i+1)%2===0)?'gas':((i+j)%3?lit:'mist')
+      const pane=(i+j)%4||(!j&&ward)?lit:'pane'
       // 门上方留给纹章、讲台玻璃和店招。联排的外侧两列另有凸出的砖窗肚。
-      const occupied=(!x&&(!j||['shut','lancet','parish','manor','marquee','chambers','clinic','vault','postal','cards','engraver'].includes(type)))||
+      const occupied=(!x&&(!j||['shut','ward','lancet','parish','manor','marquee','chambers','clinic','vault','postal','cards','engraver'].includes(type)))||
         (type==='row'&&Math.abs(x)>4)||(type==='glass'&&Math.abs(x)>1)
-      if(!occupied) p.place(x,y+.78,-1.54,()=>bay(p,w>=16?1.8:1.54,1.98,pane))
-      if(p.lod && (p.fine || i%2===0)) p.place(x,y+.91,-d,()=>bay(p,1.36,1.78,p.phase.lit&&(i+j)%4===1?'gas':'mist',false),PI)
+      if(!occupied) {
+        p.place(x,y+.69,-1.54,()=>bay(p,w>=16?1.91:1.54,2.03,pane))
+        if(ward&&!j&&p.lod)planter(p,x,.26,-1.1)
+        if(!ward&&j&&p.lod&&(i+j)%3===1)planter(p,x,y+.32,-1.03)
+      }
+      if(p.lod && (p.fine || i%2===0)) p.place(x,y+.91,-d,()=>bay(p,1.36,1.78,p.phase.lit&&(i+j)%4===1?'gas':'pane',false),PI)
     })
     if(p.lod)for(const s of sides)repeat(3,i=>{
       if(!p.fine&&i===1) return
-      p.place(s*w*.5,y+.85,-3.42-i*(d-5)/3,()=>bay(p,1.32,1.91,'mist',false),s*PI/2)
+      sash(p,s*(w*.5+.153),y+.77,-3.42-i*(d-5)/3,1.48,2.17,p.phase.lit&&(i+j)%3!==0,s*PI/2)
     })
   })
-  for(const s of sides){
-    for(const z of [-d+.23,-1.5])p.box(ward?'bone':'key',s*(w*.5-.08),h/2,z,.57,h,.62)
-    p.box(ward?'linen':'ink',s*.63,1.51,-1.29,1.21,3.02,.27)
-    p.box('penny',s*.19,1.39,-1.11,.09,.56,.077)
-    p.box('key',s*1.41,1.63,-1.15,.25,3.26,.51)
-  }
-  p.box('quay',0,-.19,-.64,3.06,.38,1.32)
+  k.add('doorFrame',{z:-1.34,w:2.93,h:3.04,d:.42,tier:3})
+  p.box('quay',0,-.16,-.64,3.06,.36,1.32)
   p.box('key',0,3.21,-1.13,3.28,.32,.79)
-  roof(p,w,h,d)
+  crown(p,roof,w,h,d,-1.55)
   facade(p,type,w,d,h)
   if(p.lod){
     const lift=['gavel','tea','rareBooks','sealPress','scalpelCase','wine'].includes(sign)
     if(lift)p.box('ink',w*.29,.45,-.62,1.46,.9,.94)
     prop(p,sign,w*.29,lift?.9:0,-.63,.83)
-    if(p.phase.lit&&!ward){
-      prop(p,'soulLamp',-1.76,0,-.54,.76)
-      p.light('porch',[-1.76,2.29,.03],0xffb05d,p.phase.lampBoost*3,5,.04)
-    }
+    if(!ward)wallLight(p,-1.91,2.17,-1.51)
+    prop(p,'shopSign',-w*.37,3.54,-1.52,.89)
   }
 }
 
@@ -607,7 +735,7 @@ function overlookPavilion(p) {
   // 外桥端（局部 +X 端）紧凑八角哥特守桥石塔，高挑黑瓦尖顶，留出局部 -X 侧直通 13 米观峡敞口！
   turret(p,3.1,0,-3.5,1.88,6.5)
   box('ink',1.25,1.25,-3.5,.28,2.5,1.15)
-  if(lod) p.place(3.1,1.35,-1.77,()=>gothicLancetBay(p,.86,1.36,p.phase.lit?'gas':'mist'))
+  if(lod) p.place(3.1,1.35,-1.77,()=>gothicLancetBay(p,.86,1.36,p.phase.lit?'gas':'pane'))
 
   // 西侧透空哥特三拱观峡石亭（局部 x ∈ [-5.1, +1.2]，从街上可穿拱直视黑水深峡与下层桥！）
   const cols=[-4.9,-2.85,-.8,1.25]
@@ -628,7 +756,7 @@ function overlookPavilion(p) {
       curve('key',8,t=>[mx+.92*cos(t*PI),3.65+.62*sin(t*PI),cz],.075)
     }
   }
-  p.place(-1.82,4.76,-.24,()=>trainShed(p,7.2,0,6.52,1.33))
+  p.k.add('pitchedRoof',{x:-1.82,y:4.7,z:-3.5,w:7.21,h:1.84,d:6.7,...windowLight(p.phase.lit)})
   if(lod) prop(p,'tideClock',-1.82,4.65,-.28,.68)
 
   // 临峡一侧（-Z = -6.7）与西敞口（-X = -5.1）锻铁哥特护栏 + 黄铜扶手 + 双煤气路灯
@@ -645,8 +773,8 @@ function overlookPavilion(p) {
 
   // 观峡亭两侧标志性维多利亚煤气灯与系缆石墩
   if(lod) {
-    prop(p,'soulLamp',-4.65,.16,-.35,.92)
-    prop(p,'soulLamp',-4.65,.16,-6.25,.92)
+    prop(p,'gasLamp',-4.65,.16,-.35,.92)
+    prop(p,'gasLamp',-4.65,.16,-6.25,.92)
     prop(p,'bollard',-2.85,.16,-.2,.76)
   }
 }
@@ -660,19 +788,11 @@ function townhouse(p,ox,w,d,floors,wall,variant) {
   const roof=[twinGables,mansard,trainShed,slatePavilion,trainShed,mansard][variant%6]
   p.place(ox,0,0,()=>{
     // 石砌墙基、主体砖石墙体与四角石隅
-    box('pier',0,-.42,-d*.5,w+.32,.84,d+.08)
+    box('pier',0,-.44,-d*.5,w+.32,.84,d+.08)
     box(wall,0,h*.5,-(d+.75)*.5,w,h,d-.75)
-    for(const s of sides) {
-      for(const z of [-d+.22,-.78]) box('key',s*(w*.5-.06),h*.5,z,.44,h,.48)
-    }
-
-    // 临街镶板木门、门楣扇窗与花岗岩踏步
+    mouldings(p,w,h,d,-.75,floors)
     const doorX=w<9?0:(variant%2?-w*.24:w*.24)
-    box('ink',doorX,1.42,-.68,1.68,2.84,.24)
-    box('penny',doorX+.52,1.32,-.52,.08,.42,.06)
-    box('key',doorX,2.98,-.62,2.24,.28,.54)
-    for(const s of sides) box('key',doorX+s*.96,1.48,-.62,.24,2.96,.42)
-    box('gas',doorX,2.56,-.56,1.22,.42,.08)
+    p.k.add('doorFrame',{x:doorX,z:-.59,w:2.14,h:2.93,d:.35})
     box('quay',doorX,-.08,-.15,2.24,.24,.94)
 
     // 各层腰线、发光琥珀多格提拉窗与锻铁外挑阳台
@@ -683,42 +803,43 @@ function townhouse(p,ox,w,d,floors,wall,variant) {
       repeat(cols,i=>{
         const wx=(i-(cols-1)/2)*(w*.76/Math.max(1,cols-1))
         if(j===0 && Math.abs(wx-doorX)<2.26) return
-        const glowing=((i+j*2+variant)%warmBias!==0) || (j===0 && (i+variant)%2===0)
-        p.place(wx,y+.72,-.74,()=>bay(p,w<9?1.12:1.57,1.82,glowing?'gas':'mist'))
+        const glowing=p.phase.lit&&((i+j*2+variant)%warmBias!==0||!j)
+        if(j>0&&i===0)planter(p,wx,y+.32,-.34)
+        p.place(wx,y+.72,-.74,()=>bay(p,w<9?1.12:1.57,1.82,glowing?'gas':'pane'))
       })
       if(lod) {
-        for(const s of sides) p.place(s*w*.5,y+.86,-d*.52,()=>bay(p,1.2,1.72,'mist',false),s*PI/2)
-        for(const s of sides) p.place(s*w*.22,y+.86,-d,()=>bay(p,1.3,1.7,p.phase.lit&&j%2===(s>0?1:0)?'gas':'mist',false),PI)
+        for(const s of sides) p.place(s*w*.5,y+.86,-d*.52,()=>bay(p,1.2,1.72,'pane',false),s*PI/2)
+        for(const s of sides) p.place(s*w*.22,y+.86,-d,()=>bay(p,1.3,1.7,p.phase.lit&&j%2===(s>0?1:0)?'gas':'pane',false),PI)
       }
       // 二层/三层锻铁护栏阳台
       if(j===1 || (j===2 && floors>=4 && variant%2===0)) {
         const bw=Math.min(w*.62,6.4)
         const bx=j===1?0:(variant%2?-w*.18:w*.18)
-        box('key',bx,y-.04,-.24,bw,.2,1.18)
-        box('shaft',bx,y+.92,.3,bw,.075,.085)
-        const bars=Math.max(6,Math.round(bw*1.6))
-        repeat(bars,bi=>rod('shaft',[bx+bw*(bi/(bars-1)-.5),y,.3],[bx+bw*(bi/(bars-1)-.5),y+.92,.3],.028))
-        for(const s of sides) rod('shaft',[bx+s*bw*.42,y-.04,.3],[bx+s*bw*.42,y-.78,-.74],.068)
+        ironBalcony(p,bx,y,-.75,bw,1.16)
       }
     })
 
     // 对街矮铺收低同型屋脊，保留从跟随镜头看向主门的视线。
-    p.place(0,h,0,()=>roof(p,w,0,d),0,[1,floors===1?.48:1,1])
+    p.place(0,h,0,()=>crown(p,roof,w,0,d,-.75),0,[1,floors===1?.43:1,1])
 
     // 临街绒布/条纹书摊雨棚、黄铜招牌、煤气灯与路侧书架
     const awColor=variant%3===0?'claret':variant%3===1?'ink':'plush'
-    const awAlt=variant%2?'plush':'linen'
+    const awAlt=variant%2?'plush':'vellum'
     const awW=w*.78,stripes=Math.max(6,Math.round(awW/1.2))
-    repeat(stripes,i=>{
+    if(p.k.hasModel('street.awning.stripe')) {
+      const count=Math.ceil(awW/4)
+      repeat(count,i=>p.k.addModel('street.awning.stripe',{x:(i+.5-count/2)*awW/count,
+        y:3.05,z:-.74,w:awW/count,remap:variant%2?{velvet:'plaster'}:{carpet:'darkWood'}}))
+    }else repeat(stripes,i=>{
       const u=(i+.5)*awW/stripes-awW*.5
       box(i%2?awColor:awAlt,u,2.92,-.06,awW/stripes,.11,1.48,-.24)
       if(fine) ball(i%2?awColor:awAlt,u,2.68,.65,awW/stripes*.48,.2,.09)
     })
     if(lod) {
       const signX=doorX>0?-w*.26:w*.26
-      prop(p,'brassPlaque',signX,3.62,-.62,.78)
+      prop(p,'shopSign',signX,3.74,-.69,.83)
       const lampX=doorX+(doorX>0?-1.45:1.45)
-      prop(p,'soulLamp',lampX,0,-.18,.74)
+      wallLight(p,lampX,2.06,-.68)
       const propX=doorX?-doorX*.9:-w*.33
       if(variant%3===0) prop(p,'bookstall',propX,0,-.24,.68)
       else if(variant%3===1) prop(p,'letterBox',propX,0,-.18,.78)

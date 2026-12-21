@@ -617,6 +617,7 @@
   "buildings": [
     {
       "id": "alden.b.cathedral",
+      "interiorPlan": {"archetype": "nave", "width": 32, "depth": 28, "mirror": false, "stair": "return", "names": ["光柱中殿", "西翼献烛堂", "东翼抄经廊", "晨祷礼拜室", "圣歌楼", "钟绳间"]},
       "name": "白日大教堂（光柱大厅）",
       "district": "alden.d.cathedral_square",
       "kind": "landmark",
@@ -663,6 +664,7 @@
     },
     {
       "id": "alden.b.forbidden_vault",
+      "interiorPlan": {"archetype": "archive", "width": 30, "depth": 26, "mirror": false, "stair": "wing", "stairX": 6, "cellarX": -6, "names": ["禁书借阅厅", "验印间", "卷轴修补室", "黄铜门厅", "值宿室", "司钥阁", "封蜡室", "孤本书库", "羊皮卷室", "远征档案厅", "行军图室", "铅封内库", "秘典密室"]},
       "name": "禁书地库（圣坛下三层）",
       "district": "alden.d.cathedral_square",
       "kind": "hidden",
@@ -694,6 +696,7 @@
     },
     {
       "id": "alden.b.inquisition_office",
+      "interiorPlan": {"archetype": "court", "width": 28, "depth": 28, "mirror": true, "stair": "return"},
       "name": "圣座监察局分署",
       "district": "alden.d.cathedral_square",
       "kind": "religious",
@@ -723,6 +726,7 @@
     },
     {
       "id": "alden.b.solar_academy",
+      "interiorPlan": {"archetype": "cloister", "width": 28, "depth": 28, "mirror": true, "stair": "return"},
       "name": "圣座学院",
       "district": "alden.d.academy_close",
       "kind": "school",
@@ -751,6 +755,7 @@
     },
     {
       "id": "alden.b.literacy_hall",
+      "interiorPlan": {"archetype": "gallery", "width": 24, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "教会识字班",
       "district": "alden.d.canteen_row",
       "kind": "school",
@@ -774,6 +779,7 @@
     },
     {
       "id": "alden.b.church_canteen",
+      "interiorPlan": {"archetype": "exchange", "width": 32, "depth": 28, "mirror": true, "stair": "return"},
       "name": "教会食堂",
       "district": "alden.d.canteen_row",
       "kind": "food",
@@ -802,6 +808,7 @@
     },
     {
       "id": "alden.b.long_table",
+      "interiorPlan": {"archetype": "manor", "width": 22, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "长桌食堂（麦母）",
       "district": "alden.d.brick_dorms",
       "kind": "food",
@@ -829,6 +836,7 @@
     },
     {
       "id": "alden.b.mercy_hospital",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "慈悲医院",
       "district": "alden.d.brick_dorms",
       "kind": "medical",
@@ -856,6 +864,7 @@
     },
     {
       "id": "alden.b.notary_house",
+      "interiorPlan": {"archetype": "court", "width": 32, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "公证所（黄铜双盘天平）",
       "district": "alden.d.notary_lane",
       "kind": "civic",
@@ -884,6 +893,7 @@
     },
     {
       "id": "alden.b.counting_house",
+      "interiorPlan": {"archetype": "archive", "width": 24, "depth": 22, "mirror": true, "stair": "return"},
       "name": "麦穗钱庄",
       "district": "alden.d.notary_lane",
       "kind": "civic",
@@ -907,6 +917,7 @@
     },
     {
       "id": "alden.b.manor_council",
+      "interiorPlan": {"archetype": "court", "width": 26, "depth": 24, "mirror": true, "stair": "return"},
       "name": "庄园议会厅",
       "district": "alden.d.manor_hill",
       "kind": "civic",
@@ -930,6 +941,7 @@
     },
     {
       "id": "alden.b.goldleaf_cafe",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 28, "mirror": true, "stair": "return"},
       "name": "金叶咖啡馆",
       "district": "alden.d.inner_cobble",
       "kind": "food",
@@ -958,6 +970,7 @@
     },
     {
       "id": "alden.b.oldrecipe_patisserie",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-3]},
       "name": "旧纪甜点坊",
       "district": "alden.d.bread_street",
       "kind": "food",
@@ -981,6 +994,7 @@
     },
     {
       "id": "alden.b.sheaf_tavern",
+      "interiorPlan": {"archetype": "lodge", "width": 30, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "麦捆酒馆（接单板）",
       "district": "alden.d.cross_market",
       "kind": "food",
@@ -1011,6 +1025,7 @@
     },
     {
       "id": "alden.b.wheatlamp_inn",
+      "interiorPlan": {"archetype": "lodge", "width": 30, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "麦灯旅馆",
       "district": "alden.d.inner_cobble",
       "kind": "lodging",
@@ -1038,6 +1053,7 @@
     },
     {
       "id": "alden.b.wheat_morning_press",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-4]},
       "name": "《麦穗晨报》报社",
       "district": "alden.d.inner_cobble",
       "kind": "civic",
@@ -1061,6 +1077,7 @@
     },
     {
       "id": "alden.b.post_office",
+      "interiorPlan": {"archetype": "quay", "width": 22, "depth": 20, "mirror": true, "stair": "wing"},
       "name": "邮局与商盟驿站",
       "district": "alden.d.rail_yard",
       "kind": "civic",
@@ -1087,6 +1104,7 @@
     },
     {
       "id": "alden.b.rail_station",
+      "interiorPlan": {"archetype": "exchange", "width": 30, "depth": 26, "mirror": true, "stair": "return"},
       "name": "灰轨新站",
       "district": "alden.d.rail_yard",
       "kind": "transport",
@@ -1114,6 +1132,7 @@
     },
     {
       "id": "alden.b.old_station",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "旧车站与排水拱洞",
       "district": "alden.d.east_old_station",
       "kind": "boundary",
@@ -1141,6 +1160,7 @@
     },
     {
       "id": "alden.b.hunters_guild",
+      "interiorPlan": {"archetype": "cloister", "width": 26, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "猎魂手行会",
       "district": "alden.d.hunters_gate",
       "kind": "guild",
@@ -1168,6 +1188,7 @@
     },
     {
       "id": "alden.b.gate_armory",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 12, "mirror": false, "portalCenters": [3]},
       "name": "城门军械铺",
       "district": "alden.d.hunters_gate",
       "kind": "commerce",
@@ -1191,6 +1212,7 @@
     },
     {
       "id": "alden.b.lamp_chandler",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-3]},
       "name": "提灯与界灯铺",
       "district": "alden.d.cross_market",
       "kind": "commerce",
@@ -1214,6 +1236,7 @@
     },
     {
       "id": "alden.b.great_windmill",
+      "interiorPlan": {"archetype": "tower", "width": 24, "depth": 24, "mirror": false, "stair": "return"},
       "name": "大风车磨坊",
       "district": "alden.d.mill_ring",
       "kind": "landmark",
@@ -1239,6 +1262,7 @@
     },
     {
       "id": "alden.b.steam_flourmill",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 20, "mirror": false, "stair": "wing"},
       "name": "蒸汽面粉厂",
       "district": "alden.d.flour_works",
       "kind": "industry",
@@ -1262,6 +1286,7 @@
     },
     {
       "id": "alden.b.harvest_lottery",
+      "interiorPlan": {"archetype": "gallery", "width": 30, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "丰收彩票所",
       "district": "alden.d.cross_market",
       "kind": "gambling",
@@ -1289,6 +1314,7 @@
     },
     {
       "id": "alden.b.manor_card_room",
+      "interiorPlan": {"archetype": "gallery", "width": 30, "depth": 22, "mirror": true, "stair": "return"},
       "name": "庄园牌室",
       "district": "alden.d.manor_hill",
       "kind": "gambling",
@@ -1316,6 +1342,7 @@
     },
     {
       "id": "alden.b.harvest_stage",
+      "interiorPlan": {"archetype": "theatre", "width": 26, "depth": 20, "mirror": false, "stair": "return"},
       "name": "麦秋戏棚",
       "district": "alden.d.cross_market",
       "kind": "entertainment",
@@ -1339,6 +1366,7 @@
     },
     {
       "id": "alden.b.public_bath",
+      "interiorPlan": {"archetype": "cloister", "width": 26, "depth": 22, "mirror": true, "stair": "return"},
       "name": "公共浴堂",
       "district": "alden.d.bread_street",
       "kind": "entertainment",
@@ -1362,6 +1390,7 @@
     },
     {
       "id": "alden.b.silk_tailor",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": true, "portalCenters": [-2,3]},
       "name": "丝绸礼帽裁缝",
       "district": "alden.d.inner_cobble",
       "kind": "commerce",
@@ -1411,6 +1440,7 @@
     },
     {
       "id": "alden.b.brass_scrivener",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-3]},
       "name": "黄铜代书行",
       "district": "alden.d.notary_lane",
       "kind": "civic",
@@ -1434,6 +1464,7 @@
     },
     {
       "id": "alden.b.sun_scriptorium",
+      "interiorPlan": {"archetype": "archive", "width": 24, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "日轨抄经室",
       "district": "alden.d.academy_close",
       "kind": "school",
@@ -1457,6 +1488,7 @@
     },
     {
       "id": "alden.b.scholar_teahouse",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-1]},
       "name": "院墙书茶馆",
       "district": "alden.d.academy_close",
       "kind": "food",
@@ -1481,6 +1513,7 @@
     },
     {
       "id": "alden.b.copper_bakery",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": false, "portalCenters": [4]},
       "name": "铜炉麦饼铺",
       "district": "alden.d.canteen_row",
       "kind": "food",
@@ -1504,6 +1537,7 @@
     },
     {
       "id": "alden.b.grain_weighhouse",
+      "interiorPlan": {"archetype": "quay", "width": 22, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "麦袋过磅房",
       "district": "alden.d.flour_works",
       "kind": "industry",
@@ -1527,6 +1561,7 @@
     },
     {
       "id": "alden.b.millers_taproom",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 14, "mirror": true, "portalCenters": [0]},
       "name": "面粉工酒棚",
       "district": "alden.d.flour_works",
       "kind": "food",
@@ -1550,6 +1585,7 @@
     },
     {
       "id": "alden.b.canvas_sailmaker",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 14, "mirror": true, "portalCenters": [2]},
       "name": "风翼帆布坊",
       "district": "alden.d.mill_ring",
       "kind": "industry",
@@ -1574,6 +1610,7 @@
     },
     {
       "id": "alden.b.wheat_granary",
+      "interiorPlan": {"archetype": "exchange", "width": 22, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "条田公共麦仓",
       "district": "alden.d.wheat_belt",
       "kind": "industry",
@@ -1597,6 +1634,7 @@
     },
     {
       "id": "alden.b.field_teahouse",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-2,2]},
       "name": "田埂热粥棚",
       "district": "alden.d.wheat_belt",
       "kind": "food",
@@ -1621,6 +1659,7 @@
     },
     {
       "id": "alden.b.plow_smithy",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [1]},
       "name": "界石农具锻坊",
       "district": "alden.d.wheat_belt",
       "kind": "commerce",
@@ -1645,6 +1684,7 @@
     },
     {
       "id": "alden.b.freight_office",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 12, "mirror": true, "portalCenters": [1]},
       "name": "灰轨货运承运处",
       "district": "alden.d.rail_yard",
       "kind": "transport",
@@ -1669,6 +1709,7 @@
     },
     {
       "id": "alden.b.drain_watchhouse",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-1]},
       "name": "东门巡轨值班房",
       "district": "alden.d.east_old_station",
       "kind": "civic",
@@ -1692,6 +1733,7 @@
     },
     {
       "id": "alden.b.old_oil_kiosk",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-3,4]},
       "name": "旧站灯油补给亭",
       "district": "alden.d.east_old_station",
       "kind": "commerce",
@@ -1715,6 +1757,7 @@
     },
     {
       "id": "alden.b.west_gate_stables",
+      "interiorPlan": {"archetype": "lodge", "width": 26, "depth": 20, "mirror": true, "stair": "return"},
       "name": "西闸猎队马厩栈",
       "district": "alden.d.hunters_gate",
       "kind": "transport",
@@ -1741,6 +1784,7 @@
   "properties": [
     {
       "id": "alden.p.dorm_bunk",
+      "interiorPlan": {"archetype": "gallery", "width": 24, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "宿舍铺位（只租）",
       "city": "alden",
       "district": "alden.d.brick_dorms",
@@ -1768,6 +1812,7 @@
     },
     {
       "id": "alden.p.brick_flat",
+      "interiorPlan": {"archetype": "court", "width": 26, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "红砖公寓",
       "city": "alden",
       "district": "alden.d.brick_dorms",
@@ -1802,6 +1847,7 @@
     },
     {
       "id": "alden.p.mill_cottage",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "磨坊小屋",
       "city": "alden",
       "district": "alden.d.mill_ring",
@@ -1836,6 +1882,7 @@
     },
     {
       "id": "alden.p.bread_rowhouse",
+      "interiorPlan": {"archetype": "lodge", "width": 24, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "面包街联排",
       "city": "alden",
       "district": "alden.d.bread_street",
@@ -1870,6 +1917,7 @@
     },
     {
       "id": "alden.p.manor_house",
+      "interiorPlan": {"archetype": "manor", "width": 26, "depth": 28, "mirror": true, "stair": "wing"},
       "name": "庄园宅邸",
       "city": "alden",
       "district": "alden.d.manor_hill",

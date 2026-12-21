@@ -562,6 +562,9 @@ export function casualties(t:FieldTurn){
   for(const x of f.foes.filter(x=>x.hp<=0)){
     const m=r.monsters.get(x.kind)!;
     if(m.personalOnly)continue;
+    emit(t,'kill',(x.name??m.name)+'倒下。',{actor:x.lastActor??'pc',monster:m.id,foe:x.id,initial:x.initial??true,
+      anomalies:x.anomalies??[],zone:s.delve&&(s.delve as {active?:unknown}).active?f.site:s.where.wild?.regionId??f.site,tier:m.tier});
+    if((s.arena as {active?:unknown})?.active) continue;
     if(m.signature==='bridge_bearing')collapse(t,x);
     if(x.odd==='spore'){hit(t,3,'burn');mind(s,6);}
     const li=m.souls[0]+Math.floor(draw(t,'souls/'+x.id)*(m.souls[1]-m.souls[0]+1));

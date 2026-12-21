@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {dirname,join,posix,resolve} from 'node:path';
+import {hd2dFiles} from '../../src/world/server.ts';
 import {acceptedOrders,proofOrders,sceneEdition,sceneFiles,sceneKits,sceneUses,construction,finishResponse} from '../../web/world/scene-catalog.js';
 
 const project=resolve(import.meta.dirname,'../..');
@@ -190,14 +191,17 @@ function hostCode(batch:string,file:string,src:string) {
 }
 
 const files=new Set<string>(sceneFiles);
-function checkImports(path:string,text:string) {
+const adapterImports=new Set([...files,...hd2dFiles
+  .filter(p=>p==='web/world/scene-assets/models.js'||(p.startsWith('web/world/hd2d/')&&p.endsWith('.js')))
+  .map(p=>p.slice('web/world/'.length))]);
+function checkImports(path:string,text:string,allowed=files) {
   // URL 以 web/world 为根。引擎由共用路由提供，位于 node_modules/three/build。
   for(const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"\r\n]+)['"]/g)) {
     const name=m[1]!;
     if(name==='/three.module.js') continue;
     assert.match(name,/^\.\.?\//,path+' 需要本地相对路径 '+name);
     const target=posix.join(posix.dirname(path),name);
-    assert.ok(files.has(target)||['materials.js','three.module.js'].includes(target),path+' 引用清单外模块 '+name);
+    assert.ok(allowed.has(target)||['materials.js','three.module.js'].includes(target),path+' 引用清单外模块 '+name);
   }
   assert.doesNotMatch(text,/['"]node:|美术任务板|(?:\.\.\/|\.\/)(?:test|previews?|proof)\//,path);
 }
@@ -304,7 +308,7 @@ export function artManifest() {
   assert.equal(new Set(rows.map(o=>o.id)).size,rows.length,'同一委托存在多版');
   for(const id of where.keys()) assert.ok(rows.some(o=>o.id===id && o.kind==='正式装配位'),id+' 无可装配正式件');
   const adapters=sceneFiles.filter((path:string)=>path.endsWith('.js')).map((path:string)=>{
-    checkImports(path,code(readFileSync(join(web,path))));
+    checkImports(path,code(readFileSync(join(web,path))),adapterImports);
     return fileRecord(path);
   });
   const all=[...adapters,...batches.flatMap(b=>b.files)];

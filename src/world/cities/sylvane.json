@@ -723,6 +723,7 @@
   "buildings": [
     {
       "id": "sylvane.b.great_greenhouse",
+      "interiorPlan": {"archetype": "cloister", "width": 32, "depth": 30, "mirror": false, "stair": "elbow", "names": ["安神花温室", "精油蒸馏间", "蕨类育苗室", "采种间", "香草床", "花粉室", "雨水蓄池间", "再生苔阁", "晾花廊"]},
       "name": "树冠香料大暖房",
       "district": "sylvane.d.greenhouse_crown",
       "kind": "landmark",
@@ -752,6 +753,7 @@
     },
     {
       "id": "sylvane.b.elder_hall",
+      "interiorPlan": {"archetype": "manor", "width": 26, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "精灵长老会堂",
       "district": "sylvane.d.elder_terrace",
       "kind": "civic",
@@ -779,6 +781,7 @@
     },
     {
       "id": "sylvane.b.merchant_lodge",
+      "interiorPlan": {"archetype": "exchange", "width": 26, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "林地商会",
       "district": "sylvane.d.trade_tier",
       "kind": "guild",
@@ -806,6 +809,7 @@
     },
     {
       "id": "sylvane.b.winch_lift",
+      "interiorPlan": {"archetype": "tower", "width": 24, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "五十米木制绞盘梯",
       "district": "sylvane.d.winch_station",
       "kind": "landmark",
@@ -831,6 +835,7 @@
     },
     {
       "id": "sylvane.b.ropeladder_tavern",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 28, "mirror": false, "stair": "elbow"},
       "name": "绳梯酒馆",
       "district": "sylvane.d.rope_tavern_tier",
       "kind": "food",
@@ -861,6 +866,7 @@
     },
     {
       "id": "sylvane.b.distillery",
+      "interiorPlan": {"archetype": "forge", "width": 24, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "精油蒸馏坊",
       "district": "sylvane.d.distill_tier",
       "kind": "industry",
@@ -884,6 +890,7 @@
     },
     {
       "id": "sylvane.b.apothecary",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 12, "mirror": false, "portalCenters": [1]},
       "name": "镇静药铺",
       "district": "sylvane.d.trade_tier",
       "kind": "commerce",
@@ -910,6 +917,7 @@
     },
     {
       "id": "sylvane.b.herbal_academy",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "林苑药学院",
       "district": "sylvane.d.crown_lofts",
       "kind": "school",
@@ -937,6 +945,7 @@
     },
     {
       "id": "sylvane.b.bowyer",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": false, "portalCenters": [4]},
       "name": "精灵弓匠",
       "district": "sylvane.d.hunters_spur",
       "kind": "commerce",
@@ -960,6 +969,7 @@
     },
     {
       "id": "sylvane.b.steam_sawmill",
+      "interiorPlan": {"archetype": "forge", "width": 28, "depth": 26, "mirror": true, "stair": "return"},
       "name": "蒸汽锯木场",
       "district": "sylvane.d.sawmill_clearing",
       "kind": "industry",
@@ -987,6 +997,7 @@
     },
     {
       "id": "sylvane.b.hollow_oak",
+      "interiorPlan": {"archetype": "tower", "width": 24, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "空心树（悬秤之喉誓树）",
       "district": "sylvane.d.oath_glade",
       "kind": "landmark",
@@ -1012,6 +1023,7 @@
     },
     {
       "id": "sylvane.b.whisper_hollow",
+      "interiorPlan": {"archetype": "archive", "width": 32, "depth": 26, "mirror": true, "stair": "elbow"},
       "name": "低语树洞",
       "district": "sylvane.d.whisper_hollows",
       "kind": "hidden",
@@ -1039,6 +1051,7 @@
     },
     {
       "id": "sylvane.b.moth_lodge",
+      "interiorPlan": {"archetype": "court", "width": 28, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "褪皮之蛾结社",
       "district": "sylvane.d.root_quarter",
       "kind": "hidden",
@@ -1066,6 +1079,7 @@
     },
     {
       "id": "sylvane.b.root_darkrooms",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": false, "portalCenters": [3]},
       "name": "树根暗室",
       "district": "sylvane.d.root_quarter",
       "kind": "hidden",
@@ -1089,6 +1103,7 @@
     },
     {
       "id": "sylvane.b.flower_teahouse",
+      "interiorPlan": {"archetype": "gallery", "width": 28, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "安神花茶馆",
       "district": "sylvane.d.crown_lofts",
       "kind": "food",
@@ -1118,6 +1133,7 @@
     },
     {
       "id": "sylvane.b.rain_baths",
+      "interiorPlan": {"archetype": "gallery", "width": 32, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "雨棚汤池",
       "district": "sylvane.d.distill_tier",
       "kind": "entertainment",
@@ -1145,6 +1161,7 @@
     },
     {
       "id": "sylvane.b.zipline_station",
+      "interiorPlan": {"archetype": "gallery", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "滑索站",
       "district": "sylvane.d.zipline_hub",
       "kind": "transport",
@@ -1168,6 +1185,7 @@
     },
     {
       "id": "sylvane.b.root_blackmarket",
+      "interiorPlan": {"archetype": "gallery", "width": 26, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "林底黑市",
       "district": "sylvane.d.root_quarter",
       "kind": "blackmarket",
@@ -1191,6 +1209,7 @@
     },
     {
       "id": "sylvane.b.branchrest_inn",
+      "interiorPlan": {"archetype": "cloister", "width": 28, "depth": 26, "mirror": true, "stair": "return", "names": ["树心迎客厅", "吊篮寄存室", "树影客房", "雨棚浴间", "香茶室", "配膳间", "藤编账房", "鸟巢上房", "吊床间"]},
       "name": "栖枝旅舍",
       "district": "sylvane.d.trade_tier",
       "kind": "lodging",
@@ -1218,6 +1237,7 @@
     },
     {
       "id": "sylvane.b.canopy_letters",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": true, "portalCenters": [2]},
       "name": "《树冠信笺》",
       "district": "sylvane.d.trade_tier",
       "kind": "civic",
@@ -1241,6 +1261,7 @@
     },
     {
       "id": "sylvane.b.light_shrine",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 12, "mirror": false, "portalCenters": [-2,3]},
       "name": "林光祠",
       "district": "sylvane.d.crown_lofts",
       "kind": "religious",
@@ -1264,6 +1285,7 @@
     },
     {
       "id": "sylvane.b.notary_branch",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-2,3]},
       "name": "公证分所",
       "district": "sylvane.d.trade_tier",
       "kind": "civic",
@@ -1288,6 +1310,7 @@
     },
     {
       "id": "sylvane.b.archery_wager",
+      "interiorPlan": {"archetype": "theatre", "width": 28, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "弓赛赌棚",
       "district": "sylvane.d.hunters_spur",
       "kind": "gambling",
@@ -1315,6 +1338,7 @@
     },
     {
       "id": "sylvane.b.caravan_post",
+      "interiorPlan": {"archetype": "quay", "width": 26, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "商盟篷车驿",
       "district": "sylvane.d.sawmill_clearing",
       "kind": "transport",
@@ -1341,6 +1365,7 @@
     },
     {
       "id": "sylvane.b.mire_watch",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 14, "mirror": false, "portalCenters": [1]},
       "name": "泥沼哨",
       "district": "sylvane.d.mire_edge",
       "kind": "boundary",
@@ -1364,6 +1389,7 @@
     },
     {
       "id": "sylvane.b.mire_lamp_shack",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-1]},
       "name": "泥沼渡口界灯屋",
       "district": "sylvane.d.mire_edge",
       "kind": "commerce",
@@ -1387,6 +1413,7 @@
     },
     {
       "id": "sylvane.b.boot_dry_tavern",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 14, "mirror": false, "portalCenters": [4]},
       "name": "湿靴热汤棚",
       "district": "sylvane.d.mire_edge",
       "kind": "food",
@@ -1410,6 +1437,7 @@
     },
     {
       "id": "sylvane.b.spore_herbalist",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 14, "mirror": true, "portalCenters": [4]},
       "name": "幽苔采菌药铺",
       "district": "sylvane.d.whisper_hollows",
       "kind": "commerce",
@@ -1433,6 +1461,7 @@
     },
     {
       "id": "sylvane.b.root_shrine",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 12, "mirror": true, "portalCenters": [0]},
       "name": "林底听声小龛",
       "district": "sylvane.d.whisper_hollows",
       "kind": "religious",
@@ -1456,6 +1485,7 @@
     },
     {
       "id": "sylvane.b.timber_tally_office",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": true, "portalCenters": [3]},
       "name": "原木检尺计价房",
       "district": "sylvane.d.sawmill_clearing",
       "kind": "civic",
@@ -1479,6 +1509,7 @@
     },
     {
       "id": "sylvane.b.winch_ticket_booth",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-2,3]},
       "name": "绞盘货梯计费亭",
       "district": "sylvane.d.winch_station",
       "kind": "transport",
@@ -1502,6 +1533,7 @@
     },
     {
       "id": "sylvane.b.grease_rope_shop",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 12, "mirror": true, "portalCenters": [3]},
       "name": "松脂润缆杂货铺",
       "district": "sylvane.d.winch_station",
       "kind": "commerce",
@@ -1526,6 +1558,7 @@
     },
     {
       "id": "sylvane.b.lumber_guild_shed",
+      "interiorPlan": {"archetype": "shop", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-3]},
       "name": "伐木队调度棚",
       "district": "sylvane.d.logging_platforms",
       "kind": "guild",
@@ -1549,6 +1582,7 @@
     },
     {
       "id": "sylvane.b.saw_sharpening_shop",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-3,2]},
       "name": "磨锯铁具工坊",
       "district": "sylvane.d.logging_platforms",
       "kind": "industry",
@@ -1573,6 +1607,7 @@
     },
     {
       "id": "sylvane.b.resin_mess_hall",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-3,2]},
       "name": "松脂林工食堂",
       "district": "sylvane.d.logging_platforms",
       "kind": "food",
@@ -1596,6 +1631,7 @@
     },
     {
       "id": "sylvane.b.hammock_loft",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "吊床过夜木阁",
       "district": "sylvane.d.rope_tavern_tier",
       "kind": "lodging",
@@ -1619,6 +1655,7 @@
     },
     {
       "id": "sylvane.b.knot_braider",
+      "interiorPlan": {"archetype": "parlour", "width": 12, "depth": 12, "mirror": false, "portalCenters": [4]},
       "name": "悬桥绳艺工坊",
       "district": "sylvane.d.rope_tavern_tier",
       "kind": "commerce",
@@ -1642,6 +1679,7 @@
     },
     {
       "id": "sylvane.b.fletcher_booth",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 14, "mirror": false, "portalCenters": [-3,3]},
       "name": "羽箭与弓弦坊",
       "district": "sylvane.d.hunters_spur",
       "kind": "commerce",
@@ -1665,6 +1703,7 @@
     },
     {
       "id": "sylvane.b.hook_rental_desk",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 10, "mirror": true, "portalCenters": [2]},
       "name": "滑索吊钩租赁所",
       "district": "sylvane.d.zipline_hub",
       "kind": "transport",
@@ -1688,6 +1727,7 @@
     },
     {
       "id": "sylvane.b.canopy_tea_kiosk",
+      "interiorPlan": {"archetype": "parlour", "width": 16, "depth": 10, "mirror": true, "portalCenters": [-2]},
       "name": "树梢风铃茶亭",
       "district": "sylvane.d.zipline_hub",
       "kind": "food",
@@ -1711,6 +1751,7 @@
     },
     {
       "id": "sylvane.b.amber_glass_shop",
+      "interiorPlan": {"archetype": "parlour", "width": 14, "depth": 14, "mirror": false, "portalCenters": [3]},
       "name": "药瓶与松脂油行",
       "district": "sylvane.d.distill_tier",
       "kind": "commerce",
@@ -1735,6 +1776,7 @@
     },
     {
       "id": "sylvane.b.knot_archive_pavilion",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-3]},
       "name": "结绳契约抄录亭",
       "district": "sylvane.d.oath_glade",
       "kind": "civic",
@@ -1759,6 +1801,7 @@
     },
     {
       "id": "sylvane.b.herb_sanctuary",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-1]},
       "name": "林间清神茶室",
       "district": "sylvane.d.oath_glade",
       "kind": "medical",
@@ -1782,6 +1825,7 @@
     },
     {
       "id": "sylvane.b.canopy_observatory",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-2,3]},
       "name": "树冠天光测候亭",
       "district": "sylvane.d.elder_terrace",
       "kind": "school",
@@ -1805,6 +1849,7 @@
     },
     {
       "id": "sylvane.b.seed_vault_shop",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-3,4]},
       "name": "珍稀药种苗圃行",
       "district": "sylvane.d.greenhouse_crown",
       "kind": "commerce",
@@ -1828,6 +1873,7 @@
     },
     {
       "id": "sylvane.b.glass_tea_terrace",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": false, "portalCenters": [2]},
       "name": "暖房花露茶座",
       "district": "sylvane.d.greenhouse_crown",
       "kind": "food",
@@ -1853,6 +1899,7 @@
   "properties": [
     {
       "id": "sylvane.p.root_hut",
+      "interiorPlan": {"archetype": "cloister", "width": 24, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "树根木屋",
       "city": "sylvane",
       "district": "sylvane.d.root_quarter",
@@ -1887,6 +1934,7 @@
     },
     {
       "id": "sylvane.p.trade_room",
+      "interiorPlan": {"archetype": "nave", "width": 22, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "货栈上房",
       "city": "sylvane",
       "district": "sylvane.d.trade_tier",
@@ -1921,6 +1969,7 @@
     },
     {
       "id": "sylvane.p.canopy_cabin",
+      "interiorPlan": {"archetype": "manor", "width": 26, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "树冠小屋",
       "city": "sylvane",
       "district": "sylvane.d.crown_lofts",
@@ -1955,6 +2004,7 @@
     },
     {
       "id": "sylvane.p.elder_loft",
+      "interiorPlan": {"archetype": "quay", "width": 28, "depth": 24, "mirror": false, "stair": "elbow"},
       "name": "长老阁楼（非精灵须取得长老会许可）",
       "city": "sylvane",
       "district": "sylvane.d.elder_terrace",

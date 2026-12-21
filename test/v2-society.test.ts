@@ -11,7 +11,8 @@ import {resolveNewspaper,projectNewspaper,resolveS2,projectS2,projectS2Inventory
 import {resolveFactions,projectFactions,transaction} from '../src/world/factions.ts';
 import {resolveSettlements,projectSettlements} from '../src/world/settlements.ts';
 import {resolveTravel,projectTravel,cityClock,timetable} from '../src/world/travel.ts';
-import {turn,reg,traveler} from './fixtures/v2-world.ts';
+import {commissionsModule} from '../src/world/commissions.ts';
+import {turn,reg,traveler,start,run} from './fixtures/v2-world.ts';
 
 const seed='风里有回声';
 const step=(s:V2State,tick:number)=>advanceS2(s,reg,tick,seed) as WorldState;
@@ -252,23 +253,27 @@ test('八份日报先见标题，付费后见正文。跨城寄递送回执，�
   assert.ok(!now.missing.includes(id) && !(rescued.transport?.lostResidents as string[]).includes(id));
 });
 
-test('八组织都能接单和交差，危险委托需分账，按期履约可解除喉契，逾期窒息并执行遗嘱',()=>{
+test('八组织委托登记在委托簿，交差按实际进度结算一次。喉契按期履约可解除，逾期窒息并执行遗嘱',()=>{
   for(const guild of reg.orgs.values()){
-    const city=Object.keys(guild.seats)[0]!;
-    const s=traveler('blackwell');
-    const insured=turn(resolveFactions,s,{op:'sign',kind:'share',share:25,beneficiary:'留守人'}).state as WorldState;
-    insured.where.city=city;
-    const org=guild.id,order=guild.jobs[0]!;
-    const accepted=turn(resolveFactions,insured,{op:'guild',action:'accept',org,order}).state as WorldState;
-    const work=(accepted.orgs?.work as {id:string,due:number}[])[0]!;
-    assert.ok(projectFactions(accepted,reg).quests?.some(q=>q.id===work.id));
+    const city=Object.keys(guild.seats)[0]!,org=guild.id,order=guild.jobs[0]!;
+    const s=start(city);
+    run(s,{op:'guild',action:'accept',org,order});
+    const work=(s.v2.orgs?.work as {id:string,due:number}[])[0]!;
+    assert.ok(projectFactions(s.v2,reg).quests?.some(q=>q.id===work.id));
+    const entry=commissionsModule.read(s.v2).orders[work.id]!;
+    assert.equal(entry.org,org);
+    assert.equal(entry.due,work.due);
     const op={op:'guild',action:'finish',org,id:work.id};
-    turn(resolveFactions,accepted,op,14,seed,false);
-    const done=act(accepted,{...op,onDuty:true});
-    assert.equal(done.transport?.tick,work.due);
-    assert.ok(done.pc.rep[org]!>0,org);
-    assert.ok(done.pack.zhan>accepted.pack.zhan);
-    assert.ok(!projectFactions(done,reg).quests?.some(q=>q.id===work.id));
+    const before=s.v2.pack.zhan;
+    // 完成各职业自身要求的进度后，沿正式总线核销委托、组织底联和报酬。
+    entry.progress=entry.goal;
+    run(s,op);
+    assert.ok(s.v2.pc.rep[org]!>0,org);
+    assert.ok(s.v2.pack.zhan>before);
+    assert.ok(s.v2.tick<work.due);
+    assert.ok(!projectFactions(s.v2,reg).quests?.some(q=>q.id===work.id));
+    assert.ok(commissionsModule.read(s.v2).orders[work.id]!.settledAt!=null);
+    turn(resolveFactions,s.v2,op,s.v2.tick,seed,false);
   }
   const will=act(traveler('blackwell'),{op:'sign',kind:'will',beneficiary:'幼妹',amount:1500},14,true);
   const oath=act(will,{op:'sign',kind:'throat',amount:600,due:20,beneficiary:'店主'},15,true);

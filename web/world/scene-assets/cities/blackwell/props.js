@@ -1,7 +1,18 @@
 import { repeat, sides, tau } from './materials.js'
 const {PI,sin,cos}=Math
 export function prop(p,name,x=0,y=0,z=0,scale=1,yaw=0) {
-  p.place(x,y,z,props[name],yaw,scale)
+  const model=fittings[name]
+  const draw=props[name]
+  if(model) {
+    const ward=p.ctx.id?.endsWith('.sanatorium.i.main')
+    p.model(model,{x,y,z,yaw,scale,lights:!ward&&y<2.9},draw)
+  } else p.place(x,y,z,draw,yaw,scale)
+}
+const fittings={
+  shadeLamp:'interior.shadeLamp',trolley:'interior.trolley',curtain:'interior.curtain.2_4',
+  candelabra:'interior.candelabra',bollard:'street.bollard',bench:'street.bench',
+  flowerBox:'street.flowerBox',mooringPost:'street.mooringPost',hydrant:'street.hydrant',
+  noticeBoard:'street.noticeBoard',rope:'street.rope',shopSign:'street.shopSign.blackwell'
 }
 function panel(p,w,h,wood='ink') {
   p.box(wood,0,h*.5,0,w,h,.14)
@@ -31,40 +42,31 @@ function dial(p,r,y,m) {
   p.rod('claret',[0,y,.143],[r*.54,y+r*.52,.143],.028)
   p.rod('shaft',[0,y,.16],[-r*.19,y+r*.68,.16],.025)
 }
-function lantern(p,y,mat) {
-  p.cyl('shaft',0,y-.51,0,.34,.14,.24,8)
-  p.cyl(mat,0,y,0,.33,.24,.81,8)
-  repeat(4,(i,a)=>p.rod('shaft',[.24*sin(a),y-.41,.24*cos(a)],[.33*sin(a),y+.41,.33*cos(a)],.031))
-  p.cyl('shaft',0,y+.56,0,.05,.5,.34,8)
-  p.ball('penny',0,y+.79,0,.073,.152,.073)
+function gasLamp({k,phase}) {
+  k.add('gasLamp',{tier:2,lights:phase.lit,remap:phase.lit?{}:{light:'parchment'}})
 }
 function crossStand(p,h) {
   p.cyl('ink',0,h/2,0,.064,.104,h)
   p.cyl('penny',0,.13,0,.13,.38,.27)
   p.cyl('penny',0,h,0,.18,.08,.15)
 }
-function velvetChair(p,mat){
-  p.box('ink',0,.31,0,.74,.62,.7)
-  p.ball(mat,0,.68,0,.43,.12,.4)
-  p.box(mat,0,1.07,-.32,.76,.86,.16,-.14)
-  p.ball(mat,0,1.48,-.36,.38,.29,.1)
-  for(const s of sides)p.rod('penny',[s*.4,1.03,-.32],[s*.4,.96,.36],.06)
-}
 export const props={
-  soulLamp(p){
-    p.cyl('shaft',0,1.29,0,.064,.144,2.58,8)
-    p.cyl('pier',0,.18,0,.22,.32,.36,8)
-    for(const y of [.44,.56,1.95,2.1])p.ring('penny',0,y,0,.139,.024,PI/2)
-    if(p.lod)for(const s of sides){
-      p.curve('shaft',12,t=>[s*(.31-.32*cos(t*5.8)),1.98+.83*t,.06*sin(t*5.8)],.033)
-      p.ring('penny',s*.36,2.42,0,.15,.027)
-    }
-    lantern(p,3.07,p.phase.lit?'gas':'mist')
-    if(p.phase.lit && p.lod){
-      p.ball('mist',0,3.07,0,.56,.69,.56,0xffbe72)
-      p.ball('mist',0,3.07,0,.78,.91,.78,0xffd994)
-    }
+  gasLamp,soulLamp:gasLamp,
+  bench(p){
+    p.box('calf',0,.47,0,1.97,.1,.62)
+    p.box('calf',0,.82,-.29,1.97,.35,.08,-.12)
+    for(const s of sides)p.box('shaft',s*.8,.23,0,.11,.46,.53)
   },
+  flowerBox(p){
+    p.box('ink',0,.21,0,1.53,.42,.53)
+    for(const s of sides)p.box('penny',s*.66,.22,0,.08,.41,.57)
+    repeat(5,i=>p.ball('leaf',.285*(i-2),.51,0,.22,.22,.22))
+  },
+  mooringPost(p){p.cyl('shaft',0,.42,0,.23,.32,.84,8);p.box('penny',0,.68,0,.9,.16,.17)},
+  hydrant(p){p.cyl('lacquer',0,.48,0,.17,.26,.96,8);p.rod('penny',[-.38,.65,0],[.38,.65,0],.13)},
+  noticeBoard(p){p.place(0,.6,0,()=>panel(p,2.26,1.53));for(const s of sides)p.box('ink',s*.95,.48,0,.13,.96,.14)},
+  rope(p){repeat(3,i=>p.ring('calf',0,.044+.043*i,0,.44-.08*i,.043,PI/2))},
+  shopSign(p){p.rod('shaft',[0,.4,0],[0,.4,1.34],.045);p.place(0,-.43,.8,()=>panel(p,1,.76),PI/2)},
   shadeLamp(p){
     crossStand(p,1.33)
     p.ball('surgical',0,1.55,0,.27,.33,.27)
@@ -89,7 +91,7 @@ export const props={
   },
   draught(p){
     p.box('bone',0,.033,0,1.14,.066,.64)
-    bottle(p,-.32,.07,-.08);bottle(p,.04,.07,-.06,'mist')
+    bottle(p,-.32,.07,-.08);bottle(p,.04,.07,-.06,'pane')
     p.cyl('linen',.36,.22,.1,.12,.094,.31)
     p.rod('penny',[.22,.07,.19],[.51,.54,.17],.019)
   },
@@ -197,6 +199,7 @@ export const props={
     p.cyl('ink',0,1.72,0,.14,.22,.11)
   },
   bookstall(p){
+    if(p.ctx.room&&p.k.hasModel('interior.bookcase.t2')) return p.k.add('bookcase',{w:2.34,h:2.24,d:.67})
     p.box('calf',0,1.14,-.27,2.32,2.28,.15)
     for(const s of sides)p.box('ink',s*1.15,1.13,0,.12,2.26,.66)
     repeat(5,i=>p.box('ink',0,.06+i*.55,0,2.29,.069,.63))
@@ -213,7 +216,7 @@ export const props={
   },
   doubleCase(p){
     p.box('ink',0,.47,0,1.66,.94,.97)
-    for(const w of [1.43,1.62])p.box('mist',0,1.21,0,w,w-.91,w*.52)
+    for(const w of [1.43,1.62])p.box('pane',0,1.21,0,w,w-.91,w*.52)
     prop(p,'contract',0,.95,0,.76)
     for(const s of sides)for(const t of sides)p.box('penny',s*.78,1.24,t*.39,.042,.69,.042)
     p.box('penny',0,1.58,0,1.67,.051,.91)
@@ -242,7 +245,7 @@ export const props={
     repeat(3,(i,a)=>p.rod('calf',[.41*cos(a),0,.41*sin(a)],[0,1.28,0],.049))
     p.box('ink',0,1.51,0,.68,.51,.44)
     p.rod('penny',[0,1.51,.17],[0,1.51,.48],.189)
-    p.ball('mist',0,1.51,.49,.145,.14,.062)
+    p.rod('pane',[0,1.51,.48],[0,1.51,.505],.146)
   },
   playingFan(p){
     repeat(6,i=>p.place(0,.021*i,0,()=>{
@@ -290,7 +293,7 @@ export const props={
     for(const s of sides)p.ball('ink',s*.14,1.33,.16,.076,.044,.027)
     repeat(4,i=>p.box('ink',0,.34+i*.13,.16,.52+i*.083,.02,.021))
   },
-  velvetSeat(p){velvetChair(p,'claret')},
+  velvetSeat(p){p.k.add('chair',{tier:2,scale:[1.23,1.2,1.16]})},
   stageLight(p){
     crossStand(p,.61)
     p.rod('shaft',[0,.62,-.54],[0,.81,.14],.38)
@@ -308,14 +311,14 @@ export const props={
     p.cyl('penny',0,.044,0,.68,.68,.088,16)
     bottle(p,0,.09,0,'poppy')
     for(const s of sides){
-      p.cyl('mist',s*.42,.21,0,.033,.047,.26)
+      p.cyl('pane',s*.42,.21,0,.033,.047,.26)
       p.cyl('poppy',s*.42,.46,0,.151,.066,.24)
       p.ring('gilt',s*.42,.58,0,.15,.013,PI/2)
     }
   },
   mirror(p){
     panel(p,1.52,2.12)
-    p.ball('mist',0,1.05,.13,.61,.93,.062)
+    p.place(0,1.05,.13,()=>p.rod('pane',[0,0,-.02],[0,0,.02],.61),0,[1,1.51,1])
     p.place(0,1.05,.19,()=>p.ring('gilt',0,0,0,.62,.042),0,[1,1.51,1])
     p.ball('poppy',0,2.12,.08,.11,.17,.076)
   },
@@ -410,6 +413,11 @@ export const props={
     })
   },
   wardBed(p){
+    if(p.k.hasModel('interior.wardBed')) {
+      p.k.addModel('interior.wardBed',{z:-.62})
+      prop(p,'bellPull',-.46,.78,-1.69,.63)
+      return
+    }
     p.box('bone',0,.34,-.71,1.41,.68,2.65)
     p.box('linen',0,.76,-.71,1.38,.24,2.59)
     p.ball('linen',0,.94,-1.49,.57,.14,.36)

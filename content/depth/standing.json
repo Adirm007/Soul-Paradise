@@ -1,0 +1,24 @@
+{
+  "format": "soul-v2-pack/1",
+  "id": "depth.standing",
+  "name": "公证与劳役",
+  "version": 1,
+  "jobs": [
+    {
+      "id": "job.penance",
+      "name": "圣座赎罪劳役",
+      "workplace": "temple",
+      "shiftTicks": 4,
+      "per": "shift",
+      "wage": [0,0], "risk": 0, "ranks": [], "org": "org.white_see",
+      "needs": []
+    }
+  ],
+  "depth": {
+    "standingRules": [
+      {"id":"industry","rate":0.08,"late":0.1,"grace":3,"bonus":0.05,"issuer":"org.notary","advocate":0.7},
+      {"id":"justice","fine":200,"shifts":2,"detain":0.3,"threshold":0.25,"financialSurcharge":-30,"financialRefusal":-60},
+      {"id":"stipend","perRank":30,"fameDivisor":50,"perSpecies":50}
+    ]
+  }
+}

@@ -1,0 +1,2163 @@
+{
+  "version": 1,
+  "texelDensity": 64,
+  "logicalDensity": 32,
+  "glbUvMeters": 8,
+  "size": 256,
+  "normal": "opengl",
+  "channels": {
+    "albedo": "srgb",
+    "normal": "linear",
+    "orm": "linear:ao,roughness,metallic",
+    "emissive": "srgb"
+  },
+  "shared": {
+    "macro": {
+      "file": "_shared/macro.png",
+      "tileMeters": 37,
+      "sha256": "6750432489f7248d1e53eedba4e58727ba439304d4fb3d9d3453b51f67ce3fcd"
+    },
+    "grime": {
+      "file": "_shared/grime.png",
+      "tileMeters": 6,
+      "sha256": "8016c00ad3d8d02b9db8c8251b563b06dab37505902398aed632a3d49d1b3262"
+    },
+    "puddle": {
+      "file": "_shared/puddle.png",
+      "tileMeters": 11,
+      "sha256": "40ca6cd82b3c9378703d97671e42b1a211c371b9b4c433014cb8722fa6bc1af3"
+    },
+    "waterNormal": {
+      "file": "_shared/water_normal.png",
+      "tileMeters": 6,
+      "sha256": "c97e378e8030c01e15b75e0f837f820f82b3eedf26c16b45b3fe431256a6f01b"
+    },
+    "waterFoam": {
+      "file": "_shared/water_foam.png",
+      "tileMeters": 3,
+      "sha256": "9ce862cdeee6a74a04900e6c18fc460d34b854f177552699f721e4dde5460fa0"
+    }
+  },
+  "materials": {
+    "stone": {
+      "albedo": "stone/albedo.png",
+      "normal": "stone/normal.png",
+      "orm": "stone/orm.png",
+      "emissive": null,
+      "baseColor": "#b9a792",
+      "tileMeters": 4,
+      "normalScale": 1.0,
+      "roughness": [
+        0.72,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.7,
+      "dyeStrength": 0.6,
+      "macro": 0.25,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "36fe79a18582c65bc5b00f9cca3f630a48180a66c2948afa6381a8b84dae0aad",
+        "normal": "93c5f3ce99b0e2ef5fc879b0ebb0c49de723734d5c27556253016011cca4fef4",
+        "orm": "f62843f399f550e1643d4f16c927ebae033f00ec9dc3b97f38d75e2cbfe918d3"
+      }
+    },
+    "basalt": {
+      "albedo": "basalt/albedo.png",
+      "normal": "basalt/normal.png",
+      "orm": "basalt/orm.png",
+      "emissive": null,
+      "baseColor": "#534f58",
+      "tileMeters": 4,
+      "normalScale": 1.1,
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.4,
+      "dyeStrength": 0.6,
+      "macro": 0.1,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "df27e8ca7c93faa14670f9ccade71d2e65a6922f55310211ac3f33f33a055263",
+        "normal": "4c99a43f96887b19ca4085a07a28bc59f5724e68bdd3e2fc5ba9915439cd30c2",
+        "orm": "651f68e4bb591144c5d22337b7320599e42e7b9c53679d31d9ce83ac6988d3fe"
+      }
+    },
+    "brick": {
+      "albedo": "brick/albedo.png",
+      "normal": "brick/normal.png",
+      "orm": "brick/orm.png",
+      "emissive": null,
+      "baseColor": "#bf6248",
+      "tileMeters": 4,
+      "normalScale": 0.9,
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.65,
+      "macro": 0.02,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "13a6c3e2ff65ca609ca3ffc190238f06e515dc3bf7133db3388db0791ee6cb6b",
+        "normal": "b3a4e0c64cbc04c18e6dc87cb38352a14350cb994c341d92c5564a35f7088341",
+        "orm": "05dd17e7219174744e3f1a2daf2316f257e1f1f47db40e792aabae3a52743ffb"
+      }
+    },
+    "marble": {
+      "albedo": "marble/albedo.png",
+      "normal": "marble/normal.png",
+      "orm": "marble/orm.png",
+      "emissive": null,
+      "baseColor": "#f6e2c4",
+      "tileMeters": 4,
+      "normalScale": 0.4,
+      "roughness": [
+        0.25,
+        0.45
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.2,
+      "dyeStrength": 0.48,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "5c117aa8da19d24167d4b36b91b9e97161fdfd19137ea9209ebf8a85c50a0a3e",
+        "normal": "ce4998a50a19049f345bf221b34a459e73e494fb8ee5957d80d5b557b6295f12",
+        "orm": "4bddf45cb9756a21d2542e5b3f41e026e00973d903df1be229afa1acf2ca9816"
+      }
+    },
+    "tile": {
+      "albedo": "tile/albedo.png",
+      "normal": "tile/normal.png",
+      "orm": "tile/orm.png",
+      "emissive": null,
+      "baseColor": "#404556",
+      "tileMeters": 4,
+      "normalScale": 1.2,
+      "roughness": [
+        0.45,
+        0.7
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.4,
+      "dyeStrength": 0.65,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "4265e47e77e8883bae718057d43ce439f9dbfa4bfd5bccfab7348d3cb525189d",
+        "normal": "3d4058d31c3c3d5663b978ffa75610fe1d9296ac0fb6195542b40c67ce96258c",
+        "orm": "69f40e462ca47a9b9bdf19b225b5c252915e90e985d2e7cb0197319062fd3d5a"
+      }
+    },
+    "wood": {
+      "albedo": "wood/albedo.png",
+      "normal": "wood/normal.png",
+      "orm": "wood/orm.png",
+      "emissive": null,
+      "baseColor": "#a36640",
+      "tileMeters": 4,
+      "normalScale": 0.7,
+      "roughness": [
+        0.6,
+        0.85
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.6,
+      "dyeStrength": 0.7,
+      "macro": 0.03,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "c8be5e7b77fe4de4bb19b685a78a033b708f2dd794b3e371b56a9cca73b57389",
+        "normal": "a9b2b8938cf335ef15d8e1d32e37be55582753796bf03b048caf80000e17e4fb",
+        "orm": "653e25a683560f661790f725d8567724cdf311d648596db00e675eb36994e251"
+      }
+    },
+    "bark": {
+      "albedo": "bark/albedo.png",
+      "normal": "bark/normal.png",
+      "orm": "bark/orm.png",
+      "emissive": null,
+      "baseColor": "#754333",
+      "tileMeters": 4,
+      "normalScale": 1.4,
+      "roughness": [
+        0.85,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.9,
+      "dyeStrength": 0.55,
+      "macro": 0.1,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "79bbd32a13d7cb406b74d789e1bacd38d4dd020435544ff81b3072259970bb5d",
+        "normal": "ba7986a6028ad660ca2521ffba0b22107307b818460dfe89f687b2a252dd11e0",
+        "orm": "fc31a544029effa4da3aed1b33688a459fceed18b7ecf5ca3906f1ddcfd12edb"
+      }
+    },
+    "leaf": {
+      "albedo": "leaf/albedo.png",
+      "normal": "leaf/normal.png",
+      "orm": "leaf/orm.png",
+      "emissive": null,
+      "baseColor": "#639065",
+      "tileMeters": 4,
+      "normalScale": 0.8,
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "leaf",
+      "porosity": 0.5,
+      "dyeStrength": 0.75,
+      "macro": 0.14,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3,
+      "sha256": {
+        "albedo": "3bdd67b3496cd669568aa29e3ddf7aa1e130f1288242a1b6b261271b7c38d553",
+        "normal": "467c88d809564eeb87e826b02b91aac1eb5ba67a902269ffb614b015fd486c25",
+        "orm": "dfbfea364cbe6c9998413d45897154eb7cb2a450c488f462eba20960c596f600"
+      }
+    },
+    "copper": {
+      "albedo": "copper/albedo.png",
+      "normal": "copper/normal.png",
+      "orm": "copper/orm.png",
+      "emissive": null,
+      "baseColor": "#d7824c",
+      "tileMeters": 2,
+      "normalScale": 0.5,
+      "roughness": [
+        0.3,
+        0.5
+      ],
+      "metalness": 0.85,
+      "finish": "metal",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.02,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2,
+      "sha256": {
+        "albedo": "bb85456655f9f13e652998d6353a7089834a1494a1170b3dedf210dd03c07125",
+        "normal": "cb06f42380ef4219db7d3378212ea287d26fb7888fbeab5bdce0493c73f66418",
+        "orm": "d31769c822f58c18ab6ddbfc1efcc2a10b0a9846ccd43028d912740b890cc962"
+      }
+    },
+    "iron": {
+      "albedo": "iron/albedo.png",
+      "normal": "iron/normal.png",
+      "orm": "iron/orm.png",
+      "emissive": null,
+      "baseColor": "#555460",
+      "tileMeters": 2,
+      "normalScale": 0.5,
+      "roughness": [
+        0.45,
+        0.65
+      ],
+      "metalness": 0.8,
+      "finish": "metal",
+      "porosity": 0.1,
+      "dyeStrength": 0,
+      "macro": 0.18,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 4,
+      "sha256": {
+        "albedo": "0d5bc918899728aed0be48cbc342da7c6838317024cf509298b1ce6b76eb38d6",
+        "normal": "8cf3458cb9b92bd36f327e7ed9a12d0b5758746701c05c6beff9298e06be0c9c",
+        "orm": "35744c3090f9743a16c8113f5cdc4571a0e543eb25e77d1dada913affd5d5c1c"
+      }
+    },
+    "gold": {
+      "albedo": "gold/albedo.png",
+      "normal": "gold/normal.png",
+      "orm": "gold/orm.png",
+      "emissive": null,
+      "baseColor": "#ffc469",
+      "tileMeters": 2,
+      "normalScale": 0.8,
+      "roughness": [
+        0.2,
+        0.35
+      ],
+      "metalness": 0.9,
+      "finish": "metal",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "fff031d7c53448d24fabcbf23b2938a7ee34189d0ea4e70ad84022e9e6214367",
+        "normal": "1bea28a31968e858244a6e21962d0a7ac9a68f71d41800c3b130530f50d25fd2",
+        "orm": "e4842d04bbfe23eacd56bae725fb5d67bf9b3cbb72415ad62d26d424c0c48a6d"
+      }
+    },
+    "glass": {
+      "albedo": "glass/albedo.png",
+      "normal": "glass/normal.png",
+      "orm": "glass/orm.png",
+      "emissive": null,
+      "baseColor": "#b8eaf1",
+      "tileMeters": 2,
+      "normalScale": 0.2,
+      "roughness": [
+        0.05,
+        0.2
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.09,
+      "transparent": true,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "3f0f18dad2400cd5d886ee073b041e385e340e4b68be6bfb64ec59cc13c3ebcc",
+        "normal": "542324add2085ef58e78beaf259f27e3cee557721a60b098a08baa0fce771bb4",
+        "orm": "17aa5d7be45145abf21c08879495ac006d42f505bc2b53114692529ba3bfffc4"
+      }
+    },
+    "light": {
+      "albedo": "light/albedo.png",
+      "normal": "light/normal.png",
+      "orm": "light/orm.png",
+      "emissive": "light/emissive.png",
+      "baseColor": "#ffebaf",
+      "tileMeters": 2,
+      "normalScale": 0.1,
+      "roughness": [
+        0.2,
+        0.3
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 5,
+      "seed": 1,
+      "sha256": {
+        "albedo": "fa905f51b7d1c4a9e09cc71f18ea164a94159ff1e02e5b94f29a7023827059c4",
+        "normal": "5c676a0a55707c39c0373540f4f1ca92e945347360896039a497ab88bc0ec80b",
+        "orm": "a8f5a74059082416ce817cc4541b45780daa3db8e73fa12801099a312d7fa6f9",
+        "emissive": "fa905f51b7d1c4a9e09cc71f18ea164a94159ff1e02e5b94f29a7023827059c4"
+      }
+    },
+    "paper": {
+      "albedo": "paper/albedo.png",
+      "normal": "paper/normal.png",
+      "orm": "paper/orm.png",
+      "emissive": "paper/emissive.png",
+      "baseColor": "#ffe3b1",
+      "tileMeters": 2,
+      "normalScale": 0.2,
+      "roughness": [
+        0.8,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "cloth",
+      "porosity": 0.9,
+      "dyeStrength": 0.3,
+      "macro": 0.05,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 2.5,
+      "seed": 1,
+      "sha256": {
+        "albedo": "412604af1fea6dec66bd181f693d49becee9a319050861a48804a03c7954e843",
+        "normal": "f1a327f66abb5c00c9950994c5a402754ccbe849cc434e0b51345574359e22a0",
+        "orm": "61c5b9fbb53c1955d110bfbe5076fbdf0b6e91c90b660bdfb5a772cd77c28341",
+        "emissive": "d0c6084e68e1721a2d1d77e4c1b838348b92da8b7b903eb1c0e895e63c380175"
+      }
+    },
+    "velvet": {
+      "albedo": "velvet/albedo.png",
+      "normal": "velvet/normal.png",
+      "orm": "velvet/orm.png",
+      "emissive": null,
+      "baseColor": "#fff5ed",
+      "tileMeters": 2,
+      "normalScale": 0.5,
+      "roughness": [
+        0.85,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "cloth",
+      "porosity": 0.9,
+      "dyeStrength": 0.9,
+      "macro": 0.07,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "6db9bf420c90ee15682b48ce822e1ec81ff0faff1db16fe37acfed96d434bcde",
+        "normal": "4f0680a5d3569353117f51d61332d0168e18059523783a4bd6baccea1777e636",
+        "orm": "00b3aa03c2adc8ff6bd5c22de55ecf5cd587b2770fb2f1865d23a094e0733df3"
+      }
+    },
+    "water": {
+      "albedo": "water/albedo.png",
+      "normal": "water/normal.png",
+      "orm": "water/orm.png",
+      "emissive": null,
+      "baseColor": "#6fc3bd",
+      "tileMeters": 2,
+      "normalScale": 0.3,
+      "roughness": [
+        0.05,
+        0.15
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.15,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "199772e431bba6e8c32b2c3801f236c76c2b3a8ec45d871e66cbdc6bb2345408",
+        "normal": "63af3821304deef0fed6dd6211c9a08ff8d68947d6adc575132e62c7f3ec9945",
+        "orm": "f5217eaafd1bbef80e35c242b920ea4c11fc6fa60fb038fa3f5375a1f32a0b4f"
+      }
+    },
+    "lacquer": {
+      "albedo": "lacquer/albedo.png",
+      "normal": "lacquer/normal.png",
+      "orm": "lacquer/orm.png",
+      "emissive": null,
+      "baseColor": "#de3822",
+      "tileMeters": 2,
+      "normalScale": 0.3,
+      "roughness": [
+        0.25,
+        0.4
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.1,
+      "dyeStrength": 0.7,
+      "macro": 0.02,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "537b336390e97d638edd55e32806205bdfdc8dda526f94677c9116b61257550f",
+        "normal": "10e94c6486df54ad30585829294166ea0effbc19b7289d61e8a39b09b8b95158",
+        "orm": "3eea2667532fd7087fb0303a2c92701ab0c1c66d8077fc7027f437e9c8022f09"
+      }
+    },
+    "daylight": {
+      "albedo": "daylight/albedo.png",
+      "normal": "daylight/normal.png",
+      "orm": "daylight/orm.png",
+      "emissive": "daylight/emissive.png",
+      "baseColor": "#c0e5f8",
+      "tileMeters": 2,
+      "normalScale": 0.1,
+      "roughness": [
+        0.35,
+        0.45
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0.6,
+      "seed": 1,
+      "sha256": {
+        "albedo": "9ee9255091727d936cf4e0c3809c4478d733d252a62e2de77865f6bdb01fb946",
+        "normal": "c04f4b7b167930b50ef09cc6e446a7d1d1e510214bb6a9fbab7f95f476d5896a",
+        "orm": "2ba3d612ff1a0cfc25a1b7e9a0c081abf54d7b72f128abc6f74bbace9e0fe320",
+        "emissive": "9ee9255091727d936cf4e0c3809c4478d733d252a62e2de77865f6bdb01fb946"
+      }
+    },
+    "crystal": {
+      "albedo": "crystal/albedo.png",
+      "normal": "crystal/normal.png",
+      "orm": "crystal/orm.png",
+      "emissive": "crystal/emissive.png",
+      "baseColor": "#deebff",
+      "tileMeters": 2,
+      "normalScale": 1.0,
+      "roughness": [
+        0.1,
+        0.2
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0.8,
+      "seed": 1,
+      "sha256": {
+        "albedo": "43e9e9e00db488734a8dfcad1401258d7b257a5d6d7acaca198c9c13e5bf8718",
+        "normal": "9b96fdbc9d39cbb7fa5d64b0a5be26f183442341506469b17f0cd1ff56c2db1b",
+        "orm": "5835eac4a80e5679af7a4f9658ed22459c4b846d3107b164b8d58312d5611b1b",
+        "emissive": "43e9e9e00db488734a8dfcad1401258d7b257a5d6d7acaca198c9c13e5bf8718"
+      }
+    },
+    "snow": {
+      "albedo": "snow/albedo.png",
+      "normal": "snow/normal.png",
+      "orm": "snow/orm.png",
+      "emissive": null,
+      "baseColor": "#eaf1f7",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 0.3,
+      "dyeStrength": 0.42,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "aa170eb6dfbf8adcf7a706b5ce8e577217e1270ec299d394bbf99d257da9b1e3",
+        "normal": "de5d076bdfeba5844312126a8251d0c0de9e54dc152652f64c69b694f16525e3",
+        "orm": "9c4cc59265c8e5c83a97209e2a21005a7ad122d70af392519f26b9acebfacdd9"
+      }
+    },
+    "ice": {
+      "albedo": "ice/albedo.png",
+      "normal": "ice/normal.png",
+      "orm": "ice/orm.png",
+      "emissive": null,
+      "baseColor": "#aed9eb",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.05,
+        0.2
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.12,
+      "transparent": true,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "90eed1addaa8d8d23fd886905175a367c966eaf8a1cc54de4af0713ac3ab7844",
+        "normal": "6cedca0e1876416f59a24e45ce8e6b0096bc1d7e4cb1d3c12a2581aad48764c8",
+        "orm": "0efc86a8c3e70a0b9a2076dfbaee00dff24b5c95101a6e27b8424adc3b47e067"
+      }
+    },
+    "frost": {
+      "albedo": "frost/albedo.png",
+      "normal": "frost/normal.png",
+      "orm": "frost/orm.png",
+      "emissive": null,
+      "baseColor": "#d3e6f2",
+      "tileMeters": 4,
+      "normalScale": 0.5,
+      "roughness": [
+        0.5,
+        0.65
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.55,
+      "macro": 0.23,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "147ab55bfa53f1615a5bb946c23d0331018af649f7936f0946ec276a385af92b",
+        "normal": "9c628908d90a18a86831e0778f725a38b54057d150956d67aec70e68121c754d",
+        "orm": "e9c1378f948e17cc2457049497e2f9a35a90d0a4505450302506397eb2f84489"
+      }
+    },
+    "moss": {
+      "albedo": "moss/albedo.png",
+      "normal": "moss/normal.png",
+      "orm": "moss/orm.png",
+      "emissive": null,
+      "baseColor": "#4b6e49",
+      "tileMeters": 4,
+      "normalScale": 0.9,
+      "roughness": [
+        0.85,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "leaf",
+      "porosity": 0.9,
+      "dyeStrength": 0.68,
+      "macro": 0.33,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "46579bf551f44613e4586c73672fe47929902ef3ccc920a757033998c7d99926",
+        "normal": "19ca69d46e1f941db4e59a741518f49b91531a128d6bf9feb10ca3c301f4ad33",
+        "orm": "ca1cab146847750803ed3a30d7bf3dd9373ed1bc18762de07c06cb4bbed05970"
+      }
+    },
+    "mud": {
+      "albedo": "mud/albedo.png",
+      "normal": "mud/normal.png",
+      "orm": "mud/orm.png",
+      "emissive": null,
+      "baseColor": "#5b4636",
+      "tileMeters": 4,
+      "normalScale": 0.8,
+      "roughness": [
+        0.8,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 1,
+      "dyeStrength": 0.65,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "2ee74d9fb4b2f4f1725cb113dd4ae1c928903409448bd259e948fcf87353e7af",
+        "normal": "ef77fa279266476ceb74d40a988703b335dc579ef5d4438edaab2eed93fd27d8",
+        "orm": "ad6af48e653fd177b03842ecda5f69e4f14d253947d2e26f025debacfe49175c"
+      }
+    },
+    "slate": {
+      "albedo": "slate/albedo.png",
+      "normal": "slate/normal.png",
+      "orm": "slate/orm.png",
+      "emissive": null,
+      "baseColor": "#5b6472",
+      "tileMeters": 4,
+      "normalScale": 1.1,
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.4,
+      "dyeStrength": 0.65,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "a4c28f97db406f4fa1a6486d0401948872478b66bb600763f17ef54eaa823cdb",
+        "normal": "d4f1cd015544002f82b034b5986b6f4b5127b2b75f8f051da85d1dab0efec028",
+        "orm": "f143f235cd9035bb0183437bd4d136a2bd506eecfcec6f82bafe9cf7038d71e1"
+      }
+    },
+    "thatch": {
+      "albedo": "thatch/albedo.png",
+      "normal": "thatch/normal.png",
+      "orm": "thatch/orm.png",
+      "emissive": null,
+      "baseColor": "#c6a15e",
+      "tileMeters": 4,
+      "normalScale": 1.3,
+      "roughness": [
+        0.9,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 1,
+      "dyeStrength": 0.65,
+      "macro": 0.05,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "6615ae941685ebe11701df818b74e181d39a739edffbc8e321799e501005d29e",
+        "normal": "51240489ddaf8982861463dd531c3cb6821aa30eed6d34760ca3a74a97c1e850",
+        "orm": "153fe5f781e38e42fe0e31a909d4dd32a6f2c5da739eeafef9634db3f38de0c9"
+      }
+    },
+    "plaster": {
+      "albedo": "plaster/albedo.png",
+      "normal": "plaster/normal.png",
+      "orm": "plaster/orm.png",
+      "emissive": null,
+      "baseColor": "#e6dccb",
+      "tileMeters": 4,
+      "normalScale": 0.5,
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.7,
+      "macro": 0.34,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "ff2e1d0c712d67316aebb803f1c76bfe1ca2a4393a622ab7ec25a1aa7bb9e763",
+        "normal": "8016d78f645600390a482785043923dab173f907c04b384cf652f07317969bd0",
+        "orm": "03a91eb2450b4e8cb80addb3c1ef2f2b587e226c4b167b67f64593584e3b5fe5"
+      }
+    },
+    "soot": {
+      "albedo": "soot/albedo.png",
+      "normal": "soot/normal.png",
+      "orm": "soot/orm.png",
+      "emissive": null,
+      "baseColor": "#2f2d32",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.85,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.7,
+      "dyeStrength": 0.6,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "12d2dfa12ef8a2f1e1081c513f1a1a8945f052a09da09595d5108118dcaed4e9",
+        "normal": "7d90542bf8a2998637ae4fe94db9de7dd8439f3cf8af9f3d487f7ddd1ab652ae",
+        "orm": "252d86b54676bb749414916ae6d33fcb8cc76a24dcdc35e6cf6929bac88abc77"
+      }
+    },
+    "mortar": {
+      "albedo": "mortar/albedo.png",
+      "normal": "mortar/normal.png",
+      "orm": "mortar/orm.png",
+      "emissive": null,
+      "baseColor": "#9c9284",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.85,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.6,
+      "macro": 0.3,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "d6b50bdf5969036622ed4bbd21beebb41e3b9a0b5a74bb85695c01059ea20abc",
+        "normal": "fb360b0ae0c7ca95f84d08006336ef1674aa91b125825c302d0dc7fc90cc2e6f",
+        "orm": "b015ec4d4eeaa5da2c6d18ec19216eebcc0911823ead09d4f78ae50ca252880b"
+      }
+    },
+    "stainedGlass": {
+      "albedo": "stainedGlass/albedo.png",
+      "normal": "stainedGlass/normal.png",
+      "orm": "stainedGlass/orm.png",
+      "emissive": "stainedGlass/emissive.png",
+      "baseColor": "#d07ab8",
+      "tileMeters": 2,
+      "normalScale": 0.3,
+      "roughness": [
+        0.1,
+        0.2
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": true,
+      "opacity": 1,
+      "emissiveIntensity": 1.8,
+      "seed": 1,
+      "sha256": {
+        "albedo": "5bc8b3132695b1c1ad8956b7f910d080c2e15522820fa682d6624c2061133e9f",
+        "normal": "ee2c0aae3f91bb21297acaeb81a0351a965e1a62c90fd217aa672b508c900dbd",
+        "orm": "500547ab077ade44afc889f1f5d74222b49a60a1703a6ef2bef5546a7bd8d13b",
+        "emissive": "55b9c95908b6f513855df2a2b4ff9f53c8826e86844612622945f28f07b35efb"
+      }
+    },
+    "rust": {
+      "albedo": "rust/albedo.png",
+      "normal": "rust/normal.png",
+      "orm": "rust/orm.png",
+      "emissive": null,
+      "baseColor": "#8c472d",
+      "tileMeters": 2,
+      "normalScale": 0.9,
+      "roughness": [
+        0.75,
+        0.9
+      ],
+      "metalness": 0.4,
+      "finish": "metal",
+      "porosity": 0.3,
+      "dyeStrength": 0,
+      "macro": 0.2,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 0,
+      "sha256": {
+        "albedo": "58eaa472e232d05533d6ff5230c15f58ab14e73a6dd8325d91474051d430bb44",
+        "normal": "52d164315cc97182fcc9511f9d324cf0eaea3365c776807d8f51e7a458aee756",
+        "orm": "f10736e8ea8cba3d40f94af05b3c58331120d119d181a473c5cbc34806aeb6ef"
+      }
+    },
+    "brass": {
+      "albedo": "brass/albedo.png",
+      "normal": "brass/normal.png",
+      "orm": "brass/orm.png",
+      "emissive": null,
+      "baseColor": "#d8ad56",
+      "tileMeters": 2,
+      "normalScale": 0.4,
+      "roughness": [
+        0.25,
+        0.4
+      ],
+      "metalness": 0.85,
+      "finish": "metal",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.12,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "44f96c7fd31822387b456f58f286e9880aab166cccab51d39dabc242d7545ce7",
+        "normal": "8dc4869212c080b147350f87e9058946c58d610284aba1e8e41015df5edec61b",
+        "orm": "9e9407d1fd5a0d837658efd9ae1c95514311908f0ef838c98b19507e5d779a58"
+      }
+    },
+    "bronze": {
+      "albedo": "bronze/albedo.png",
+      "normal": "bronze/normal.png",
+      "orm": "bronze/orm.png",
+      "emissive": null,
+      "baseColor": "#8c6d42",
+      "tileMeters": 2,
+      "normalScale": 0.7,
+      "roughness": [
+        0.4,
+        0.55
+      ],
+      "metalness": 0.75,
+      "finish": "metal",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2,
+      "sha256": {
+        "albedo": "165787b5c76a126fa4a8e44819133848e3fe4d9c84467e9b321e4f1437d15d15",
+        "normal": "009b708cd0593f430ccc752ecf62cd30aa2d5f28789e4a7913345b1d7c158dda",
+        "orm": "902d5d1573a29082bd2ccae3a109269ef271c446ee2718cba7206d05fe5c4fda"
+      }
+    },
+    "sandstone": {
+      "albedo": "sandstone/albedo.png",
+      "normal": "sandstone/normal.png",
+      "orm": "sandstone/orm.png",
+      "emissive": null,
+      "baseColor": "#d4b687",
+      "tileMeters": 4,
+      "normalScale": 0.9,
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "7921efa8687635cd86325d15a5fcfb6dac04775640ff19033f420c5fb9ab55dc",
+        "normal": "db8c265346689c02aabfee469c09a6c5bdfc19c601a079e61d343d1831116eaa",
+        "orm": "e1b00b03d6c5a8c85e18ff2c48d0ab139cddd0a5cc553b4ee5f1218833ad3f54"
+      }
+    },
+    "granite": {
+      "albedo": "granite/albedo.png",
+      "normal": "granite/normal.png",
+      "orm": "granite/orm.png",
+      "emissive": null,
+      "baseColor": "#818389",
+      "tileMeters": 4,
+      "normalScale": 0.8,
+      "roughness": [
+        0.65,
+        0.85
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "4cd661b5989019ce6404fe9e2e6fae0ed53e425636cc6c90009bae53c42cbd16",
+        "normal": "38b560d2acf751522930213b484dabeb8b6ea7b118ee3d9aa2600fa20f575669",
+        "orm": "168bc99de4dd9a5d3bf6a32bf345dc690c8859e74b20cbe68740a7d5ec7dd5f7"
+      }
+    },
+    "cedarWood": {
+      "albedo": "cedarWood/albedo.png",
+      "normal": "cedarWood/normal.png",
+      "orm": "cedarWood/orm.png",
+      "emissive": null,
+      "baseColor": "#8b4c32",
+      "tileMeters": 4,
+      "normalScale": 0.7,
+      "roughness": [
+        0.65,
+        0.85
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.6,
+      "dyeStrength": 0.7,
+      "macro": 0.02,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "7bf950ce9f380bcdc3814ba97d4d8fa4f4db48bfae3bf6f483edebda8192b2ca",
+        "normal": "495de267267356abf88a82e0a1bbdd466dfc2c17b316c075f4b99adeb82beab1",
+        "orm": "b02223f947dc24335069e413f99995c986b8b677daffd9d23197a959c0148a4d"
+      }
+    },
+    "bamboo": {
+      "albedo": "bamboo/albedo.png",
+      "normal": "bamboo/normal.png",
+      "orm": "bamboo/orm.png",
+      "emissive": null,
+      "baseColor": "#b7a663",
+      "tileMeters": 2,
+      "normalScale": 0.6,
+      "roughness": [
+        0.45,
+        0.6
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.3,
+      "dyeStrength": 0.6,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "762172ff454a51fbcaa3447d009d54256a77f235c815607d1774ce3d50c63573",
+        "normal": "4c79a00dde89071f09d63888afc0475c5b2af8a755e66f85d4392cacb9b55541",
+        "orm": "7b8b6f35495baef232d25018979740e6c40bc37c39b72f1ac71789798fc82060"
+      }
+    },
+    "parchment": {
+      "albedo": "parchment/albedo.png",
+      "normal": "parchment/normal.png",
+      "orm": "parchment/orm.png",
+      "emissive": null,
+      "baseColor": "#f0dfb8",
+      "tileMeters": 2,
+      "normalScale": 0.2,
+      "roughness": [
+        0.8,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "cloth",
+      "porosity": 0.9,
+      "dyeStrength": 0.46,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "ce1db9725b6762309684587663504f5f1fd841ab931e10bf4b17769c26f0b4f9",
+        "normal": "ca52ed50ee7d216e2d61ce35a11f76e1b81fb5bf1481c2321c3c57670df685bc",
+        "orm": "c5e53ac8146b2dc395e6a4d97fa55643b259593cfc288ac979720a2b9f466139"
+      }
+    },
+    "obsidian": {
+      "albedo": "obsidian/albedo.png",
+      "normal": "obsidian/normal.png",
+      "orm": "obsidian/orm.png",
+      "emissive": null,
+      "baseColor": "#25242d",
+      "tileMeters": 4,
+      "normalScale": 0.9,
+      "roughness": [
+        0.15,
+        0.3
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.15,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "9ab5ff526f625895708b8ccfb97eebad486765482a1f138582810b6b73c5e056",
+        "normal": "284fa841b2116b231318e932d11562fb7357aacf3d2daf6156670609c642b7a6",
+        "orm": "d06d0b6efd3c1e3e738e6dfc775053be7697c0b5942a9ac0426f0a2f6262387c"
+      }
+    },
+    "cinder": {
+      "albedo": "cinder/albedo.png",
+      "normal": "cinder/normal.png",
+      "orm": "cinder/orm.png",
+      "emissive": "cinder/emissive.png",
+      "baseColor": "#493b37",
+      "tileMeters": 4,
+      "normalScale": 1.1,
+      "roughness": [
+        0.85,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 0.6,
+      "dyeStrength": 0.32,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0.3,
+      "seed": 1,
+      "sha256": {
+        "albedo": "415ca13456bef03a3d2fcd643a4a8b2648751a96adf98766744b0fd6bcaa0d5f",
+        "normal": "d0c7fcf20a1bd9e32c46dfca85aff3854036ae9137c1f22a79c97ae9caa48050",
+        "orm": "5960e66693413d9d26b9bdf268c0e61fed809f8812615adf19b3bae5e3328bc5",
+        "emissive": "231c76e924ee1c5530f38122fb544916732ed74f2ec58ed399eced5c7f6f478d"
+      }
+    },
+    "ash": {
+      "albedo": "ash/albedo.png",
+      "normal": "ash/normal.png",
+      "orm": "ash/orm.png",
+      "emissive": null,
+      "baseColor": "#7e7975",
+      "tileMeters": 4,
+      "normalScale": 0.4,
+      "roughness": [
+        0.9,
+        1.0
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 1,
+      "dyeStrength": 0.62,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "786bfe440bcfb27dd86c7fdd62d6b92e3646272436fa73e963537cb1a93ae27c",
+        "normal": "426a37a620f480f119518ce3e08ee8a97b304ef5c992321a37122f8d67ef11b6",
+        "orm": "6d33f4bad8c2bb03caad765772f5f404a9e447d1976182af71474abdc258acb3"
+      }
+    },
+    "darkWood": {
+      "albedo": "darkWood/albedo.png",
+      "normal": "darkWood/normal.png",
+      "orm": "darkWood/orm.png",
+      "emissive": null,
+      "baseColor": "#563928",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.45,
+        0.7
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.5,
+      "dyeStrength": 0.7,
+      "macro": 0.02,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "31f65e685c4870a4396cc3e117d4b32a222ddbb9ea34a4cc42047e3ec4946086",
+        "normal": "ef7f4abbf82e4add1f9e9737f70f7a90a2a9981aef75ecefacbc152f4a710c1d",
+        "orm": "76bfbfe6247d02e34fe6c2104463c05318b2410b79af774dbca8b68864ca8e2c"
+      }
+    },
+    "weatheredStone": {
+      "albedo": "weatheredStone/albedo.png",
+      "normal": "weatheredStone/normal.png",
+      "orm": "weatheredStone/orm.png",
+      "emissive": null,
+      "baseColor": "#888177",
+      "tileMeters": 4,
+      "normalScale": 1.1,
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.6,
+      "macro": 0.09,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "085ac2584b9cdeb36e987d633630cce28e8e14486539ba307b77899ddb16672b",
+        "normal": "de6dac927100499688f4172c71e268853399d0030416c3d060224e5e72d8064a",
+        "orm": "290233e241ec4438e5be95ceb81fb710ed4224b71e2c06a169bc3cf73e7f92ed"
+      }
+    },
+    "copperPatina": {
+      "albedo": "copperPatina/albedo.png",
+      "normal": "copperPatina/normal.png",
+      "orm": "copperPatina/orm.png",
+      "emissive": null,
+      "baseColor": "#589485",
+      "tileMeters": 4,
+      "normalScale": 0.8,
+      "roughness": [
+        0.6,
+        0.75
+      ],
+      "metalness": 0.45,
+      "finish": "metal",
+      "porosity": 0.2,
+      "dyeStrength": 0,
+      "macro": 0.03,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3,
+      "sha256": {
+        "albedo": "02e7cfded211d258f1e836394cd2086d54ca6c8893f8b5052b4260ee0cff0ddc",
+        "normal": "0379544266ecc4d60fc62b2f149828d03e0b729df75c34f3b6c7477f8c6801fc",
+        "orm": "dd367ca328c6139f945612046161003c77e6e465150881ad5280d273dcddc1fe"
+      }
+    },
+    "snowRoof": {
+      "albedo": "snowRoof/albedo.png",
+      "normal": "snowRoof/normal.png",
+      "orm": "snowRoof/orm.png",
+      "emissive": null,
+      "baseColor": "#dfe9f2",
+      "tileMeters": 4,
+      "normalScale": 0.9,
+      "roughness": [
+        0.7,
+        0.85
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.3,
+      "dyeStrength": 0.45,
+      "macro": 0.04,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "122762059b3f582950be5ccec990835c6233207f121876387147a5acbd6862fa",
+        "normal": "93542a66428c9d55b0c6d85b6fae62a0e8d3bde35f0b6489af06481917dab546",
+        "orm": "795a0931c4fde5011212cdd29180bee008f8d9d34218f81ad394f74031145bad"
+      }
+    },
+    "wetCobble": {
+      "albedo": "wetCobble/albedo.png",
+      "normal": "wetCobble/normal.png",
+      "orm": "wetCobble/orm.png",
+      "emissive": null,
+      "baseColor": "#646269",
+      "tileMeters": 4,
+      "normalScale": 1.2,
+      "roughness": [
+        0.25,
+        0.55
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.62,
+      "macro": 0.14,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "0d717686ed459c9a0ffc5f8a3e9124d435c28ce4a7bdf9698358b1042baabf49",
+        "normal": "e5bf6aebcbd1ea1cc9461a047bb3244e828a789f2190d902ee74dea71613f6e3",
+        "orm": "2c7134b4ee607b48c164cc0f6fc2390bd8e42e3b28440fcfca1118b06d53510f"
+      }
+    }
+  },
+  "extras": {
+    "cobble": {
+      "albedo": "cobble/albedo.png",
+      "normal": "cobble/normal.png",
+      "orm": "cobble/orm.png",
+      "emissive": null,
+      "baseColor": "#968374",
+      "tileMeters": 4,
+      "normalScale": 1.2,
+      "roughness": [
+        0.66,
+        0.91
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.6,
+      "dyeStrength": 0.65,
+      "macro": 0.13,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "9efe45125f47f881720bafa66239a9cd51630f84d55d49e28f81d47bca44bd3a",
+        "normal": "5c2434b2834e850a31d4b2b4456ffe378d7e5f04c213be55c0be9cb4b4adbd1f",
+        "orm": "83b14530033e6697a10b06558dd5ac4ef0b834604a537b0bfe21e1c90e0f741e"
+      },
+      "fallback": "wetCobble"
+    },
+    "terracotta": {
+      "albedo": "terracotta/albedo.png",
+      "normal": "terracotta/normal.png",
+      "orm": "terracotta/orm.png",
+      "emissive": null,
+      "baseColor": "#ad4731",
+      "tileMeters": 4,
+      "normalScale": 1.2,
+      "roughness": [
+        0.5,
+        0.74
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.5,
+      "dyeStrength": 0.6,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "4dd7ac5bfe071bf5b7f58dbb249501928b7893bc41cbc3259e1d376e4d12a226",
+        "normal": "f2f4b22a3120cdebe505de56ee879cbecd342f2d0766394d842093ada16f60df",
+        "orm": "072d8149ebfa64818769f950c6becdb6b1a83f0a32f6a83c915ba1c862267630"
+      },
+      "fallback": "tile"
+    },
+    "herringbone": {
+      "albedo": "herringbone/albedo.png",
+      "normal": "herringbone/normal.png",
+      "orm": "herringbone/orm.png",
+      "emissive": null,
+      "baseColor": "#a56640",
+      "tileMeters": 4,
+      "normalScale": 0.7,
+      "roughness": [
+        0.45,
+        0.69
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.5,
+      "dyeStrength": 0.68,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "bb43791ab025d1920ee7f46043b4b9f21ee1422b2489053abf7fc2b6136b8d72",
+        "normal": "ebeb84ebdc4c149bde362913cd861dadd670c26772b533fecf6148568731a440",
+        "orm": "e34b04dc44156cae62bd5176d0ef437d6d13d60860ee5ff1674b0d5c21184c43"
+      },
+      "fallback": "wood"
+    },
+    "checkerMarble": {
+      "albedo": "checkerMarble/albedo.png",
+      "normal": "checkerMarble/normal.png",
+      "orm": "checkerMarble/orm.png",
+      "emissive": null,
+      "baseColor": "#ede1c9",
+      "tileMeters": 4,
+      "normalScale": 0.4,
+      "roughness": [
+        0.25,
+        0.45
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.2,
+      "dyeStrength": 0.34,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "09e6b71076d09e7d15d7f83688bc481c1173721d33c6de98b29f74081cbd88cc",
+        "normal": "acc78016e157d723a708573b814533d9c15e7845c2a108657fdc6c1f4a914fd2",
+        "orm": "98aec852fb0614a7c09a9a29d0d59ace503ed069927965df622786915aacbfdc"
+      },
+      "fallback": "marble"
+    },
+    "wainscot": {
+      "albedo": "wainscot/albedo.png",
+      "normal": "wainscot/normal.png",
+      "orm": "wainscot/orm.png",
+      "emissive": null,
+      "baseColor": "#693e2a",
+      "tileMeters": 4,
+      "normalScale": 0.6,
+      "roughness": [
+        0.4,
+        0.7
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.5,
+      "dyeStrength": 0.6,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "e4584a6faa013a5cdbdc1b226d46425b7d7709d880222a084818bd0cd4a6951c",
+        "normal": "1f987fe59e5c682ba5db9eb5750faeba3374e53f7dbf2a0da7b4a2e3e46d0906",
+        "orm": "47524ff14430f4344b24a2bbb368a9b9bfac372627fc20e72c9afea1a67b4198"
+      },
+      "fallback": "darkWood"
+    },
+    "wallpaper": {
+      "albedo": "wallpaper/albedo.png",
+      "normal": "wallpaper/normal.png",
+      "orm": "wallpaper/orm.png",
+      "emissive": null,
+      "baseColor": "#28444a",
+      "tileMeters": 4,
+      "normalScale": 0.3,
+      "roughness": [
+        0.45,
+        0.95
+      ],
+      "metalness": 0,
+      "finish": "cloth",
+      "porosity": 0.7,
+      "dyeStrength": 0.5,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "4817c51003095efb90b25d2d84fab9da3439f1cd0051363b9aa8791ceaafb48a",
+        "normal": "3bdada72f834933a11d2a4ef0140c04b1afb7e2dc8292e60a37408ad487ca653",
+        "orm": "0a062df58bb89bd44c6f2b1534233c1816b46af59e1932f2a81284e7ed439a94"
+      },
+      "fallback": "plaster"
+    },
+    "carpet": {
+      "albedo": "carpet/albedo.png",
+      "normal": "carpet/normal.png",
+      "orm": "carpet/orm.png",
+      "emissive": null,
+      "baseColor": "#942e37",
+      "tileMeters": 2,
+      "normalScale": 0.5,
+      "roughness": [
+        0.76,
+        0.98
+      ],
+      "metalness": 0,
+      "finish": "cloth",
+      "porosity": 0.9,
+      "dyeStrength": 0.5,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "f35dc59b99903651bbb6e803fcba8aee9e619f37c5e280b9bef3b7d01abd69a2",
+        "normal": "41a160d5d01f771180cc5ff88c6c75eabfc68338c566cd5b82ddd5e8fea9e4e8",
+        "orm": "883be79389f6d00e310178631f8d82548cc1f8cb9c79bbb0a26ff54626f81918"
+      },
+      "fallback": "velvet"
+    },
+    "shoji": {
+      "albedo": "shoji/albedo.png",
+      "normal": "shoji/normal.png",
+      "orm": "shoji/orm.png",
+      "emissive": null,
+      "baseColor": "#ffe4b9",
+      "tileMeters": 2,
+      "normalScale": 0.3,
+      "roughness": [
+        0.58,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0.8,
+      "dyeStrength": 0.35,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1,
+      "sha256": {
+        "albedo": "c4e7d68262df02ec840b3b2168fa2699ffed86b92321a4cc39e6dcbdd0b261ae",
+        "normal": "bf291faad6dacc46f42667b35b00971242f7a99fa30430c337c4e6d88d641444",
+        "orm": "54e1130e173ef58256fa3a1f4ae40b5aaa57a1f5a58e9a6163ac31ff7b4fec7a"
+      },
+      "fallback": "paper"
+    },
+    "grass": {
+      "albedo": "grass/albedo.png",
+      "normal": "grass/normal.png",
+      "orm": "grass/orm.png",
+      "emissive": null,
+      "baseColor": "#819846",
+      "tileMeters": 4,
+      "normalScale": 0.8,
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "finish": "leaf",
+      "porosity": 0.5,
+      "dyeStrength": 0.72,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 4,
+      "sha256": {
+        "albedo": "0f75771b60c1df4e3a91a07a1651b2261559122b08ce71332dc85bd727efdf74",
+        "normal": "9b97e4f486033d99683d297d560269746ca576eb75ced4b043c66423b4d37098",
+        "orm": "8bf7c7e2af3b8830cf1d614fe9ba5b9096fa8ec36ff8a318846acf283b9b4f98"
+      },
+      "fallback": "moss",
+      "alphaTest": 0.5
+    },
+    "mudShingle": {
+      "albedo": "mudShingle/albedo.png",
+      "normal": "mudShingle/normal.png",
+      "orm": "mudShingle/orm.png",
+      "emissive": null,
+      "baseColor": "#795c49",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 1,
+      "dyeStrength": 0.65,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 693061797,
+      "sha256": {
+        "albedo": "f73d9ee279442ae27fa148b76e5e052860ddfc44da6913ac5f41c44218ad1158",
+        "normal": "84f5ffafc72701e07846824989122d610c766d06f569ceb3e586bd87dd7770ef",
+        "orm": "623f269468bdf3d2899b2f21662c02046b583b6f8022f14d63820e6a079aa421"
+      },
+      "fallback": "mud"
+    },
+    "snowSpring": {
+      "albedo": "snowSpring/albedo.png",
+      "normal": "snowSpring/normal.png",
+      "orm": "snowSpring/orm.png",
+      "emissive": null,
+      "baseColor": "#d7e4ea",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 0.3,
+      "dyeStrength": 0.42,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2533482645,
+      "sha256": {
+        "albedo": "7dee23f369b7e999533f4dfc7ac00955dd9925387e9ecf64a0ba9e87adafac05",
+        "normal": "ad147190c1dff45ed769d226035caea96d8e75c2d171db37c8ef37d2776bb20a",
+        "orm": "d17dca6264b25aa66f49a26d1c7e08aa106cbe75e560acb9cb51fdbcca50cde7"
+      },
+      "fallback": "snow"
+    },
+    "slagSeam": {
+      "albedo": "slagSeam/albedo.png",
+      "normal": "slagSeam/normal.png",
+      "orm": "slagSeam/orm.png",
+      "emissive": "slagSeam/emissive.png",
+      "baseColor": "#494043",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 0.6,
+      "dyeStrength": 0.32,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0.64,
+      "seed": 990967469,
+      "sha256": {
+        "albedo": "a97e7db2dc84d57b51fc376b35c2e41e8d0166282eb9738a400a1782bff11d8e",
+        "normal": "d25afc814f9b172bcd244cd34ec01874cee9b95bb2d0d11c53d6889fad92a852",
+        "orm": "5fce5bf1deaf0328a8656bac13774c1c9825083fd34109a2462ab8d820060671",
+        "emissive": "716128a786e57b3c197fae2f5abb003737a57024fb7d2eaeff4a36e852a18975"
+      },
+      "fallback": "cinder"
+    },
+    "rootLoam": {
+      "albedo": "rootLoam/albedo.png",
+      "normal": "rootLoam/normal.png",
+      "orm": "rootLoam/orm.png",
+      "emissive": null,
+      "baseColor": "#566441",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "leaf",
+      "porosity": 0.9,
+      "dyeStrength": 0.68,
+      "macro": 0.33,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3740639891,
+      "sha256": {
+        "albedo": "6d1d1fbbcf264716614c41b54095461fc141682dc8e70de72aa26f50a9b8e146",
+        "normal": "4434593bf4ef0d2f8d58e30c162be02b3c40faf921c043827048eb00caad2d8c",
+        "orm": "2f96c1a9783379f279b69413ab01bbd1fb70f5cc4da8e21c8de21c4d92fec429"
+      },
+      "fallback": "moss"
+    },
+    "glacier": {
+      "albedo": "glacier/albedo.png",
+      "normal": "glacier/normal.png",
+      "orm": "glacier/orm.png",
+      "emissive": null,
+      "baseColor": "#79abc3",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.12,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3222084473,
+      "sha256": {
+        "albedo": "c523d7c36dc1941b73801a754b9f50abdfe1650fa5a24d8148b095d91d82701e",
+        "normal": "bb55bb6edacc6a2f73b57b739539cd035a9fb3f1315d49413fd753f610d87652",
+        "orm": "156f0d56ab8e7a98b137cb94457c798c7db381e67b7049efdab7c5a8aba7d581"
+      },
+      "fallback": "ice"
+    },
+    "ochreCliff": {
+      "albedo": "ochreCliff/albedo.png",
+      "normal": "ochreCliff/normal.png",
+      "orm": "ochreCliff/orm.png",
+      "emissive": null,
+      "baseColor": "#a65636",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 949746894,
+      "sha256": {
+        "albedo": "208709244bd606261048e2991ed7c856b46c6ed514699b9115f08bc73d459ed9",
+        "normal": "7d3c0a16655fc5db71024b486298f04d7b3e00ceebdee1db68dd8cf10a199699",
+        "orm": "63f491baf1a6fb6e79bb073bea8420293930b0ea30a0e475311b63d307debbd4"
+      },
+      "fallback": "sandstone"
+    },
+    "fenMud": {
+      "albedo": "fenMud/albedo.png",
+      "normal": "fenMud/normal.png",
+      "orm": "fenMud/orm.png",
+      "emissive": null,
+      "baseColor": "#554e3c",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 1,
+      "dyeStrength": 0.65,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2240873352,
+      "sha256": {
+        "albedo": "03c521700911f4686b3e7a6ca0224dbd13d10b4b1cc48532a15a7a9a4a3c7281",
+        "normal": "8a036dc27232faed471e6d4833b3aa3bbdf79f1b92e161192349abb54bf69bc3",
+        "orm": "ebc11b8d321334636832beb35b47c28c1058916912cf5baf497879b51ea85128"
+      },
+      "fallback": "mud"
+    },
+    "tidalSand": {
+      "albedo": "tidalSand/albedo.png",
+      "normal": "tidalSand/normal.png",
+      "orm": "tidalSand/orm.png",
+      "emissive": null,
+      "baseColor": "#ab916c",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1165881745,
+      "sha256": {
+        "albedo": "c57fadad302ac1c7e34f63ec26a6072156de03b83fd5e8685dc533db6c6f2aab",
+        "normal": "0a49907dc66e62a62fcde61c263da24707d56a143cfb0c18aeafb7c256cb52f8",
+        "orm": "f53a7a51c1f99c20b991eaf65f70538c7eea178c03d367f2ef92cffb973b86c8"
+      },
+      "fallback": "sandstone"
+    },
+    "lavaGlass": {
+      "albedo": "lavaGlass/albedo.png",
+      "normal": "lavaGlass/normal.png",
+      "orm": "lavaGlass/orm.png",
+      "emissive": null,
+      "baseColor": "#383441",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "glass",
+      "porosity": 0,
+      "dyeStrength": 0,
+      "macro": 0.15,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 321362067,
+      "sha256": {
+        "albedo": "784ed221852ac05ec2a39c2ec2dc0620a2dc695c2cb676d3a24a58aa8fa090c1",
+        "normal": "512ac38a879a0048cfd26b20702979ef780daf5c3b626a7a9750d8bb3ddfe761",
+        "orm": "d0618793477972b3bc05f549bef88764e02f6d105a6c1fd06c75baaf319ec2a2"
+      },
+      "fallback": "obsidian"
+    },
+    "pilgrimSlab": {
+      "albedo": "pilgrimSlab/albedo.png",
+      "normal": "pilgrimSlab/normal.png",
+      "orm": "pilgrimSlab/orm.png",
+      "emissive": null,
+      "baseColor": "#898275",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.8,
+      "dyeStrength": 0.6,
+      "macro": 0.09,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2863657793,
+      "sha256": {
+        "albedo": "a983e20db6a73179fe5bd532657ef87a00662dc9e19dd50a171faf2696c845d4",
+        "normal": "a92ad695aa2c79754a9455dbe9f6007d8f6e27889bc2f44017096d18dc5a2ffa",
+        "orm": "890ec11f9ab44e8019191e99873db6b7464d15e091f8c417453c50acd65fcddd"
+      },
+      "fallback": "weatheredStone"
+    },
+    "reedRoof": {
+      "albedo": "reedRoof/albedo.png",
+      "normal": "reedRoof/normal.png",
+      "orm": "reedRoof/orm.png",
+      "emissive": null,
+      "baseColor": "#b58648",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 1,
+      "dyeStrength": 0.65,
+      "macro": 0.05,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 40476051,
+      "sha256": {
+        "albedo": "d53def512b7f7336afaaa4dff3b42a69eb2a8ef2dc66f9aaddba5e365a3e716c",
+        "normal": "122e2f248703074af1b247c0d24ce3805e632ba155dd0fae2d29dd3067b72be8",
+        "orm": "dcafff867c558d3c9644a78571d89f71adbc38d4cc171d85418ee107731d22fa"
+      },
+      "fallback": "thatch"
+    },
+    "kilnTile": {
+      "albedo": "kilnTile/albedo.png",
+      "normal": "kilnTile/normal.png",
+      "orm": "kilnTile/orm.png",
+      "emissive": null,
+      "baseColor": "#944335",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.4,
+      "dyeStrength": 0.65,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1480635801,
+      "sha256": {
+        "albedo": "044b302b07ec052a175d82f5d3ef5a9ad3daa14d491c9d15db0ecb6bdb3d486d",
+        "normal": "6c906d8575af8e6cf5523019590f043314b50d1e203d25a661a51c3556aeda72",
+        "orm": "02355615861223fe7811f3f82ee7ee90e2a3b09fd71fe0ff424db0a30fa33437"
+      },
+      "fallback": "tile"
+    },
+    "splitLog": {
+      "albedo": "splitLog/albedo.png",
+      "normal": "splitLog/normal.png",
+      "orm": "splitLog/orm.png",
+      "emissive": null,
+      "baseColor": "#66412d",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.9,
+      "dyeStrength": 0.55,
+      "macro": 0.1,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3975119824,
+      "sha256": {
+        "albedo": "b4bdabfd3317d4987b1e2fd5d51103e14cd0e3132cee31e5f4d78581bc44b6fc",
+        "normal": "a161a1734fd75423c724653865dd468b58634aaac7ee287acbd4dfc7b081c485",
+        "orm": "eebd3829be0f2ce6a411019316317045d9dfbaa822bb067fb3958bbdd7409b87"
+      },
+      "fallback": "bark"
+    },
+    "driftSnow": {
+      "albedo": "driftSnow/albedo.png",
+      "normal": "driftSnow/normal.png",
+      "orm": "driftSnow/orm.png",
+      "emissive": null,
+      "baseColor": "#c8dbe7",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "earth",
+      "porosity": 0.3,
+      "dyeStrength": 0.42,
+      "macro": 0.35,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 1926702084,
+      "sha256": {
+        "albedo": "b00618a2c5ebb4966f5500f94b1cba65a5b652b7b3bf0de97b0f12f9a3ca7662",
+        "normal": "f9bdde12e1461034bfdc7df2ce9f638707d51077dd91fca9298a47a2e7f4bd32",
+        "orm": "4d37127d4bbb4af837350f6c1733fc1f532d9f57591889c93cdd5ffa11f2eb89"
+      },
+      "fallback": "snow"
+    },
+    "laneAlden": {
+      "albedo": "laneAlden/albedo.png",
+      "normal": "laneAlden/normal.png",
+      "orm": "laneAlden/orm.png",
+      "emissive": null,
+      "baseColor": "#b89b73",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.7,
+      "dyeStrength": 0.6,
+      "macro": 0.25,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 714270313,
+      "sha256": {
+        "albedo": "f85d4555f21f4e1e717c9a18e24a9fb56ed2f9cf8e6a8569fe15e206989c1f37",
+        "normal": "6aa988a969a7ef596e7708c9acd3778c18e61c7e63c6d4f45db3f4d15af42948",
+        "orm": "9c080c85f8b4924d154755e0bc5de6ffba4158f33c8a50775356a075cfb321e2"
+      },
+      "fallback": "stone"
+    },
+    "laneAshport": {
+      "albedo": "laneAshport/albedo.png",
+      "normal": "laneAshport/normal.png",
+      "orm": "laneAshport/orm.png",
+      "emissive": null,
+      "baseColor": "#627980",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.62,
+      "macro": 0.14,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2811990346,
+      "sha256": {
+        "albedo": "5d538646b0b784fba7a907b2e6770b5f970156f23e54007e20d90c9efc39fe66",
+        "normal": "43031a6ba81857a36f1f3b5968d235cdc1ca804340ffced08edbba413c629c88",
+        "orm": "f2f55548ebc10445721533db69b651d391a620589366735188185a71df261bf1"
+      },
+      "fallback": "wetCobble"
+    },
+    "laneVelk": {
+      "albedo": "laneVelk/albedo.png",
+      "normal": "laneVelk/normal.png",
+      "orm": "laneVelk/orm.png",
+      "emissive": null,
+      "baseColor": "#8998ab",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 534347285,
+      "sha256": {
+        "albedo": "9968e92ef22b1be75299adf9b949a9988ef44201631579a3bea6c4bc47210202",
+        "normal": "6aa6525bbd7e777040aff1f7da73ad25ae1d915d54c858c7c526e5613538f3db",
+        "orm": "74cd2e83ec26cdd2612bcc31aa715fe521975f1cbb7b0b979ac541c0eb872958"
+      },
+      "fallback": "granite"
+    },
+    "laneKalmor": {
+      "albedo": "laneKalmor/albedo.png",
+      "normal": "laneKalmor/normal.png",
+      "orm": "laneKalmor/orm.png",
+      "emissive": null,
+      "baseColor": "#564a49",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.4,
+      "dyeStrength": 0.6,
+      "macro": 0.1,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 3556383558,
+      "sha256": {
+        "albedo": "d1f7b9766e1d35bee6d857f52ccd721884a64ef1fab07ca64ad66d52e735a234",
+        "normal": "60d83efd1c3d98870d5e000dc23cc98cc505e100e6147557cd338fc19ccc1229",
+        "orm": "5d0dabc3b7667d7844ff4761fcdf3e9dd7099991e2206c35f3bb314075940416"
+      },
+      "fallback": "basalt"
+    },
+    "laneSylvane": {
+      "albedo": "laneSylvane/albedo.png",
+      "normal": "laneSylvane/normal.png",
+      "orm": "laneSylvane/orm.png",
+      "emissive": null,
+      "baseColor": "#88603c",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "wood",
+      "porosity": 0.6,
+      "dyeStrength": 0.7,
+      "macro": 0.03,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2700318322,
+      "sha256": {
+        "albedo": "a20a791999d2299f6109f8dc66f475aded8869627eee32e3e74577015bb6d05c",
+        "normal": "54ef18e0577a896c150017ec58fdf06ecd29f0d5608e5b16f96e02fd183d7171",
+        "orm": "fa1010d5dbe26ec9ddb5a62047cf06d37fa9aa92ba1cc3152cbb45e833eee78e"
+      },
+      "fallback": "wood"
+    },
+    "laneBlackwell": {
+      "albedo": "laneBlackwell/albedo.png",
+      "normal": "laneBlackwell/normal.png",
+      "orm": "laneBlackwell/orm.png",
+      "emissive": null,
+      "baseColor": "#605c69",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "tile",
+      "porosity": 0.4,
+      "dyeStrength": 0.65,
+      "macro": 0,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 310185456,
+      "sha256": {
+        "albedo": "37fc5d47b332b5da175d7fd3f54977d13b79c67ef3ee3caa82284e1c4f9786e4",
+        "normal": "d33cda9851c43d56c05f17841b6e2712ef8ab3c7d0ff9104e290878fc593657e",
+        "orm": "d825f0f456ed2e01b6df3d647d8ffedbee8eded25c906153be90736966e405df"
+      },
+      "fallback": "slate"
+    },
+    "laneMornhall": {
+      "albedo": "laneMornhall/albedo.png",
+      "normal": "laneMornhall/normal.png",
+      "orm": "laneMornhall/orm.png",
+      "emissive": null,
+      "baseColor": "#76665d",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.3,
+      "dyeStrength": 0.62,
+      "macro": 0.08,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 2336794563,
+      "sha256": {
+        "albedo": "a4f8433397c0efb0016f92c7127a87a13a50400e41654e4c5b95eae672ef82a7",
+        "normal": "7b18f011bc1d901899f273f565c8f91b9627a5979c8a86f8f6861d9b75885676",
+        "orm": "27c0a404d71430f776cbd4289b6567c0f9aad8176a6861251b03a7d2d7f81b33"
+      },
+      "fallback": "granite"
+    },
+    "laneYoimi": {
+      "albedo": "laneYoimi/albedo.png",
+      "normal": "laneYoimi/normal.png",
+      "orm": "laneYoimi/orm.png",
+      "emissive": null,
+      "baseColor": "#736d70",
+      "tileMeters": 4,
+      "normalScale": 0.85,
+      "roughness": [
+        0.2,
+        0.96
+      ],
+      "metalness": 0,
+      "finish": "stone",
+      "porosity": 0.7,
+      "dyeStrength": 0.6,
+      "macro": 0.25,
+      "transparent": false,
+      "opacity": 1,
+      "emissiveIntensity": 0,
+      "seed": 919738684,
+      "sha256": {
+        "albedo": "871b9975f0a2e03abf3230858eaf7ed003992ffb191b8878b18961d251d6b216",
+        "normal": "b26eeaacdc8877277299342a3df9ca543cdf6aefa473eac2dd4c2e970d78eb12",
+        "orm": "09c3fe6759eb0b852841adebd680158327ba3f44adcfd110b9d6baf59540c3b1"
+      },
+      "fallback": "stone"
+    }
+  }
+}

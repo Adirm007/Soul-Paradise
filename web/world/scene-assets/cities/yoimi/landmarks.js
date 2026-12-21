@@ -1,47 +1,19 @@
 import { sides, half, buildModel, kit } from './materials.js'
-import { prop } from './props.js'
-const {sin,cos,PI,atan2,hypot}=Math
+import { prop, gardenTree, rock, shrub, hanging } from './props.js'
+const {sin,cos,PI,hypot}=Math
 
-// 入母屋的屋面按檩分段，从脊下陡坡渐收为平缓挑檐。端角另做反翘和包金瓦当。
+// 屋面整体起翘，补厚檐底，寺院用铜绿翼角与鸱尾，町屋以灰瓦脊收边。
 export function irimoya(g,w,d,y,rise,temple=false){
-  const {b,r,o,fine,lod}=g
-  const n=lod?6:3
-  const height=u=>y+rise*(1-u)**1.55
-  const trim=temple?'vermilion':'cedar'
-  const rw=w*.67
+  g.b('ink',0,y-.081,0,w-.49,.29,d-.45)
+  g.k.add(temple?'pagodaRoof':'hipRoof',{w,d,y:y-.08,h:rise+.33,tier:2,lights:false})
   for(const s of sides){
-    for(let i=0;i<n;i++){
-      const u=i/n, v=(i+1)/n
-      const dy=height(u)-height(v),dz=d/2/n, span=rw+(w-rw)*v
-      const h=(height(u)+height(v))/2
-      b(i%2?'sumi':'ridge',0,h,s*(i+.5)*dz,span,.24,hypot(dz,dy)+.11,s*atan2(dy,dz))
-      if(lod)b('ridge',0,height(v)+.14,s*v*d/2,span+.13,.095,.14)
-      // 山墙以横向叠板填实，从后巷亦能看见束柱与叉首。
-      b(temple?'rice':trim,0,y+(height(v)-y)/2,s*(i+.5)*dz,span-.64,height(v)-y+.04,dz+.02)
+    const z=s*(d/2-.24)
+    g.b(temple?'vermilion':'cedar',0,y-.181,z,w-.4,.16,.19)
+    g.b(temple?'goldLeaf':'ridge',0,y-.088,z,w-.43,.046,.21)
+    if(temple) {
+      g.r('goldLeaf',[s*w*.22,y+rise-.03,-.77],[s*w*.22,y+rise+.4,.79],.092)
+      g.r('vermilion',[s*w*.22,y+rise-.03,.77],[s*w*.22,y+rise+.4,-.79],.105)
     }
-    b(trim,0,y-.14,s*d*.5,w+.21,.31,.24)
-    b(temple?'goldLeaf':'ink',0,y-.24,s*(d*.5+.14),w+.26,.081,.09)
-    if(lod) for(let i=-Math.floor(w);i<=Math.floor(w);i++){
-      const x=i*.48
-      r('ridge',[x,y+.11,s*d*.46],[x,y+.11,s*(d*.5+.28)],.107)
-      if(fine&&i%2===0)o(temple?'goldLeaf':'rain',x,y+.11,s*(d*.5+.286),.077,.077,.038)
-    }
-    for(const a of sides){
-      const x=a*w/2,z=s*d/2
-      b('sumi',x-.42*a,y+.21,z-.17*s,1.77,.29,.82,0,0,a*.32)
-      b(trim,x-.39*a,y-.04,z+.14*s,1.71,.16,.24,0,0,a*.33)
-      o(temple?'goldLeaf':'ink',x+.39*a,y+.46,z,.16,.18,.17)
-      if(lod)for(let i=1;i<=n;i++)r('ridge',
-        [a*(rw+(w-rw)*(i-1)/n)/2,height((i-1)/n)+.12,s*(i-1)*d/(2*n)],
-        [a*(rw+(w-rw)*i/n)/2,height(i/n)+.12,s*i*d/(2*n)],.16)
-    }
-    b('ridge',s*rw/2,y+rise+.39,0,.31,.79,.5,0,0,-s*.16)
-  }
-  b('sumi',0,y+rise+.13,0,rw+.51,.39,.48)
-  if(temple){
-    for(let i=-2;i<=2;i++) r('goldLeaf',[i*w*.114,y+rise+.5,-.89],[i*w*.114,y+rise+.5,.89],.16)
-    for(const x of sides)for(const s of sides)
-      r('vermilion',[x*rw*.44,y+rise-.41,-s*.86],[x*rw*.44,y+rise+1.54,s*1.01],.13)
   }
 }
 function shrine(g){
@@ -51,19 +23,22 @@ function shrine(g){
     b('rain',0,.59,0,15.8,1.18,12.6)
     b('cedar',0,1.24,0,16,.22,12.8)
     b('wine',0,4.21,-1,12.7,5.7,8.9)
-    for(let i=0;i<7;i++){
-      const h=(i+1)*1.35/7
-      b('rain',0,h/2,9.08-i*.42,5.6,h,.446)
-      b('rice',0,h,9.25-i*.42,5.64,.037,.11)
-    }
+    // 神社门轴 x=-14，右侧街阶西缘 x=-11.56。两扶手连同柱脚收在门轴两侧 2.4 m 内。
+    const runWidth=4.34,railX=2.28
+    g.model('arch.stepRun.stone',{y:0,z:7.85,w:runWidth,h:1.35,d:2.9,yaw:PI},()=>{
+      for(let i=0;i<10;i++) {
+        const h=(i+1)*.135
+        b('ashlar',0,h/2,9.155-i*.29,runWidth,h,.29)
+      }
+    })
     for(const s of sides){
       for(let i=-3;i<=3;i++){
         const x=i*2
-        b('screen',x,4.03,s*4.47-1,1.63,3.6,.15)
-        for(let j=-2;j<=2;j++)b('ink',x+j*.31,4.03,s*4.61-1,.062,3.71,.11)
-        for(let j=0;j<3;j++)b('cedar',x,3.04+j,s*4.65-1,1.97,.1,.14)
+        k.add('paperWindow',{x,y:2.23,z:s*4.51-1,w:1.75,h:3.6,yaw:s>0?0:PI,lights:false,
+          remap:i%2?{paper:'shoji'}:{}})
       }
       for(let i=-3;i<=3;i++){
+        if(s>0 && i===0)continue
         const x=i*2.42,z=5.73*s
         c('rain',x,1.58,z,.51,.52,.42,8)
         c('vermilion',x,4.2,z,.29,.37,5.3,12)
@@ -79,40 +54,32 @@ function shrine(g){
         b('vermilion',s*7.76,y,0,.15,.19,12.6)
         b('vermilion',s*5.45,y,6.36,4.89,.18,.14)
       }
-      r('vermilion',[s*2.9,1,9.14],[s*2.9,2.28,6.39],.11)
-      for(let j=0;j<=3;j++)c('wine',s*2.9,.54+j*.48,9.14-j*.92,.079,.1,1)
+      for(let j=0;j<10;j++){
+        const height=.135*(j+1)
+        b('rain',s*railX,height/2,9.155-j*.29,.22,height,.29)
+      }
+      r('vermilion',[s*railX,1,9.14],[s*railX,2.28,6.39],.11)
+      for(let j=0;j<=3;j++)c('wine',s*railX,.55+j*.425,9.14-j*.92,.079,.1,1)
       prop(g,'stoneLight',s*5,0,7.85,1.39)
       b('ink',s*.88,3.66,3.79,1.73,4.62,.17)
       t('goldLeaf',s*.49,3.18,3.93,.22,.047)
     }
     irimoya(g,18,14,7.28,3,true)
     at(0,0,5.7,()=>irimoya(g,8,5.1,6.07,1.69,true))
+    // 拜殿正中以横梁跨过供箱，铃绪落在供箱侧面。
+    b('wine',0,5.86,5.73,5.45,.32,.47)
     prop(g,'sacredRope',0,5.89,6.32,1.88)
     prop(g,'offeringBox',0,1.36,5.27,1.39)
-    c('reed',0,4.03,5.87,.081,.1,2.87)
-    c('goldLeaf',0,2.64,5.87,.13,.32,.44)
+    c('reed',1.56,4.22,5.87,.081,.1,3.03)
+    c('goldLeaf',1.56,2.64,5.87,.13,.32,.44)
     if(fine)prop(g,'gohei',-3.9,1.38,4.88)
   })
-  for(const s of sides)g.light([s*4.8,4.46,-2.84],0xffbf66,2,8)
+  for(const s of sides)gardenTree(g,s*8.25,0,-3.29,s>0?'pine':'sakura',.69,s)
 }
 
 export function torii(g,big=false){
-  const {b,c,lod}=g
-  for(const s of sides) {
-    c('rain',s*2,.19,0,.39,.45,.38,8)
-    c('ink',s*2,.57,0,.24,.31,.51)
-    c('vermilion',s*2,2.57,0,.19,.24,3.95)
-    for(const y of [1,4.13])c('ink',s*2,y,0,.28,.28,.13)
-    b('wine',s*2.86,4.67,0,1.03,.32,.54,0,0,s*.21)
-    b('ink',s*2.91,4.89,0,1.13,.15,.6,0,0,s*.21)
-    if(lod)prop(g,'prohibition',s*2,2.66,.234,.87)
-  }
-  b('vermilion',0,3.46,0,5.58,.27,.25)
-  b('wine',0,4.58,0,4.83,.33,.54)
-  b('ink',0,4.79,0,4.9,.15,.61)
-  b('goldLeaf',0,4.03,.18,.63,1.11,.12)
-  b('ink',0,4.03,.27,.51,.98,.11)
-  if(big)prop(g,'sacredRope',0,3.43,.09)
+  g.k.add('torii',{tier:2,scale:[1.55,1.25,1],lights:false})
+  if(big)for(const s of sides)hanging(g,s*2.54,4.26,.2,true,.71)
 }
 function toriiPath(g){
   const {at,b,r,k,lod}=g
@@ -120,7 +87,13 @@ function toriiPath(g){
   for(let i=0;i<36;i++) {
     const x=2.41*sin(i*.16),y=.165*(i+1),z=-.25-i*.49
     const yaw=-Math.atan(.787*cos(i*.16))
-    b('rain',x,y/2,z,5.12,y,.62)
+    b('ashlar',x,y/2,z,5.12,y,.62)
+    if(i%7===0){
+      const s=i%2?1:-1
+      gardenTree(g,x+4.08*s,y-.23,z,'pine',.94,i)
+      rock(g,x+3.38*s,y-.94,z,'l',1.04,i)
+      shrub(g,x+2.76*s,y,z,i)
+    }
     b('ridge',x,y,z+.217,5.09,.034,.095)
     if(i%3===1)at(x,y,z,()=>torii(g,i%12===1),yaw,i===1?1.12:.91)
     if(i%6===4&&lod)prop(g,'stoneLight',x+2.01*(i%12===4?1:-1),y,z,.69)
@@ -139,11 +112,20 @@ function station(g,ctx) {
     for(const s of sides)r('tramGreen',[x,3,-1.91],[x,4.73,-1.91+s*1.73],.105)
     prop(g,'crestLantern',x,4.65,-.51,.9)
   }
-  b('tramGreen',0,4.89,-2.5,19.4,.22,5.44,-.084)
+  // 正堂在站台背侧，电车与架线的包络留在 z=-6.49。
+  for(const s of sides){
+    g.k.add('redBrick',{x:s*4.1,z:-12.37,scale:[1.36,1.36,1.46],tier:2,lights:false})
+    g.k.add('glassWindow',{x:s*2.19,z:-9.64,y:3.96,h:2.1,remap:{light:'daylight'},lights:false})
+    g.model('street.bench',{x:s*5,y:.73,z:-2.53},()=>b('cedar',s*5,1,-2.41,3.2,.51,.62))
+  }
+  g.k.add('pagodaRoof',{y:4.74,z:-2.03,w:18.9,h:1.36,d:4.32,tier:2})
+  g.b('port',0,8.6,-12.23,4.37,3.71,4.9)
+  g.k.add('clockFace',{y:9.01,z:-9.68,tier:2})
+  g.k.add('pagodaRoof',{y:10.39,z:-12.23,w:5.42,h:2.12,d:5.57,tier:2})
+  g.model('street.noticeBoard',{x:7.21,y:.74,z:-3.32,scale:.84},()=>prop(g,'prayerBoard',7.21,.74,-3.32,.8))
   b('goldLeaf',0,4.67,-.01,19.49,.13,.19)
   prop(g,'stationSign',-6,.74,-3.16)
   prop(g,'clock',0,3.04,-.37,1.07)
-  for(const s of sides)g.b('cedar',s*5,1,-2.41,3.2,.51,.62)
   if(lod && (ctx.ghostTram || ctx.tags?.includes('ghost_tram')))prop(g,'lostStop',8.82,.74,-3.45)
 }
 
@@ -242,7 +224,9 @@ function boundary(g){
   for(const s of sides)for(let j=0;j<6;j++){
     const x=j*2.86+1.1,z=s*(4.86+1.95*sin(j*4))
     g.b('ink',x,-.23,z+s*3.2,3.16,.45,8.1)
-    prop(g,'withered',x,0,z,1.12+.18*cos(j*7),j*.47)
+    if(j%2)gardenTree(g,x,0,z,'pine',.83+.14*cos(j*7),j*.47)
+    else prop(g,'withered',x,0,z,1.12+.18*cos(j*7),j*.47)
+    rock(g,x,0,z+s*.67,'m',1.23,j)
   }
 }
 function kitchen(g){
@@ -265,7 +249,8 @@ function rickshaws(g){
     for(const z of [-6,-1])g.c('cedar',x+2.27,1.95,z,.13,.15,3.9)
   }
   for(const z of [-6,-1])g.c('cedar',-7.24,1.95,z,.13,.15,3.9)
-  g.b('silk',0,3.9,-3.5,15.58,.16,6,.081)
+  g.at(0,0,-3.5,()=>irimoya(g,15.58,6,3.99,1.21))
+  for(const x of [-6.7,-2.5,2.5,6.7])hanging(g,x,3.74,-1.1,true,.77)
   prop(g,'stationSign',-8.51,0,-.6)
 }
 export const models={

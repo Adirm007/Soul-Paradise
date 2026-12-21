@@ -1,0 +1,2033 @@
+{
+  "version": 1,
+  "kit": "nature",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "nature.cedar.t2": {
+      "file": "cedar.t2.glb",
+      "part": "cedar",
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        20.0,
+        100.0,
+        20.0
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 4072
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "dc9b1d2f027d98696040167011b266bb3babaebe73064dacf5519efd79cea670",
+      "bytes": 204644,
+      "seed": 217162369,
+      "foliage": {
+        "clusters": 61,
+        "cards": 490,
+        "minCards": 7,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.oak": {
+      "file": "tree.oak.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.10881,
+        8.37426,
+        7.65665
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 2789
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "d0c12bc54ca85c2f2d73ce60cdc1abbd9811c1a2a0958a848b24075f1b02e0a4",
+      "bytes": 140704,
+      "seed": 3952183007,
+      "foliage": {
+        "clusters": 37,
+        "cards": 341,
+        "minCards": 8,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.pine": {
+      "file": "tree.pine.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.28907,
+        8.05934,
+        4.60344
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 3000
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "2c06808732d57b78b276b791db92344b871fe52090c59d7493f69272f310b7c1",
+      "bytes": 149100,
+      "seed": 2118381805,
+      "foliage": {
+        "clusters": 43,
+        "cards": 338,
+        "minCards": 7,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.willow": {
+      "file": "tree.willow.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        8.30984,
+        8.11633,
+        8.03788
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 3259
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "7982d90f65c7d265d0d7c153d58b8b2356607596af65f957b758c1f4fb13fbc1",
+      "bytes": 185364,
+      "seed": 2904798609,
+      "foliage": {
+        "clusters": 87,
+        "cards": 633,
+        "minCards": 6,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.sakura": {
+      "file": "tree.sakura.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.98409,
+        6.79065,
+        5.35275
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 4766
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "fe9a20980e72238fa431e6f6f827e36190a77b98a98941ee9efe644b0a330720",
+      "bytes": 229876,
+      "seed": 1948639086,
+      "foliage": {
+        "clusters": 37,
+        "cards": 314,
+        "minCards": 8,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.snowPine": {
+      "file": "tree.snowPine.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.48383,
+        8.15593,
+        4.32962
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf",
+        "snow"
+      ],
+      "triangles": {
+        "lod0": 3272
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9d9c009d5f38cb5f36f3a79dcc11efe1c0423ac579a648077ec184a4f569ea11",
+      "bytes": 181052,
+      "seed": 3957480408,
+      "foliage": {
+        "clusters": 43,
+        "cards": 338,
+        "minCards": 7,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.tree.giant.sylvane": {
+      "file": "tree.giant.sylvane.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        29.4323,
+        29.08833,
+        26.3098
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 3149
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "81e4182a336bac634c93ba2f9ff55efa8a1dd2f4e7f4d69f440ab40215812ff9",
+      "bytes": 157800,
+      "seed": 2336460864,
+      "foliage": {
+        "clusters": 37,
+        "cards": 341,
+        "minCards": 8,
+        "maxCards": 11,
+        "normals": "radial"
+      }
+    },
+    "nature.bush.1": {
+      "file": "bush.1.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.30073,
+        0.77078,
+        1.37076
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 477
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9ba4d590a2d105f161eeccc761c6f4ef4e665bd2537ab28887450d6ca92c8153",
+      "bytes": 28640,
+      "seed": 343911038,
+      "foliage": {
+        "clusters": 9,
+        "cards": 81,
+        "minCards": 9,
+        "maxCards": 9,
+        "normals": "radial"
+      }
+    },
+    "nature.bush.2": {
+      "file": "bush.2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.73154,
+        0.68415,
+        1.84809
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 852
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "a1c7cce20552ad15e4a490ef281c212d85defc93f3db91af3ae082bc6ea1da78",
+      "bytes": 46556,
+      "seed": 404921495,
+      "foliage": {
+        "clusters": 12,
+        "cards": 108,
+        "minCards": 9,
+        "maxCards": 9,
+        "normals": "radial"
+      }
+    },
+    "nature.bush.3": {
+      "file": "bush.3.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.37832,
+        1.2892,
+        1.25661
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 350
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6fa330f9fc352ef4bb0df650ca4dc20bbfeeac786a5493c52b5bdac7b4c99394",
+      "bytes": 24028,
+      "seed": 2025137206,
+      "foliage": {
+        "clusters": 10,
+        "cards": 90,
+        "minCards": 9,
+        "maxCards": 9,
+        "normals": "radial"
+      }
+    },
+    "nature.bush.4": {
+      "file": "bush.4.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.54285,
+        0.97371,
+        1.70714
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "lacquer",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 797
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "7d4d58eff7a4027502adf509c351338bdb68f054fe08d42a1b070b02336bf632",
+      "bytes": 48488,
+      "seed": 3816030692,
+      "foliage": {
+        "clusters": 13,
+        "cards": 117,
+        "minCards": 9,
+        "maxCards": 9,
+        "normals": "radial"
+      }
+    },
+    "nature.grass.tuft.1": {
+      "file": "grass.tuft.1.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.51906,
+        0.31744,
+        0.4193
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 102
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0d912a4ec7047809be4bdce42a1d94b20b3d0b9c4844d4bb4f3ff6843e9960b0",
+      "bytes": 10396,
+      "seed": 3741544507
+    },
+    "nature.grass.tuft.2": {
+      "file": "grass.tuft.2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.83905,
+        0.61434,
+        0.98054
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 153
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "55b797ab76c793822e9587e943612817707ab84a38a03f435dfe9fbb60ed8341",
+      "bytes": 14988,
+      "seed": 176335453
+    },
+    "nature.grass.tuft.3": {
+      "file": "grass.tuft.3.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.36329,
+        1.07877,
+        1.59287
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "leaf",
+        "moss",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 612
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "6e6a5f0224f9717be606c97b947c82b82affcacf15f85c87f9941bcf4cf77fca",
+      "bytes": 41336,
+      "seed": 1916964652
+    },
+    "nature.flowers.1": {
+      "file": "flowers.1.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.73801,
+        0.56312,
+        0.68443
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "moss",
+        "thatch",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 623
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0a2dc0d38c1fb7556337999b07b7e8d5791905a470052bd5d241f30c79b7a087",
+      "bytes": 42608,
+      "seed": 2560054280
+    },
+    "nature.flowers.2": {
+      "file": "flowers.2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.69677,
+        0.65421,
+        0.59356
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "lacquer",
+        "moss",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 560
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "30c2a660e82e564d22f60693a04a8712c480ccec837d12946164e3fccf8161a0",
+      "bytes": 38448,
+      "seed": 1413881202
+    },
+    "nature.flowers.3": {
+      "file": "flowers.3.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.74882,
+        0.91891,
+        0.72718
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "moss",
+        "parchment",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 560
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "8e107fb2e583b2af0011aa573e6ed9e05a31836ff5ed27745060353054e64919",
+      "bytes": 38452,
+      "seed": 1142652744
+    },
+    "nature.reeds": {
+      "file": "reeds.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.48548,
+        1.64946,
+        1.20702
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "moss"
+      ],
+      "triangles": {
+        "lod0": 720
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "8d702e95cd891d23586ef17ef56a7fd51029fba6f9deae80632c1899d62626e1",
+      "bytes": 44304,
+      "seed": 435048074
+    },
+    "nature.lilypad": {
+      "file": "lilypad.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.26945,
+        0.12296,
+        1.07242
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "moss",
+        "thatch",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 232
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "dd615293961330d3dd9e4fe0117e7a9705cb2b108f65e3f438b0da7be7ef6caf",
+      "bytes": 22320,
+      "seed": 614976136
+    },
+    "nature.ivy.wall": {
+      "file": "ivy.wall.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.5249,
+        2.14335,
+        0.46168
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 1485
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "210181df8ed5aca3cd3f425015bd027939b087eced7569df8c88fb107916f843",
+      "bytes": 75492,
+      "seed": 945047561,
+      "foliage": {
+        "clusters": 25,
+        "cards": 175,
+        "minCards": 7,
+        "maxCards": 7,
+        "normals": "radial"
+      }
+    },
+    "nature.vine.hang": {
+      "file": "vine.hang.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.32725,
+        2.43793,
+        0.75741
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 408
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "c2b6cad045354bbd8acf7d0999edbb89a2fa28c6a4644fa1cd48418d508d317f",
+      "bytes": 24348,
+      "seed": 1733939427,
+      "foliage": {
+        "clusters": 12,
+        "cards": 84,
+        "minCards": 7,
+        "maxCards": 7,
+        "normals": "radial"
+      }
+    },
+    "nature.rock.s": {
+      "file": "rock.s.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.66525,
+        0.23743,
+        0.58913
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "mortar"
+      ],
+      "triangles": {
+        "lod0": 504
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "16e9da6949eaf3ac83e09b63bd4034dceee18bf42194af0690b2bbd0334d378b",
+      "bytes": 17556,
+      "seed": 4020099921
+    },
+    "nature.rock.m": {
+      "file": "rock.m.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.39791,
+        0.84394,
+        1.13777
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "ash"
+      ],
+      "triangles": {
+        "lod0": 868
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "69cad0b6a9481c307b76beddcffe93ac8ad4391e7b2014fa6308fc5020c0f060",
+      "bytes": 29380,
+      "seed": 2286833270
+    },
+    "nature.rock.l": {
+      "file": "rock.l.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.82057,
+        2.0969,
+        2.37729
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "leaf",
+        "mud"
+      ],
+      "triangles": {
+        "lod0": 895
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "260e023bf8893d8db35c0fa57814c86ffe1b71827a41455fc88e1b5d3138702d",
+      "bytes": 32508,
+      "seed": 1299915691,
+      "foliage": {
+        "clusters": 1,
+        "cards": 9,
+        "minCards": 9,
+        "maxCards": 9,
+        "normals": "radial"
+      }
+    },
+    "nature.cliff.1": {
+      "file": "cliff.1.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.97848,
+        3.4647,
+        3.99227
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "ash",
+        "leaf",
+        "moss"
+      ],
+      "triangles": {
+        "lod0": 2224
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "c2df626419523cafb577b92a09413b34e69fc09ba8b11138ad9f6a57b250b39f",
+      "bytes": 79072,
+      "seed": 2122036896,
+      "foliage": {
+        "clusters": 3,
+        "cards": 24,
+        "minCards": 8,
+        "maxCards": 8,
+        "normals": "radial"
+      }
+    },
+    "nature.cliff.2": {
+      "file": "cliff.2.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        6.9487,
+        3.47242,
+        4.08894
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "mortar",
+        "mud",
+        "thatch"
+      ],
+      "triangles": {
+        "lod0": 2155
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "0226baa05877771aaf6a8713db0ffeb587577a6c7140207af0b3f7c4781bd9bb",
+      "bytes": 79204,
+      "seed": 1730789246
+    },
+    "nature.cliff.3": {
+      "file": "cliff.3.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        7.16593,
+        3.43457,
+        3.98286
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "ash",
+        "snow"
+      ],
+      "triangles": {
+        "lod0": 2056
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "13ca78bbb0b24d3018f8b59bb547c78d7bda86053dcdc77c9d0106791076e009",
+      "bytes": 69356,
+      "seed": 1982839873
+    },
+    "nature.basaltColumn": {
+      "file": "basaltColumn.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        1.47269,
+        3.32505,
+        1.58114
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "basalt"
+      ],
+      "triangles": {
+        "lod0": 840
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "a372c5b81a8e081771be04e90912c307412487185dc6050947c60265f83ff4e5",
+      "bytes": 30452,
+      "seed": 1090319944
+    },
+    "nature.iceShard": {
+      "file": "iceShard.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        2.04932,
+        3.16001,
+        1.57559
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "frost",
+        "ice"
+      ],
+      "triangles": {
+        "lod0": 1494
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "62e5b396084ba6c426d7a5177c34e1efc5fc22becee180d7314dbde2d0c74928",
+      "bytes": 51264,
+      "seed": 3279465747
+    },
+    "nature.mushroom": {
+      "file": "mushroom.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        0.80229,
+        0.4488,
+        0.82215
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "lacquer",
+        "parchment",
+        "velvet"
+      ],
+      "triangles": {
+        "lod0": 784
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "51b675f20ad89db1f45f231b39216417b9becdf22f237815016afaa2557168b0",
+      "bytes": 55960,
+      "seed": 1716538207
+    },
+    "nature.frame.branch": {
+      "file": "frame.branch.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.72694,
+        4.00836,
+        1.98779
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 390
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "320ecce797e2407a2dafe9decc0fb75fdf2cdb1bf393f3c324551eff948e5106",
+      "bytes": 24496,
+      "seed": 57342045,
+      "noPick": true,
+      "layer": "foreground",
+      "foliage": {
+        "clusters": 8,
+        "cards": 80,
+        "minCards": 10,
+        "maxCards": 10,
+        "normals": "radial"
+      }
+    },
+    "nature.frame.leaves": {
+      "file": "frame.leaves.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        4.41311,
+        3.76323,
+        1.78336
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 800
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "1bb458f95e43c43cb0e3159c6b5b71bf3bf7427f416f70772ddffdbdce2b4c17",
+      "bytes": 46344,
+      "seed": 450756475,
+      "noPick": true,
+      "layer": "foreground",
+      "foliage": {
+        "clusters": 20,
+        "cards": 160,
+        "minCards": 8,
+        "maxCards": 8,
+        "normals": "radial"
+      }
+    },
+    "nature.frame.fence": {
+      "file": "frame.fence.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.8002,
+        1.33363,
+        0.56491
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "darkWood",
+        "leaf",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 1364
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "011c168dca6399cdea49ca65576ab063251885a66ab4e673602d49d1d10f554e",
+      "bytes": 103944,
+      "seed": 1234878045,
+      "noPick": true,
+      "layer": "foreground",
+      "foliage": {
+        "clusters": 4,
+        "cards": 28,
+        "minCards": 7,
+        "maxCards": 7,
+        "normals": "radial"
+      }
+    },
+    "nature.frame.roofEdge": {
+      "file": "frame.roofEdge.glb",
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "dimensions": [
+        3.8,
+        0.981,
+        1.58104
+      ],
+      "anchor": "ground-center",
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "tile"
+      ],
+      "triangles": {
+        "lod0": 1412
+      },
+      "lights": [],
+      "pivots": [],
+      "collider": "none",
+      "sha256": "9db367ae1310d6e4f5cfb4ab20174902c4830646b7788f4632ff8cf15d7cba2f",
+      "bytes": 108344,
+      "seed": 1323331918,
+      "noPick": true,
+      "layer": "foreground"
+    },
+    "nature.buttressRoots": {
+      "file": "buttressRoots.glb",
+      "bytes": 76936,
+      "dimensions": [
+        3.381245,
+        2.43,
+        3.773017
+      ],
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 884,
+        "lod1": 388
+      },
+      "sha256": "aec0b3cea416008368a4e726c8fa642f79881373708a1e3db84c6738047dd193",
+      "lod1": {
+        "file": "buttressRoots.lod1.glb",
+        "bytes": 36368,
+        "dimensions": [
+          3.29579,
+          2.43,
+          3.771118
+        ],
+        "materials": [
+          "bark",
+          "leaf"
+        ],
+        "sha256": "00b685c6e2151e2a7d9c53b257dc971cebc0517d737ea4ad15512311c745a47c"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.bush.1"
+    },
+    "nature.fernBed": {
+      "file": "fernBed.glb",
+      "bytes": 103932,
+      "dimensions": [
+        2.380487,
+        0.781645,
+        1.665462
+      ],
+      "materials": [
+        "leaf",
+        "moss"
+      ],
+      "triangles": {
+        "lod0": 1124,
+        "lod1": 252
+      },
+      "sha256": "0097fb79e5c1535278be2a6ef56838efad3e69f37f404ac35c1847a747625fd7",
+      "lod1": {
+        "file": "fernBed.lod1.glb",
+        "bytes": 24752,
+        "dimensions": [
+          2.240288,
+          0.763645,
+          1.635122
+        ],
+        "materials": [
+          "leaf"
+        ],
+        "sha256": "b0d9f0286b53ee3df55538c1fb942cec1acc75c5a439d1928d591844aab6f76f"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.grass.tuft.2"
+    },
+    "nature.strataRidge": {
+      "file": "strataRidge.glb",
+      "bytes": 84196,
+      "dimensions": [
+        6.937349,
+        3.416639,
+        2.829048
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "slate",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 1128,
+        "lod1": 360
+      },
+      "sha256": "16c18f8689871ef452070933ce3caa7209fbd620a9b46067284f5a2f49d176b1",
+      "lod1": {
+        "file": "strataRidge.lod1.glb",
+        "bytes": 28836,
+        "dimensions": [
+          6.716345,
+          3.416639,
+          2.502063
+        ],
+        "materials": [
+          "basalt",
+          "granite",
+          "slate",
+          "weatheredStone"
+        ],
+        "sha256": "a4cba7fac351b5cda0ffe0547f7610f66bf2b4a00e9fdb1216d086d5e8ecf2ef"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.cliff.1"
+    },
+    "nature.scree": {
+      "file": "scree.glb",
+      "bytes": 60748,
+      "dimensions": [
+        5.544213,
+        0.492804,
+        4.023561
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "slate"
+      ],
+      "triangles": {
+        "lod0": 798,
+        "lod1": 336
+      },
+      "sha256": "9f523d7bdd03d1e2ba951e089c2cc17b23fda1b5bf44643c88f2d1ebd1645256",
+      "lod1": {
+        "file": "scree.lod1.glb",
+        "bytes": 27728,
+        "dimensions": [
+          5.447169,
+          0.495874,
+          4.011399
+        ],
+        "materials": [
+          "basalt",
+          "granite",
+          "slate"
+        ],
+        "sha256": "361a0124ef079afde4274d0bfb2d03411e4bd7fb77aee1cef426d955ee9148a7"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.s"
+    },
+    "nature.ochreCap": {
+      "file": "ochreCap.glb",
+      "bytes": 43892,
+      "dimensions": [
+        3.857575,
+        3.54437,
+        3.269059
+      ],
+      "materials": [
+        "brick",
+        "sandstone",
+        "terracotta"
+      ],
+      "triangles": {
+        "lod0": 568,
+        "lod1": 120
+      },
+      "sha256": "af42fea61f4bda799d8a91e9bd530e443479052a595bffb92beaf6bbf292ba77",
+      "lod1": {
+        "file": "ochreCap.lod1.glb",
+        "bytes": 11324,
+        "dimensions": [
+          4.129582,
+          3.544106,
+          2.906925
+        ],
+        "materials": [
+          "brick",
+          "sandstone",
+          "terracotta"
+        ],
+        "sha256": "adaaad3a62f475db934ed433e002878a9db7b124e4c6f7f52c63750e3f862c8d"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.l"
+    },
+    "nature.gullyKiln": {
+      "file": "gullyKiln.glb",
+      "bytes": 137936,
+      "dimensions": [
+        5.872664,
+        3.42,
+        4.745
+      ],
+      "materials": [
+        "brick",
+        "soot",
+        "terracotta"
+      ],
+      "triangles": {
+        "lod0": 1684,
+        "lod1": 608
+      },
+      "sha256": "a47d4afb7fc8008493a8d12c46886d33584408372e5a5e46e7913bf1e7b82334",
+      "lod1": {
+        "file": "gullyKiln.lod1.glb",
+        "bytes": 46716,
+        "dimensions": [
+          5.806425,
+          3.42,
+          4.466333
+        ],
+        "materials": [
+          "brick",
+          "soot",
+          "terracotta"
+        ],
+        "sha256": "9b07a2e6ee8b4ce68db0bea32aa9febd5cc5f77b8ccd0545fbd14bf95e7b5315"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.cliff.2"
+    },
+    "nature.fallenLog": {
+      "file": "fallenLog.glb",
+      "bytes": 42860,
+      "dimensions": [
+        4.508108,
+        1.267515,
+        1.464553
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "mud",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 560,
+        "lod1": 232
+      },
+      "sha256": "2d5e463b7e55e582df9bf946eee7cd895f2ad34328b8a217e22ed8cda87156a1",
+      "lod1": {
+        "file": "fallenLog.lod1.glb",
+        "bytes": 21136,
+        "dimensions": [
+          4.501621,
+          1.2592,
+          1.445426
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "mud",
+          "wood"
+        ],
+        "sha256": "ddce70b95b999b5d8d5dc824483ba932b602c3cdb1762e0410324674eb21f957"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.m"
+    },
+    "nature.faultBand": {
+      "file": "faultBand.glb",
+      "bytes": 143248,
+      "dimensions": [
+        10.801306,
+        4.033023,
+        2.889131
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "slate",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 1968,
+        "lod1": 720
+      },
+      "sha256": "06f56aff2b7143a88334e3dd6df77f87a778f1aebeb88def0c9c6aee220733f8",
+      "lod1": {
+        "file": "faultBand.lod1.glb",
+        "bytes": 53692,
+        "dimensions": [
+          10.774047,
+          4.033023,
+          2.765455
+        ],
+        "materials": [
+          "basalt",
+          "granite",
+          "slate",
+          "weatheredStone"
+        ],
+        "sha256": "96eeb0748ca3c21881d85b7dcc353a96fd4bc18a06ada2e5a79846a6434dca32"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.cliff.3"
+    },
+    "nature.snowApron": {
+      "file": "snowApron.glb",
+      "bytes": 78744,
+      "dimensions": [
+        5.056308,
+        1.435437,
+        4.152403
+      ],
+      "materials": [
+        "granite",
+        "snow"
+      ],
+      "triangles": {
+        "lod0": 1066,
+        "lod1": 416
+      },
+      "sha256": "431cb2f741391566c98e64716e6490e95b3fb6354041bda990a93ea7e6335639",
+      "lod1": {
+        "file": "snowApron.lod1.glb",
+        "bytes": 32712,
+        "dimensions": [
+          4.963866,
+          1.435437,
+          3.811006
+        ],
+        "materials": [
+          "granite",
+          "snow"
+        ],
+        "sha256": "f2abe7b855534db11ae7bfe5dbfeeface939832823e1829ae953ef369894ce3b"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.iceShard"
+    },
+    "nature.bankRoots": {
+      "file": "bankRoots.glb",
+      "bytes": 80772,
+      "dimensions": [
+        3.808656,
+        0.91,
+        2.508992
+      ],
+      "materials": [
+        "bark",
+        "leaf"
+      ],
+      "triangles": {
+        "lod0": 948,
+        "lod1": 356
+      },
+      "sha256": "7186e313193dcb1e4d64108585c51878044870db35c0e6e322f02acb8755470a",
+      "lod1": {
+        "file": "bankRoots.lod1.glb",
+        "bytes": 34436,
+        "dimensions": [
+          3.576208,
+          0.91,
+          2.470313
+        ],
+        "materials": [
+          "bark",
+          "leaf"
+        ],
+        "sha256": "9028fb3d44b2c3be8346405b34ba8a27c3bff7a5895cdc673e769824630e167f"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.reeds"
+    },
+    "nature.snowCedar": {
+      "file": "snowCedar.glb",
+      "bytes": 139240,
+      "dimensions": [
+        3.90501,
+        8.25,
+        4.004001
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "snow"
+      ],
+      "triangles": {
+        "lod0": 1744,
+        "lod1": 460
+      },
+      "sha256": "2c9e2a0c7c42e14f20f286759c75c1d2bab48fd95784371e2a1d3e15be50bdcb",
+      "lod1": {
+        "file": "snowCedar.lod1.glb",
+        "bytes": 47396,
+        "dimensions": [
+          3.877976,
+          8.25,
+          3.977706
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "snow"
+        ],
+        "sha256": "2136bf67c9d3e14437671a5eb9c81bc3473f36dc6f0e19aceeac96d18f5c5ba9"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.tree.snowPine"
+    },
+    "nature.fenSnag": {
+      "file": "fenSnag.glb",
+      "bytes": 101216,
+      "dimensions": [
+        3.668287,
+        5.350284,
+        3.577369
+      ],
+      "materials": [
+        "bark",
+        "moss"
+      ],
+      "triangles": {
+        "lod0": 1620,
+        "lod1": 420
+      },
+      "sha256": "10205c299f4d442ee6262804a8368b9e42ee15ebb4a816f31952e4b094972fd1",
+      "lod1": {
+        "file": "fenSnag.lod1.glb",
+        "bytes": 33900,
+        "dimensions": [
+          3.663348,
+          5.347826,
+          3.507441
+        ],
+        "materials": [
+          "bark"
+        ],
+        "sha256": "44578fd3531bbbdaead16338aa7e95488b7a95e216eb524a748c889b1d40388c"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.tree.willow"
+    },
+    "nature.windTor": {
+      "file": "windTor.glb",
+      "bytes": 42976,
+      "dimensions": [
+        4.454365,
+        2.969116,
+        2.868635
+      ],
+      "materials": [
+        "sandstone",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 568,
+        "lod1": 120
+      },
+      "sha256": "dfcef1d94cc867a9ffe3ee1852e85de5af36b20766f99994731493078a75bde4",
+      "lod1": {
+        "file": "windTor.lod1.glb",
+        "bytes": 10404,
+        "dimensions": [
+          4.712826,
+          2.969116,
+          2.494738
+        ],
+        "materials": [
+          "sandstone",
+          "weatheredStone"
+        ],
+        "sha256": "a3f06a6584af87bdcc15310cf73719dc275f754a51ace92ba7ffc8f8f7edf80d"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.l"
+    },
+    "nature.basaltOrgan": {
+      "file": "basaltOrgan.glb",
+      "bytes": 52048,
+      "dimensions": [
+        4.649468,
+        3.65927,
+        3.6434
+      ],
+      "materials": [
+        "basalt",
+        "obsidian",
+        "slate"
+      ],
+      "triangles": {
+        "lod0": 676,
+        "lod1": 338
+      },
+      "sha256": "ac77c6f3b201ccb123036fc15cfc2d3bb645943a5c5f9296b86861f75a8fa5b6",
+      "lod1": {
+        "file": "basaltOrgan.lod1.glb",
+        "bytes": 27556,
+        "dimensions": [
+          4.518518,
+          3.65927,
+          3.71785
+        ],
+        "materials": [
+          "basalt",
+          "obsidian"
+        ],
+        "sha256": "0a08f8ea700671eebae2572da498d68edb7c77047884c41c1d4e31033eb9e187"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.basaltColumn"
+    },
+    "nature.seaReef": {
+      "file": "seaReef.glb",
+      "bytes": 80580,
+      "dimensions": [
+        5.088264,
+        1.721737,
+        4.305142
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "moss",
+        "slate"
+      ],
+      "triangles": {
+        "lod0": 1066,
+        "lod1": 416
+      },
+      "sha256": "edd4e67f771a3988f6f6c84ae361ba3bb7921756a998b426fe3d50b70c76710e",
+      "lod1": {
+        "file": "seaReef.lod1.glb",
+        "bytes": 34540,
+        "dimensions": [
+          4.963866,
+          1.737985,
+          3.890891
+        ],
+        "materials": [
+          "basalt",
+          "granite",
+          "moss",
+          "slate"
+        ],
+        "sha256": "1a827733dec3df1197cc084436efaf65115100243405504f454eed30fc3c30e2"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.m"
+    },
+    "nature.mossFalls": {
+      "file": "mossFalls.glb",
+      "bytes": 96588,
+      "dimensions": [
+        5.056308,
+        3.456721,
+        4.34276
+      ],
+      "materials": [
+        "frost",
+        "moss",
+        "water",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 1282,
+        "lod1": 548
+      },
+      "sha256": "0f9da94f2c2ef01f22e8da5a282b08f55d350d68b2add07fa0520bb6c89bf7ed",
+      "lod1": {
+        "file": "mossFalls.lod1.glb",
+        "bytes": 44644,
+        "dimensions": [
+          4.963866,
+          3.338394,
+          4.210592
+        ],
+        "materials": [
+          "frost",
+          "moss",
+          "water",
+          "weatheredStone"
+        ],
+        "sha256": "2df6226c2fccb57f369cb594dcdb3f8dc5e9d2db118ee8439ef6d69c844ddb72"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.cliff.1"
+    },
+    "nature.roadRuin": {
+      "file": "roadRuin.glb",
+      "bytes": 188116,
+      "dimensions": [
+        8.13145,
+        5.068923,
+        1.829749
+      ],
+      "materials": [
+        "granite",
+        "leaf",
+        "moss",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 2312,
+        "lod1": 720
+      },
+      "sha256": "eab24565dbac76f3c6950b0813695550dd54e97fb20c3bfa55adde1d4fdb507c",
+      "lod1": {
+        "file": "roadRuin.lod1.glb",
+        "bytes": 62980,
+        "dimensions": [
+          7.996222,
+          5.053929,
+          1.846287
+        ],
+        "materials": [
+          "granite",
+          "leaf",
+          "weatheredStone"
+        ],
+        "sha256": "d855cb1713e7e9977dab2a77e9b99bc3a61cd645eb1e8fbce989689bdef05025"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {
+        "axis": "Z",
+        "clearHeight": 2.58,
+        "clearWidth": 3.32
+      },
+      "fallback": "nature.cliff.2"
+    },
+    "nature.mileStele": {
+      "file": "mileStele.glb",
+      "bytes": 29232,
+      "dimensions": [
+        1.604678,
+        2.8,
+        1.44
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "crystal",
+        "granite",
+        "moss",
+        "weatheredStone"
+      ],
+      "triangles": {
+        "lod0": 300,
+        "lod1": 188
+      },
+      "sha256": "515b179a8f013956f07835dec4b5462cdd24c18d591502f7f6350faea13c1308",
+      "lod1": {
+        "file": "mileStele.lod1.glb",
+        "bytes": 20260,
+        "dimensions": [
+          1.51847,
+          2.8,
+          1.369521
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "crystal",
+          "granite",
+          "moss",
+          "weatheredStone"
+        ],
+        "sha256": "c6a8ac5542e789b87f9e976e0b7f0a66880e8b6d40a5a700c3fa8e3c82c7f8d1"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [],
+      "mount": {},
+      "fallback": "nature.rock.m"
+    },
+    "nature.wardLamp": {
+      "file": "wardLamp.glb",
+      "bytes": 45864,
+      "dimensions": [
+        1.44,
+        4.4,
+        1.44
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "copper",
+        "copperPatina",
+        "granite",
+        "light"
+      ],
+      "triangles": {
+        "lod0": 568,
+        "lod1": 220
+      },
+      "sha256": "6339a2f1f5206776607835ea42ec1e0adf6aa0cecab455a0b0885864bd7c1bc4",
+      "lod1": {
+        "file": "wardLamp.lod1.glb",
+        "bytes": 21648,
+        "dimensions": [
+          1.302492,
+          4.4,
+          1.369521
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "copperPatina",
+          "granite",
+          "light"
+        ],
+        "sha256": "c4ecef25014b6291313de0f20f1fb20d765275c18369007ef8fa234af4d5b4d7"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            0.0,
+            3.1,
+            0.32
+          ],
+          "kind": "lamp",
+          "color": "#ffc979",
+          "intensity": 1,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {},
+      "fallback": "nature.iceShard"
+    },
+    "nature.fireTent": {
+      "file": "fireTent.glb",
+      "bytes": 77724,
+      "dimensions": [
+        4.542426,
+        2.259655,
+        5.142164
+      ],
+      "materials": [
+        "bark",
+        "carpet",
+        "cinder",
+        "granite",
+        "light",
+        "parchment",
+        "thatch",
+        "velvet",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 959,
+        "lod1": 581
+      },
+      "sha256": "d6b5633a34d792594532b6389ca4a0d7c9a939f0007750c22a75bccb9367e70d",
+      "lod1": {
+        "file": "fireTent.lod1.glb",
+        "bytes": 52764,
+        "dimensions": [
+          4.54672,
+          2.258247,
+          5.160083
+        ],
+        "materials": [
+          "bark",
+          "carpet",
+          "cinder",
+          "granite",
+          "light",
+          "parchment",
+          "thatch",
+          "velvet",
+          "wood"
+        ],
+        "sha256": "2075db43848e17ffe56c533dbe734beb8a9f6951ac046fa7cd2e47f25adc2c6e"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "none",
+      "pivots": [],
+      "lights": [
+        {
+          "point": [
+            -0.00215,
+            0.66569,
+            1.71892
+          ],
+          "kind": "lamp",
+          "color": "#ff8231",
+          "intensity": 1.1,
+          "distance": 6,
+          "pool": 2.2
+        }
+      ],
+      "mount": {},
+      "fallback": "nature.rock.s"
+    },
+    "nature.ropeBridge": {
+      "file": "ropeBridge.glb",
+      "bytes": 174448,
+      "dimensions": [
+        8.0,
+        2.14,
+        2.6
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "thatch",
+        "wood"
+      ],
+      "triangles": {
+        "lod0": 2264,
+        "lod1": 928
+      },
+      "sha256": "b774d491a3aeff5add97c819e8d5f285f5261b58d49e399f8f77500066d5828f",
+      "lod1": {
+        "file": "ropeBridge.lod1.glb",
+        "bytes": 76988,
+        "dimensions": [
+          8.0,
+          2.14,
+          2.58238
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "darkWood",
+          "thatch",
+          "wood"
+        ],
+        "sha256": "be7298d7c7758ac77c9dcc3d00b947a864a1cbadbb51d7417b7eb911d9fadea1"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "walk",
+      "pivots": [],
+      "lights": [],
+      "mount": {
+        "axis": "X",
+        "deckY": 0.3,
+        "clearWidth": 1.94
+      },
+      "fallback": "nature.frame.fence"
+    },
+    "nature.brookBridge": {
+      "file": "brookBridge.glb",
+      "bytes": 126664,
+      "dimensions": [
+        6.0,
+        2.725,
+        2.672
+      ],
+      "materials": [
+        "bronze",
+        "darkWood",
+        "granite",
+        "weatheredStone",
+        "wetCobble"
+      ],
+      "triangles": {
+        "lod0": 1572,
+        "lod1": 324
+      },
+      "sha256": "fc3ed789c70d0944a8e992d992ea34d35fb08c65f15ea1216712edba7058ace2",
+      "lod1": {
+        "file": "brookBridge.lod1.glb",
+        "bytes": 26724,
+        "dimensions": [
+          6.0,
+          2.625,
+          2.612
+        ],
+        "materials": [
+          "darkWood",
+          "weatheredStone",
+          "wetCobble"
+        ],
+        "sha256": "b97efd4960fe76a8ac17b601f528e92f62c5bc615dc1ac9b8177d4327802f535"
+      },
+      "part": null,
+      "tier": 2,
+      "variant": null,
+      "family": "regional",
+      "anchor": "ground-center",
+      "collider": "walk",
+      "pivots": [],
+      "lights": [],
+      "mount": {
+        "deckY": 1.66,
+        "axis": "X",
+        "clearWidth": 2.032
+      },
+      "fallback": "nature.cliff.1"
+    }
+  }
+}

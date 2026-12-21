@@ -18,6 +18,8 @@ export type Shipment={
   checked:number;skipped:number;missing:number;cancelled?:number;
 };
 
+import { depthMods } from './depth-bus.ts';
+import { worldRegistry } from './components.ts';
 const more=(run:Shipment)=>run.cancelled===undefined && run.loads.length<run.rate.count;
 const waiting=(load:Load)=>load.received===undefined;
 const unfinished=(run:Shipment)=>more(run) || run.loads.some(waiting);
@@ -88,7 +90,9 @@ export function shipmentOrders({s,kit}:Context,book:Chapter) {
       continue;
     }
     const line=serviceLine(s,to);
-    for(const rate of kit.campaign.shipments) {
+    for(const base of kit.campaign.shipments) {
+      const mods=depthMods(s.v2,worldRegistry(),'pc')
+      const rate={...base,amount:Math.round(base.amount*(mods.freightMul??1))}
       const missing=gap(s,kit,from,rate);
       const info='每班运 '+rate.amount+' 份魂，运费 '+rate.fee+' 份。首班立即发出，预计'+name+'当地 '+
         stamp(s,to,s.ticks+line.post)+' 入仓。'+(rate.count>1?'以后每个本地清晨结账后续送一班，缺款就顺延。':'')+

@@ -1,10 +1,7 @@
-import {cityPartDimensions} from '../../city-kit-base.js'
-import {studio} from './materials.js'
-import {put} from './props.js'
 import {build as district} from './districts.js'
 import {build as landmark,landmarks} from './landmarks.js'
 import {build as facade,buildInfill} from './facades.js'
-import {build as interior,zonesFor,interiorLayout} from './interiors.js'
+import {build as interior,smallRoom,zonesFor,interiorLayout} from './interiors.js'
 export {materials,lightingPreset} from './materials.js'
 export {props} from './props.js'
 export {interiorLayout,buildInfill}
@@ -134,42 +131,36 @@ for(const slug of interiors){
   register(key,interior,{...interiorLayout,zones:zonesFor('mdl.'+cityId+'.'+key)})
 }
 const fixtures={
-  lamp_works:['hazardLamp',2,.96,-1.24,1.44],
-  proving_range:['target',-1.27,0,-2.3,1.08],
-  ash_blackmarket:['kneeJoint',-.48,1.04,-1.14,.89],
-  bigpot_canteen:['soupVat',.46,1.12,-1.74,.89],
-  notary_ember:['stampingSet',-.43,1.16,-1.23,.78],
-  furnace_press:['writ',-1.38,1.59,-1.23,.79],
-  freight_post:['punchClock',1.09,1.12,-1.11,.82],
-  ore_office:['samplingDrill',2.48,0,-.73,1.07],
-  whiteday_chapel:['hazardLamp',0,1.44,-2.21,1],
-  gear_drafting_hall:['blueprint',0,.91,-1.08,.92],
-  brass_canteen:['brewer',-.45,1.12,-1.8,.85],
-  slag_assay_lab:['foundryScale',2,.96,-1.2,.72],
-  quartz_sand_depot:['glassSand',.2,1.04,-1.12,.95],
-  bellows_tavern:['soupVat',-.3,1.12,-1.78,.86],
-  cinder_ironmonger:['anvil',-.2,1.04,-1.12,.82],
-  rail_dispatch_box:['railMap',0,.91,-1.08,.72],
-  spring_repair_shop:['escapement',2,.96,-1.2,.74],
-  quiet_tea_cellar:['mugs',.2,1.12,-1.78,1.05],
-  powder_chandler:['shotTray',-.15,1.04,-1.1,.95],
-  gunsmith_clinic:['surgeonKit',0,.98,-.81,.88],
-  mineral_soap_shop:['bathSalts',.2,1.04,-1.1,1.15],
-  steam_rest_inn:['restBed',1.9,0,-2.1,.82],
-  ash_survey_post:['samplingDrill',-1.25,0,-2.25,.96],
-  basalt_lamp_stall:['hazardLamp',.2,1.04,-1.1,1.05],
-  lava_gate_customs:['stampingSet',0,.91,-1.08,.84],
-  ember_armory_booth:['twinBarrel',.1,1.04,-1.1,.88],
-  gate_coal_canteen:['soupVat',.35,1.12,-1.78,.88]
+  lamp_works:['hazardLamp',false,1.44],
+  proving_range:['target',true,1.08],
+  ash_blackmarket:['kneeJoint',false,.89],
+  bigpot_canteen:['soupVat',false,.89],
+  notary_ember:['stampingSet',false,.78],
+  furnace_press:['writ',false,.79],
+  freight_post:['punchClock',false,.82],
+  ore_office:['samplingDrill',true,1.07],
+  whiteday_chapel:['hazardLamp',false,1],
+  gear_drafting_hall:['blueprint',false,.92],
+  brass_canteen:['brewer',false,.85],
+  slag_assay_lab:['foundryScale',false,.72],
+  quartz_sand_depot:['glassSand',false,.95],
+  bellows_tavern:['soupVat',false,.86],
+  cinder_ironmonger:['anvil',false,.82],
+  rail_dispatch_box:['railMap',false,.72],
+  spring_repair_shop:['escapement',false,.74],
+  quiet_tea_cellar:['mugs',false,1.05],
+  powder_chandler:['shotTray',false,.95],
+  gunsmith_clinic:['surgeonKit',false,.88],
+  mineral_soap_shop:['bathSalts',false,1.15],
+  steam_rest_inn:['restBed',true,.82],
+  ash_survey_post:['samplingDrill',true,.96],
+  basalt_lamp_stall:['hazardLamp',false,1.05],
+  lava_gate_customs:['stampingSet',false,.84],
+  ember_armory_booth:['twinBarrel',false,.88],
+  gate_coal_canteen:['soupVat',false,.88]
 }
 for(const [slug,shell] of Object.entries(shells)) {
-  register(slug+'.i.main',(k,ctx)=>{
-    const [width,,depth]=cityPartDimensions[shell]
-    k.withTransform({scale:[6/width,1,4/depth]},()=>{
-      k.add(shell,{seed:ctx.seed})
-      put(studio(k,ctx),...fixtures[slug])
-    })
-  },{shell,doorZ:2})
+  register(slug+'.i.main',(k,ctx)=>smallRoom(k,ctx,shell,fixtures[slug]),{shell,doorZ:2})
 }
 export const hooks=Object.freeze(entries)
 export const zones=Object.freeze(Object.fromEntries(Object.values(hooks)

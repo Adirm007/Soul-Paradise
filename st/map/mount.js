@@ -1,3 +1,6 @@
+import {sha256} from '@noble/hashes/sha2.js';
+import {bytesToHex} from '@noble/hashes/utils.js';
+
 // 助手端在挂入 DOM 之前调用。只向这一个 srcdoc 窗口提供已校验的资源和当前引擎。
 // 千万不要替换宿主的 fetch、Image 或 THREE。收起地图时释放 URL，账本仍归聊天持有。
 export function mountMap(frame,files,request,ticket,origin) {
@@ -12,11 +15,26 @@ export function mountMap(frame,files,request,ticket,origin) {
     return files[key];
   }
   function objectUrl(key,type) {
+    if(closed) throw Error('host_changed');
     if(!urls.has(key)) urls.set(key,URL.createObjectURL(new Blob([bytes(key)],{type})));
     return urls.get(key);
   }
+  // 文件必须同时满足发行目录、扩展名和包内索引。二进制读取只复制当前切片。
+  function kitPath(file) {
+    return file.origin===origin && !file.search && !file.hash &&
+      /^\/scene-assets\/(?:textures|models)\/(?:[\w-]+(?:\.[\w-]+)*\/)*(?:manifest\.json|[\w-]+(?:\.[\w-]+)*\.(?:png|glb))$/.test(file.pathname);
+  }
+  function resource(url,expected) {
+    const file=new URL(url,origin);
+    if(!kitPath(file)) throw Error('地图套件路径不符');
+    const data=bytes('map'+file.pathname);
+    if(expected && bytesToHex(sha256(data))!==expected) throw Error('地图套件校验失败 '+file.pathname);
+    return file.pathname.endsWith('/manifest.json')?JSON.parse(decode.decode(data)):new Uint8Array(data);
+  }
   function asset(url) {
     const file=new URL(url,origin);
+    if(kitPath(file) && file.pathname.endsWith('.glb')) return objectUrl('map'+file.pathname,'model/gltf-binary');
+    if(/^\/scene-assets\/(?:textures|models)\//.test(file.pathname) && !kitPath(file)) throw Error('地图套件路径不符');
     if(file.origin!==origin || !file.pathname.endsWith('.png')) throw Error('地图贴图路径不符');
     return objectUrl('map'+file.pathname,'image/png');
   }
@@ -32,7 +50,7 @@ export function mountMap(frame,files,request,ticket,origin) {
     for(const url of urls.values()) URL.revokeObjectURL(url);
     urls.clear();
   }
-  const host=Object.freeze({origin,ticket,asset,hooks,
+  const host=Object.freeze({origin,ticket,asset,hooks,resource,
     async request(input) {
       if(closed || !frame.isConnected) throw Error('host_changed');
       // 引擎在请求和回包边界执行与原 JSON 接口一致的隔离。

@@ -6,10 +6,39 @@ export type Block = District & {
   center:Point; width:number; depth:number; neck?:{halfLength:number;halfWidth:number}
   stops?:number[]; span?:number; frontier?:boolean
 }
-export type Parcel = Building & { structure?:boolean; basements?:number; interiorTheme?:string; activities?:string[] }
+// 门牌只保存设计参数。实尺边界、墙段、操作面和梯级由 interior.ts 一次展开。
+export type Archetype = 'shop'|'parlour'|'studio'|'stall'|'nave'|'quay'|'tower'|'forge'|'ward'|'cloister'|
+  'exchange'|'gallery'|'archive'|'manor'|'court'|'lodge'|'theatre'|'ryokan'
+export type StairKind = 'wing'|'elbow'|'return'
+export type InteriorPlan = {
+  archetype:Archetype; width:number; depth:number; mirror:boolean
+  stair?:StairKind; stairX?:number; cellarX?:number; portalCenters?:number[]; names?:string[]
+}
+export type Bounds = {x0:number;x1:number;z0:number;z1:number}
+export type RoomSurface = Bounds & {floor:number;y:number}
+export type SubRoom = RoomSurface & {id:string;name:string;theme:string}
+export type Aperture = {center:number;width:number;kind:'door'|'arch'|'screen'}
+export type Partition = {
+  id:string;floor:number;y:number;axis:'x'|'z';at:number;start:number;end:number
+  thickness:number;height:number;openings:Aperture[]
+}
+export type RoomStair = {
+  kind:StairKind|'cellar';width:number;from:number;to:number;path:Point[];runs:Bounds[]
+}
+export type RoomSolid = Point & {kind:'wall'|'fixture'|'zone';halfX:number;halfZ:number;source:string}
+export type WorkFace = {at:Point;front:Point;roomId:string}
+export type Interior = {
+  id:string;model:string;archetype:Archetype;door:Point;clearance:number;shellKit?:string
+  surfaces:RoomSurface[];subRooms:SubRoom[];corridors:SubRoom[];partitions:Partition[]
+  stairs:RoomStair[];solids:RoomSolid[]
+  zones:(WorkFace & {label:string;service:string})[];slots:(WorkFace & {index:number})[]
+}
+type InteriorDesign = {interiorPlan?:InteriorPlan;interiorTheme?:string;architectureStyle?:string}
+export type Parcel = Building & InteriorDesign & {structure?:boolean;basements?:number;activities?:string[]}
+export type Residence = Property & InteriorDesign
 export type Gate = CityBlueprint['gates'][number] & { side?:Side|'sea'|'line'; offshoreMeters?:number }
-export type Atlas = Omit<CityBlueprint,'districts'|'gates'|'buildings'> & {
-  architectureStyle:string; entry:string; districts:Block[]; roads:Road[]; buildings:Parcel[]; gates:Gate[]
+export type Atlas = Omit<CityBlueprint,'districts'|'gates'|'buildings'|'properties'> & {
+  architectureStyle:string; entry:string; districts:Block[]; roads:Road[]; buildings:Parcel[]; gates:Gate[]; properties:Residence[]
   generated?:boolean
   population:CityBlueprint['population'] & { lineages?:string[]; deities?:string[]; names?:string }
 }
@@ -29,7 +58,7 @@ export type Ledger = V2State & {
   pc?:StatData['pc']; pack?:StatData['pack']; time?:StatData['time']; where?:StatData['where']
   cities?:Journal; settlements?:{byId:Record<string,Locality>}
 }
-export type Owner = Parcel | Property
+export type Owner = Parcel | Residence
 export type Rule = CityRuleDef & {params:Record<string,unknown>}
 export const foot = (x=0,y=0,z=0):Point=>({x,y,z})
 export const add = (p:Point,q:Point)=>foot(p.x+q.x,p.y+q.y,p.z+q.z)
@@ -45,7 +74,9 @@ export function block(city:Atlas,id:string){
   return district
 }
 export function owner(city:Atlas,id?:string):Owner|undefined {
-  return city.buildings.find(b=>b.id===id)??city.properties.find(p=>p.id===id)
+  const p=city.buildings.find(b=>b.id===id)??city.properties.find(p=>p.id===id)
+  // 新聚落和扩建店铺只在城级保存建筑文化。补齐现场材质提示，保持存档原件不变。
+  return p&&!p.architectureStyle?{...p,architectureStyle:city.architectureStyle}:p
 }
 export function invariant(condition:unknown,message:string):asserts condition {
   if(!condition) throw new Error(message)

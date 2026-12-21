@@ -5,10 +5,56 @@ const flat=PI/2
 // 陈设按底面中心锚定，可摆在柜台、楼板、街边或壁龛上。
 export function prop(k,ctx,name,x=0,y=0,z=0,scale=1,yaw=0) {
   const p=studio(k,ctx)
-  p.at(x,y,z,()=>props[name](p),yaw,scale)
+  const draw=()=>p.at(x,y,z,()=>props[name](p),yaw,scale)
+  const model={anchor:'street.anchor',coil:'street.rope',bollard:'street.mooringPost'}[name]
+  if(model)p.model(model,{x,y,z,yaw,scale},draw)
+  else draw()
+}
+
+// 短边夹在摊床与灯柱之间，朝外露出一整排碎冰和木盘沿。
+function iceTray({b,lod}) {
+  b('deck',0,.04,0,1.22,.08,.62)
+  b('reef',0,.104,0,1.16,.048,.57)
+  for(const u of sides) {
+    b('pitch',u*.42,-.03,.105,.078,.06,.37)
+    b('deck',u*.59,.105,0,.04,.075,.62)
+    b('deck',0,.094,u*.29,1.14,.04,.04)
+    if(lod)for(let j=-2;j<=2;j++)
+      b(j%2?'cod':'sail',j*.22,.13,u*.244,.116,.058,.076,0,j*.46)
+  }
 }
 
 export const props={
+  silverCatch(p) {
+    iceTray(p)
+    const {b,s,at}=p
+    for(const u of sides)at(u*.025,.128,u*.138,()=>{
+      // 银腹、青背和叉尾。两条鱼头尾相错，眼点在朝上一侧。
+      s('cod',.104,.094,0,.371,.105,.123)
+      s('jade',.071,.12,-.062,.328,.086,.072)
+      s('sail',.132,.132,.066,.295,.065,.061)
+      for(const v of sides)b('shingle',-.344,.092,v*.046,.31,.085,.083,0,v*.48)
+      s('indigo',.368,.166,.022,.038)
+      b('coral',.266,.19,.023,.029,.018,.096,0,.24)
+    },u<0?PI:0)
+  },
+  rockCrab(p) {
+    iceTray(p)
+    const {s,r}=p
+    s('signal',0,.266,-.035,.302,.144,.205)
+    s('coral',0,.345,-.055,.239,.073,.155)
+    for(const u of sides) {
+      for(let i=-1;i<=1;i++) {
+        const joint=[u*(.386-.04*i*i),.238,i*.135-.06]
+        r('signal',[u*.21,.25,i*.082-.05],joint,.042)
+        r('coral',joint,[u*(.52-.049*i*i),.145,i*.177-.06],.028)
+      }
+      s('indigo',u*.126,.346,.111,.037)
+      r('signal',[u*.22,.25,.063],[u*.388,.323,.181],.059)
+      s('signal',u*.391,.335,.173,.122,.104,.096)
+      for(const v of sides)r('coral',[u*.39,.38,.173],[u*(.39+v*.105),.493,.227],.039)
+    }
+  },
   counterweight({r,c}) {
     c('jade',0,.21,0,.17,.46,.42);
     r('brasswork',[0,.21,0],[0,1.44,0],.049);
@@ -22,7 +68,7 @@ export const props={
     c('tar',0,.093,0,.46,.54,.186);
     r('brasswork',[0,.19,0],[.37,1.22,0],.072);
     o('brasswork',.12,1.16,0,.52,.08);
-    s('surf',.12,1.16,0,.48,.48,.119);
+    s('pane',.12,1.16,0,.48,.48,.119);
     b('sail',.29,1.38,.121,.19,.041,.043,0,0,-.43)
   },
   keys({b,o}) {
@@ -94,9 +140,9 @@ export const props={
   },
   lens({o,s,c}) {
     c('brasswork',0,.33,0,.135,.44,.66);
-    for(let j=1;j<=5;j++)o('surf',0,1.51,.26-j*.056,j*.16,.094);
+    for(let j=1;j<=5;j++)o('pane',0,1.51,.26-j*.056,j*.16,.094);
     o('brasswork',0,1.51,0,.91,.077);
-    s('beacon',0,1.51,.16,.17)
+    s('cod',0,1.51,.16,.17)
   },
   oiler({b,o,r,c}) {
     c('rusted',0,.53,0,.43,.47,1.06);
@@ -140,7 +186,13 @@ export const props={
     for(let j=0;j<7;j++)b(j%3?'sail':'indigo',-.81+.27*j,.96,.053*sin(j),.29,1.24,.18)
   },
   fish({b,s}) {
-    b('deck',0,.12,0,1.86,.24,1.33);
+    b('pitch',0,.12,0,1.86,.24,1.33)
+    for(const u of sides){
+      b('deck',u*.91,.22,0,.09,.33,1.36)
+      b('deck',0,.22,u*.66,1.87,.31,.079)
+      b('rivet',u*.68,.22,.71,.11,.32,.034)
+    }
+    for(let i=0;i<9;i++)b('salt',-.77+i*.19,.26,.56*cos(i*3),.17,.07,.14,0,i*.31)
     for(let j=-1;j<=1;j++){s(j?'cod':'coral',0,.36,j*.43,.59,.17,.19);for(const u of sides)b('shingle',-.66,.39,j*.43+u*.081,.36,.13,.14,0,u*.57);s('tar',.41,.49,j*.43,.066)}
   },
   crab({r,s}) {
@@ -191,13 +243,13 @@ export const props={
     r('rivet',[0,1.52,0],[-.61,.33,0],.081);
     r('rivet',[0,1.52,0],[.61,.33,0],.081);
     r('jade',[-.26,.48,.19],[.12,1.5,.19],.051);
-    s('surf',.33,1.06,0,.17)
+    s('pane',.33,1.06,0,.17)
   },
   scope({r,s}) {
     for(let j=0;j<3;j++)r('pitch',[0,1.38,0],[.64*cos(j*tau/3),0,.61*sin(j*tau/3)],.061);
     r('brasswork',[-.86,1.22,0],[.81,1.74,0],.171);
     r('jade',[.51,1.67,0],[.94,1.81,0],.22);
-    s('surf',.96,1.82,0,.092,.21,.21)
+    s('pane',.96,1.82,0,.092,.21,.21)
   },
   helm({b,o,s,c}) {
     c('pitch',0,.6,0,.14,.36,1.2);
@@ -206,7 +258,7 @@ export const props={
     s('brasswork',0,1.42,.24,.21)
   },
   modelBoat({b,c}) {
-    c('bluewater',0,.19,0,1,.91,.38,12);
+    c('pane',0,.19,0,1,.91,.38,12);
     b('deck',0,.53,0,1.59,.28,.52);
     c('pitch',0,1.13,0,.048,.061,1.33);
     b('sail',.38,1.22,0,.72,.78,.057);
@@ -217,7 +269,7 @@ export const props={
     for(let i=0;i<4;i++){b('sail',-.49,.46+i*.42,.077,.86,.041,.04);for(let j=0;j<3;j++)b((i+j)%3?'jade':'signal',.18+j*.31,.46+i*.42,.117,.19,.29,.11,0,0,(i-j)*.21)}
   },
   hourglass({b,c}) {
-    for(const u of sides){c('jade',0,.74+u*.68,0,.51,.51,.126);b('brasswork',u*.44,.74,0,.046,1.34,.06);c('surf',0,.74+u*.29,0,.22+u*.16,.22-u*.16,.58)};
+    for(const u of sides){c('jade',0,.74+u*.68,0,.51,.51,.126);b('brasswork',u*.44,.74,0,.046,1.34,.06);c('pane',0,.74+u*.29,0,.22+u*.16,.22-u*.16,.58)};
     c('hemp',0,.23,0,.05,.34,.24)
   },
   dice({b,s}) {
@@ -234,7 +286,7 @@ export const props={
   divingBell({b,o,s,c}) {
     s('brasswork',0,.74,0,.76,.74,.76);
     o('jade',0,.74,.64,.41,.099);
-    s('surf',0,.74,.71,.38,.38,.15);
+    s('pane',0,.74,.71,.38,.38,.15);
     for(let j=-1;j<=1;j++)b('rivet',j*.17,.74,.86,.041,.73,.05);
     c('rivet',0,.16,0,.67,.89,.31)
   },
@@ -246,7 +298,7 @@ export const props={
   relic({o,s,c}) {
     c('tar',0,.17,0,.76,.89,.34,8);
     for(let i=0;i<5;i++)o(i%2?'jade':'brasswork',0,1,0,.59,.052,0,i*.58);
-    s('beacon',0,1,0,.21)
+    c('jade',0,1,0,.1,.21,.48,6)
   },
   tarJar({b,r,c}) {
     c('rusted',0,.41,0,.51,.45,.82);
@@ -258,7 +310,7 @@ export const props={
     b('tar',0,.24,0,1.78,.49,1);
     for(const u of sides){b('pitch',.69*u,1,0,.11,1.34,.17);b('jade',.38*u,1.87,0,.98,.164,.51,0,0,-u*.59)};
     o('brasswork',0,1.11,0,.39,.08);
-    s('surf',0,1.11,0,.24)
+    s('pane',0,1.11,0,.24)
   },
   concertina({b,s}) {
     for(let j=-5;j<=5;j++)b(j%2?'indigo':'signal',j*.136,.54,0,.14,j%2?.94:.81,j%2?.84:.73);

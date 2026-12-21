@@ -914,18 +914,54 @@ export function edgeLots(scene,env) {
   });
 }
 
+// 只按母城查套件，存取、气候和随机数始终使用本聚落自己的 ID。
+// 路材与铺旁、基脚、墙面、瓦面分列。雨雪仍由材质的天气响应处理。
+const townMaterials={
+  alden:['laneAlden','sandstone','pilgrimSlab','plaster','stone','kilnTile','copper','nature.tree.oak'],
+  ashport:['laneAshport','wetCobble','tidalSand','weatheredStone','cedarWood','slate','iron','nature.tree.willow'],
+  velk:['laneVelk','granite','snowSpring','brick','cedarWood','snowRoof','copper','nature.snowCedar'],
+  kalmor:['laneKalmor','basalt','slagSeam','brick','basalt','copperPatina','iron','nature.basaltOrgan'],
+  sylvane:['laneSylvane','cedarWood','rootLoam','wood','bark','reedRoof','darkWood','nature.tree.giant.sylvane'],
+  blackwell:['laneBlackwell','wetCobble','slate','weatheredStone','brick','slate','bronze','nature.windTor'],
+  mornhall:['laneMornhall','slate','granite','basalt','weatheredStone','copper','iron','nature.strataRidge'],
+  yoimi:['laneYoimi','granite','moss','plaster','cedarWood','tile','lacquer','nature.tree.sakura']
+};
+function townPlan(scene,seed) {
+  const {streetLayout:form,terrainProfile:land,roads=[],gates=[],doors=[]}=scene;
+  const paving=scene.pavingStyle?.split('_')[0];
+  const inferred={plains:'alden',harbor:'ashport',sinkhole:'velk',volcanic:'kalmor',canopy:'sylvane',
+    forest:'sylvane',gorge:'blackwell',cavern:'mornhall',hillside:'yoimi',onsen:'yoimi'}[land?.split('_')[0]];
+  const id=scene.cultureCityId??(land==='harbor_slope'?'yoimi':inferred)??paving??'alden';
+  const [lane,walk,footing,wall,wing,roof,trim,tree]=townMaterials[id]??townMaterials.alden;
+  const mouths=[...roads.map(r=>r.start),...gates.map(g=>g.at)];
+  const plaza=['sun_court','radial_plaza','cross_market','pit_ring','rebuilt_keep'].includes(form);
+  const water=['canal_mesh','twin_islands','crescent_bay'].includes(form)||roads.some(r=>r.kind==='bridge');
+  const industry=doors.flatMap(d=>d.facilities??[]);
+  const trade=industry.some(f=>['workshop','shop_arms','arena'].includes(f))?'smith':
+    industry.some(f=>['shop_herbs','hospital'].includes(f))?'herb':water||id==='ashport'?'fish':'grocer';
+  const landmark=scene.coreLandmark??({alden:'arch.windmill',ashport:'arch.lighthouse',velk:'arch.snowDome',
+    kalmor:'arch.forgeTower',sylvane:'arch.watchTower',blackwell:'arch.clockTower',
+    mornhall:'arch.mineBell',yoimi:'arch.machiya'})[id];
+  return {id,lane:townMaterials[paving]?.[0]??lane,walk,footing,wall,wing,roof,trim,tree,plaza,water,trade,landmark,
+    north:mouths.some(p=>p?.z<0),south:mouths.some(p=>p?.z>0),east:mouths.some(p=>p?.x>0),west:mouths.some(p=>p?.x<0),
+    high:form==='cedar_hold'||form==='cliff_walk',compact:['camp','outpost'].includes(scene.townScale),
+    accent:seed%2?'brass':'copperPatina'};
+}
+
 // 城市投影的坐标为米，含楼梯的连续高程。不要乘旧场景的 rise。
 export function cityPlan(scene,lod,weather,reducedMotion) {
   const {cityId,district,localHour:h,room,building,doors,children=[],span,light}=scene;
   const seed=stableCode([cityId,district,building].join('/'));
   const timeOfDay=light==='eternal'?'eternal':h<6||h>=18?'night':h<8?'dawn':h>=16?'dusk':'noon';
   const context={...scene,seed,lod,timeOfDay,weather,reducedMotion};
+  if(scene.generated) context.town=townPlan(scene,seed);
   const origin={x:0,y:0,z:0};
   const jobs=[];
   function add(kind,row,model,at=origin,yaw=0) {
     jobs.push({kind,model,transform:{...at,yaw},ctx:{...context,id:model,
       landmarkModel:model,interiorTheme:row.interiorTheme??scene.interiorTheme,
-      shellKit:room?.shellKit??row.shellKit,owner:row.id,anchor:at,yaw}});
+      shellKit:room?.shellKit??row.shellKit,owner:row.id,anchor:at,yaw,
+      ...(scene.generated?{solid:row.solid,services:row.facilities}: {})}});
   }
   if(room) add('room',doors.find(p=>p.id===building)??room,room.model);
   else {
@@ -940,7 +976,9 @@ export function cityPlan(scene,lod,weather,reducedMotion) {
   const key=JSON.stringify([cityId,district,building,lod,reducedMotion,scene.floor,scene.localMinuteOfDay,
     scene.tags,scene.civic,scene.light,scene.lightingPreset,weather,scene.beam,scene.beaconOn,scene.heatOn,
     scene.cableRunning,scene.tramRunning,scene.alarm,scene.furniture,scene.stops,scene.architectureStyle,
-    jobs.map(j=>[j.model,j.transform,j.ctx.shellKit,j.ctx.interiorTheme])]);
+    ...(scene.generated?[scene.cultureCityId,scene.terrainProfile,scene.streetLayout,scene.pavingStyle,scene.townScale,
+      scene.coreLandmark,scene.ruined,scene.width,scene.depth,scene.infill,(scene.roads??[]).map(r=>[r.kind,r.start,r.end,r.width])]:[]),
+    jobs.map(j=>[j.model,j.transform,j.ctx.shellKit,j.ctx.interiorTheme,...(scene.generated?[j.ctx.solid,j.ctx.services]:[])])]);
   return {key,context,jobs};
 }
 

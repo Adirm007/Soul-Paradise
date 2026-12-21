@@ -426,11 +426,16 @@ test('连续降水和两轮待机不拦截点选。减少动态停播时仍保�
       return !document.querySelector<HTMLElement>('#tooltip')!.hidden &&
         document.querySelector('#tooltip')!.textContent==='旅人';
     };
-    let hit;
-    for(let row=12;row<h-12 && !hit;row+=2) for(let col=Math.floor(w*.42);col<w*.58;col+=2) {
-      const x=left+(col+.5)*height/h*scale,y=upper+(row+.5)*height/h*scale;
-      if(over(x,y)) {hit={x,y};break;}
+    const hits:{x:number;y:number}[]=[];
+    for(let row=12;row<h-12;row+=2) {
+      const span:{x:number;y:number}[]=[];
+      for(let col=Math.floor(w*.42);col<w*.58;col+=2) {
+        const x=left+(col+.5)*height/h*scale,y=upper+(row+.5)*height/h*scale;
+        if(over(x,y)) span.push({x,y});
+      }
+      if(span.length) hits.push(span[Math.floor(span.length/2)]!);
     }
+    const hit=hits[Math.floor(hits.length/2)];
     return {hit,corner:over(left+1,upper+1)};
   });
   assert.equal(samples.corner,false,'画稿透明角不得选中旅人');
@@ -456,7 +461,7 @@ test('连续降水和两轮待机不拦截点选。减少动态停播时仍保�
 test('阻断地图原稿后可在简图继续，重取后恢复原角色。无 WebGL 的窄屏仍可触控和转向',async t=>{
   for(const noGL of [false,true]) {
     const {page,open}=await prepare(t,'透过雨幕／回退'+Number(noGL),390,noGL);
-    if(!noGL) await page.route('**/characters/traveler.png',r=>r.abort('failed'),{times:1});
+    if(!noGL) await page.route('**/characters/traveler_m1.png',r=>r.abort('failed'),{times:1});
     const first=await open();
     await page.waitForSelector(flat);
     const target=await page.evaluate(async snapshot=>{

@@ -4,12 +4,15 @@ import {getLightingPreset} from '../../city-kit-base.js'
 export const materials = Object.freeze({
   lavaRock:{base:'basalt',tint:0x8d8096},
   hotCrust:{base:'cinder',tint:0xe66c45},
+  // 发光贴图不随染色衰减。金橙热面用较低辐亮度，白芯只留在最薄的开裂处。
+  hotMetal:{base:'paper',tint:0xff6b21},
+  oxide:{base:'lacquer',tint:0xb53014},
   magma:{base:'light',tint:0xff5521},
   amber:{base:'light',tint:0xffc056},
   slag:{base:'obsidian',tint:0xb4a5cc},
   kiln:{base:'brick',tint:0xc58865},
   flue:{base:'soot',tint:0xccbdb0},
-  sootCloud:{base:'glass',tint:0x29202a},
+  seam:{base:'rust',tint:0xbb6c49},
   patina:{base:'copperPatina',tint:0x9fdbca},
   cog:{base:'brass',tint:0xffd692},
   cast:{base:'iron',tint:0xb9a9a3},
@@ -38,9 +41,18 @@ export function studio(raw,ctx={}) {
   return k
 }
 
+// 扩展件不在基础图元表内，资源未到时按同一局部锚点装配替代件。
+export function detail(k,id,opt,fallback) {
+  if(!k.hasModel(id)) {
+    k.withTransform(opt,()=>fallback(k))
+    return
+  }
+  k.addModel(id,opt)
+}
+
 export function emitLight(ctx,source) {
   const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
-  if(typeof register==='function')register({...source,id:ctx.id+'.'+source.id})
+  if(typeof register==='function')register({kind:'lamp',pool:source.distance*.42,...source,id:ctx.id+'.'+source.id})
 }
 
 export function motion(k,ctx,id,pivot,draw,pose) {
@@ -79,13 +91,36 @@ export function localHour(time,ctx={}) {
   return ({night:0,cityNight:0,dawn:6.5,day:12,noon:12,dusk:17,scattered:10,velkNoonBeam:12,kalmorAshDay:12})[t]??12
 }
 
+// 冷灰天光保存岩面层次，炉芯与黄铜高光共用偏金的泛光色。
+const shifts={
+  dawn:{sky:0xb38673,fog:0x867274,key:0xffbd87,keyIntensity:1.14,dir:[.82,.4,.41],
+    ambient:0x8184a0,ambientIntensity:.67,lampBoost:.96,exposure:1.06,bloom:.54,density:.019},
+  noon:{sky:0xbbaba0,fog:0x908681,key:0xffe1bb,keyIntensity:1.31,dir:[.44,.71,.56],
+    ambient:0x8995a8,ambientIntensity:.78,lampBoost:.77,exposure:.99,bloom:.46,density:.014},
+  dusk:{sky:0xb06a55,fog:0x825d5d,key:0xff945a,keyIntensity:1.08,dir:[-.8,.31,.51],
+    ambient:0x736b88,ambientIntensity:.58,lampBoost:1.08,exposure:1.05,bloom:.63,density:.02},
+  night:{sky:0x161c32,fog:0x323245,key:0x9cbcf4,keyIntensity:.46,dir:[-.3,.76,-.59],
+    ambient:0x495776,ambientIntensity:.4,lampBoost:1.18,exposure:1.14,bloom:.73,density:.023}
+}
 export function lightingPreset(timeOfDay,ctx={}) {
-  if(ctx.civic===false || timeOfDay==='eternal'||timeOfDay==='eternalNight')return {...getLightingPreset('eternalNight')}
   const h=localHour(timeOfDay,ctx)
-  if(h<6 || h>=18) return {...getLightingPreset('cityNight'),sky:0x160f1c,fog:0x311c24,
-    fogFar:42,key:0x937694,ambient:0x533246,lampBoost:1.42}
-  const base=getLightingPreset('kalmorAshDay')
-  if(h<8) return {...base,sky:0x654042,fog:0x553532,key:0xff9b63,keyIntensity:.72,dir:[.82,.3,.4],lampBoost:.9}
-  if(h>=16) return {...base,sky:0x712f1e,fog:0x4e282a,key:0xff6630,keyIntensity:.85,dir:[-.8,.26,.5],lampBoost:1.04}
-  return {...base,ambient:0x796052,fogFar:54,keyIntensity:.94}
+  const eternal=ctx.civic===false || ['eternal','eternalNight'].includes(timeOfDay)
+  const night=eternal || h<6 || h>=18
+  const shift=night?'night':h<8?'dawn':h>=16?'dusk':'noon'
+  const {exposure,bloom,density,...sun}=shifts[shift]
+  const base=getLightingPreset(eternal?'eternalNight':night?'cityNight':'kalmorAshDay')
+  const room=!!ctx.room,dark=room && ['dark','pitch'].includes(ctx.lit)
+  const ambient=room?(dark?.11:.32):eternal?.2:sun.ambientIntensity
+  return {...base,...(eternal?{}:sun),ambientIntensity:ambient,hd2d:{
+    ambient,exposure:room?(dark?1.18:1):exposure,
+    lampGain:room||night?1:shift==='noon'?.66:.85,
+    bloom:{threshold:1.06,intensity:room?.54:bloom,tint:[1,.81,.57],knee:.56,haze:.28},
+    fog:{density:room?.006:density,falloff:room?0:.17,baseY:0,inscatter:.3},
+    grade:{shadows:[.82,.92,1.13],highlights:[1.09,1,.88],saturation:1.03,
+      contrast:1.07,vignette:room?.29:night?.32:.24,grain:.011},
+    dof:{focusHalf:room?2.9:4,nearRamp:3.4,farRamp:12,nearCoC:10,farCoC:6,tilt:.6},
+    ao:{radius:.72,intensity:1.05},
+    water:{deep:night?'#10232e':'#194044',shallow:'#7fb7a8'},
+    particles:room?['dust']:['ember'],shafts:dark?0:room?.13:night?.055:.035
+  }}
 }

@@ -48,7 +48,7 @@ export function extract(target:string) {
   const index=JSON.parse(art.toString('utf8'));
   assert.equal(index.version,worldVersion);
   assert.deepEqual(index.scene.totals,JSON.parse(content.toString('utf8')).art);
-  assert.equal(index.characters.files.length,39);
+  assert.equal(index.characters.files.length,84);
   for (const {source,assembly} of index.scene.generated) for(const f of [source,assembly])
     assert.deepEqual(fileInfo(root,f.path),f);
   assert.equal(index.cover.original,fileInfo(project,coverFile).sha256);
@@ -60,7 +60,7 @@ export function extract(target:string) {
       .map((f:{path:string})=>f.path.slice(prefix.length)).sort(),
       ['districts.js','facades.js','hooks.json','index.js','interiors.js','landmarks.js','materials.js','props.js']);
   }
-  const scenery=[...index.scene.adapters,...index.scene.cities,
+  const scenery=[...index.scene.adapters,...index.scene.cities,...index.scene.kits,
     ...index.scene.batches.flatMap((b:{files:unknown[]})=>b.files)];
   assert.equal(scenery.length,index.scene.totals.files);
   assert.equal(scenery.reduce((n,f)=>n+f.bytes,0),index.scene.totals.bytes);
@@ -76,7 +76,7 @@ export function extract(target:string) {
       const original=path.replace(/^tavern\/(?!world\/)/,'tavern/world/');
       assert.equal(fileInfo(project,original).sha256,fileInfo(root,path).sha256,'打包后有改动 '+path);
     }
-    if(!path.endsWith('.exe') && !path.endsWith('.png')) {
+    if(!path.endsWith('.exe') && !path.endsWith('.png') && !path.endsWith('.glb')) {
       const s=readFileSync(join(root,path),'utf8');
       checkReleaseText(path,s);
     }

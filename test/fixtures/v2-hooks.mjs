@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {buildWorldRegistry} from '../../src/world/components.ts';
 import {atlas,cityManifest,cityHooks,projectCityScene,validateAtlas} from '../../src/world/cities/index.ts';
 import {start} from './v2-world.ts';
+import {cityInterior} from '../../src/world/interior.ts';
 import {hookIdForDistrict,hookIdForRoom} from '../../src/world/contracts.ts';
 
 registerHooks({resolve(spec,ctx,next) {
@@ -13,6 +14,7 @@ registerHooks({resolve(spec,ctx,next) {
 const base=new URL('../../web/world/scene-assets/',import.meta.url);
 const p1=await import(new URL('city-kit-base.js',base));
 const {cityPlan}=await import(new URL('layout.js',base));
+const {commonCityRoom}=await import(new URL('building.js',base));
 const {Vector3}=await import('three');
 const errors=[];
 const check=(condition,label)=>{if(!condition) errors.push(label);};
@@ -74,6 +76,13 @@ for(const {id,module} of cityManifest.cities) {
   counts.materials=Object.keys(art.materials).length;
   for(const [key,n] of Object.entries({landmarks:3,facades:12,props:40,materials:10})) check(counts[key]>=n,id+' '+key+' 数量不足');
   const full=[...city.buildings.filter(b=>b.interior==='full'),...city.properties].flatMap(b=>b.rooms.map(hookIdForRoom));
+  const rooms=new Map([...city.buildings,...city.properties].filter(place=>place.rooms?.length).map(place=>{
+    const room=cityInterior(place);
+    check(room.subRooms.length>=2&&room.corridors.length&&room.partitions.length,place.id+' 缺少分室蓝图');
+    return [room.model,{room,owner:place.id,district:place.district,building:place.id,shellKit:room.shellKit,
+      interiorTheme:place.interiorTheme,cityId:id,at:room.door}];
+  }));
+  check(rooms.size===rows.filter(r=>!r.module||r.module==='./interiors.js').length,id+' 室内数量不符');
   const actual=rows.filter(x=>x.module==='./interiors.js').map(x=>x.id);
   check(!difference(full,actual).length&&!difference(actual,full).length,id+' 精装内景不符');
   const dawn=parseInt(city.sky.dawn),dusk=parseInt(city.sky.dusk);
@@ -97,10 +106,14 @@ for(const {id,module} of cityManifest.cities) {
     const k=p1.createCityKit({seed:1219,lod:2}),dynamic=[];
     const dist=row.module==='./districts.js'?city.districts.find(d=>hookIdForDistrict(d.id)===row.id):null;
     try {
-      const built=art.buildHook(k,row.id,{seed:1219,lod:2,localHour:12,localMinuteOfDay:720,light(){},addLight(){},
+      const interior=rooms.get(row.id);
+      if(!row.module||row.module==='./interiors.js') check(!!interior,row.id+' 无室内蓝图');
+      const ctx={...interior,id:row.id,seed:1219,lod:2,localHour:12,localMinuteOfDay:720,light(){},addLight(){},
         beaconOn:true,cableRunning:true,tramRunning:true,heatOn:true,beam:true,doors:[],floor:0,furniture:[],motion:m=>dynamic.push(m),
         ...(dist?{width:dist.width,depth:dist.depth,terrainProfile:dist.terrainProfile??city.terrainProfile,
-          streetLayout:dist.streetLayout,pavingStyle:dist.pavingStyle??city.pavingStyle,span:dist.span,neck:dist.neck,stops:dist.stops}:{})});
+          streetLayout:dist.streetLayout,pavingStyle:dist.pavingStyle??city.pavingStyle,span:dist.span,neck:dist.neck,stops:dist.stops}:{})};
+      // 与 scene-assets/library.js 的室内派发一致，两个沿用旧样品的挂点组使用共享装配。
+      const built=hook.shell&&(id==='alden'||id==='ashport')?commonCityRoom(k,ctx):art.buildHook(k,row.id,ctx);
       check(built!==false,row.id+' 构造器拒绝');
       // 电车挂点只注册运动件，静态根允许为空，但运动件必须实际绘制并随根回收。
       const root=k.finish();

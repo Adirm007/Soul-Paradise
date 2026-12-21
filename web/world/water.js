@@ -1,8 +1,77 @@
 import * as T from './three.module.js';
 import {axes,bridgeArches,bridgePlan,archLevel,rise} from './scene-assets/layout.js';
 
-// 水面只在原件 water 材质和同高的转弯面上着色。正交相机中，倒影的落点为
-// 物件平面坐标 + (物件高 - 水位) * 相机水平向量 / 相机垂直分量。
+// 原件的河床、岸石和湿痕保留在主场景。只把真实液面交给深度吸收通道。
+// 两端折岸的绕序相反，表面均从上方接光，不能把其中一端错当作水箱侧壁。
+export function markRiver(root,stream) {
+  if(!stream) return;
+  root.traverse(mesh=>{
+    if(!mesh.isMesh) return;
+    const mat=mesh.material;
+    if(mat?.name==='water' || mat?.name==='地层/water' || mat?.userData?.finish==='water') {
+      mesh.userData.hd2dWater=true;
+      mesh.castShadow=false;
+    }
+  });
+}
+
+export function riverSurface(layer,stream,look,sky,focus=31) {
+  const [dx,dz]=axes[stream.flow]??[1,0];
+  for(const mesh of layer.children) {
+    const m=mesh.material,u=m.uniforms;
+    if(!m.userData.river) {
+      m.userData.river=true;
+      if(mesh.isInstancedMesh) {
+        // 原批次会回到分块缓存。野地水片不变形，代理独占上传的实例属性，离场时只归还自己那一份。
+        mesh.instanceMatrix=mesh.instanceMatrix.clone();
+        if(mesh.instanceColor) mesh.instanceColor=mesh.instanceColor.clone();
+        m.addEventListener('dispose',()=>{
+          mesh.morphTexture=null;
+          mesh.dispose();
+        });
+      }
+      m.side=T.DoubleSide;
+      m.forceSinglePass=true;
+      m.vertexShader=m.vertexShader.replace('vTop=normalize(mat3(modelMatrix)*n).y;',
+        'vTop=abs(normalize(mat3(modelMatrix)*n).y);');
+      if(sky.biome) {
+        // 河床深度差随透视变化。用相邻片元的深度梯度约束过渡，避免每粒岸石一圈白线。
+        // f/g 沿流向异速漂移，细碎水沫只在浅滩间歇连片，末端渐入远雾。
+        u.bankMist={value:new T.Color()};
+        u.bankFocus={value:focus};
+        m.fragmentShader='uniform vec3 bankMist; uniform float bankFocus;\n'+m.fragmentShader
+          .replace('float foam=0.0;',`
+            float bankWidth=clamp(fwidth(t)*0.78,0.024,0.115);
+            float foam=0.0;`)
+          .replace('foam=step(thr,f);','foam=smoothstep(thr-.09,thr+.11,f)*(1.-smoothstep(.19,.45,t));')
+          .replace('if(t<rim) foam=1.0;',`
+            float wash=(1.-smoothstep(rim-bankWidth,rim+bankWidth,t));
+            float fleck=smoothstep(.27,.77,.43*f+.57*g);
+            foam=max(.59*foam,wash*(.18+.76*fleck));
+            foam*=1.-smoothstep(.035,.43,bankWidth*2.);
+            color=mix(color,bankMist,smoothstep(6.,23.,vViewZ-bankFocus)*.64);`);
+      }
+      // 法线沿水道顺流，两种频率错向斜交，不随玩家或视角转动。
+      u.flowA.value.set(-dx*.22+dz*.039,-dz*.22-dx*.039);
+      u.flowB.value.set(-dx*.087-dz*.115,-dz*.087+dx*.115);
+      u.dyeMix.value=.14;
+    }
+    if(u.bankMist) {
+      u.bankMist.value.set(sky.fog);
+      u.bankFocus.value=focus;
+    }
+    u.rain.value=sky.rain;
+    u.normalScale.value=.265+.065*Math.min(1,Math.hypot(sky.windX,sky.windZ))+.037*sky.rain;
+    u.skyTop.value.set(sky.top);
+    u.skyHorizon.value.set(sky.low);
+    u.deep.value.set(look.water.deep);
+    u.shallow.value.set(look.water.shallow).lerp(u.skyHorizon.value,.09);
+    u.foamLevel.value=sky.day?.85:sky.biome==='reef'?.32:sky.biome?.21:.31;
+    u.foamColor.value.set(sky.day?0xe8f1f2:0xaccfe7);
+  }
+}
+
+// 缺少浮点颜色缓冲时保留单通道水面，倒影取物件与水面间的局部视线。
 export const waterGLSL=/* glsl */`
   uniform sampler2D spBridge;
   uniform vec4 spBank;
@@ -13,14 +82,16 @@ export const waterGLSL=/* glsl */`
   uniform float spWetTime;
   uniform float spReflectionDetail;
   vec3 spWater(vec3 p,vec3 base) {
-    vec2 eye=spViewAxis.xz/max(0.22,spViewAxis.y);
+    vec3 sight=normalize(cameraPosition-p);
+    vec2 eye=sight.xz/max(0.22,sight.y);
     vec2 axis=spRiver.xy;
     vec2 crossAxis=vec2(-axis.y,axis.x);
     float along=dot(p.xz,axis);
     float across=dot(p.xz,crossAxis);
     float r=sin(along*4.9-spWetTime*2.1+sin(across*3.3)*1.1);
     float crest=sin(across*17.0+sin(along*6.3-spWetTime)*2.3+spWetTime*0.73);
-    float wave=r*0.69+crest*0.31;
+    float ripple=sin(length(fract(p.xz*1.7)-.5)*28.-spWetTime*3.4);
+    float wave=r*0.65+crest*0.31+.04*ripple;
     vec2 jitter=axis*wave*0.094+crossAxis*crest*0.029;
     vec2 uv=(p.xz+jitter-spBank.xy)*spBank.zw+0.5;
     vec3 mirror=vec3(0.0);
@@ -131,7 +202,7 @@ export function createWater(env,detail) {
     spWetTime:{value:0},spReflectionDetail:{value:Number(detail.reflection)}};
   let last,angle,time=-Infinity,precision;
   function update(frame,camera) {
-    axis.setFromMatrixColumn(camera.matrixWorld,2);
+    axis.copy(camera.position).sub(new T.Vector3(center.x,center.y*rise,center.z)).normalize();
     const fine=detail.reflection && frame.level<2;
     const step=fine?25:90;
     const t=frame.reduced?0:frame.ms;

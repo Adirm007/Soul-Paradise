@@ -671,6 +671,7 @@
   "buildings": [
     {
       "id": "kalmor.b.axis_cathedral",
+      "interiorPlan": {"archetype": "nave", "width": 32, "depth": 26, "mirror": false, "stair": "wing", "names": ["主轴中殿", "铁母圣龛", "齿轮祭室", "校准堂", "测量阁", "传动间"]},
       "name": "衔尾之轴主轴大殿",
       "district": "kalmor.d.axis_precinct",
       "kind": "landmark",
@@ -719,6 +720,7 @@
     },
     {
       "id": "kalmor.b.glassworks_great",
+      "interiorPlan": {"archetype": "forge", "width": 32, "depth": 28, "mirror": true, "stair": "elbow", "names": ["模具大厅", "吹制炉室", "配料房", "玻璃成品库", "隔热门厅", "冷却廊", "试色间"]},
       "name": "大玻璃工厂群",
       "district": "kalmor.d.glass_quarter",
       "kind": "industry",
@@ -746,6 +748,7 @@
     },
     {
       "id": "kalmor.b.seal_mint",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "封盏铅印坊",
       "district": "kalmor.d.glass_quarter",
       "kind": "industry",
@@ -773,6 +776,7 @@
     },
     {
       "id": "kalmor.b.seven_hall",
+      "interiorPlan": {"archetype": "exchange", "width": 26, "depth": 24, "mirror": true, "stair": "wing"},
       "name": "七厂联席会",
       "district": "kalmor.d.seven_works",
       "kind": "civic",
@@ -800,6 +804,7 @@
     },
     {
       "id": "kalmor.b.guild_academy",
+      "interiorPlan": {"archetype": "court", "width": 32, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "齿轮行会学院（五年学徒）",
       "district": "kalmor.d.clockwork_row",
       "kind": "school",
@@ -829,6 +834,7 @@
     },
     {
       "id": "kalmor.b.prosthetic_atelier",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "发条义肢工坊",
       "district": "kalmor.d.clockwork_row",
       "kind": "medical",
@@ -857,6 +863,7 @@
     },
     {
       "id": "kalmor.b.gun_foundry",
+      "interiorPlan": {"archetype": "forge", "width": 32, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "枪械总店与定制间",
       "district": "kalmor.d.clockwork_row",
       "kind": "commerce",
@@ -884,6 +891,7 @@
     },
     {
       "id": "kalmor.b.lamp_works",
+      "interiorPlan": {"archetype": "forge", "width": 24, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "提灯与界灯桩工厂",
       "district": "kalmor.d.forge_hammers",
       "kind": "industry",
@@ -910,6 +918,7 @@
     },
     {
       "id": "kalmor.b.proving_range",
+      "interiorPlan": {"archetype": "theatre", "width": 22, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "试枪场",
       "district": "kalmor.d.proving_grounds",
       "kind": "entertainment",
@@ -935,6 +944,7 @@
     },
     {
       "id": "kalmor.b.slagpit_arena",
+      "interiorPlan": {"archetype": "theatre", "width": 30, "depth": 26, "mirror": false, "stair": "elbow"},
       "name": "渣坑斗技场",
       "district": "kalmor.d.slag_slums",
       "kind": "gambling",
@@ -963,6 +973,7 @@
     },
     {
       "id": "kalmor.b.smoke_tavern",
+      "interiorPlan": {"archetype": "quay", "width": 28, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "黑烟酒馆",
       "district": "kalmor.d.blacksmoke",
       "kind": "food",
@@ -990,6 +1001,7 @@
     },
     {
       "id": "kalmor.b.darkroom_lets",
+      "interiorPlan": {"archetype": "archive", "width": 30, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "暗室出租",
       "district": "kalmor.d.blacksmoke",
       "kind": "hidden",
@@ -1017,6 +1029,7 @@
     },
     {
       "id": "kalmor.b.ash_blackmarket",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-3,2]},
       "name": "地下零件摊与黑市",
       "district": "kalmor.d.blacksmoke",
       "kind": "blackmarket",
@@ -1040,6 +1053,7 @@
     },
     {
       "id": "kalmor.b.bigpot_canteen",
+      "interiorPlan": {"archetype": "quay", "width": 24, "depth": 20, "mirror": true, "stair": "elbow"},
       "name": "大锅食堂",
       "district": "kalmor.d.slag_slums",
       "kind": "food",
@@ -1067,6 +1081,7 @@
     },
     {
       "id": "kalmor.b.doll_underground",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "魂偶地下通道据点",
       "district": "kalmor.d.doll_alleys",
       "kind": "hidden",
@@ -1094,6 +1109,7 @@
     },
     {
       "id": "kalmor.b.doll_lab",
+      "interiorPlan": {"archetype": "ward", "width": 26, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "七厂拆解实验室",
       "district": "kalmor.d.seven_works",
       "kind": "hidden",
@@ -1121,6 +1137,7 @@
     },
     {
       "id": "kalmor.b.lava_baths",
+      "interiorPlan": {"archetype": "lodge", "width": 30, "depth": 22, "mirror": true, "stair": "elbow"},
       "name": "熔岩汤屋",
       "district": "kalmor.d.geothermal_springs",
       "kind": "entertainment",
@@ -1148,6 +1165,7 @@
     },
     {
       "id": "kalmor.b.notary_ember",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 10, "mirror": false, "portalCenters": [-3,3]},
       "name": "烬炉公证所",
       "district": "kalmor.d.basalt_upper",
       "kind": "civic",
@@ -1172,6 +1190,7 @@
     },
     {
       "id": "kalmor.b.furnace_press",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 12, "mirror": false, "portalCenters": [-3,4]},
       "name": "《炉声公报》",
       "district": "kalmor.d.ash_market",
       "kind": "civic",
@@ -1195,6 +1214,7 @@
     },
     {
       "id": "kalmor.b.freight_post",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "货运邮局",
       "district": "kalmor.d.ore_rails",
       "kind": "civic",
@@ -1220,6 +1240,7 @@
     },
     {
       "id": "kalmor.b.rail_station",
+      "interiorPlan": {"archetype": "exchange", "width": 26, "depth": 28, "mirror": true, "stair": "elbow"},
       "name": "灰轨烬炉站",
       "district": "kalmor.d.ore_rails",
       "kind": "transport",
@@ -1247,6 +1268,7 @@
     },
     {
       "id": "kalmor.b.ember_inn",
+      "interiorPlan": {"archetype": "forge", "width": 28, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "余烬旅馆",
       "district": "kalmor.d.ash_market",
       "kind": "lodging",
@@ -1274,6 +1296,7 @@
     },
     {
       "id": "kalmor.b.ore_office",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 10, "mirror": true, "portalCenters": [-2,3]},
       "name": "矿务所",
       "district": "kalmor.d.crater_slope",
       "kind": "industry",
@@ -1297,6 +1320,7 @@
     },
     {
       "id": "kalmor.b.whiteday_chapel",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": false, "portalCenters": [3]},
       "name": "白日小教堂（式微）",
       "district": "kalmor.d.basalt_upper",
       "kind": "religious",
@@ -1340,6 +1364,7 @@
     },
     {
       "id": "kalmor.b.gear_drafting_hall",
+      "interiorPlan": {"archetype": "gallery", "width": 24, "depth": 24, "mirror": false, "stair": "wing"},
       "name": "发条制图测绘馆",
       "district": "kalmor.d.axis_precinct",
       "kind": "civic",
@@ -1364,6 +1389,7 @@
     },
     {
       "id": "kalmor.b.brass_canteen",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 14, "mirror": true, "portalCenters": [-4,3]},
       "name": "主轴工匠茶餐厅",
       "district": "kalmor.d.axis_precinct",
       "kind": "food",
@@ -1387,6 +1413,7 @@
     },
     {
       "id": "kalmor.b.slag_assay_lab",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-4,4]},
       "name": "炉渣化验秤房",
       "district": "kalmor.d.seven_works",
       "kind": "industry",
@@ -1410,6 +1437,7 @@
     },
     {
       "id": "kalmor.b.quartz_sand_depot",
+      "interiorPlan": {"archetype": "studio", "width": 16, "depth": 10, "mirror": false, "portalCenters": [-3,3]},
       "name": "石英砂与封管行",
       "district": "kalmor.d.glass_quarter",
       "kind": "commerce",
@@ -1433,6 +1461,7 @@
     },
     {
       "id": "kalmor.b.bellows_tavern",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-3,3]},
       "name": "风箱铁匠酒馆",
       "district": "kalmor.d.forge_hammers",
       "kind": "food",
@@ -1456,6 +1485,7 @@
     },
     {
       "id": "kalmor.b.cinder_ironmonger",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 12, "mirror": true, "portalCenters": [-3,2]},
       "name": "灰烬五金军械摊",
       "district": "kalmor.d.ash_market",
       "kind": "commerce",
@@ -1480,6 +1510,7 @@
     },
     {
       "id": "kalmor.b.rail_dispatch_box",
+      "interiorPlan": {"archetype": "studio", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-2,3]},
       "name": "矿轨调度签票所",
       "district": "kalmor.d.ore_rails",
       "kind": "transport",
@@ -1504,6 +1535,7 @@
     },
     {
       "id": "kalmor.b.spring_repair_shop",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-2,2]},
       "name": "发条关节修补铺",
       "district": "kalmor.d.doll_alleys",
       "kind": "industry",
@@ -1528,6 +1560,7 @@
     },
     {
       "id": "kalmor.b.quiet_tea_cellar",
+      "interiorPlan": {"archetype": "stall", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-4,2]},
       "name": "暗巷无声茶窖",
       "district": "kalmor.d.doll_alleys",
       "kind": "food",
@@ -1551,6 +1584,7 @@
     },
     {
       "id": "kalmor.b.powder_chandler",
+      "interiorPlan": {"archetype": "stall", "width": 14, "depth": 12, "mirror": true, "portalCenters": [-2,4]},
       "name": "黑火药与铅弹铺",
       "district": "kalmor.d.proving_grounds",
       "kind": "commerce",
@@ -1574,6 +1608,7 @@
     },
     {
       "id": "kalmor.b.gunsmith_clinic",
+      "interiorPlan": {"archetype": "ward", "width": 22, "depth": 22, "mirror": false, "stair": "wing"},
       "name": "试枪场外伤救护站",
       "district": "kalmor.d.proving_grounds",
       "kind": "medical",
@@ -1597,6 +1632,7 @@
     },
     {
       "id": "kalmor.b.mineral_soap_shop",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 10, "mirror": true, "portalCenters": [-3,3]},
       "name": "硫磺浴盐杂货铺",
       "district": "kalmor.d.geothermal_springs",
       "kind": "commerce",
@@ -1620,6 +1656,7 @@
     },
     {
       "id": "kalmor.b.steam_rest_inn",
+      "interiorPlan": {"archetype": "lodge", "width": 22, "depth": 20, "mirror": false, "stair": "elbow"},
       "name": "热泉歇脚旅舍",
       "district": "kalmor.d.geothermal_springs",
       "kind": "lodging",
@@ -1643,6 +1680,7 @@
     },
     {
       "id": "kalmor.b.ash_survey_post",
+      "interiorPlan": {"archetype": "studio", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-3,3]},
       "name": "火山口勘探哨所",
       "district": "kalmor.d.crater_slope",
       "kind": "guild",
@@ -1666,6 +1704,7 @@
     },
     {
       "id": "kalmor.b.basalt_lamp_stall",
+      "interiorPlan": {"archetype": "shop", "width": 14, "depth": 10, "mirror": true, "portalCenters": [2]},
       "name": "玄武岩界灯补给屋",
       "district": "kalmor.d.crater_slope",
       "kind": "commerce",
@@ -1689,6 +1728,7 @@
     },
     {
       "id": "kalmor.b.lava_gate_customs",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 14, "mirror": false, "portalCenters": [-2]},
       "name": "熔岩门出入核验所",
       "district": "kalmor.d.lava_gate",
       "kind": "civic",
@@ -1713,6 +1753,7 @@
     },
     {
       "id": "kalmor.b.ember_armory_booth",
+      "interiorPlan": {"archetype": "shop", "width": 12, "depth": 10, "mirror": false, "portalCenters": [-3]},
       "name": "城门猎具弹药棚",
       "district": "kalmor.d.lava_gate",
       "kind": "commerce",
@@ -1737,6 +1778,7 @@
     },
     {
       "id": "kalmor.b.gate_coal_canteen",
+      "interiorPlan": {"archetype": "stall", "width": 16, "depth": 14, "mirror": false, "portalCenters": [-4,2]},
       "name": "矿门热食补给棚",
       "district": "kalmor.d.lava_gate",
       "kind": "food",
@@ -1762,6 +1804,7 @@
   "properties": [
     {
       "id": "kalmor.p.slag_shack",
+      "interiorPlan": {"archetype": "forge", "width": 26, "depth": 24, "mirror": true, "stair": "elbow"},
       "name": "渣堆棚屋",
       "city": "kalmor",
       "district": "kalmor.d.slag_slums",
@@ -1796,6 +1839,7 @@
     },
     {
       "id": "kalmor.p.worker_row",
+      "interiorPlan": {"archetype": "tower", "width": 26, "depth": 22, "mirror": false, "stair": "elbow"},
       "name": "工人排屋",
       "city": "kalmor",
       "district": "kalmor.d.forge_hammers",
@@ -1830,6 +1874,7 @@
     },
     {
       "id": "kalmor.p.artisan_loft",
+      "interiorPlan": {"archetype": "quay", "width": 22, "depth": 22, "mirror": true, "stair": "wing"},
       "name": "匠师阁楼（带工作间）",
       "city": "kalmor",
       "district": "kalmor.d.clockwork_row",
@@ -1864,6 +1909,7 @@
     },
     {
       "id": "kalmor.p.basalt_mansion",
+      "interiorPlan": {"archetype": "court", "width": 30, "depth": 28, "mirror": false, "stair": "wing"},
       "name": "玄武宅邸",
       "city": "kalmor",
       "district": "kalmor.d.basalt_upper",

@@ -67,37 +67,143 @@ import type { Point } from './space.ts'
 import type { Atlas, Visit, Block } from './cities/types.ts'
 import { block, delta, foot, invariant, owner } from './cities/types.ts'
 import { cityFronts, cityThreshold } from './doors.ts'
-import { cityInterior, roomFoot } from './interior.ts'
-import { cityRoad } from './town-layout.ts'
+import { cityInterior, roomDestination, roomSlab } from './interior.ts'
+import { cityRoad, streetSteps, type StreetSteps } from './town-layout.ts'
 import { position } from './space.ts'
 import { axis } from './passage.ts'
 
-// 在玩家可站立的同层图上寻路，不用跨墙直线补间。下层禁止进入楼梯下方的低净高区。
-// 门槛和交互面是整数米网格节点，楼梯和运输段另用连续路径。
+type CityRoad=ReturnType<typeof cityRoad>
+const pedestrian=(r:CityRoad)=>r.kind==='stairs'||r.kind==='ramp'
+export function onGallery(d:Block,p:Point){
+  return p.y!==0&&d.stops?.includes(p.y)&&Math.abs(p.x)<=14&&Math.abs(p.z)<=3
+}
+
+// 宽台阶沿横向按米分道。只在同一级横移，首末级与街格连接，台下不再保留穿墙的平地捷径。
+function streetLanes({width,path}:StreetSteps,occupied:(p:Point)=>boolean){
+  const a=path[0]!,b=path.at(-1)!,across=a.x!==b.x
+  const side=across?'z':'x',along=across?'x':'z'
+  const lanes:Point[][]=[]
+  for(let u=Math.ceil(a[side]-width/2);u<=a[side]+width/2;u++){
+    const lane=path.map(p=>({...p,[side]:u}))
+    if(!lane.some(occupied))lanes.push(lane)
+  }
+  return {a,b,side,along,width,lanes} as const
+}
+
+function roadTarget(roads:CityRoad[],from:Point,to:Point){
+  for(const road of roads){
+    const {start,end,path,width}=road
+    const along=start.x===end.x?'z':'x',side=along==='z'?'x':'z'
+    const forward=Math.sign(end[along]-start[along])
+    // 键盘保持街口方向，折梯走到转台自动转向。按反方向原路折返。
+    const step=(to[along]-from[along])*forward
+    if(road.folded&&to.y===from.y&&to[side]===from[side]&&Math.abs(Math.abs(step)-1)<1e-6){
+      let i=path.findIndex(p=>position(p)===position(from))
+      if(i>=0){
+        const dir=Math.sign(step)
+        let distance=0
+        while(path[i+dir]&&distance<1){
+          const v=delta(path[i+dir]!,path[i]!)
+          distance+=Math.hypot(v.x,v.z)
+          i+=dir
+        }
+        if(distance)return path[i]
+      }
+    }
+    if((to[along]-start[along])*forward<=0||(to[along]-end[along])*forward>.55||
+      Math.abs(to[side])>width/2)continue
+    // 三跑折梯会在同一水平投影上重叠，必须把高度和侧向偏移一起计入。
+    const cost=(p:Point)=>Math.hypot(to.x-p.x,to.z-p.z,to.y-p.y)
+    const best=path.reduce((a,b)=>cost(a)<=cost(b)?a:b)
+    if(to.y!==from.y&&to.y!==0&&Math.abs(to.y-best.y)>.55)continue
+    if((to[along]-end[along])*forward>=0)return end
+    return best
+  }
+}
+
+// 门前、楼板、梯级和跨区步道组成一张双向图。只有落在楼板的节点才向平面四邻扩展。
 export function cityPath(city:Atlas,v:Visit,to:Point):Point[]{
+  invariant([to.x,to.y,to.z].every(Number.isFinite),'请选择有效的落脚点。')
   const d=block(city,v.district),place=owner(city,v.owner)
   const room=place&&cityInterior(place)
   const fronts=room?null:cityFronts(city,d)
   const solids=fronts?[...fronts.doors.map(b=>b.solid),...fronts.infill.map(b=>b.solid)]:[]
-  const valid=(p:Point)=>{
-    if(!Number.isSafeInteger(p.x)||!Number.isSafeInteger(p.z)||p.y!==v.at.y)return false
-    if(room)return roomFoot(room,p)
-    if(p.y!==0)return !!d.stops?.includes(p.y)&&Math.abs(p.x)<=14&&Math.abs(p.z)<=3
+  const occupied=(p:Point)=>solids.some(b=>b&&Math.abs(p.x-b.x)<b.width/2&&Math.abs(p.z-b.z)<b.depth/2)
+  const links=new Map<string,Point[]>()
+  const connect=(a:Point,b:Point)=>{
+    const key=position(a),list=links.get(key)
+    if(list)list.push(b)
+    else links.set(key,[b])
+  }
+  function join(a:Point,b:Point){connect(a,b);connect(b,a)}
+  function chain(path:Point[]){for(let i=1;i<path.length;i++)join(path[i-1]!,path[i]!)}
+  const raised=new Set<string>()
+  let start=v.at
+  if(room){
+    for(const stair of room.stairs)chain(stair.path)
+    to=roomDestination(room,start,to)
+  }else if(!onGallery(d,start)){
+    const flights=streetSteps(d).map(f=>streetLanes(f,occupied)).filter(f=>f.lanes.length)
+    for(const {a,b,lanes,along,side} of flights){
+      for(const [i,lane] of lanes.entries()){
+        chain(lane)
+        const previous=lanes[i-1]
+        if(previous&&lane[0]![side]===previous[0]![side]+1)lane.forEach((p,j)=>join(p,previous[j]!))
+        const dir=Math.sign(b[along]-a[along])
+        for(let u=a[along]+dir;(b[along]-u)*dir>0;u+=dir){
+          raised.add(position({...a,[side]:lane[0]![side],[along]:u}))
+        }
+      }
+    }
+    const reaches=(p:Point)=>Math.abs(p.x)>d.width/2||Math.abs(p.z)>d.depth/2
+    const roads=reaches(start)||reaches(to)?localRoads(city,d).filter(pedestrian):[]
+    for(const road of roads)chain(road.path)
+    function snap(p:Point){
+      if(links.has(position(p)))return p
+      for(const {a,b,lanes,width,along,side} of flights){
+        if(Math.abs(p[side]-a[side])>width/2||p[along]<Math.min(a[along],b[along])-.3||
+          p[along]>Math.max(a[along],b[along])+.3)continue
+        const lane=lanes.reduce((u,v)=>Math.abs(u[0]![side]-p[side])<=Math.abs(v[0]![side]-p[side])?u:v)
+        const useHeight=p.y!==0&&p.y!==start.y
+        const gap=(q:Point)=>Math.abs(q[along]-p[along])+(useHeight?2*Math.abs(q.y-p.y):0)
+        const nearest=lane.reduce((u,v)=>gap(u)<=gap(v)?u:v)
+        if(p.y===0||p.y===start.y||Math.abs(nearest.y-p.y)<=.31)return nearest
+      }
+      const road=roadTarget(roads,start,p)
+      if(road)return road
+      // 键盘从斜面退回普通路面时携带的是上一步的高度。
+      return p.y===start.y?foot(Math.round(p.x),0,Math.round(p.z)):p
+    }
+    if(raised.has(position(start)))start=snap(start) // 兼容旧档原先记在台下的零高度
+    to=snap(to)
+  }
+  const floor=(p:Point)=>{
+    if(!Number.isSafeInteger(p.x)||!Number.isSafeInteger(p.z))return false
+    if(room)return roomSlab(room,p)
+    if(p.y!==0)return p.y===v.at.y&&onGallery(d,p)
     return Math.abs(p.x)<=d.width/2&&Math.abs(p.z)<=d.depth/2&&
       !(d.neck&&Math.abs(p.x)<d.neck.halfLength&&Math.abs(p.z)>d.neck.halfWidth)&&
-      !solids.some(b=>b&&Math.abs(p.x-b.x)<b.width/2&&Math.abs(p.z-b.z)<b.depth/2)
+      !raised.has(position(p))&&!occupied(p)
   }
-  invariant(valid(to)&&valid(v.at),'请在同层路面选落脚处，上下层从楼梯或吊笼通行。')
-  const queue=[v.at],back=new Map<string,Point|null>([[position(v.at),null]])
+  const valid=(p:Point)=>links.has(position(p))||floor(p)
+  invariant(valid(to)&&valid(start),'这里没有可站立的路面。')
+  const queue=[start],back=new Map<string,Point|null>([[position(start),null]])
+  const target=position(to)
   for(const p of queue){
-    if(position(p)===position(to)){
+    const key=position(p)
+    if(key===target){
       const path:Point[]=[]
       for(let q:Point|null=p;q;q=back.get(position(q))??null)path.push(q)
       return path.reverse()
     }
+    for(const q of links.get(key)??[]){
+      const id=position(q)
+      if(!back.has(id)){back.set(id,p);queue.push(q)}
+    }
+    if(links.has(key)&&!floor(p))continue
     for(const [dx,dz] of Object.values(axis)){
-      const q=foot(p.x+dx,p.y,p.z+dz),key=position(q)
-      if(!back.has(key)&&valid(q)){back.set(key,p);queue.push(q)}
+      const q=foot(p.x+dx,p.y,p.z+dz),id=position(q)
+      if(!back.has(id)&&floor(q)){back.set(id,p);queue.push(q)}
     }
   }
   throw new Error('该交互面没有可用通路。')
@@ -110,10 +216,25 @@ export function moveDistrict(city:Atlas,v:Visit,to:string){
   const d=block(city,v.district),road=localRoads(city,d).find(r=>r.to===to)
   invariant(!v.owner&&road&&d.adj.includes(to),'目的地须从相接街口进入。')
   const dest=block(city,to),offset=delta(dest.center,d.center)
-  const path=cityPath(city,v,road.start).concat(road.path.slice(1)).map(p=>delta(p,offset))
-  const at=delta(road.end,offset)
-  v.path=path;v.at=at;v.district=to;v.via=road.kind
+  const route=pedestrian(road)?cityPath(city,v,road.end):cityPath(city,v,road.start).concat(road.path.slice(1))
+  return arriveDistrict(v,road,route,offset)
+}
+function arriveDistrict(v:Visit,road:CityRoad,route:Point[],offset:Point){
+  v.path=route.map(p=>delta(p,offset))
+  v.at=delta(road.end,offset);v.district=road.to;v.via=road.kind
   return road
+}
+export function walkCity(city:Atlas,v:Visit,to:Point){
+  const path=cityPath(city,v,to),at=path.at(-1)!
+  if(!v.owner){
+    const d=block(city,v.district)
+    if(Math.abs(at.x)>d.width/2||Math.abs(at.z)>d.depth/2){
+      const road=localRoads(city,d).find(r=>pedestrian(r)&&position(r.end)===position(at))
+      if(road&&d.adj.includes(road.to))return arriveDistrict(v,road,path,delta(block(city,road.to).center,d.center))
+    }
+  }
+  v.path=path;v.at=at
+  if(path.some(p=>p.y!==at.y))v.via='stairs'
 }
 export function cityGateways(city:Atlas,d:Block){
   return city.gates.filter(g=>g.district===d.id).map(g=>({...g,at:cityThreshold(d,g),

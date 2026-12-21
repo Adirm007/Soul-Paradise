@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import ejs from 'ejs';
 import {chromium,type Locator,type Page,type Response} from 'playwright-core';
-import {bookFile,card,cardFile,pictureCard,pictureFile,worldBook} from '../../src/world/card.ts';
+import {card,legacyFile as file} from '../../st/legacy.mjs';
+import {bookFile,cardFile,pictureCard,pictureFile,worldBook} from '../../src/world/card.ts';
 import {library} from '../../src/world/library.ts';
 import {startWorld} from '../../src/world/server.ts';
 import type {WorldOp} from '../../src/world/contracts.ts';
@@ -14,7 +15,6 @@ import {mockModel} from './world-model.ts';
 import {inspectConsole} from './v2-browser.ts';
 import {installTavern,mirrored,peek,selection,settled} from './v2-tavern.mjs';
 
-const file=(f:string)=>new URL('../../tavern/world/'+f,import.meta.url);
 // 对照磁盘成卡、PNG 内的 chara 和单列世界书。后面只加载磁盘成卡内的脚本。
 const actual:typeof card=JSON.parse(readFileSync(file(cardFile),'utf8'));
 const book=actual.data.character_book.entries;

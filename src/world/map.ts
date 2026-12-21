@@ -12,6 +12,7 @@ export { address } from './scene.ts';
 export type Site={
   id:string; scene:string; x:number; y:number; name:string; detail:string; template:string;
   settled:boolean; exits:string[]; kind:string; space:Space;
+  nodeSeats?:import('./wild-layout.ts').WildNodeSeat[];
   added?:true;sunrise?:number;district?:District;
 };
 export type Region=SceneIndex & {
@@ -210,7 +211,8 @@ import type { Deck, Point, Link } from './space.ts'
 // #510 量的是入口至首个坡顶的主轴净跨。实测视宽约 20.61 格，按 22 格留余量，
 // 另扣两端各 7 格落地偏移。在入口和岔路间铺一段带侧坪的宽路，不改流向与高桥。
 export function buildS4Wilderness(work:SceneWork) {
-  if(!buildWilderness(work))return false
+  const plan=(work.s.v2?.delve as import('./delve.ts').DelveState|undefined)?.active?.plan
+  if(!buildWilderness(work,plan,(site,seats)=>{site.nodeSeats=seats}))return false
   for(const site of work.sites){
     const space=site.space,peak=space.decks.find(d=>d.id==='peak')
     const first=space.links.find(l=>l.from==='entry'&&l.to==='fork')

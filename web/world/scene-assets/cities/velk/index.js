@@ -1,10 +1,7 @@
-import {cityPartDimensions} from '../../city-kit-base.js'
-import {studio} from './materials.js'
-import {put} from './props.js'
 import {build as district} from './districts.js'
 import {build as landmark,landmarks} from './landmarks.js'
 import {build as facade,buildInfill} from './facades.js'
-import {build as interior,zonesFor,interiorLayout} from './interiors.js'
+import {build as interior,smallRoom,zonesFor,interiorLayout} from './interiors.js'
 export {materials,lightingPreset} from './materials.js'
 export {props} from './props.js'
 export {interiorLayout,buildInfill}
@@ -171,11 +168,7 @@ const fixtures={
 }
 for(const [slug,shell] of Object.entries(shells)) {
   register(slug+'.i.main',(k,ctx)=>{
-    const [width,,depth]=cityPartDimensions[shell]
-    k.withTransform({scale:[6/width,1,4/depth]},()=>{
-      k.add(shell,{seed:ctx.seed})
-      put(studio(k,ctx),...fixtures[slug])
-    })
+    smallRoom(k,ctx,shell,fixtures[slug])
   },{shell,doorZ:2})
 }
 export const hooks=Object.freeze(entries)

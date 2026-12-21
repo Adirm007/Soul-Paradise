@@ -157,6 +157,12 @@ import { advanceS2, projectS2, resolveS2, s2Menu, s2Ops } from './newspaper.ts';
 import { advanceS3, projectS3, resolveS3, s3Menu, s3Ops } from './life-sim.ts';
 import { advanceS4, projectS4, resolveS4, s4Menu, s4Ops, starts, atlas, landing, journal,
   generateSettlement, refresh, type Ledger as CityLedger } from './cities/index.ts';
+import { depthOwner, depthOp, depthPreview, depthModules, finishDepth, advanceDepth, projectDepth } from './depth-bus.ts';
+import { isAvatar } from './appearance.ts';
+import { commissionsModule } from './commissions.ts';
+import { delveModule } from './delve.ts';
+import { syncDelveFloor } from './scene-transition.ts';
+import { relayRumors } from './newspaper.ts';
 import { scopedRegistry } from './components.ts';
 import { cityVisit, worldPlace, type WorldState } from './scene.ts';
 import { crossWorldBoundary, alignRegion } from './scene-transition.ts';
@@ -200,6 +206,15 @@ function begin(e:OpEnvironment,o:WorldOp,kit:Library):OpOutcome {
     if (!deity || deity.retired || deity.requiresMark || deity.forbiddenRaces?.includes(state.pc.race) ||
         people?.forbiddenDeities?.includes(deity.id)) return fail('该信仰与出身或所需印记不符。');
     state.pc.faith.primary=deity.id;state.pc.faith.depth[deity.id]=1;
+  }
+  if (o.avatar!==undefined) {
+    if (!isAvatar(o.avatar)) return fail('请从 6 种旅人外观中选择 1 种。'); // gate:G5
+    state.pc.avatar=o.avatar;
+  }
+  if (o.affinity!==undefined && state.pc.race==='race.human') {
+    if (!Array.isArray(o.affinity)||o.affinity.some(x=>typeof x!=='string'||!r.depth.skillGroups.has(x))||new Set(o.affinity).size>3)
+      return fail('请从技能目录任选至多 3 项天赋。'); // gate:G5
+    state.pc.affinity=[...new Set<string>(o.affinity)];
   }
   const pack=state.pack;
   pack.jug.stored=Math.min(kit.opening.dayCost,pack.jug.capacity,kit.opening.souls);
@@ -247,16 +262,27 @@ function interpersonal(env:OpEnvironment,op:WorldOp):OpOutcome {
     else if (v.where.tags.includes('private_darkroom')) v.where.observed=v.present.length>0||v.party.length>0;
   };
   switch (op.op) {
-    case 'talk':return success(env,'talk','同'+name+'交谈。'+String(op.topic??''),env.tick+1);
+    case 'talk':{
+      const out=success(env,'talk','同'+name+'交谈。'+String(op.topic??''),env.tick+1);
+      const claim=Object.values(commissionsModule.read(v).orders).find(c=>c.family==='fam.retrieve'&&c.holder===who&&!c.progress&&c.settledAt==null);
+      if (claim?.item) {
+        v.pack.items.push({id:claim.item,n:1});
+        out.hooks![0]!.meta={emit:[{k:'trade',actor:'pc',meta:{from:who,item:claim.item,commission:claim.id}}]};
+        out.hooks![0]!.text+=' 取回委托物品 '+claim.item;
+      }
+      return out;
+    }
     case 'join':
       if (party || !seen || seen.attitude+(v.attitudes?.[who]??0)<0) return fail('对方没有同意同行。');
-      v.party.push({id:who,name,race:seen.race??'',band:'steady',mood:'同行',expression:seen.expression});
+      v.party.push({id:who,name,...('art' in seen&&typeof seen.art==='string'?{art:seen.art}:{}),race:seen.race??'',band:'steady',mood:'同行',expression:seen.expression});
       v.present=v.present.filter(p=>p.id!==who);
       syncObserved();
       return success(env,'join',name+'加入了队伍。');
     case 'leave':
       if (!party) return fail('对方并非同行者。');
       v.party=v.party.filter(p=>p.id!==who);
+      const members=(v.retinue as {members?:Record<string,unknown>})?.members;
+      if (members) delete members[who];
       syncObserved();
       return success(env,'leave',name+'留在了此地。');
     case 'kill': {
@@ -264,6 +290,8 @@ function interpersonal(env:OpEnvironment,op:WorldOp):OpOutcome {
       const t=v.transport??={};
       t.lostResidents=[...new Set([...(t.lostResidents as string[]??[]),who])];
       v.party=v.party.filter(p=>p.id!==who);v.present=v.present.filter(p=>p.id!==who);
+      const roster=(v.retinue as {members?:Record<string,unknown>})?.members;
+      if (roster) delete roster[who];
       syncObserved();
       return success(env,'casualty',name+'死在了这里。',env.tick+1);
     }
@@ -280,6 +308,35 @@ function interpersonal(env:OpEnvironment,op:WorldOp):OpOutcome {
   }
 }
 
+function depthAction(env:OpEnvironment,input:WorldOp):OpOutcome {
+  const o=depthOp(input),v=env.state.v2 as WorldState,r=env.registry;
+  const mod=depthOwner(o)!;
+  const ctx={tick:env.tick,rev:env.rev,seed:env.seed??String(env.state.seed),city:v.where.settlement??v.where.city,confirmed:!!env.confirmed};
+  if (o.op==='delve'&&['room','chest'].includes(String(o.action))) {
+    const {preview,detail}=depthPreview(v,r,o,ctx.seed);
+    if (!preview.ok) return fail(detail); // gate:G5
+    const room=o.action==='room'?o.room:delveModule.read(v).active!.room;
+    const out=success(env,'delve',detail);
+    out.hooks![0]!.meta={emit:[{k:'job',actor:'pc',meta:{room,...(o.action==='chest'?{chest:o.chest}:{})}}]};
+    return out;
+  }
+  const result=mod.resolve(v,r,o,ctx);
+  if (!result.verdict.ok) return {...fail(result.verdict.why??'请按预览补齐所需对象'),...(result.pending?{pending:result.pending}:{})};
+  const hooks=result.hooks;
+  const arena=hooks.some(h=>h.meta?.arenaStart);
+  const vial=hooks.find(h=>h.meta?.vialEffect);
+  const cost=hooks.reduce((n,h)=>n+Number(h.meta?.ticks??0),0);
+  let state=result.state, tick=ctx.tick+cost;
+  if (arena||vial) {
+    const battle=resolveS1(state,r,arena?{op:'fight'}:{op:'throw_vial',target:vial!.meta!.target,effect:vial!.meta!.vialEffect},ctx);
+    if (!battle.verdict.ok) return fail(battle.verdict.why??'请选择 1 个战场目标。'); // gate:G5
+    state=battle.state;
+    hooks.push(...battle.hooks);
+    tick=Math.max(tick,Number(state.sanity?.tick??ctx.tick));
+  }
+  env.state.v2=state;
+  return {ok:true,hooks,tick,...(result.verdict.why?{why:result.verdict.why}:{})};
+}
 export type NativeRoute=(e:OpEnvironment,op:WorldOp)=>OpOutcome;
 class WorldBus extends OpBus {
   readonly kit:Library;
@@ -291,13 +348,16 @@ class WorldBus extends OpBus {
       const v=env.state.v2!;
       env.registry=scopedRegistry(v);
       const clean=cleanOp(given);
-      if (v.combat?.active && combatOps.has(clean.op)) {
+      const prior={...v,where:structuredClone(v.where),pc:structuredClone(v.pc)};
+      let outcome:OpOutcome;
+      if (v.combat?.active && combatOps.has(clean.op)&&!depthOwner(clean)) {
         const result=resolveS1(v,env.registry,clean,{tick:env.tick,rev:env.rev,seed:String(env.state.seed)});
         env.state.v2=result.state;
-        return {ok:result.verdict.ok,hooks:result.hooks,tick:Number(result.state.sanity?.tick??env.tick),
+        outcome={ok:result.verdict.ok,hooks:result.hooks,tick:Number(result.state.sanity?.tick??env.tick),
           ...(result.verdict.why?{why:result.verdict.why}:{})};
-      }
-      const outcome=route.handler(env,clean);
+      } else if (clean.op==='city'&&clean.action==='return'&&delveModule.read(v).active) {
+        outcome=depthAction(env,{op:'delve',action:'leave'});
+      } else outcome=route.handler(env,clean);
       if (!outcome.ok) return outcome;
       const state=env.state.v2 as WorldState;
       // 一段正文可同时包含下车和进门。先解析站台，末尾再统一追平各域时钟。
@@ -309,6 +369,20 @@ class WorldBus extends OpBus {
           delete j.returnTo;
           refresh(state as CityLedger,env.registry);
         }
+      }
+      const hooks=outcome.hooks??=[];
+      const end=Math.max(env.tick,outcome.tick??0);
+      const next={...env,tick:end};
+      finishDepth(next,prior,clean,hooks,env.tick);
+      const world=env.state as State;
+      if (delveModule.read(prior).active||delveModule.read(world.v2).active) {
+        syncDelveFloor(world,this.kit,env.registry,prior as WorldState,clean,clean.action==='return'||hooks.some(h=>h.meta?.flare));
+      }
+      const hospital=hooks.find(h=>h.meta?.hospital)?.meta?.hospital;
+      if (hospital&&world.v2.where.city) {
+        const j=journal(world.v2,end);
+        j.visit=landing(atlas(env.registry,world.v2.where.city),undefined,String(hospital));
+        refresh(world.v2,env.registry);
       }
       return outcome;
     };
@@ -326,7 +400,16 @@ class WorldBus extends OpBus {
     for (let i=0;i<steps;i++) {s.ticks++;crossTick(s,this.kit,true);}
     const weather=s.weather[s.map.area.id]!;
     s.v2.time.weather={kind:weather.kind,intensity:weather.intensity,indoor:!!s.v2.where.room};
+    const first=events.length;
+    const held=s.v2.where.tags.includes('detained');
     super.advance(env,events);
+    if (held&&!s.v2.where.tags.includes('detained')) s.v2.where.tags.push('detained');
+    advanceDepth(env,events,first);
+    relayRumors(s.v2,env.registry,events.slice(first),env.tick);
+    for (const p of Object.values(s.company.members)) {
+      const m=(s.v2.retinue as {members?:Record<string,{post?:unknown}>})?.members?.[p.id];
+      if (m) {p.joined=s.v2.party.some(x=>x.id===p.id);p.stay=!p.joined;}
+    }
     if (events.some(h=>h.kind==='engine' && h.id.startsWith('h.advance.'))) throw new Error('跨域过日未完成，整笔撤回。');
   }
 }
@@ -347,6 +430,14 @@ export function worldBus(kit:Library,native:NativeRoute) {
     } else s.v2=next;
     return {ok:true,hooks:result.hooks,tick:Number(next.cities?.tick??env.tick)};
   };
+  bus.register('avatar',(e,o)=>{
+    if (!isAvatar(o.avatar)) return fail('请选择 6 种外观中的 1 种。'); // gate:G5
+    (e.state.v2 as WorldState).pc.avatar=o.avatar;
+    return success(e,'avatar','已更换旅人外观。');
+  });
+  const ops=new Set([...depthModules.flatMap(m=>m.ops),'strengthen']);
+  const accepts=(o:WorldOp)=>!!depthOwner(o);
+  bus.register([...ops],depthAction,accepts,'S5');
   bus.register('begin',(e,o)=>begin(e,o,kit));
   bus.register('time',(e,o)=>{
     const state=e.state.v2 as WorldState;
@@ -359,8 +450,8 @@ export function worldBus(kit:Library,native:NativeRoute) {
   bus.register('sign',interpersonal,o=>o.kind==='transfer');
   bus.register('explore',city,o=>!!o.place,'S4');
   bus.register(['annex','shortcut','plant','unplant','act'],native);
-  bus.register('news',(e,o)=>bus.route({op:'press'})!.handler(e,{...o,op:'press',id:o.id??o.press,action:o.action??'buy'}));
-  bus.register('treat',(e,o)=>bus.route({op:'bandage'})!.handler(e,{...o,op:'bandage'}));
+  bus.register('news',(e,o)=>bus.routes.get('press')![0]!.handler(e,{...o,op:'press',id:o.id??o.press,action:o.action??'buy'}));
+  bus.register('treat',(e,o)=>bus.routes.get('bandage')![0]!.handler(e,{...o,op:'bandage'}));
   const modules:DomainModule[]=[
     {name:'S2',ops:s2Ops,accepts:societyOp,resolve:resolveS2,advance:advanceS2,endTick:end('transport'),menu:s2Menu,project:projectS2},
     {name:'S3',ops:s3Ops,accepts:livingOp,resolve:resolveS3,advance:advanceS3,endTick:end('needs'),menu:s3Menu,project:projectS3},
@@ -368,6 +459,11 @@ export function worldBus(kit:Library,native:NativeRoute) {
     {name:'S4',ops:s4Ops,resolve:resolveS4,advance:advanceS4,endTick:end('cities'),menu:s4Menu,project:projectS4}
   ];
   for (const mod of modules) bus.registerModule(mod);
+  // 完整的深度菜单由六页手册读取，现场只挂直接依赖当前地形和战斗的动作。
+  bus.modules.push({name:'S5',ops,accepts,project:projectDepth,
+    resolve:(v,r,o,c)=>depthOwner(o)!.resolve(v,r,depthOp(o),c),
+    menu:(v,r)=>depthModules.filter(m=>m.key==='gathering'||m.key==='delve'||v.combat?.active&&m.key==='cookery')
+      .flatMap(m=>m.menu(v,r)).filter(x=>x.op.op!=='revive')});
   // S4 的门、升降井、车轨和过境还要同步原生地图。保持注册域与可用操作字典一致。
   for (const name of s4Ops) bus.routes.get(name)!.find(r=>r.module==='S4')!.handler=city;
   return bus;

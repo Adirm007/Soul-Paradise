@@ -17,7 +17,7 @@ export function record(path:string,content:string | Buffer) {
   writeFileSync(file,content);
 }
 type Snapshot=ReturnType<WorldGame['open']>;
-type Settings={seed?:string;wealth?:number;width?:number;height?:number;three?:boolean;motion?:boolean;scale?:number};
+type Settings={generated?:boolean;seed?:string;wealth?:number;width?:number;height?:number;three?:boolean;motion?:boolean;scale?:number};
 export function inspectConsole(page:Page,errors:string[]) {
   page.on('pageerror',e=>errors.push(e.stack??e.message));
   page.on('console',m=>{
@@ -36,7 +36,7 @@ export async function onScreen(control:Locator) {
 }
 export async function fit(page:Page) {
   const widths=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll<HTMLElement>(
-    'main,aside,#detail,#ledgerStrip,#account,.arrival-form,.order-form,.ratify,.slot-plan,.voyage,.tactics,dialog[open]')]
+    'main,aside,#detail,#ledgerStrip,#account,.arrival-form,.avatar-picker,.arrival-likeness,.traveler-profile,.depth-ledger,.depth-preview,.order-form,.ratify,.slot-plan,.voyage,.tactics,dialog[open]')]
     .filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1)
     .map(e=>[e.id||e.className||e.tagName,e.clientWidth,e.scrollWidth]));
   assert.deepEqual(widths,[],'界面发生横向溢出 '+JSON.stringify(widths.slice(0,6)));
@@ -45,6 +45,7 @@ export async function fit(page:Page) {
 export async function travel(t:TestContext,settings:Settings={}) {
   const {width=1366,height=width<600?844:840,seed='星穗',three=false,motion=false,scale=1}=settings;
   const kit=structuredClone(library);
+  if(settings.generated) kit.opening.start='generated';
   if(settings.wealth!=null) kit.opening.souls=settings.wealth;
   const browser=await chromium.launch({channel:process.env.SOUL_BROWSER||'chrome',
     args:three?['--enable-unsafe-swiftshader']:['--disable-webgl']});
@@ -62,7 +63,8 @@ export async function travel(t:TestContext,settings:Settings={}) {
   const snap:Snapshot=await (await entry).json();
   await page.waitForSelector('main[data-ready=yes]');
   const route=new Route(page,snap);
-  assert.equal(snap.statData.where.zone,'opening');
+  if(settings.generated) assert.ok(snap.nativeMap);
+  else assert.equal(snap.statData.where.zone,'opening');
   assert.equal(snap.state.version,0);
   await fit(page);
   return route;
@@ -126,9 +128,12 @@ export class Route {
   async chapter(key:string) {
     const p=this.page,chapter=p.locator('#worldChapter');
     if(!await chapter.count()) {
-      await p.locator('#counters').click();
+      if(this.snap.nativeMap) {
+        await p.locator('[data-tab=here]').click();
+        await p.getByRole('button',{name:'旅程总览',exact:true}).click();
+      } else await p.locator('#counters').click();
       const panel=p.locator('dialog[open] .counter-links');
-      assert.equal(await panel.locator('[data-section]').count(),18);
+      assert.equal(await panel.locator('[data-section]').count(),24);
       await panel.locator('[data-section="'+key+'"]').click();
     } else if((await chapter.inputValue())!==key) await chapter.selectOption(key);
     assert.equal(await chapter.inputValue(),key);
