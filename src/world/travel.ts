@@ -12,6 +12,7 @@ import type { Shipment } from './shipments.ts';
 import type { Library } from './library.ts';
 import type { State } from './simulation.ts';
 import { arriveHome, discardUnentered, releaseRegion } from './scene-transition.ts';
+import { cityVisit } from './scene.ts';
 
 export type RegionSave={map:Region;visited:string[];jobs:Record<string,Job>;troubles:Record<string,Trouble>};
 type Passage=Library['campaign']['journeys'][number];
@@ -40,6 +41,13 @@ export type Travel=ReturnType<typeof travel>;
 
 export function localTime(s:State,area=s.map.area.id,ticks=s.ticks) {
   const service=s.travel.services[area]!;
+  // 从城里走到野外，看的还是城里那只钟。
+  if (s.v2 && cityVisit(s.v2)) {
+    const {day,clock}=s.v2.time,[h,m]=clock.split(':').map(Number);
+    const total=(day-1)*1440+h!*60+m!+(ticks-s.ticks)*30,minute=((total%1440)+1440)%1440,hour=Math.floor(minute/60);
+    return {clock:String(hour).padStart(2,'0')+':'+String(minute%60).padStart(2,'0'),day:Math.floor(total/1440)+1,hour,
+      sunny:hour>=6 && hour<6+service.daylight,dawn:hour===6 && minute%60<30};
+  }
   const shifted=ticks+service.offset;
   const positive=shifted+ticksPerDay;
   const hour=hourAt(positive);
@@ -633,7 +641,7 @@ export function travelAction(t:Turn) {
   const closed=disruption(s,route,city)
   requireFact(!closed,'本班停运。'+closed)
   const {a,b:end,ambiguous}=endpoint(route,city,field(op.from)||s.where.building,to)
-  requireFact(!ambiguous,'该线路有多个可达站点，请写明目的地 to。')
+  requireFact(!ambiguous,'该线路有多个可达站点，请写明目的地。')
   requireFact(a>=0 && end>=0 && (!s.where.building || route.stops[a]?.at===s.where.building),'请到出发站选择可达站点。')
   const row=timetable(s,r,tick).find(x=>x.line===route.id && x.from.at===route.stops[a]!.at && x.to.at===route.stops[end]!.at)
   requireFact(row && Number.isFinite(row.depart),'没有可售班次。')

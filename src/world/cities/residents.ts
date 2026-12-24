@@ -106,23 +106,33 @@ function dressCity(city:Atlas,reg:WorldRegistry,people:Citizen[]){
   })
 }
 
+// 姓名只由城名与册上序号决定。报纸、失联册和菜单凭编号也能查到同一个人。
+function register(city:Pick<Atlas,'id'|'population'>){
+  const roll=randomFrom('citizens/'+city.id),style=city.population.names??'continental'
+  const [given,family]=(names[style]??names.continental!).map(s=>s.split(' '))
+  const surnames=family!,first=given!,offset=roll(first.length*surnames.length)
+  return {roll,name(i:number){
+    const serial=offset+i*17
+    const parts=[first[serial%first.length]!,surnames[Math.floor(serial/first.length)%surnames.length]!]
+    return style==='island'?parts.reverse().join(''):parts.join('·')
+  }}
+}
+export function residentName(city:Pick<Atlas,'id'|'population'>,id:string){
+  const row=/^npc\.r\.(.+)\.(\d+)$/.exec(id)
+  return row?.[1]===city.id?register(city).name(Number(row[2])-1):undefined
+}
+
 export function cityResidents(city:Atlas,reg:WorldRegistry):Citizen[]{
-  const roll=randomFrom('citizens/'+city.id)
+  const {roll,name:nameOf}=register(city)
   const pick=<T>(pool:T[])=>pool[roll(pool.length)]!
   const {named,races,lineages,deities}=city.population
-  const style=city.population.names??'continental'
-  const [given,family]=(names[style]??names.continental!).map(s=>s.split(' '))
-  const surnames=family!,first=given!
   const jobs=city.buildings.filter(b=>!b.retired&&b.facilities.length)
   const byService=(...k:string[])=>jobs.filter(j=>k.some(x=>j.facilities.includes(x)))
   const temples=byService('temple'),meals=byService('meal','canteen')
   const weights=Object.entries(races).filter(([,w])=>Number(w)>0),total=weights.reduce((n,[,w])=>n+w!,0)
-  const offset=roll(first.length*surnames.length)
   const people:Citizen[]=Array.from({length:named},(_,i)=>{
     const id='npc.r.'+city.id+'.'+String(i+1).padStart(4,'0')
-    const serial=offset+i*17
-    const parts=[first[serial%first.length]!,surnames[Math.floor(serial/first.length)%surnames.length]!]
-    const name=style==='island'?parts.reverse().join(''):parts.join('·')
+    const name=nameOf(i)
     let share=(i+.5)*total/named
     const race=weights.find(([,w])=>(share-=w!)<0)?.[0]??weights[0]?.[0]??'local'
     const def=reg.races.get(race)

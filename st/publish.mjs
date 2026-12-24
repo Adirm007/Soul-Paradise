@@ -53,7 +53,7 @@ if(!draft){
   assert.ok(!refs.some(r=>r.ref==='refs/tags/'+tag),'已有同名标签，停止发布');
   assert.ok(process.argv.includes('--publish'),'请在确认验收后指定 --publish');
   const notes='**只需下载 [Soul-Paradise.png](https://github.com/'+repo+'/releases/download/'+tag+'/Soul-Paradise.png)**，在 SillyTavern 中作为角色卡导入。接受内嵌世界书、正则与酒馆助手脚本，首次打开等资源准备好，点「进入世界」。\n\n需要启用酒馆助手（JS-Slash-Runner）和本卡脚本。八城、野地、战斗和 SQLite 账本随卡运行。存档保存在当前浏览器的酒馆站点中。请保留站点数据。点「检查内容更新」后按需确认。\n\nmanifest.json 供自动校验使用。源码压缩包由 GitHub 生成，玩家无需下载。\n\nPNG SHA-256 '+digest(contents[0]);
-  gh('release','create',tag,'--repo',repo,'--target',head,'--draft','--title','天亮只到城门 · SillyTavern '+tag,'--notes',notes);
+  gh('release','create',tag,'--repo',repo,'--target',head,'--draft','--title','Soul Paradise · SillyTavern '+tag,'--notes',notes);
   draft=(await get('releases?per_page=100')).find(r=>r.tag_name===tag);
 }
 assert.ok(draft?.draft&&draft.target_commitish===head,'只允许继续同一提交的未发布草稿');

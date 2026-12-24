@@ -35,7 +35,7 @@ test('同一入野快照分出无灯、提灯、插灯三支，实走原界，�
   const gate=home.scene.exits.find(e=>e.kind==='boundary')!;
   const cross=async()=>{
     await v.click('[data-tab=route]');
-    await v.el('[data-go][data-exit="'+gate.exit+'"]').tap();
+    await v.press('[data-go][data-exit="'+gate.exit+'"]');
     const s=await read('act',()=>v.el('#confirm').tap());
     assert.equal(s.steps.at(-1)?.crossing?.exit,gate.exit);
     return s;

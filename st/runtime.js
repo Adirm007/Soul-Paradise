@@ -23,7 +23,7 @@ function prompts(engine) {
     const user=window.parent.document.querySelector('#send_textarea')?.value?.trim() ||
       messages.findLast(m=>m.is_user)?.mes || '';
     const recent=user+'\n'+(messages.findLast(m=>!m.is_user)?.mes??'');
-    const rows=stat&&!quiet ? engine.renderSegments(stat,{mode:'linked',recent}) : [];
+    const rows=stat&&!quiet ? engine.renderSegments(stat,{recent}) : [];
     const depths={scene:2,pc:2,tone:4,city:4,lore:4};
     for(const [i,depth] of [0,2,4].entries()){
       const value=rows.filter(r=>(depths[r.key]??0)===depth).map(r=>r.text).join('\n\n');
@@ -70,7 +70,7 @@ export async function start({engine,files,checkUpdates,version,signal}) {
   try {
     injection=prompts(engine);
     const release=startBridge({request:db.request,version,checkUpdates,dispose,setStat:injection.setStat,withMapPrompt:injection.withMapPrompt,
-      parseReply:engine.parseReply,hashOps:engine.hashOps,
+      parseReply:engine.parseReply,hashOps:engine.hashOps,opLabel:engine.opLabel,
       mountMap:(frame,ticket,origin)=>mountMap(frame,files,db.request,ticket,origin)});
     signal.addEventListener('abort',release,{once:true});
   } catch(error) {dispose();throw error;}

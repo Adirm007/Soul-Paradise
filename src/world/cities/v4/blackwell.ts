@@ -9,7 +9,7 @@ type End = Connection['from']
 const ring = (points: XY[]): Ring => points.map(([x,z]) => ({x,z}))
 const city: CityLayoutV4 = {
   cityId:'blackwell', layoutVersion:4, topology:'meandering-gorge+descending-bridge-stack',
-  districts:{}, roads:[], overview:{outline:{},roads:[],labels:{}}, legacy:{doors:{},anchors:{}},
+  districts:{}, roads:[], overview:{outline:{},roads:[],labels:{}},
   civilization:ring([[-51,-233],[49,-258],[83,-234],[54,-169],[62,-65],[101,-23],[100,54],
     [61,65],[38,153],[-5,204],[-44,227],[-104,224],[-104,193],[-125,171],[-124,131],[-50,114],
     [-50,22],[-90,-9],[-90,-61],[-51,-73]])

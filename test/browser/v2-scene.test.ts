@@ -36,7 +36,15 @@ test('同一广场按当地时间走过晨、昼、昏、夜，乘灰轨换城�
   await r.address(from);
   const old=await frame(r,2);
   assert.ok(old.hooks.some(h=>h.includes('.alden.')));
-  await r.action('travel',{op:'ticket',line:'line.greyrail.main',from,to});
+  // 车票在时刻表对应的那一行买，班次、时刻和票价都写在行里。
+  const board=r.snap.s2View;
+  assert.ok('transport' in board);
+  const table=board.transport.timetable,ride=table.findIndex(x=>x.line==='line.greyrail.main'&&x.from.at===from&&x.to.at===to);
+  assert.ok(ride>=0,'时刻表没有开往'+to+'的班次');
+  const row=(await r.chapter('travel')).locator('.train-row').nth(ride),shown=await row.innerText();
+  assert.ok(shown.includes(table[ride]!.leave)&&shown.includes(table[ride]!.arrive),shown);
+  const ticket=await r.commit(row.locator('[data-op=ticket]'));
+  assert.deepEqual([ticket.op,ticket.line,ticket.from,ticket.to],['ticket','line.greyrail.main',from,to]);
   if(r.stat.pending.length)await r.decide(true);
   assert.equal(r.stat.where.city,'mornhall');
   const fresh=await redraw(r,old.art.mounted);

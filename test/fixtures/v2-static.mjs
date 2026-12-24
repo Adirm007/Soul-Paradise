@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 assert.ok(Number(process.versions.node.split('.')[0]) >= 24);
 console.log(process.version, process.platform, process.arch);
 const files = (dir, ext) => readdirSync(dir, { recursive: true }).filter(f=>f.endsWith(ext)).sort().map(f=>join(dir,f));
-const scripts = [...files('web/world','.js'), ...files('tavern/world','.js')];
+const scripts = files('web/world','.js');
 const modules = files('src/world','.ts');
 let failed=0;
 for (const f of [...scripts,...modules]) {

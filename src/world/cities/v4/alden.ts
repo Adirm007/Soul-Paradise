@@ -33,7 +33,7 @@ const endpoint = (p:Pin)=>({surface:p[0].id,at:point(p)})
 const stone='sandstone', lane='cobble', brick='brick', wet='wetCobble'
 const layout:CityLayoutV4={
   cityId:'alden',layoutVersion:4,topology:'concentric-terrace+diagonal-canal',
-  districts:{},roads:[],overview:{outline:{},roads:[],labels:{}},legacy:{doors:{},anchors:{}}
+  districts:{},roads:[],overview:{outline:{},roads:[],labels:{}}
 }
 
 function precinct(name:keyof typeof survey) {

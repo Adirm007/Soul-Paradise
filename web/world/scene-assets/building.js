@@ -1059,7 +1059,7 @@ export function roomSteps(stair) {
       const x=a.x-ux*padA,z=a.z-uz*padA,xx=b.x+ux*padB,zz=b.z+uz*padB;
       const flat={x0:Math.min(x,xx)-Math.abs(uz)*half,x1:Math.max(x,xx)+Math.abs(uz)*half,
         z0:Math.min(z,zz)-Math.abs(ux)*half,z1:Math.max(z,zz)+Math.abs(ux)*half,y:b.y};
-      // 裁回 runs 的并集，兼容扩展蓝图的不等宽转台。
+      // 裁回 runs 的并集，扩展蓝图的转台可以不等宽。
       for(const r of stair.runs) {
         const cell={...flat,x0:Math.max(flat.x0,r.x0),x1:Math.min(flat.x1,r.x1),
           z0:Math.max(flat.z0,r.z0),z1:Math.min(flat.z1,r.z1)};

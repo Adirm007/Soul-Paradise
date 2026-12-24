@@ -1,7 +1,7 @@
 {
   "format": "soul-v2-pack/1",
   "id": "pack.s2",
-  "name": "夜历四百年 · 城邦、誓约与远行",
+  "name": "城邦、誓约与远行",
   "version": 1,
   "deities": [
     {
@@ -1701,12 +1701,6 @@
       ]
     }
   ],
-  "occupations": {
-    "hunt": "job.hunter",
-    "survey": "job.pathfinder",
-    "post": "job.courier",
-    "salvage": "job.salvager"
-  },
   "serviceLabels": {
     "soup": "食堂领汤",
     "literacy": "识字",
@@ -2346,7 +2340,7 @@
       "casualty": "失联册尚有 {missing} 张灯牌无人领回。",
       "job": "招聘{job}，日薪约 {wage} 厘。",
       "reply": "{name} 凭报上「{words}」留下回信，可到报社查验。",
-      "receipt": "收刊费二十厘。{id} 进入晨版排印队列。",
+      "receipt": "收刊费二十厘。第 {no} 则广告进入晨版排印队列。",
       "acquired": "本期报纸已入手。",
       "lead": "线人看见抄书人出入 {site}，请去现场核实。"
     },
@@ -2854,7 +2848,7 @@
       "costPerLoss": 500
     }
   },
-  "legacy": {
+  "shifts": {
     "shelters": {"帐篷":0,"棚屋":1,"连铺":2},
     "phases": {"search":"待调查","send":"可送出","deliver":"待签收","return":"待交回"},
     "replies": [

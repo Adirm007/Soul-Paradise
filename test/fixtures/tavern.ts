@@ -236,7 +236,7 @@ async function verifyCompletion(page:Page,kind:'road'|'bond'|'lamp'='road') {
 
 // 只在明确提供的隔离宿主上跑。每次都新建用户目录和默认配置，禁用自动下载与启动浏览器。
 async function play(page:Page,root:string) {
-  const {button,errors,ok}=await importCard(page,join(root,'tavern'),worldBook,'天亮只到城门','#soul-paradise button',/铜锅里咕嘟一声/);
+  const {button,errors,ok}=await importCard(page,join(root,'tavern'),worldBook,'Soul Paradise','#soul-paradise button',/铜锅里咕嘟一声/);
   const opening = page.waitForRequest(r=>r.url()===gameURL+'/api' && r.postDataJSON()?.op==='open');
   await button.click();
   const saveId = (await opening).postDataJSON().saveId;
@@ -344,7 +344,7 @@ async function play(page:Page,root:string) {
   assert.equal(await page.locator('#chat .mes').count(),1);
   assert.equal(await page.locator('#soul-kitchen').count(),1);
   assert.deepEqual((await read()).state,original.state);
-  console.log('酒馆内导入 V2 PNG、改名、重开后编号和原稿不变。聊天未加楼，旧档不受影响。');
+  console.log('酒馆内导入 V2 PNG、改名、重开后编号和原稿不变。聊天未加楼，原存档不变。');
   await reopened.locator('#close').click();
   await reopened.locator('#party').click();
   await reopened.locator('[data-member="night"] .partyWait').click();

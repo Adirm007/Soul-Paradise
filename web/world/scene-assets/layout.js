@@ -167,8 +167,8 @@ export function environmentFor(scene) {
   const {space,frame={}}=scene,origin=frame.origin??zero,section=frame.section??scene.here.id;
   const active=space.deck,kind=frame.kind??active?.style,allowed=scene.here.lit && scene.here.source!=='stake';
   const components=allowed?frame.components??{}:{};
-  // 野地对溪谷不可见的裁定也有效。城镇投影已在当前局部，不能再套 part.origin。
-  const stream=allowed?(scene.wilderness?scene.wilderness.stream:components.stream)??null:null;
+  // 城镇投影已在当前局部，不能再套 part.origin。
+  const stream=components.stream??null;
   const sheets=new Map(),screens=new Map(),bridges=new Map(),outlines=new Map();
   const world=p=>translate(p,origin,zero),local=p=>translate(p,zero,origin);
   const bridgeFinish=p=>kind==='town' || p.y>(stream?.crossing.y??p.y)?'metal':'wood';
@@ -272,65 +272,21 @@ export function environmentFor(scene) {
     result.levels.push(h.roof);
     result.solids=[...result.solids,h.body];
   }
-  // 只在已公开的溪谷路标旁接入标塔。屋顶、塔冠和城门过梁在让视后仍参与截雨和挡光。
+  // 屋顶和城门过梁在让视后仍参与截雨和挡光。
   const extra=c=>levels.push({...c,kind:'roof',material:'stone',normal:{x:0,y:1,z:0},thickness:.17});
   for(const h of result.houses) if(h.flue) {
     const {base,cap}=h.flue;
     result.solids.push(base);
     extra(cap);
   }
-  const tower=allowed && scene.wilderness?.landmark?.tower;
-  if(tower) {
-    result.tower=tower;
-    result.solids=[...result.solids,tower];
-    extra({...tower,y:tower.y+tower.height/rise,width:2.19,depth:2.19});
-  }
   result.gates=allowed && active?.style==='town'?cityGates(result,frame.edges??[]):[];
   for(const g of result.gates) {
     result.solids=[...result.solids,...g.piers,g.lintel];
     for(const b of [...g.piers,g.lintel]) extra({...b,y:b.y+b.height/rise});
   }
-  result.ridges=allowed && kind==='wild' && scene.here.outdoor!==false?
-    (scene.wilderness?.cliffs??[]).map(box=>ridgeProfile(result,box)):[];
-  for(const ridge of result.ridges) {
-    result.solids=[...result.solids,...ridge.tiers];
-    for(const t of ridge.tiers) extra({...t,y:t.y+t.height/rise});
-  }
   levels.sort((a,b)=>b.y-a.y);
   plans.set(scene,result);
   return result;
-}
-
-// 在规则留出的岩床内切分错列崖面。每列最高点有自己的截雨面，下层伸出的平台仍能积雪。
-export function ridgeProfile(env,box) {
-  const {side}=box,east=!!axes[side][0];
-  const width=east?box.depth:box.width,depth=east?box.width:box.depth;
-  const n=Math.ceil(width/1.48),pitch=width/n,tiers=[];
-  const seed=grain(env.origin,box.x,box.z,stableCode(side)),peak=Math.floor(n*(.31+seed%37/100));
-  const phase=(seed>>>9)%628/100,lean=(seed&1)?1:-1;
-  const datum=box.y*rise;
-  for(let i=0;i<n;i++) {
-    const along=(i+.5)*pitch-width/2;
-    const code=grain(env.origin,box.x+i,box.z,seed),u=along/width;
-    // 露头沿主脊衰减。两层岩床各有自己的走向，不能随顶峰把整座山的岩层折起来。
-    const slope=(i-peak)/n;
-    const shoulder=Math.abs(slope)*(.56+.116*Math.sin(phase+along*.59)+.099*lean*slope);
-    const high=1-Math.min(.396,shoulder);
-    let base=env.base;
-    for(let k=0;k<3;k++) {
-      const bend=Math.sin(phase+along*.57+k*.83);
-      const front=depth*(k*.211+.078+.054*bend+((code>>>(k*4))%9-4)*.0055);
-      const rear=depth*(.956-k*.076+.028*Math.cos(phase+along*.76+k)+((code>>>15)%8-4)*.003);
-      const run=rear-front;
-      const bed=.254+.222*k+.055*u*lean+.021*Math.cos(phase+along*.54+2*k);
-      const top=datum+box.height*(k===2?high:bed);
-      const p=moved(box,side,along,(rear+front-depth)/2);
-      tiers.push({...p,y:base/rise,width:east?run:pitch,depth:east?pitch:run,
-        height:top-base,kind:'wall',code,k});
-      base=top;
-    }
-  }
-  return {box,tiers,seed};
 }
 
 // 只在确实可用的墙跨选挂件，跳过柜、门、窗后仍与上一件不同。
@@ -352,34 +308,6 @@ export function grateSeat(env,deck,seed) {
         Math.max(0,Math.abs(m.at.z-at.z)-m.size.depth*.5))<1.08)) return {at,x,z};
   }
   return null;
-}
-
-// 每一级山壁穿过格心和两端接缝。两块断岩共用交界处较低的脊高与较窄的岩肩。
-// 在半格内连接这两个断面，既有斜走的连续山脊，也不会超出规则分配给本段的留地。
-export function ridgeCuts(ridge,k) {
-  const {tiers,box}=ridge,[dx,dz]=axes[box.side];
-  const span=dx?box.depth:box.width,n=tiers.length/3,pitch=span/n;
-  const run=[];
-  for(let i=0;i<=2*n;i++) {
-    const l=Math.max(0,Math.floor((i-1)/2)),r=Math.min(n-1,Math.floor(i/2));
-    const a=tiers[3*l+k],b=tiers[3*r+k];
-    const at=t=>(t.x-box.x)*dx+(t.z-box.z)*dz;
-    const size=t=>(dx?t.width:t.depth)/2;
-    const low=Math.min(a.y,b.y)*rise;
-    const high=Math.min(a.y*rise+a.height,b.y*rise+b.height);
-    const back=Math.min(at(a)+size(a),at(b)+size(b));
-    const front=Math.max(at(a)-size(a),at(b)-size(b));
-    const u=i*pitch/2-span/2;
-    const code=grain({x:0,z:0},i,k,ridge.seed);
-    run.push({u,front,back,low,high,code});
-  }
-  // 非峰顶的格心略向两侧公共边内收，消掉侧视时一格一折的台阶。上层底仍取同一条边。
-  for(let i=1;i<run.length;i+=2) {
-    const p=run[i],a=run[i-1],b=run[i+1];
-    if(k<2 || p.high<box.y*rise+box.height-.00001) p.high=.14*p.high+.43*(a.high+b.high);
-    p.low=.14*p.low+.43*(a.low+b.low);
-  }
-  return run;
 }
 
 // 整格铺面用世界格心共边。非整格的 B1033 另按其承托轮廓留洞。

@@ -7,7 +7,7 @@ import {readArt,renderGroups} from './v2-observer.mjs';
 export async function quality(page:Page,level:string) {
   await page.locator('#display').click();
   await page.locator('#quality').selectOption(level);
-  await page.locator('#preferences button').click();
+  await page.locator('#preferences [popovertargetaction=hide]').click();
 }
 export async function frame(r:Route,lod:number,over?:string[]) {
   const p=r.page,block=r.city.room?.id??r.city.district;

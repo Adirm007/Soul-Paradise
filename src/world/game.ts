@@ -17,7 +17,6 @@ import { create, light, observe, passageOutlook, resolve, returnOutlook, status,
 
 import { story, type Page } from './story.ts';
 import { parseAction } from './commands.ts';
-import { worldVersion } from './edition.ts';
 import { sceneRef } from './scene.ts';
 
 import { ledgerSchema, worldEdition } from './edition.ts';
@@ -27,7 +26,7 @@ import { citySpace } from './scene-space.ts';
 import { s1View } from './expedition.ts';
 import { s2View } from './newspaper.ts';
 import { s3View } from './life-sim.ts';
-import { hashText, hashOps, parseReply, isExpression, sanitizeProse, validateStatData, type LinkedStat } from './narrative-sync.ts';
+import { OP_SPECS, hashText, hashOps, joined, parseReply, isExpression, sanitizeProse, type LinkedStat } from './narrative-sync.ts';
 import { cleanOp, validOp } from './commands.ts';
 import type { StatData, WorldOp } from './contracts.ts';
 import { cityVisit, type LinkAnchor } from './scene.ts';
@@ -60,14 +59,20 @@ export function worldStory(s:State,kit:Library,last:Turn|undefined,line:string) 
   const v=s.v2,registry=scopedRegistry(v),bus=opBus(kit);
   const statData=exportStatData(s,kit,registry);
   const scene=story(s,kit,last,line,{registry,partials:bus.partials(v,registry),known:bus.known(),
-    acts:offset=>worldActs(v,kit,registry,offset),mode:'linked',rev:v.rev,base:v.base,statData,
+    acts:offset=>worldActs(v,kit,registry,offset),rev:v.rev,base:v.base,statData,
     ...(v.anchor?{anchor:v.anchor}:{})});
   if (cityVisit(v)?.outside) return scene;
   const opening=!cityVisit(v);
   const here=citySpace(s,registry);
   const place=here?[here.name,here.districtName,here.addresses.find(a=>a.id===here.building)?.name].filter(Boolean).join(' · '):
     '尚未启程。选择出发地、种族和来历，也可从小聚落或城外开始。';
-  const local=()=>[place,v.time.clock,last?.text,statData.hooks.map(h=>h.text).join(' ')].filter(Boolean).join('。');
+  // 没有接模型时，「看一看」只记眼前的事。所在、刚发生的变化、在场的人各占一行。
+  const local=()=>{
+    const fresh=statData.hooks.filter(h=>h.kind!=='rumor'&&!last?.text?.includes(h.text)).map(h=>h.text);
+    const people=statData.present.map(p=>p.name+(p.role?'（'+p.role+'）':''));
+    return [here?place+'，'+v.time.clock+'。':place,last?.text,joined(fresh),
+      people.length?'在场的人有'+people.join('、')+'。':''].filter(Boolean).join('\n');
+  };
   // 城内不能把回归街区的旧出口或旧人物告诉模型。保留 story 的共用提示词与历史裁剪。
   const prompt=(earlier:Page[])=>{
     const actions=scene.acts().filter(a=>a.op).map(a=>a.id+' '+a.label+
@@ -202,8 +207,7 @@ export class WorldGame extends Session<WorldLedger,Page> {
     super(file,settings.model,db=>connect(db,kit));
     this.seed=settings.seed;
     const extra=kit.extension;
-    this.content=worldVersion+' · 世界 '+kit.version+' · '+kit.campaign.id+' '+kit.campaign.version+
-      (extra?' · '+extra.name+' '+extra.version:'')+' · '+edition(kit).slice(0,21);
+    this.content=extra?extra.name+' '+extra.version:'';
   }
   // 重述和原回答各自落在独立修订。手记只带同一问题、同一父修订的其他回答，
   // 不把另一条分支的账目、后续对话或提案混进本支的 pages。
@@ -278,22 +282,24 @@ export class WorldGame extends Session<WorldLedger,Page> {
     const result=resolve(s,action,this.ledger.kit,forecast,this.ledger.nextRevision(saveId));
     if (!result.turn) return {reason:result.reason};
     const after=status(s),calendar=observe(s,this.ledger.kit).calendar;
+    // 世界账本在一轮末端才结清理智和灯油，逐段表只有独立地图列得出来。
+    const periods=cityVisit(s.v2)?[]:forecast;
     if (action.type.startsWith('world_')) {
       const statData=exportStatData(s,this.ledger.kit);
-      return {turn:result.turn,after,calendar,stock:s.charges,forecast,statData,rev:s.v2.rev,pending:statData.pending};
+      return {turn:result.turn,after,calendar,stock:s.charges,forecast:periods,statData,rev:s.v2.rev,pending:statData.pending};
     }
     if (action.type==='errand') {
       const job=progress(s,this.ledger.kit,s.jobs[s.at]!);
       const text='会在'+job.originName+'遇到一位'+job.role+'。见面后再决定是否接下委托。';
       const target=job.place+'的'+job.inside!.part;
       const proof=job.ready?'你已查过'+target+'，可以用先前的记录':'可去细看'+target;
-      return {turn:{...result.turn,text},after,calendar,stock:s.charges,forecast,
+      return {turn:{...result.turn,text},after,calendar,stock:s.charges,forecast:periods,
         proposal:[job.name+' · 报酬 '+job.reward+' 份魂。',proof+'，也可以当面交一份能提供「'+job.inside!.need+'」的物品。']};
     }
     const silent=action.type==='choose' && /^story\/(archive$|sea\/(open|log|compare|read)\/)/.test(action.id);
     const turn=action.type==='study'?{...result.turn,text:'走到正面仔细查看，确认后再记下发现。'}:
       silent && s.hp?{...result.turn,text:'确认后在远行手记中查看本次取得的记录。'}:result.turn;
-    return {turn,after,calendar,stock:s.charges,forecast,
+    return {turn,after,calendar,stock:s.charges,forecast:periods,
       ...(s.travel.road?{outlook:passageOutlook(s,this.ledger.kit,forecast,party)}:{}),
       ...(trail && s.hp?{returning:returnOutlook(s,this.ledger.kit,trail,forecast)}:{}),
       ...(action.type==='annex'?{proposal:describeRoom(atDeck(s.map.sites[s.at]!.space)!.name,action,this.ledger.kit),
@@ -389,6 +395,15 @@ export class WorldGame extends Session<WorldLedger,Page> {
     if (!force && this.ledger.snapshot(point).version===point.version) return point;
     return {...point,...this.ledger.fork(point,point.version,'v2_'+randomUUID().replaceAll('-',''))};
   }
+  private aim(ref:Branch,rev:number) {
+    this.db.prepare('UPDATE v2_head SET rev=?,branch=? WHERE chat=?').run(rev,ref.branchId,ref.saveId);
+  }
+  /** 玩家在手记里另开或改选分支后，聊天也从那一支的末步接续。 */
+  private follow(ref:Branch) {
+    const view=this.open(ref);
+    this.aim(ref,view.rev);
+    return view;
+  }
   private linked(point:Head) {
     const s=this.ledger.snapshot(point,point.version);
     const statData=exportStatData(s,this.ledger.kit);
@@ -398,7 +413,7 @@ export class WorldGame extends Session<WorldLedger,Page> {
     const saveId=chatId(chatKey),head=this.head(saveId);
     if (head.rev===rev) return this.linked(head);
     const point=this.writable(this.revision(saveId,rev));
-    this.db.prepare('UPDATE v2_head SET rev=?,branch=? WHERE chat=?').run(rev,point.branchId,saveId);
+    this.aim(point,rev);
     return this.linked(point);
   }
   private commitLinked(point:Head,action:Action,actionId:string,page?:LinkedPage) {
@@ -444,72 +459,6 @@ export class WorldGame extends Session<WorldLedger,Page> {
     const point=this.commitLinked({...ref,version:snap.version,rev:base},action,'confirm_'+hashText(base+'/'+input.id));
     return chat?this.linked(point):this.open(point);
   }
-  private adopt(input:Input) {
-    const saveId=chatId(input.chatKey);
-    const rows=input.anchors??[];
-    const check=(value:unknown)=>{
-      if (!validateStatData(value).ok || !validOp({op:'snapshot',value})) throw new GameError('invalid_stat_data');
-      const stat=value as StatData;
-      const nonnegative=(n:number)=>Number.isFinite(n)&&n>=0;
-      const label=(id:string)=>typeof id==='string' && !!id && !Object.hasOwn(Object.prototype,id);
-      if (!stat.pending.every(p=>p && validOp(p.op)&&/^cf\.\d+$/.test(p.id)&&Number.isSafeInteger(p.expires)&&p.expires>0) ||
-        new Set(stat.pending.map(p=>p.id)).size!==stat.pending.length ||
-        !stat.pc.hp || !stat.pc.stamina || !stat.pc.sanity || !stat.pc.faith || !stat.pc.hunger ||
-        !stat.pc.skills || !stat.pc.rep || !stat.pc.faith.depth || !stat.pack.jug || !stat.pack.lamp || !stat.time.weather ||
-        ![stat.pc.hp.cur,stat.pc.hp.max,stat.pc.stamina.cur,stat.pc.stamina.max,stat.pc.sanity.cur,
-          stat.pc.sanity.cap,stat.pc.sanity.base,stat.pack.jug.stored,stat.pack.lamp.oilTicks].every(nonnegative) ||
-        ![stat.pc.wounds,stat.pc.licenses,stat.where.tags,stat.pc.faith.marks,stat.pc.faith.imprints,
-          stat.pack.items,stat.pack.weapons,stat.pack.relics].every(Array.isArray) ||
-        !stat.pack.items.every(row=>row&&label(row.id)&&Number.isSafeInteger(row.n)&&row.n>=0) ||
-        ![stat.assets.homes,stat.assets.bills,stat.assets.debts,stat.assets.contracts,stat.assets.courses,stat.assets.bets]
-          .every(rows=>Array.isArray(rows)&&rows.every(x=>x&&label(x.id))) ||
-        !stat.assets.homes.every(h=>Array.isArray(h.mods)&&h.mods.every(label)&&['buy','rent'].includes(h.tenure)) ||
-        !stat.hooks.every(h=>h&&label(h.id)&&typeof h.text==='string') ||
-        !stat.party.every(p=>p&&label(p.id)) || !stat.present.every(p=>p&&label(p.id)))
-        throw new GameError('invalid_stat_data');
-      return stat;
-    };
-    if (!Array.isArray(rows)) throw new GameError('invalid_anchor');
-    // 末页已随锚点传入时无需再传第二份，给较大的单页留出完整的请求空间。
-    const latest=check(input.statData??rows.at(-1)?.statData);
-    const anchors=rows.map((row:Input)=>{
-      if (!row || typeof row!=='object') throw new GameError('invalid_anchor');
-      const stat=row.statData?check(row.statData):undefined;
-      if (stat && stat._rev!==row.rev) throw new GameError('invalid_anchor');
-      return {...anchorOf(row),rev:version(row.rev),mode:row.mode,stat};
-    });
-    const head=this.head(saveId);
-    let parent=this.revision(saveId,version(input.baseRev??0));
-    const remap:(LinkAnchor & {rev:number;approximate?:boolean;statData?:LinkedStat})[]=[];
-    let branch:Head|undefined;
-    for (const [i,row] of anchors.entries()) {
-      const anchor={messageId:row.messageId,swipeId:row.swipeId};
-      if (row.mode==='linked' && !branch) {
-        parent=this.revision(saveId,row.rev);
-        remap.push({...anchor,rev:parent.rev});
-        continue;
-      }
-      const stat=row.stat??(i===anchors.length-1?latest:undefined);
-      if (!stat) {
-        remap.push({...anchor,rev:parent.rev,approximate:true});
-        continue;
-      }
-      branch??=this.writable(parent,true);
-      branch=this.commitLinked(branch,{type:'world_adopt',stat,anchor},'adopt_'+randomUUID());
-      parent=branch;
-      // 离线移动只改地名。本机落地后，居民、动作表、地名和裁决均按该页的实景重新投影。
-      // 让助手一次接回整批准确快照，避免逐页 checkout 移动当前指针。
-      remap.push({...anchor,rev:branch.rev,statData:this.linked(branch).statData});
-    }
-    if (!branch) {
-      const anchor=anchors.at(-1)??latest._anchor;
-      branch=this.commitLinked(this.writable(anchors.length?parent:head,true),
-        {type:'world_adopt',stat:latest,anchor:{messageId:anchor?.messageId??-1,swipeId:anchor?.swipeId??0}},'adopt_'+randomUUID());
-      const last=remap.at(-1);
-      if (last) last.rev=branch.rev;
-    }
-    return {...this.linked(branch),anchors:remap};
-  }
   exportStatData(ref:Branch) {
     return exportStatData(this.ledger.snapshot(ref),this.ledger.kit);
   }
@@ -523,7 +472,12 @@ export class WorldGame extends Session<WorldLedger,Page> {
   }
   private async linkedTell(ref:Branch,input:Input) {
     const result=await this.tell(ref,input);
-    if (!('page' in result) || !result.page || result.page.mode==='local' || !result.page.ops) return result;
+    if (!('page' in result) || !result.page || result.page.mode==='local') return result;
+    if (!result.page.ops) {
+      // 只给方案、没有结算的一页同样写进了聊天，进度跟到它所在的分支。
+      if (result.page.mode==='tavern') this.aim(ref,this.ledger.snapshot(ref).v2.rev);
+      return result;
+    }
     const page=result.page as LinkedPage;
     if (page.rev!==undefined) return {page,...this.linked(this.revision(ref.saveId,page.rev))};
     const prev=this.ledger.snapshot(ref,page.version);
@@ -541,16 +495,16 @@ export class WorldGame extends Session<WorldLedger,Page> {
   }
   async handle(input:Input) {
     switch(input.op) {
-      case 'cities':return cityCatalog();
+      case 'cities':return {...cityCatalog(),verbs:Object.fromEntries(OP_SPECS.map(s=>[s.op,s.label]))};
       case 'link.stat':case 'statdata':return this.linked(this.head(chatId(input.chatKey)));
       case 'ingest':return this.syncNarrativeOps(input);
       case 'checkout':return this.rollbackToAnchor(String(input.chatKey??''),version(input.rev));
       case 'confirm':return this.confirmation(input);
-      case 'adopt':return this.adopt(input);
     }
     const ref={saveId:id(input.saveId),branchId:id(input.branchId)};
     const expected=()=>version(input.expectedVersion);
-    if (input.op==='open' && ref.branchId==='main') return this.open(ref);
+    const view=(at:Branch)=>input.follow===true?this.follow(at):this.open(at);
+    if (input.op==='open' && ref.branchId==='main') return view(ref);
     if (!this.branches(ref.saveId).some(b=>b.branchId===ref.branchId)) throw new GameError('unknown_branch',404);
     const fields=(...keys:string[])=>Object.keys(input).every(k=>
       ['op','saveId','branchId','expectedVersion',...keys].includes(k));
@@ -595,8 +549,8 @@ export class WorldGame extends Session<WorldLedger,Page> {
       return {result,...this.open(ref)};
     }
     switch(input.op) {
-      case 'open':return this.open(ref);
-      case 'fork':return this.branch(ref,version(input.at),id(input.next));
+      case 'open':return view(ref);
+      case 'fork':return view(this.fork(ref,version(input.at),id(input.next)));
       case 'preview':case 'act':return this.proposal(ref,expected(),input);
       case 'plan':return this.plan(ref,expected(),input.idea);
       case 'annex':return this.annex(ref,expected(),input.idea);

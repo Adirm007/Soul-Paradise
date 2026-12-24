@@ -22,7 +22,7 @@ export interface InteriorBrief {
   source: 'hand' | 'shell-rule' | 'settlement'
 }
 
-// 座间、配套和桌面分别轮换。房间先分好旧档所依赖的净空和操作面，再按所在楼层、
+// 座间、配套和桌面分别轮换。房间先分好净空和操作面，再按所在楼层、
 // 行业和相邻主件挑陈设。N 系列只决定旅舍用途，木石、织物与窗外街区仍取母城文化。
 export const roomSets:Record<string,readonly [seats:string,side:string,tabletop:string]>={
   N01:['long square','cargo barrel oven','drinks'],

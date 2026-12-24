@@ -15,7 +15,7 @@ test('现行自制内容、人名、地名、职业与控件保持现代用词�
     let text=readFileSync(file,'utf8');
     if (file===join(root,'content','campaign.json')) {
       const campaign=JSON.parse(text);
-      const original=JSON.parse(readFileSync(join(root,'tavern','world','夜历四百年-世界书.json'),'utf8'));
+      const original=JSON.parse(readFileSync(join(root,'tavern','world','Soul-Paradise-世界书.json'),'utf8'));
       for(const row of campaign.history) assert.equal(row.content,original.entries[row.uid].content);
       delete campaign.history;
       text=JSON.stringify(campaign);

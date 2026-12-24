@@ -57,9 +57,6 @@ function mapFiles(routes) {
         }
         if(/\bimport\(/.test(contents)) throw Error('stage.js 有未展开的动态入口');
       }
-      // 新目录由 characterImage 在取图时解析动态路径。兼容旧版静态图址，避免二次解析 blob URL。
-      if(path==='/characters/catalog.js' && !contents.includes('export const characterImage=')) contents=contents.replace(
-        /(['"])(\/characters\/(?:(?:portraits|expanded)\/)?[\w.-]+\.png)\1/g,(_,quote,file)=>'globalThis.__soulMap.asset('+JSON.stringify(file)+')');
       if(path.startsWith('/scene-assets/')) {
         // 贴图目录始终相对各自原文件解析。URL 只作包内索引，不向宿主发请求。
         contents=contents.replaceAll('import.meta.url','(globalThis.origin+'+JSON.stringify(path)+')')
@@ -83,7 +80,7 @@ export async function buildMap(root) {
       plugins:[mapFiles(routes)],
     }),
     readFile(routes.get('/index.html'),'utf8'),
-    Promise.all([...routes].filter(([path])=>/\.(?:png|json|css|glb)$/.test(path))
+    Promise.all([...routes].filter(([path])=>/\.(?:png|json|css|glb|woff2)$/.test(path))
       .map(async([path,file])=>['map'+path,await readFile(file)])),
   ]);
   const page=html.replace('__SOUL_LIBRARY__','soul-st-v1')

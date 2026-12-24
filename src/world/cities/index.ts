@@ -9,7 +9,7 @@ import { atlas, starts, validateAtlas } from './registry.ts'
 import { actRule, conditions, ruleChoices } from './rules.ts'
 import { block, foot, invariant, owner, type Atlas, type Ledger, type Visit } from './types.ts'
 import { generateSettlement, settlementData, withSettlements } from './settlement.ts'
-import { activeAtlas, journal, landing, refresh, sceneLedger } from './projection.ts'
+import { journal, landing, refresh } from './projection.ts'
 import { routeTo } from '../../roads.ts'
 
 export * from './registry.ts'
@@ -75,11 +75,9 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
       j.visit=landing(city)
       return done('抵达'+city.name+'的'+block(city,city.entry).name+'。')
     }
-    if(j.returnTo)activeAtlas(s,r,j.returnTo.city)
-    const currentCity=j.visit&&activeAtlas(s,r,j.visit.city)
     const v=j.visit
-    invariant(v&&currentCity,'尚未选择新旅程的起点。')
-    const city=currentCity,d=block(city,v.district)
+    invariant(v,'尚未选择新旅程的起点。')
+    const city=atlas(r,v.city),d=block(city,v.district)
     const current=s.settlements?.byId[city.id]
     const place=owner(city,v.owner),c=conditions(city,s,v,tick)
     v.path=[]
@@ -124,7 +122,7 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
         const front=cityFronts(city,d).doors.find(a=>a.id===op.building)
         invariant(front?.door&&!place,'请在门牌所在街面进门。')
         v.previousPath=cityPath(city,v,front.door.outside)
-        v.at=front.door.inside;v.owner=front.id;v.roomVersion=4;v.via=front.door.id
+        v.at=front.door.inside;v.owner=front.id;v.via=front.door.id
         return done('推开'+front.name+'的门，跨进门厅。','door',{door:v.via})
       }
       case 'exit':{
@@ -132,7 +130,7 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
         invariant(front?.door&&place,'当前位置没有通往街面的门。')
         invariant(roomFloor(cityInterior(place),v.at.y)===0,'请沿楼梯回到门厅。')
         v.previousPath=cityPath(city,v,front.door.inside)
-        delete v.owner;delete v.roomVersion;v.at=front.door.outside;v.via=front.door.id
+        delete v.owner;v.at=front.door.outside;v.via=front.door.id
         return done('从'+front.name+'原门回到'+d.name+'。','door',{door:v.via})
       }
       case 'cross':{
@@ -193,10 +191,10 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
 
 // 文本里的目标地址走与点击相同的验证链。任一门或路段失败则整条命令不提交。
 export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
-  const r=withSettlements(state,reg),s=sceneLedger(state,r),v=s.cities?.visit,rev=ctx?.rev??s.rev
+  const r=withSettlements(state,reg),s=state as Ledger,v=s.cities?.visit,rev=ctx?.rev??s.rev
   const reject=(why:string)=>({state,hooks:[],verdict:{ok:false,op:op.op,rev,why}})
   if(!v||v.outside||typeof op.to!=='string')return reject('需要城内的目标门牌。')
-  const city=activeAtlas(s,r,v.city)
+  const city=atlas(r,v.city)
   const address=op.to.replace(/\.i\.main$/,'')
   const target=owner(city,address),gate=city.gates.find(g=>g.id===address&&g.to!=='line')
   const goal=target?.district??gate?.district??address
@@ -231,9 +229,9 @@ export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
 
 export type CityAction={label:string;op:WorldOp;detail?:string;fields?:Record<string,string|string[]>}
 export function s4Menu(state:V2State,reg:WorldRegistry):CityAction[]{
-  const r=withSettlements(state,reg),s=sceneLedger(state,r),v=s.cities?.visit
+  const r=withSettlements(state,reg),s=state as Ledger,v=s.cities?.visit
   if(!v)return starts(reg).map(c=>({label:c.name+' · '+c.alias,op:{op:'city',action:'start',city:c.id}}))
-  const city=activeAtlas(s,r,v.city),d=block(city,v.district)
+  const city=atlas(r,v.city),d=block(city,v.district)
   const m:CityAction[]=[]
   const add=(label:string,action:string,params:Record<string,unknown>={},fields?:CityAction['fields'])=>
     m.push({label,op:{op:'city',action,...params},...(fields?{fields}:{})})

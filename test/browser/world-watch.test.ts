@@ -107,7 +107,7 @@ for(const [width,mode] of [[1280,0],[320,1],[390,2]] as const) {
     page.on('pageerror',err=>errors.push(err.message));
     page.on('console',m=>{if(m.type()==='error') errors.push(m.text());});
     page.setDefaultTimeout(9000);
-    const {click,el,version}=reader(page);
+    const {click,press,el,detail,toMap,version}=reader(page);
     const shot=async (name:string)=>{
       await el('#scroll').evaluate(d=>{d.scrollTop=0;});
       if (flat) assert.deepEqual(await page.evaluate(()=>[
@@ -123,7 +123,7 @@ for(const [width,mode] of [[1280,0],[320,1],[390,2]] as const) {
     const sign=async()=>{await click('#confirm');await version(++n);};
     const act=async(selector:string)=>{await click(selector);await sign();};
     const go=async(to:string)=>{await tab('route');await act('[data-go="'+to+'"]');};
-    const sub=(label:string)=>el('summary').filter({hasText:label}).click();
+    const sub=(label:string)=>press(el('summary').filter({hasText:label}));
     const check=()=>click('#body button:has-text("查看结果")');
     const lamp=async()=>{await click('#lamp');await version(++n);};
     try {
@@ -162,7 +162,7 @@ for(const [width,mode] of [[1280,0],[320,1],[390,2]] as const) {
       assert.equal(Number(await el('#jug').innerText()),balance-3);
       await page.reload();await version(n);
       await chapter('faith');await sub('祈告记录');
-      assert.ok((await el('#detail').innerText()).includes(words));
+      assert.ok((await detail()).includes(words));
       assert.equal(await el(give).count(),0);
       await chapter('town');await sub('街面出工');
       assert.equal(await el('.worker').count(),kit.campaign.residents.length);
@@ -175,6 +175,7 @@ for(const [width,mode] of [[1280,0],[320,1],[390,2]] as const) {
       assert.equal(revisited.state.version,n);
       await chapter('town');
       assert.match(await sheet.innerText(),/值守赠魂.*3 份/);
+      await toMap();
       await pickBunk(page,flat,beds[1]!.end,1);
       await el('#sheet[open] #confirm').waitFor();
       assert.match(await el('#body').innerText(),/第 2 张铺/);

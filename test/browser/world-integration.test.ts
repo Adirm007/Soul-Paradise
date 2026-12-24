@@ -49,7 +49,7 @@ test('可替换资料在独立端手记、模型、在途重开与票根一致�
   assert.match(await view.el('#body').innerText(),/潮尺工坊 2/);
   await view.click('#close');
   await view.click('[data-tab=bag]');
-  assert.match(await view.el('#detail').innerText(),/蓝蜡线/);
+  assert.match(await view.detail(),/蓝蜡线/);
   const seat=await boardFirst(view,read,'model');
   assert.match(mock.prompts[0]!,/"id":"tide-shop","name":"量具店"/);
   await page.reload();

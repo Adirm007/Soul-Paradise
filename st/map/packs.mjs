@@ -14,8 +14,9 @@ export function packMap(map) {
   const output={},targets={},main=[],groups=new Map();
   for(const key of Object.keys(map).sort()) {
     const bytes=map[key];
-    if(key.endsWith('.png')&&bytes.length>=200000) {
-      const name='art-'+sha(bytes)+'.png';
+    const kind=key.endsWith('.woff2')?'font':key.endsWith('.png')&&bytes.length>=200000?'art':'';
+    if(kind) {
+      const name=kind+'-'+sha(bytes)+key.slice(key.lastIndexOf('.'));
       if(!targets[name]) {output[name]=bytes;targets[name]=key;continue;}
     }
     if(!/\.(?:png|glb)$/.test(key)) {main.push([key,bytes]);continue;}
@@ -39,7 +40,7 @@ export function packMap(map) {
     }
     flush(part);
   }
-  // 核心包记录配套分卷和独立图片的目的路径，更新预检无需保留整份解压数据。
+  // 核心包记录配套分卷、独立图片和字体的目的路径，更新预检无需保留整份解压数据。
   const volumes=Object.keys(output).sort().map(name=>[name,targets[name]??null]);
   main.push(['volumes.json',new TextEncoder().encode(JSON.stringify(volumes))]);
   output['map.bin']=zip(main);

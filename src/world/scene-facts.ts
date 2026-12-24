@@ -129,9 +129,9 @@ export function syncWildFacts(s:SceneWork['s']) {
   if (a) {
     const deck=atDeck(site.space)?.id;
     if (deck && deck!==v.delveDeck) {
-      const dungeon=site.space.semantic?.dungeon;
-      const room=deck==='entry'?a.plan.stairs.up:deck===(dungeon?.boss??'peak')?a.plan.rooms.find(x=>x.kind==='boss')?.id:
-        deck===(dungeon?.down??'summit')?a.plan.stairs.down:seats.find(x=>x.deck===deck)?.room;
+      const {boss,down}=site.space.semantic!.dungeon;
+      const room=deck==='entry'?a.plan.stairs.up:deck===boss?a.plan.rooms.find(x=>x.kind==='boss')?.id:
+        deck===down?a.plan.stairs.down:seats.find(x=>x.deck===deck)?.room;
       if (room) a.room=room;
       v.delveDeck=deck;
     }
@@ -308,10 +308,8 @@ function reseat(work:SceneWork,site:Site,t:Trouble){
   const keys=new Set(space.decks.map(d=>d.id));
   const zone=(id:string)=>{
     if(keys.has(id))return id;
-    const legacy=m.legacy as Record<string,string>;
-    if(Object.hasOwn(legacy,id))return legacy[id]!;
     const step=Number(id.split('-')[1]);
-    return Number.isInteger(step)?m.main[Math.min(m.main.length-1,1+Math.abs(step-1))]!:m.legacy.fork;
+    return m.main[Number.isInteger(step)?Math.min(m.main.length-1,1+Math.abs(step-1)):1]!;
   };
   for(const r of t.absent?.rooms??[]){
     const to=zone(r.zone);

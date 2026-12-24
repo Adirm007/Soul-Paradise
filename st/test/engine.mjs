@@ -138,7 +138,7 @@ test('固定版浏览器引擎 · SQLite 持久化、聊天地图共账、分支
   await a.evaluate(()=>game.close());
   await assert.rejects(request(a,get),/engine_closed/);
   await b.evaluate(()=>game.close());
-  // 旧规则指纹的库由新版本拒绝打开，恢复原指纹后仍能读取所有既存提交。
+  // 内容换版后首次打开得到一份空账本，同一段聊天可以立刻开新档。
   const replaceEdition=(page,contentId)=>page.evaluate(id=>new Promise((resolve,reject)=>{
     const open=indexedDB.open('soul-paradise-world');
     open.onerror=()=>reject(open.error);
@@ -152,10 +152,18 @@ test('固定版浏览器引擎 · SQLite 持久化、聊天地图共账、分支
     };
   }),contentId);
   await replaceEdition(a,'old_content');
-  await assert.rejects(boot(a),/changed_library/);
-  await replaceEdition(a,one.contentId);
-  assert.deepEqual(await boot(a),one);
-  assert.deepEqual((await request(a,get)).statData,story.statData);
+  const fresh=await boot(a);
+  assert.equal(fresh.contentId,one.contentId);
+  assert.notEqual(fresh.libraryId,one.libraryId);
+  const opened=await request(a,{op:'open',...ref});
+  assert.equal(opened.state.version,0);
+  const begun=await request(a,{op:'act',...ref,expectedVersion:0,actionId:'fresh_begin',
+    action:{type:'world_op',op:{op:'begin',city:'alden',race:'race.human'}}});
+  assert.ok(begun.result.ok);
+  // 随后打开的窗口接着读这一份，不会再清一次。
+  assert.deepEqual(await boot(b),fresh);
+  assert.equal((await request(b,{op:'open',...ref})).state.version,1);
+  await b.evaluate(()=>game.close());
   await a.evaluate(()=>game.close());
   assert.deepEqual(surprises,[]);
 });

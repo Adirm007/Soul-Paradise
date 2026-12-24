@@ -50,6 +50,10 @@ test('世界入口只给出共用布景、通用精灵表与本版角色清单�
       assert.match(response.headers.get('content-type')??'',/^model\/gltf-binary(?:;|$)/,path);
       continue;
     }
+    if (path.endsWith('.woff2')) {
+      assert.match(response.headers.get('content-type')??'',/^font\/woff2(?:;|$)/,path);
+      continue;
+    }
     if (/\.m?js$/.test(path)) assert.match(response.headers.get('content-type')??'',/^text\/javascript/,path);
     if(!path.startsWith('web/')) continue;
     const src=bytes.toString('utf8');

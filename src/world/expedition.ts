@@ -6,6 +6,7 @@ import type { State } from './simulation.ts';
 import type { Library } from './library.ts';
 import { chapter, type Context, type Effect } from './decisions.ts';
 import { address } from './map.ts';
+import { cityVisit } from './scene.ts';
 
 export type Remains={area:string;site:string;where:string;point?:Point;zone?:string;id:string;amount:number;who:string;owner?:string};
 export const knownRemains=(s:State)=>s.expedition.remains.filter(r=>!r.owner || s.company.members[r.owner]?.fallSeen);
@@ -49,8 +50,12 @@ export function expedition() {
 }
 export type Expedition=ReturnType<typeof expedition>;
 export const outfit=(s:State,kit:Library)=>kit.campaign.outfits.find(o=>o.id===s.expedition.outfit);
-export const vitality=(s:State,kit:Library)=>kit.opening.hp+s.expedition.vigor*2;
-export const stamina=(s:State,kit:Library)=>kit.opening.stamina+s.expedition.agility+(outfit(s,kit)?.stamina??0);
+const linked=(s:State)=>!!s.v2 && !!cityVisit(s.v2);
+export const vitality=(s:State,kit:Library)=>linked(s)?s.v2.pc.hp.max:kit.opening.hp+s.expedition.vigor*2;
+export const stamina=(s:State,kit:Library)=>linked(s)?s.v2.pc.stamina.max:
+  kit.opening.stamina+s.expedition.agility+(outfit(s,kit)?.stamina??0);
+// 接上城市的账以厘记，读给人听时折成盏。
+const worth=(s:State,n:number,unit='厘')=>linked(s)?n/100+' 盏':n+' '+unit;
 const inArea=(s:State)=>s.map.area.id;
 export function localKey(s:State) {
   const space=s.map.sites[s.at]!.space;
@@ -84,7 +89,7 @@ export function rememberFall(s:State) {
   s.on=false;
   const foe=s.troubles[s.at]?.foe;
   if(foe?.phase==='active') foe.phase='withdrawn';
-  return amount?'在'+site.name+'留下 '+amount+' 份残魂。':'壶里已没有魂。';
+  return amount?'在'+site.name+'留下 '+worth(s,amount,'份')+'残魂。':'壶里已没有魂。';
 }
 
 function useAbility(ctx:Context,skill:Library['campaign']['disciplines'][number]):Effect {
@@ -183,7 +188,7 @@ export function field(ctx:Context) {
   }
   if (engaged) return part;
   const missing=kit.opening.dayCost-s.jug;
-  if(missing>0 && (s.ticks+1)%ticksPerDay===0) {
+  if(!linked(s) && missing>0 && (s.ticks+1)%ticksPerDay===0) {
     lines.push('下一段要付三餐，还差 '+missing+' 厘魂。先看能否收回残魂、交委托或找人帮忙。');
     offer('empty','断粮后在此倒下','最后的选择。只走半小时，用尽手里剩下的魂。你会倒下，手记和世界保留，之后可从本区聚落复归。',()=>({
       text:'用尽壶里剩下的 '+s.jug+' 厘魂，仍不够撑过这一日。你倒下了。',ticks:1,lastMeal:true,
@@ -191,14 +196,14 @@ export function field(ctx:Context) {
     }));
   }
   for (const drop of knownRemains(s)) {
-    lines.push(drop.who+'残魂 · '+drop.where+'，'+drop.amount+' 厘。');
+    lines.push(drop.who+'残魂 · '+drop.where+'，'+worth(s,drop.amount)+'。');
     if (drop.site!==s.at || !lit || drop.area!==inArea(s)) continue;
     const {point}=drop;
     if (!point) continue;
     const onSpot=position(site.space.foot)===position(point);
     const sameDeck=deck && atDeck({...site.space,foot:point})?.id===deck.id;
     if (!onSpot && !sameDeck) continue;
-    offer('recover/'+drop.id,'取回'+drop.who+'残魂',drop.amount+' 份 · '+drop.where,()=>{
+    offer('recover/'+drop.id,'取回'+drop.who+'残魂',worth(s,drop.amount,'份')+' · '+drop.where,()=>{
       if (!e.remains.includes(drop)) return {reason:'no_remains'};
       const key=position(point);
       const path=onSpot?[]:walk(site.space,key,true);
@@ -209,7 +214,7 @@ export function field(ctx:Context) {
         if(!Object.keys(deck.claims).length) delete deck.claims;
       }
       e.remains=e.remains.filter(r=>r.id!==drop.id);
-      return {text:'从原处取回 '+drop.amount+' 厘魂。',path};
+      return {text:'从原处取回 '+worth(s,drop.amount)+'魂。',path};
     });
   }
   if (lit && entry && t?.foe && t.foe.phase!=='won' && !e.observations[t.foe.id]) {

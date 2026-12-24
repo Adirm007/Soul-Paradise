@@ -83,11 +83,11 @@ try {
             const u=bounds.x+a.pixel.x+x*a.displayHeight,v=bounds.y+a.pixel.y-y*a.displayHeight;
             await page.mouse.move(u,v);
             const hint=await page.locator('#tooltip').evaluate(t=>t.hidden?'':t.innerText);
-            if(!hint.includes(a.id.slice(-4))) continue;
+            if(!hint.includes(meta.name)) continue;
             await page.mouse.click(u,v);
             await page.waitForSelector('#body:visible');
             assert.ok((await page.innerText('#body')).includes(meta.role));
-            assert.ok((await page.innerText('dialog[open]')).includes(a.id.slice(-4)));
+            assert.ok((await page.innerText('dialog[open]')).includes(meta.name));
             group.picks.push({file,id:a.id,art:a.art,x:u,y:v,face:a.face});
             selected.add(a.art);
             if(!offset) await page.screenshot({path:join(out,file+'-read-'+group.picks.length+'.png')});

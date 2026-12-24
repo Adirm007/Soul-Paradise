@@ -334,7 +334,7 @@ export function sceneFrame(s:State,view:View,lit:boolean,ends:PassageEnd[]) {
   const fronts=lit && scene?.kind==='town'?sections.flatMap(part=>frontage(map,part.id===ref.section?
     {...part,surfaces:components.surfaces}:part)):[];
   const floor=(s.v2?.delve as import('./delve.ts').DelveState|undefined)?.active;
-  return {...ref,...(space.generatorVersion===4?{metre:true}:{}),...(floor?{delve:{id:floor.id,floor:floor.floor,room:floor.room,biome:floor.plan.biome}}:{}),kind:scene?.kind??'transit',visit:scene?.layout?.visit??1,retained:!!scene && (scene.kind!=='wild'||!!scene.anchor),
+  return {...ref,...(space.metre?{metre:true}:{}),...(floor?{delve:{id:floor.id,floor:floor.floor,room:floor.room,biome:floor.plan.biome}}:{}),kind:scene?.kind??'transit',visit:scene?.layout?.visit??1,retained:!!scene && (scene.kind!=='wild'||!!scene.anchor),
     origin,foot,support:supportAt(space)??null,sections,edges,chunks:renderChunks(ref.layout,foot,view.facing),
     components,fronts,...(abutments.length?{abutments}:{}),interactions:components.interactions};
 }
@@ -350,8 +350,7 @@ export function citySpace(s:State,reg:WorldRegistry) {
   if (!scene) return null;
   const facts=cityFacts(s.v2);
   const ref=worldSceneRef(s.v2);
-  return {...scene,ref:ref&&'layoutVersion' in scene&&scene.layoutVersion===4?
-    {...ref,at:scene.at,floor:scene.floor,layoutVersion:4}:ref,details:facts.details,
+  return {...scene,ref:ref&&{...ref,at:scene.at,floor:scene.floor,layoutVersion:scene.layoutVersion},details:facts.details,
     residents:scene.residents.map(p=>({...p,expression:facts.faces[p.id]??p.expression,
       attitude:p.attitude+(s.v2.attitudes?.[p.id]??0)})),
     furniture:scene.furniture.map(item=>({...item,description:facts.details[item.mod]??facts.details[item.name]}))};

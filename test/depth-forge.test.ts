@@ -9,7 +9,7 @@ function state(skills:Record<string,number>={}):V2State{
     pack:{items:[],weapons:[],coins:{'coin.alden':5000},zhan:10000,jug:{stored:2000}}}
 }
 
-import {forgeModule as forge,forgePreview,rollGear,legacyGear,gearStats,versus} from '../src/world/forge.ts'
+import {forgeModule as forge,forgePreview,rollGear,stockGear,gearStats,versus} from '../src/world/forge.ts'
 import {nightmarkModule as night} from '../src/world/nightmark.ts'
 import {hash} from '../src/world/growth.ts'
 import type {GearInstance,DepthSignal} from '../src/world/depth-types.ts'
@@ -17,7 +17,7 @@ import type {GearInstance,DepthSignal} from '../src/world/depth-types.ts'
 const r=forge.register(growthModule.register(createEmptyRegistry()))
 const base='wpn.sabre',uid='g.1'
 r.weapons.set(base,{id:base,name:'骑兵刀',cls:'sword',damage:[7,10],noise:1,reach:1,wound:['cut'],hands:1,price:[1600,2800],traits:['sweep']})
-const gear=()=>legacyGear({id:base,uid})
+const gear=()=>stockGear({id:base,uid})
 function setup(g:GearInstance=gear(),skills:Record<string,number>={}):V2State & {forge:{gear:Record<string,GearInstance>}}{
   return {...state(skills),forge:{gear:{[uid]:g}}}
 }
@@ -109,8 +109,8 @@ test('F8 同一实例按持有者计算命中和伤害',()=>{
   assert.match(preview('pc'),/命中 2，伤害 10–13/)
   assert.match(preview('m'),/命中 5，伤害 16–19/)
 })
-test('F9 旧武器原目录数值不变，第一次操作才绑定实例',()=>{
-  const v=state(),g=legacyGear({id:base})
+test('F9 目录武器数值不变，第一次操作才绑定实例',()=>{
+  const v=state(),g=stockGear({id:base})
   ledger(v).pack.weapons.push({id:base,loaded:0,ammo:{},damp:false})
   v.arms={wear:{[base]:7}}
   const st=gearStats(r,g)
@@ -121,7 +121,7 @@ test('F9 旧武器原目录数值不变，第一次操作才绑定实例',()=>{
   assert.equal(ledger(next).pack.weapons[0]?.uid,base)
   assert.equal(forge.read(next).gear[base]?.wear,7)
   ledger(next).pack.weapons.push({id:base,loaded:0,ammo:{},damp:false})
-  const other=base+'.legacy.1'
+  const other=base+'.1'
   const pair=forge.resolve(next,r,{op:'equip',uid:other},ctx).state
   assert.equal(ledger(pair).pack.weapons[1]?.uid,other)
   assert.equal(forge.read(pair).gear[base]?.holder,null)

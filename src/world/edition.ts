@@ -1,7 +1,7 @@
 // 制卡工具和独立端使用同一份版本及完整模式标记。存档另由 game.ts 校验规则和内容。
 declare const __SOUL_VERSION__: string;
 export const worldVersion=typeof __SOUL_VERSION__==='string'?__SOUL_VERSION__:'0.5.0-v2';
-export const sceneTag='【天亮只到城门 · 现场提案】';
+export const sceneTag='【Soul Paradise · 现场提案】';
 export const saveFormat=2;
 export const worldEdition='world-v2-';
 

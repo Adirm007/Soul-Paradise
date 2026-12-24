@@ -19,7 +19,7 @@ export type Zone={id:string;name:string;from:string;way:Way;style:string;access?
 export type Link={kind?:'curve'|'straight'|'vertical';curve?:Curve;from:string;to:string;way:Way;side:Side;path:Point[];access?:Access;closed?:true;broad?:true};
 export type Portal={deck:string;foot:Point;facing?:Side};
 export type Space={
-  generatorVersion?:3|4;semantic?:import('./procgen/wild-v4.ts').Semantic;
+  metre?:true;semantic?:import('./procgen/wild-v4.ts').Semantic;
   decks:Deck[];links:Link[];foot:Point;seen:string[];facing?:Side;barriers?:Barrier[];
   portals?:Record<string,Portal>;covers?:Cover[]};
 export const same=(a:Point,b:Point)=>a.x===b.x && a.y===b.y && a.z===b.z;
@@ -559,7 +559,7 @@ export function spatial(space:Space,lit:boolean) {
   const motion=rig?.steps[at];
   const transit=crossing&&(!crossing.curve||lit)?{part:motion?.section??'hall',progress:at,total:crossing.path.length-1,
     kind:crossing.access??'hall',climbing:motion?.section==='climb'||motion?.section==='grasp'}:null;
-  const floor=d&&space.generatorVersion!==4?d.y/10:null;
+  const floor=d&&!space.metre?d.y/10:null;
   const track=new Set(links.flatMap(trackKeys));
   // 失去光源时，只留下脚边能摸到的一步和记住的通路终点。空格的形状也会泄露远处的实体。
   const accessible=Array.from(tiles.values()).filter(t=>((d && t.deck===d.id)||track.has(t.key)) &&
@@ -576,7 +576,7 @@ export function spatial(space:Space,lit:boolean) {
       clue:closed?null:d.examined?.[item.id]??null,contents:closed?{}:d.storage?.[item.id]??{},
       container:containers.has(item.id)};
   }):[];
-  const level=space.generatorVersion===4?'标高 '+Math.round(foot.y*10)/10+' 米':levelName(floor);
+  const level=space.metre?'标高 '+Math.round(foot.y*10)/10+' 米':levelName(floor);
   const marks=lit && d?(d.marks??[]).map(m=>({...m,key:position(m),front:keyPoint(m.front),
       location:((m.x<d.x?'西':m.x>d.x?'东':'')+(m.z<d.z?'北':m.z>d.z?'南':''))||'中央'})):[];
   const location=footnote(foot,d,links[0]);

@@ -100,7 +100,6 @@ export function pave(site:Site,id:string,side:Side) {
 }
 
 import type { Atlas, Block, Road } from './cities/types.ts'
-import type { CityInfillLot } from './doors.ts'
 import { block, delta, foot, invariant } from './cities/types.ts'
 import { hookIdForDistrict } from './contracts.ts'
 
@@ -326,83 +325,6 @@ export function connectGrid(districts:Block[],layout:string,pitch=defaultPitch) 
 }
 
 export type TownAtlas=Atlas & {
-  cultureCityId?:string; streetLayout?:string; townScale?:string; lotVersion?:number
+  cultureCityId?:string; streetLayout?:string; townScale?:string
   coreLandmark?:string; squareModel?:string
-}
-type Front={id:string;at:Point;yaw:number;solid:CityInfillLot['solid']|null;door:{outside:Point}|null}
-type TownLot=CityInfillLot & {fixture?:string}
-
-// 在 cityFronts 返回之前一次排定。门前、寻路、居民和渲染都用这里的实尺矩形。
-// 不按当前店铺数平分面宽，扩建占用下一空位时不移动原有门牌。
-export function settlementFronts<T extends {doors:Front[];infill:CityInfillLot[]}>(city:TownAtlas,d:Block,result:T){
-  const {cultureCityId,coreLandmark,townScale,squareModel}=city
-  const meta={cultureCityId,coreLandmark,townScale,squareModel}
-  // 已游历的街区不能把旧档中的脚点、门址或道路改进新墙内。
-  if(!city.lotVersion)return {...result,...meta}
-  const roll=randomFrom(d.id+'/frontage')
-  const form=d.streetLayout??city.streetLayout??'mill_rows'
-  const square=['sun_court','radial_plaza','cross_market','pit_ring','rebuilt_keep'].includes(form)
-  const water=townForms.canal!.includes(form)
-  const compact=townScale==='outpost'||townScale==='camp'
-  const hw=d.width/2,hd=d.depth/2
-  const alley=square?4:compact?2:3
-  const frontage=hw-5-alley
-  const west=roll(2)?1:-1
-  const plots=Array.from({length:8},(_,n)=>{
-    const outer=n>=4
-    const sx=n%4===0||n%4===3?west:-west,sz=n%2?1:-1
-    const half=Math.floor(frontage/2)
-    const width=outer?frontage-half:half
-    const edge=outer?4+half+alley:4
-    const lane=sz<0?(square?10:8):water?10:square?9:6
-    const front=outer?(square?6:lane-1+roll(3)):lane+roll(2)
-    const back=hd-1-(water&&sz>0?2:0)
-    const turn=outer&&(square||form==='cedar_hold'||form==='arc_lane')
-    const x=sx*(edge+width/2),z=sz*(front+back)/2
-    const at=turn?foot(sx*edge,0,Math.round(z)):foot(Math.round(x),0,sz*front)
-    // 偶数/奇数开间都把门落在整数格；保留半格滴水檐和两间之间的侧巷。
-    const solid={x:turn?x:at.x,z:turn?at.z:z,width:width-.5,depth:back-front-.5}
-    const yaw=turn?-sx*Math.PI/2:sz>0?Math.PI:0
-    const outside=turn?foot(at.x-sx,0,at.z):foot(at.x,0,at.z-sz)
-    return {at,solid,yaw,outside}
-  })
-  const doors=result.doors.map((row,n)=>{
-    const {at,yaw,solid,outside}=plots[n]!
-    return {...row,at,yaw,solid,door:row.door?{...row.door,outside}:null}
-  })
-  const fill=townScale==='outpost'?3:townScale==='camp'?4+roll(2):water?5+roll(2):square?7+roll(2):6+roll(3)
-  const infill:TownLot[]=[]
-  for(let n=doors.length;n<fill;n++){
-    const {at,yaw,solid}=plots[n]!
-    const low=at.z>0||compact
-    infill.push({id:d.id+'.infill.'+n,at,yaw,solid,stories:low?1:2+roll(2),variant:roll(6),lowFront:low})
-  }
-  // 码头空角、林寨与残垒留给公用堆场；扩铺只替换对应编号的场地。
-  if(!compact&&(water||form==='cedar_hold'||form==='rebuilt_keep')){
-    for(let n=Math.max(doors.length,fill);n<8;n++){
-      const {solid,yaw}=plots[n]!
-      const at=foot(solid.x,0,solid.z)
-      infill.push({id:d.id+'.yard.'+n,at,yaw,solid,stories:0,variant:n,fixture:'yard'})
-    }
-  }
-  // 摊、灯座和井台也占地。±3m 十字消防道和门前一格不占，居民按同一清单避让。
-  function fixture(kind:string,x:number,z:number,width:number,depth:number){
-    infill.push({id:d.id+'.court.'+infill.length,at:foot(x,0,z),yaw:z<0?0:Math.PI,solid:{x,z,width,depth},
-      fixture:kind,stories:0,variant:roll(6)})
-  }
-  const plaza=d.id===city.entry||square
-  const focal=form==='rebuilt_keep'?'nature.mileStele':plaza?squareModel:'street.guildBoard'
-  const bazaar=roll(2)?1:-1
-  fixture(focal??'street.drawWell',-5.5*bazaar,square?-6:-5,3.6,3.6)
-  const trade=water&&d.id!==city.entry?'dock':form==='ore_spine'?'smithy':form==='cedar_hold'?'nursery':'market'
-  fixture(trade,5.5*bazaar,square?-5.5:-4.75,4,3)
-  if(!compact){
-    fixture(water?'street.quayBitts':'street.streetPlanter',-5.5*bazaar,4.25,3,1.5)
-    fixture('lamp',5*bazaar,4,1.2,1.2)
-    for(const sign of [-1,1]){
-      const x=sign*(4+Math.floor(frontage/2)+alley/2)
-      fixture(form==='ore_spine'||form==='pit_ring'?'street.oreCart':'street.coveredWagon',x,-4.5,4.8,2.4)
-    }
-  }
-  return {...result,...meta,doors,infill} as T & typeof meta
 }

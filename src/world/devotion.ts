@@ -229,7 +229,7 @@ function responses({s,kit,lit}:Context,book:ReturnType<typeof chapter>) {
     });
     const given=worker && !worker.mind?'对方生于永夜，免受理智诅咒。':'对方获赠 −5 理智。';
     const quicker=phase?Math.min(2,phase.due-s.ticks-1):0;
-    for(const reply of societyData.legacy.replies) {
+    for(const reply of societyData.shifts.replies) {
       const {id,name,price}=reply;
       const shift=id==='give'?post:phase;
       const detail=(shift && reply.shift?reply.shift:reply.detail).replace('{ticks}',String(quicker))+(id==='give'?given:'');
@@ -299,7 +299,7 @@ function responses({s,kit,lit}:Context,book:ReturnType<typeof chapter>) {
   return book;
 }
 
-// 夜历四百年。上方保留旧档的轮班、仓储和同伴回音接口，正式域由注册表驱动。
+// 以上是轮班、仓储和同伴的回音，以下的神祇、神术与秘传由注册表驱动。
 import type { Deity, DivineArt, SecretChain, StatData, WorldRegistry, V2State } from './contracts.ts'
 import { TICKS_PER_DAY as FAITH_DAY } from './contracts.ts'
 import { active, activeEffect, announce, chance, field, learn, requireFact, shock, spend, transaction, type Turn, type Ledger } from './factions.ts'

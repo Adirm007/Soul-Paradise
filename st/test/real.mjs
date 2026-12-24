@@ -120,7 +120,7 @@ async function play(page) {
     await page.click(open);
     await map('main[data-ready=yes]').waitFor();
     // 启程页会隐藏账本栏。核对实际修订文本，同时要求开局选择表单在屏幕上可见。
-    await map('#connection').filter({hasText:new RegExp('酒馆同步.* '+rev+'$')}).waitFor({state:'attached'});
+    await map('#connection').filter({hasText:new RegExp('酒馆同步.* '+rev+' 步$')}).waitFor({state:'attached'});
     if(rev===0) await map('.arrival-form').waitFor();
     assert.equal(await page.locator('#soul-world').count(),1);
     assert.ok(await page.locator('#soul-world').evaluate(el=>el.hasAttribute('srcdoc')&&!el.hasAttribute('src')));
@@ -132,7 +132,7 @@ async function play(page) {
   async function synced(rev) {
     await page.waitForFunction(rev=>{
       const stat=window.TavernHelper?.getVariables({type:'chat'})?.stat_data;
-      return stat?._rev===rev && stat._mode==='linked';
+      return stat?._rev===rev;
     },rev);
     return page.evaluate(()=>window.TavernHelper.getVariables({type:'chat'}).stat_data);
   }

@@ -77,21 +77,6 @@ test('仓库从 180 到 200，交班记录已在近桥八十份内。快进与�
   assert.deepEqual(state(),done);
 });
 
-test('旧档从当前交班数起记，跨日不追补往日或重复计入之前的班次',t=>{
-  const {act,state}=inn(t);
-  act({type:'settleDay',day:1});
-  for(let i=0;i<47;i++) act(rest);
-  const old=state();
-  delete old.region!.town;
-  const before=receipt(old).shipped;
-  assert.ok(before>2);
-  assert.equal(settle(old,rest),undefined);
-  const town=old.region!.town!;
-  assert.equal(town.reserve,200);
-  assert.equal(town.last!.squad,receipt(old).shipped-before);
-  assert.equal(town.last!.day,2);
-});
-
 const post={type:'settlement',order:'outpost'} as const;
 const expand={type:'settlement',order:'expand'} as const;
 const keep={type:'settlement',order:'keep'} as const;

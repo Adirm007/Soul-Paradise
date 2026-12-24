@@ -58,7 +58,7 @@ test('八生态按语义路线逐段往返，标高、支路、远景、桥和�
   distinct(signatures);
 });
 
-// 地形与街墙是生成聚落的附加字段，旧存档和预装主城不必提供。
+// 地形与街墙是生成聚落的附加字段，预装主城没有。
 function checkStreetWalls(d:DistrictLayout){
   const walls=new Map<string,Lot[]>();
   for(const lot of d.lots){
@@ -95,7 +95,6 @@ test('百个聚落覆盖 16 地貌、12 种旅舍，台面数量有变化，每�
     const city=cultures[Math.floor(i/4)%8]!.cultureCityId!;
     const record=generateSettlement(reg,{city,seed:'survey-'+i,origin:'field.'+i,serial:i,
       scale:['outpost','camp','town','small_city'][i%4]!,layout:['straight','cross','ring','canal','slope','viaduct'][i%6]!});
-    assert.equal(record.lotVersion,2);
     const town=record.blueprint as typeof record.blueprint & {signature:Signature;landform:string;innTopology:string};
     assert.ok(town.signature&&town.landform&&town.innTopology);
     signatures.push(town.signature!);
@@ -158,7 +157,7 @@ test('跨轮更换首街时仍完整遍历一轮，边界两侧不相同',()=>{
   }
 });
 
-test('十六地貌连续序号有独立主街、可达街区和唯一市集，旧档直接还原',()=>{
+test('十六地貌连续序号有独立主街、可达街区和唯一市集，读档直接还原',()=>{
   for(let i=1;i<=16;i++){
     const landform='L'+String(i).padStart(2,'0');
     const count=['L04','L08','L15'].includes(landform)?6:4;
@@ -185,12 +184,7 @@ test('十六地貌连续序号有独立主街、可达街区和唯一市集，�
       }
       if(serial===0&&i===4){
         assert.deepEqual(generateSettlement(reg,options),rec);
-        const old=structuredClone(rec);
-        const saved=old.blueprint as Atlas & {signature:Signature};
-        delete saved.signature.settlement;
-        old.fingerprint=JSON.stringify(saved.signature);
-        delete saved.layoutV4;
-        const ledger={settlements:{byId:{[saved.id]:old}}} as Ledger;
+        const saved=rec.blueprint,ledger={settlements:{byId:{[saved.id]:rec}}} as unknown as Ledger;
         const before=structuredClone(ledger);
         assert.deepEqual((withSettlements(ledger,reg).cities.get(saved.id) as Atlas).layoutV4,layout);
         assert.deepEqual(ledger,before);

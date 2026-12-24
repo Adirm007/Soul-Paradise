@@ -227,7 +227,6 @@ export function cityPath(city:Atlas,v:Visit,to:Point):Point[]{
       // 键盘从斜面退回普通路面时携带的是上一步的高度。
       return p.y===start.y?foot(Math.round(p.x),0,Math.round(p.z)):p
     }
-    if(raised.has(position(start)))start=snap(start) // 兼容旧档原先记在台下的零高度
     to=snap(to)
   }
   const floor=(p:Point)=>{

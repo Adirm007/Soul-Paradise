@@ -32,7 +32,7 @@ try {
   await v.version(0);await v.choose('model');await v.ask(askStudio);
   await v.click('#offer');await v.click('#confirm');await v.version(1);
   await v.click('#lamp');await v.version(2);
-  await v.el('[data-go]').filter({hasText:studio.name}).click();await v.click('#confirm');await v.version(3);
+  await v.click('[data-go]',studio.name);await v.click('#confirm');await v.version(3);
   async function series(title) {
     for(let i=0;i<4;i++){
       const canvas=page.locator('#stage[data-render=three][data-angle="'+i+'"] #world[data-art-state=ready]:not([data-moving])');

@@ -1,7 +1,7 @@
 // 正文 ↔ 游戏双向联动的共享核心（L1）。
 // 一回合只调用一次模型：模型写自由的文学正文，末尾附一段 <world_ops>，写明这一轮想发生的事。
 // 本文件负责：stat_data 投影与校验、<world_ops> 解析、Tier 0/1/2 分级与总线、上轮裁决回写、
-// 以及独立模式与酒馆模式共用的提示分段源（card.ts 由同一份定义导出 EJS 条目）。
+// 以及手记页面与酒馆聊天共用的提示分段源。
 // 数字一律由引擎核定。正文写错的数字不否决正文，只在下一轮以“上轮裁决”更正。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ export const DEFAULT_SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 export const DAYS_PER_SEASON = 30;
 /** 无地区语感数据时的通用语感（不按城市分支）。 */
 export const DEFAULT_TONE = '欧洲暗黑奇幻译本语感：句子沉稳克制，名词具体，用器物、光线、气味与声响写情绪';
-export const BOOK_FILE = '夜历四百年-世界书.json';
+export const BOOK_FILE = 'Soul-Paradise-世界书.json';
 const bookUrl = new URL('../../tavern/world/' + BOOK_FILE, import.meta.url);
 
 /** 理智档阈值（按可恢复上限的比例），数据化便于后续调整。 */
@@ -57,7 +57,7 @@ export function loadLoreBook(): LoreBook {
 export function loreEntries(book: LoreBook = loadLoreBook()): LoreEntry[] {
   return Object.values(book.entries).sort((a, b) => a.uid - b.uid);
 }
-/** EJS 与独立模式共用的轻量索引：uid、条目名、关键词、是否常驻。 */
+/** 提示分段使用的轻量索引：uid、条目名、关键词、是否常驻。 */
 export function loreIndex(book: LoreBook = loadLoreBook()) {
   return loreEntries(book).filter(e => !e.disable).map(e => ({ u: e.uid, n: e.comment, k: e.key ?? [], c: !!e.constant }));
 }
@@ -263,6 +263,10 @@ export const OP_SPECS: OpSpec[] = [
   { op: 'relic_bind', tier: 2, label: '缔结遗物', hint: '与遗物缔结或认主', scope: ['always'], fields: { relic: ref('relics') } },
 ];
 export const OP_INDEX = new Map(OP_SPECS.map(s => [s.op, s]));
+/** 变动的中文名。旅人看到的状态条与「世界变动」用它，英文 op 只留给模型。 */
+export const opLabel = (op: string) => OP_INDEX.get(op)?.label ?? '';
+/** 几句短讯连成一段，缺句号的补上。 */
+export const joined = (texts: string[]) => texts.filter(Boolean).map(t => /[。！？…”」）]$/.test(t) ? t : t + '。').join('');
 /** Tier 0 / 2 由协议直接决定；Tier 1 的 op 可以按金额升级。 */
 export function tierOf(op: WorldOp): Tier {
   if (op.op==='use_item'&&op.item==='itm.molt'||op.op==='forge'&&
@@ -779,15 +783,6 @@ export function narrativeOf(v2: V2State | undefined): NarrativeState {
   return { ...emptyNarrative(), ...(raw ? structuredClone(raw) : {}) };
 }
 const nextId = (n: NarrativeState, prefix: string) => prefix + '.' + (++n.seq).toString(36);
-/** 离线页携带滚动的手记末段。只接入该分支新写下的部分，给每页保留真实修订号。 */
-export function adoptNotes(n: NarrativeState, visible: string[] | undefined, rev: number, origin?: string) {
-  if (!visible?.length) return;
-  const notes = visible.slice(origin && visible[0] === origin ? 1 : 0).map(sanitizeProse).filter(Boolean);
-  let shared = Math.min(n.notes.length, notes.length);
-  while (shared && !n.notes.slice(-shared).every((row, i) => row.text === notes[i])) shared--;
-  for (const text of notes.slice(shared)) n.notes.push({ id: nextId(n, 'note'), rev, text });
-  n.notes = n.notes.slice(-60);
-}
 export function isExpression(value: unknown): value is Expression {
   return typeof value === 'string' && /^[a-z][a-z_]{1,23}$/.test(value);
 }
@@ -893,10 +888,6 @@ interface Route { handler: OpHandler; accepts?: (op: WorldOp) => boolean; module
 export class OpBus {
   readonly routes = new Map<string, Route[]>();
   readonly modules: DomainModule[] = [];
-  /** 兼容旧调用：每个 op 第一条无条件路由。 */
-  get handlers(): Map<string, OpHandler> {
-    return new Map([...this.routes].map(([k, list]) => [k, list[0]!.handler]));
-  }
   register(op: string | string[], handler: OpHandler, accepts?: (op: WorldOp) => boolean, module?: string): this {
     for (const name of Array.isArray(op) ? op : [op]) {
       const list = this.routes.get(name) ?? [];
@@ -1126,12 +1117,22 @@ export function mergeHooks(old: Hook[], fresh: Hook[]): Hook[] {
   }
   return urgent.concat(list.filter(h => !h.must).slice(urgent.length - LIMITS.hooks)).slice(0, LIMITS.hooks);
 }
+const CONTRACTS: Record<string, string> = { will: '遗嘱', throat: '喉契', share: '分成', loan: '借贷', credit: '赊账', transfer: '大额转账' };
+const AMOUNTS: Record<string, (n: number) => string> = {
+  zhan: n => n + ' 盏', amount: n => n + ' 厘', stake: n => n + ' 厘', days: n => n + ' 天', nights: n => n + ' 夜',
+  depth: n => n > 1 ? '第 ' + n + ' 级' : '', n: n => n > 1 ? n + ' 份' : '',
+};
+/** 给旅人看的确认句：动作名、对象和数额。规则内部的开关不列出来。 */
 function pendingSay(op: WorldOp, stat?: StatData): string {
-  const spec = OP_INDEX.get(op.op);
-  const name = (v: unknown) => typeof v === 'string' ? (stat as LinkedStat | undefined)?._names?.[v] ?? v : '';
-  const parts = Object.entries(op).filter(([k]) => k !== 'op' && k !== 'fromAct' && k !== 'escalatedFrom' && !(k === 'amount' && 'zhan' in op)).map(([k, v]) =>
-    k === 'zhan' ? v + ' 盏' : k === 'amount' ? v + ' 厘' : typeof v === 'string' ? name(v) : typeof v === 'object' ? '' : String(v)).filter(Boolean);
-  return (spec?.label ?? op.op) + (parts.length ? ' · ' + parts.join('，') : '');
+  const names = (stat as LinkedStat | undefined)?._names ?? {};
+  const parts = Object.entries(op).map(([k, v]) => {
+    if (['op', 'fromAct', 'escalatedFrom'].includes(k) || k === 'amount' && 'zhan' in op) return '';
+    if (typeof v === 'number') return AMOUNTS[k]?.(v) ?? '';
+    if (typeof v !== 'string') return '';
+    const text = names[v] ?? (k === 'kind' && op.op === 'sign' ? CONTRACTS[v] : k === 'plan' && v === 'loan' ? '按揭' : undefined) ?? v;
+    return /^[a-z_]+$/.test(text) ? '' : text;
+  }).filter(Boolean);
+  return (OP_INDEX.get(op.op)?.label ?? op.op) + (parts.length ? ' · ' + parts.join('，') : '');
 }
 /** 正文提到钱款往来却没有附任何经济类 op 时，提醒下一轮补记或更正。不否决正文。 */
 const ECONOMIC = new Set(['buy', 'sell', 'give', 'work', 'gamble', 'bet_big', 'rent', 'rent_home', 'service', 'venue', 'eat', 'ticket', 'voyage', 'post', 'buy_home', 'sell_home', 'home', 'sign', 'bill', 'exchange', 'repay', 'chips', 'fill_jug', 'insure', 'guild', 'act', 'study', 'exam', 'appraise', 'surgery', 'renovate']);
@@ -1154,20 +1155,19 @@ type Deep<T> = { [K in keyof T]?: T[K] extends (infer U)[] ? U[] : T[K] extends 
 export interface ProjectInput {
   rev: number;
   base: number;
-  mode: 'linked' | 'tavern';
   anchor?: { messageId: number; swipeId: number };
   registry?: WorldRegistry;
-  /** 旧引擎投影（story.ts 的 legacyProjection）。 */
-  legacy?: Deep<LinkedStat>;
+  /** 当前场景的投影（story.ts 的 sceneProjection）。 */
+  scene?: Deep<LinkedStat>;
   /** S1–S4 各自 projectX 的结果，按注册顺序细分合并（不让空数组互相覆盖）。 */
   partials?: (Partial<StatData> | Deep<StatData>)[];
-  /** 旧菜单 + 领域菜单合成的现场动作表（OpBus.acts）。 */
+  /** 场景菜单 + 领域菜单合成的现场动作表（OpBus.acts）。 */
   acts?: ActEntry[];
   v2?: V2State;
 }
-export function blankStat(mode: 'linked' | 'tavern' = 'linked'): LinkedStat {
+export function blankStat(): LinkedStat {
   return {
-    _schema: STAT_SCHEMA, _rev: 0, _base: 0, _mode: mode, _engine: STAT_ENGINE, _anchor: { messageId: -1, swipeId: 0 },
+    _schema: STAT_SCHEMA, _rev: 0, _base: 0, _engine: STAT_ENGINE, _anchor: { messageId: -1, swipeId: 0 },
     time: { year: DEFAULT_YEAR, season: DEFAULT_SEASONS[0]!, day: 1, tick: 14, clock: '07:00', clockCity: '', light: 'day',
       weather: { kind: 'clear', intensity: 0, indoor: false } },
     where: { zone: 'opening', nation: null, city: null, settlement: null, district: null, building: null, room: null, wild: null,
@@ -1239,16 +1239,15 @@ function mergePartial(stat: LinkedStat, part: Partial<StatData> | Deep<StatData>
     stat.assets.courses = mergeById(prevAssets.courses, part.assets.courses);
   }
 }
-/** project(state, registry)：由旧引擎、领域投影与叙事子树合成 stat_data。纯函数。 */
+/** project(state, registry)：由场景投影、领域投影与叙事子树合成 stat_data。纯函数。 */
 export function project(input: ProjectInput): LinkedStat {
-  const stat = blankStat(input.mode);
-  deepMerge(stat, input.legacy);
+  const stat = blankStat();
+  deepMerge(stat, input.scene);
   for (const part of input.partials ?? []) mergePartial(stat, part);
   if (input.acts) stat._acts = structuredClone(input.acts);
   const narrative = narrativeOf(input.v2);
   stat._rev = input.rev;
   stat._base = input.base;
-  stat._mode = input.mode;
   stat._engine = STAT_ENGINE;
   if (input.anchor) stat._anchor = { ...input.anchor };
   // 叙事子树：表情、正文登记的人物、任务线、钩子、裁决与待确认。
@@ -1276,10 +1275,7 @@ export function project(input: ProjectInput): LinkedStat {
   stat.hooks = mergeHooks(stat.hooks, narrative.hooks);
   stat.verdict = narrative.verdict.length ? narrative.verdict : stat.verdict;
   stat.pending = narrative.pending.length ? narrative.pending : stat.pending;
-  const cleanDelveNotice = (text: string) => text
-    .replace(/发现([\u4e00-\u9fff]+)·([a-z0-9]{1,3})(?=，暗龄)/g, (_, name: string, s: string) => '发现' + name + '·第 ' + (parseInt(s, 36) + 1) + ' 号')
-    .replace(/([\u4e00-\u9fff]+)·([a-z0-9]{1,3})(?=通关，最深暗龄)/g, (_, name: string, s: string) => name + '·第 ' + (parseInt(s, 36) + 1) + ' 号');
-  if (narrative.mapQueue.length) stat._map = narrative.mapQueue.map(m => cleanDelveNotice(m.text));
+  if (narrative.mapQueue.length) stat._map = narrative.mapQueue.map(m => m.text);
   if (narrative.notes.length) stat._notes = narrative.notes.slice(-8).map(n => n.text);
   stat._ids = { ...(stat._ids ?? {}), ...availableIds(stat) };
   if (input.registry) enrichFromRegistry(stat, input.registry);
@@ -1421,14 +1417,13 @@ export function fitStatData<T extends LinkedStat>(stat: T): T {
   for (const step of steps) { if (size() <= STAT_LIMIT_BYTES) break; step(); }
   return stat;
 }
-/** 结构校验：J1 回写前与 bridge 采信 adopt 快照前都调用。 */
+/** 结构校验：J1 回写前调用。 */
 export function validateStatData(value: unknown): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
   const s = value as Partial<LinkedStat> | null;
   if (!isPlain(s)) return { ok: false, errors: ['不是对象'] };
   if (s._schema !== STAT_SCHEMA) errors.push('_schema 不匹配');
   for (const k of ['_rev', '_base'] as const) if (!Number.isSafeInteger(s[k]) || (s[k] as number) < 0) errors.push(k + ' 无效');
-  if (s._mode !== 'linked' && s._mode !== 'tavern') errors.push('_mode 无效');
   if (s._notes !== undefined && (!Array.isArray(s._notes) || !s._notes.every(x => typeof x === 'string'))) errors.push('_notes 无效');
   const need: [string, (v: unknown) => boolean][] = [
     ['time', isPlain], ['where', isPlain], ['pc', isPlain], ['pack', isPlain], ['assets', isPlain], ['world', isPlain],
@@ -1462,9 +1457,7 @@ export function stageOf(stat: StatData): string[] {
   return [...tags];
 }
 
-// ===== 共享提示分段源（独立模式直接调用；card.ts 以同一函数源码导出 EJS）=====
-// 以下函数会被 toString 序列化进世界书：只能使用参数，不得引用模块内其他名字；
-// 源码与字符串里不出现连续两个花括号，也不写酒馆占位符。
+// ===== 共享提示分段源 =====
 export interface SpData {
   v: string; schema: string; defaultTone: string; seasons: string[]; daysPerSeason: number; maxLore: number;
   lore: { u: number; n: string; k: string[]; c: boolean }[];
@@ -1485,7 +1478,7 @@ export function spData(book: LoreBook = loadLoreBook()): SpData {
   };
 }
 
-/** 公共函数库。独立模式与 EJS 共用。 */
+/** 分段渲染用的公共函数。 */
 export function makeSp(D: any): any {
   const LIGHT: any = { bright: '明亮', dim: '昏暗', dark: '黑暗', pitch: '伸手不见五指' };
   const ZONE: any = { city: '城内', settlement: '聚落', wild: '城外野地（永夜）', road: '旅途中', sea: '海上', underground: '地底', interior: '室内', opening: '开局' };
@@ -1616,15 +1609,13 @@ export function makeSp(D: any): any {
   return sp;
 }
 
-/** 八个 SP 分段。render 只读 S（stat_data）、sp（公共函数）与 env（本轮环境），返回纯文本。 */
+/** 七个提示分段。render 只读 S（stat_data）、sp（公共函数）与 env（本轮环境），返回纯文本。 */
 export interface SpSegment {
-  key: string; title: string; decorators: string[]; position: number; depth: number; order: number; budget: number; lore?: boolean;
+  key: string; title: string; budget: number;
   render: (S: any, sp: any, env: any) => string;
 }
 export const SP_SEGMENTS: SpSegment[] = [
-  { key: 'lib', title: 'SP·公共函数', decorators: ['@@generate_before', '@@always_enabled'], position: 0, depth: 4, order: -10, budget: 0,
-    render: () => '' },
-  { key: 'tone', title: 'SP·叙事基调', decorators: ['@@preprocessing'], position: 0, depth: 4, order: 1, budget: 210,
+  { key: 'tone', title: 'SP·叙事基调', budget: 210,
     render: (S: any, sp: any) => {
       const pc = sp.obj(S.pc), band = sp.obj(pc.sanity).band;
       const imprints = sp.arr(sp.obj(pc.faith).imprints);
@@ -1637,7 +1628,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       rows.push('</叙事基调>');
       return rows.join('\n');
     } },
-  { key: 'scene', title: 'SP·现场', decorators: ['@@preprocessing'], position: 4, depth: 2, order: 10, budget: 910,
+  { key: 'scene', title: 'SP·现场', budget: 910,
     render: (S: any, sp: any, env: any) => {
       const t = sp.obj(S.time), w = sp.obj(S.where), wx = sp.obj(t.weather);
       const rows = ['<现场>'];
@@ -1660,11 +1651,14 @@ export const SP_SEGMENTS: SpSegment[] = [
       }
       rows.push('时间：夜历' + t.year + '年 ' + sp.season(t.season) + '季第' + t.day + '天 ' + t.clock + (t.clockCity ? '（' + sp.name(S, t.clockCity) + '钟）' : '') + '，天色 ' + (t.light || '') + '。');
       rows.push('天气：' + (wx.kind || '') + (wx.intensity ? '（强度 ' + wx.intensity + '）' : '') + (wx.indoor ? '，人在室内，只听得见或隔窗看得见' : '') + '。');
-      const place = [w.nation, w.city, w.settlement, w.district, w.building, w.room].filter(Boolean).map((x: any) => sp.name(S, x));
+      const titled = (x: any) => !!x && sp.name(S, x) !== String(x);
+      const spot = [w.nation, w.city, w.settlement, w.district, w.building, w.room].filter(Boolean);
+      const place = (spot.length ? spot : [w.wild && w.wild.regionId, ...sp.arr(w.tags)].filter(titled)).map((x: any) => sp.name(S, x));
       rows.push('所在：' + sp.zone(w.zone) + (place.length ? ' · ' + place.join(' › ') : '') + '。光照 ' + sp.light(w.lit) +
         (w.observed ? '，有人看着' : '，无人观测') + (w.civic ? '，在聚落内' : '，在聚落外') + '。');
       if (w.wild) rows.push(w.wild.anchored ? '这片野地已经插灯定路，重访会保留。' : '这片野地还没插灯，离开后再来路会重排。');
-      if (sp.arr(w.tags).length) rows.push('现场：' + sp.arr(w.tags).join('、') + '。');
+      const marks = sp.arr(w.tags).filter(titled).map((x: any) => sp.name(S, x)).filter((x: any) => place.indexOf(x) < 0);
+      if (marks.length) rows.push('现场：' + marks.join('、') + '。');
       const people = sp.people(S);
       rows.push('在场者：' + (people.length ? people.join('；') : '无') + '。');
       const party = sp.arr(S.party).map((p: any) => p.name + '（' + p.id + '，' + sp.band(p.band).split('：')[0] + '，' + (p.mood || '') + '）');
@@ -1718,7 +1712,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       rows.push('</现场>');
       return rows.join('\n');
     } },
-  { key: 'pc', title: 'SP·旅人', decorators: ['@@preprocessing'], position: 4, depth: 2, order: 11, budget: 240,
+  { key: 'pc', title: 'SP·旅人', budget: 240,
     render: (S: any, sp: any) => {
       if (S.where && S.where.zone === 'opening') return '';
       const pc = sp.obj(S.pc), pack = sp.obj(S.pack), hp = sp.obj(pc.hp), st = sp.obj(pc.stamina), hunger = sp.obj(pc.hunger);
@@ -1759,7 +1753,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       rows.push('</旅人>');
       return rows.join('\n');
     } },
-  { key: 'lore', title: 'SP·按需设定', decorators: ['@@preprocessing'], position: 1, depth: 4, order: 20, budget: 1260, lore: true,
+  { key: 'lore', title: 'SP·按需设定', budget: 1260,
     render: (S: any, sp: any, env: any) => {
       const picked = sp.pickLore(S, env);
       const texts = sp.obj(env && env.lore);
@@ -1776,7 +1770,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       }
       return blocks.length ? '<按需设定>\n' + blocks.join('\n\n') + '\n</按需设定>' : '';
     } },
-  { key: 'city', title: 'SP·城况', decorators: ['@@preprocessing'], position: 4, depth: 4, order: 30, budget: 245,
+  { key: 'city', title: 'SP·城况', budget: 245,
     render: (S: any, sp: any) => {
       const w = sp.obj(S.where), world = sp.obj(S.world);
       const city = w.city ? sp.obj(sp.obj(world.cities)[w.city]) : {};
@@ -1791,7 +1785,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       for (const k of omens) rows.push('夜王的征兆：' + sp.name(S, k.id) + ' · ' + k.lastOmen + '。');
       return rows.length ? '<城况>\n' + rows.join('\n') + '\n</城况>' : '';
     } },
-  { key: 'hooks', title: 'SP·钩子与裁决', decorators: ['@@preprocessing'], position: 4, depth: 0, order: 40, budget: 270,
+  { key: 'hooks', title: 'SP·钩子与裁决', budget: 270,
     render: (S: any, sp: any) => {
       const rows: any[] = [];
       const hooks = sp.arr(S.hooks);
@@ -1808,7 +1802,7 @@ export const SP_SEGMENTS: SpSegment[] = [
       }
       return rows.length ? '<钩子与裁决>\n' + rows.join('\n') + '\n</钩子与裁决>' : '';
     } },
-  { key: 'protocol', title: 'SP·输出协议', decorators: ['@@preprocessing'], position: 4, depth: 0, order: 99, budget: 665,
+  { key: 'protocol', title: 'SP·输出协议', budget: 665,
     render: (S: any, sp: any) => {
       const ops = sp.opsFor(S);
       const t0 = ops.filter((o: any) => o.tier === 0), t1 = ops.filter((o: any) => o.tier === 1), t2 = ops.filter((o: any) => o.tier === 2);
@@ -1858,61 +1852,22 @@ export const SP_SEGMENTS: SpSegment[] = [
     } },
 ];
 
-export interface RenderEnv { mode: 'linked' | 'tavern' | 'independent'; recent?: string; lore?: Record<number, string> }
-/** 独立模式：用同一份分段源拼提示。 */
-export function renderSegments(stat: StatData, env: RenderEnv, book: LoreBook = loadLoreBook()): { key: string; title: string; text: string }[] {
+export interface RenderEnv { recent?: string; lore?: Record<number, string> }
+/** 由分段源拼出本轮提示。 */
+export function renderSegments(stat: StatData, env: RenderEnv = {}, book: LoreBook = loadLoreBook()): { key: string; title: string; text: string }[] {
   const sp = makeSp(spData(book));
   if (!sp.ok(stat)) return [];
   const lore: Record<number, string> = { ...(env.lore ?? {}) };
   for (const uid of sp.pickLore(stat, env)) lore[uid] ??= loreText(uid, book);
   const out: { key: string; title: string; text: string }[] = [];
   for (const seg of SP_SEGMENTS) {
-    if (!seg.budget) continue;
     const text = sp.clip(seg.render(stat, sp, { ...env, lore }), seg.budget);
     if (text) out.push({ key: seg.key, title: seg.title, text });
   }
   return out;
 }
-export function renderPrompt(stat: StatData, env: RenderEnv, book?: LoreBook): string {
+export function renderPrompt(stat: StatData, env: RenderEnv = {}, book?: LoreBook): string {
   return renderSegments(stat, env, book).map(s => s.text).join('\n\n');
-}
-
-// ===== EJS 导出（card.ts 调用）=====
-/** 去掉会被酒馆宏吞掉的连续花括号。 */
-export function macroSafe(code: string): string {
-  let out = code;
-  while (/\{\{|\}\}/.test(out)) out = out.replace(/\{\{/g, '{ {').replace(/\}\}/g, '} }');
-  return out.replace(/<(user|char|bot)>/giu, '< $1 >');
-}
-/** 序列化共享函数。运行器已去掉类型标注；再保险地清理参数与局部变量的简单标注。 */
-export function serialize(fn: (...args: any[]) => unknown): string {
-  return fn.toString().replace(/([\w)\]])\s*:\s*(?:any|number|string)(?:\[\])?(?=\s*[,)=;{])/g, '$1');
-}
-export interface EjsEntry { title: string; content: string; position: number; depth: number; order: number; constant: true; key: string[] }
-export function ejsEntries(book: LoreBook = loadLoreBook()): EjsEntry[] {
-  const data = JSON.stringify(spData(book));
-  const lib = '(' + serialize(makeSp) + ')';
-  const boot = 'const spGen = typeof runType !== \'undefined\' && runType === \'generate\';\n' +
-    'const spType = String((typeof generateType === \'undefined\' ? \'normal\' : generateType) || \'normal\').trim().toLowerCase();\n' +
-    'const spStat = spGen && spType !== \'quiet\' ? getvar(\'stat_data\', { defaults: null }) : null;\n' +
-    'const spLib = (typeof SP !== \'undefined\' && SP && SP.v === ' + JSON.stringify(STAT_ENGINE) + ') ? SP : ' + lib + '(' + data + ');\n';
-  return SP_SEGMENTS.map(seg => {
-    let content: string;
-    if (seg.key === 'lib') {
-      content = seg.decorators.join('\n') + '\n<%_ {\n' +
-        '// 公共函数：sp.ok/clip/tok/name/money/band/style/pickLore/opsFor 等。只定义，不输出。\n' +
-        'define(\'SP\', ' + lib + '(' + data + '));\n} _%>\n';
-    } else {
-      const fetchLore = seg.lore ? 'for (const spU of spLib.pickLore(spStat, spEnv)) { try { spEnv.lore[spU] = await getwi(spLib.loreName(spU)); } catch (spE) { spEnv.lore[spU] = \'\'; } }\n' : '';
-      content = seg.decorators.join('\n') + '\n<%_ {\n' + boot +
-        'if (spStat && spLib.ok(spStat)) {\n' +
-        'const spRecent = [typeof lastUserMessage !== \'undefined\' ? lastUserMessage : \'\', typeof lastCharMessage !== \'undefined\' ? lastCharMessage : \'\'].join(\'\\n\');\n' +
-        'const spEnv = { mode: spStat._mode, recent: spRecent, lore: {} };\n' + fetchLore +
-        'const spOut = spLib.clip((' + serialize(seg.render) + ')(spStat, spLib, spEnv), ' + seg.budget + ');\n' +
-        'if (spOut) { _%>\n<%- spOut %>\n<%_ }\n}\n} _%>\n';
-    }
-    return { title: seg.title, content: macroSafe(content), position: seg.position, depth: seg.depth, order: seg.order, constant: true, key: [] };
-  });
 }
 
 /** 正文显示时把 <world_ops> 折叠；较早楼层发给模型时去掉它以省 token。 */
@@ -1921,7 +1876,7 @@ export function regexScripts() {
   return [
     { ...base, id: 'b0a7c5e2-6f31-4c1b-9c55-soulopsfold01', scriptName: 'SP·折叠世界变动',
       findRegex: '/<world_ops>([\\s\\S]*?)(?:<\\/world_ops>|$)/g',
-      replaceString: '<details class="soul-ops"><summary>〔世界变动〕</summary>\n\n```json\n$1\n```\n</details>',
+      replaceString: '<details class="soul-ops"><summary>世界变动</summary>\n\n```json\n$1\n```\n</details>',
       placement: [2], markdownOnly: true, promptOnly: false },
     { ...base, id: 'b0a7c5e2-6f31-4c1b-9c55-soulopstrim01', scriptName: 'SP·旧楼层省略世界变动',
       findRegex: '/<world_ops>[\\s\\S]*?(?:<\\/world_ops>|$)/g', replaceString: '',

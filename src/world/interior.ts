@@ -61,40 +61,10 @@ export function furnish(seed:string,proposal:unknown,doors:[number,number][]=[])
   if (fill(0)) return {version:2,items:placed,fallback:false};
 }
 
-import { foot, type Archetype, type Bounds, type Interior, type InteriorPlan, type Owner } from './cities/types.ts'
+import { foot, type Bounds, type Interior, type Owner } from './cities/types.ts'
 import { buildInteriorV4, interiorDoorV4, onRoomGrid, rectOf } from './space3d/interior-v4.ts'
 
 type Foot=ReturnType<typeof foot>
-
-// 旧档扩街、聚落的原始房宽仅用于换算坐标，沿用当时抽取次序。
-function design(place:Owner):InteriorPlan {
-  if(place.interiorPlan)return place.interiorPlan
-  const roll=randomFrom('interior/'+place.district+'/'+place.id)
-  const home='tier' in place
-  const pick=<T>(values:T[])=>values[roll(values.length)]!
-  const mirror=!!roll(2)
-  const kit=home?'shellResidence':place.shellKit
-  const civic=kit==='shellOffice'||kit==='shellBank'||kit==='shellPost'
-  const trade=kit==='shellWarehouse'||kit==='shellWorkshop'
-  const services=home?[]:place.facilities
-  const large=home||place.interior==='full'||!!place.basements||trade||kit==='shellResidence'||
-    kit==='shellGuild'||kit==='shellClinic'||services.some(k=>['inn','theater','arena','school','station','canteen','bath'].includes(k))
-  if(!large){
-    const archetype=pick<Archetype>(civic?['shop','studio']:['shop','stall','parlour','studio'])
-    const paired=archetype==='stall'||archetype==='studio'
-    return {archetype,width:12+roll(3)*2,depth:10+roll(3)*2,mirror,
-      portalCenters:paired?[-2-roll(2),2+roll(2)]:[roll(7)-3]}
-  }
-  const candidates:Archetype[]=home?['manor','gallery','lodge','quay']:
-    services.includes('inn')||kit==='shellResidence'?['lodge','cloister','manor']:
-    services.includes('theater')||services.includes('arena')?['theatre','nave']:
-    kit==='shellClinic'?['ward','cloister']:trade?['forge','tower','quay']:
-    civic?['court','archive','exchange']:['nave','tower','gallery','ward','lodge']
-  const archetype=pick(candidates)
-  const grand=home?place.tier>=4:place.interior==='full'
-  return {archetype,mirror,width:(grand?26:22)+2*roll(4),depth:(archetype==='exchange'||grand?24:20)+2*roll(4),
-    stair:!home&&place.basements?'wing':pick(['return','elbow','wing'] as const)}
-}
 
 export const interiorEntrance=interiorDoorV4
 const within=(r:Bounds,p:Foot,gap=0)=>p.x>=r.x0-gap&&p.x<=r.x1+gap&&p.z>=r.z0-gap&&p.z<=r.z1+gap
@@ -125,24 +95,6 @@ function supported(room:Interior,p:Foot,m:number){
       a.kind==='landing'&&a.y===p.y&&a.outline[0]!.x===h[0]!.x&&a.outline[0]!.z===h[0]!.z&&
       a.outline[2]!.x===h[2]!.x&&a.outline[2]!.z===h[2]!.z))
   })
-}
-
-// 旧层号与新楼板一一就近匹配。直接枚举该层连通格，避免隔墙或挑空把旧档脚点困在孤岛。
-export function mapLegacyInterior(place:Owner,at:Foot):Foot{
-  const room=cityInterior(place),old=design(place)
-  const floor=Math.round(at.y/3)
-  const diff=(n:number)=>Math.abs(n-floor)
-  const target=room.surfaces.reduce((a,b)=>diff(b.floor)<diff(a.floor)?b:a).floor
-  const slabs=room.surfaces.filter(b=>b.floor===target)
-  const bounds=(x:'x0'|'x1'|'z0'|'z1',op:typeof Math.min)=>op(...slabs.map(b=>b[x]))
-  const x0=bounds('x0',Math.min),x1=bounds('x1',Math.max),z0=bounds('z0',Math.min),z1=bounds('z1',Math.max)
-  const u=(x0+x1)/2+at.x*(x1-x0)/old.width,v=(z0+z1)/2+at.z*(z1-z0)/old.depth
-  let best=room.door,cost=Infinity
-  for(let x=Math.ceil(x0);x<=x1;x++)for(let z=Math.ceil(z0);z<=z1;z++){
-    const p=foot(x,slabs[0]!.y,z),d=(x-u)**2+(z-v)**2
-    if(d<cost&&roomSlab(room,p)){cost=d;best=p}
-  }
-  return {...best}
 }
 
 export function roomSpan(room:Interior,first:number,count:number) {

@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import type {Locator} from 'playwright-core';
 import {avatarKeys} from '../../src/world/appearance.ts';
 import {fit,onScreen,travel,type Route} from '../fixtures/v2-browser.ts';
+import {turnTo} from '../fixtures/panel.ts';
 
 const panels=['character','forge','delve','commissions','enterprise','retinue'] as const;
 async function chapters(r:Route) {
@@ -28,7 +29,7 @@ async function chapters(r:Route) {
 async function change(r:Route,key:string) {
   const p=r.page,origin=r.stat.where.zone;
   if(r.snap.nativeMap) {
-    await p.locator('[data-tab=here]').click();
+    await turnTo(p,'here');
     await p.getByRole('button',{name:'更换外观',exact:true}).click();
   } else {
     const open=p.locator('#changeAvatar');
@@ -133,7 +134,7 @@ test('1366 宽城外原生地图可进入旅程总览、六章并换装重开',a
   const r=await travel(t,{width:1366,generated:true}),p=r.page;
   assert.ok(r.snap.nativeMap);
   await change(r,'traveler_f3');
-  await p.locator('[data-tab=here]').click();
+  await turnTo(p,'here');
   await p.getByRole('button',{name:'旅程总览',exact:true}).click();
   assert.equal(await p.locator('dialog[open] .depth-links [data-section]').count(),6);
   await p.locator('dialog[open] [data-section=delve]').click();

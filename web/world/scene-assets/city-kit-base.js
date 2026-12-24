@@ -322,7 +322,7 @@ const shadowRanges=new WeakMap();
 export const cityShadowRanges=batch=>shadowRanges.get(batch);
 
 // 不跨运动节点。透明、镂空、变形和自定义深度件继续使用各自的投影路径。
-// 第三参仍接受旧版独立投影根。已定位的场景用 {localToRoot:true,parent:root}。
+// 第三参可以是独立投影根。已定位的场景用 {localToRoot:true,parent:root}。
 export function batchCityShadows(root,shadowLayer,options={}) {
   const parent=options.isObject3D?options:options.parent??root;
   const localToRoot=!options.isObject3D && options.localToRoot;
@@ -1433,7 +1433,7 @@ function furnishing(k,tier,kind) {
   }
 }
 
-// ===== 增量扩充：26 个参数化建筑原语与 12 套通用 shell 内景（满足 A1 总纲 5.1 底线，完全兼容首版签名）=====
+// ===== 26 个参数化建筑原语与 12 套通用 shell 内景 =====
 function arch({box,detail},tier,_rng,opt={}) {
   const w=opt.w??3.2,h=opt.h??3.6,d=opt.d??.7,mat=opt.mat??'stone',trim=opt.trim??'marble';
   const pierW=Math.max(.32,w*.18),spring=h*.62,rx=w/2-pierW/2,ry=h-spring;

@@ -5,7 +5,7 @@ import { opposite, routesFrom, type Endpoint, type SceneRoute } from './scene.ts
 import { sectionFits, spaceSurfaces, validSpace } from './scene-space.ts';
 import { located, streamFor } from './scene-surfaces.ts';
 import { gate, navigation, ports, position, same, type Point, type Side, type Space } from './space.ts';
-import { dimensions, margin, reach, settlementFronts } from './town-layout.ts';
+import { dimensions, margin, reach } from './town-layout.ts';
 
 const footOf=({x,y,z}:Point):Point=>({x,y,z});
 const entry=(space:Space)=>space.decks.find(d=>d.id==='entry')!;
@@ -233,6 +233,5 @@ export function cityFronts(city:Atlas,d:Block) {
     return at?[{...meta,landmarkModel:model,at,yaw:gate?
       ({north:Math.PI,south:0,east:Math.PI/2,west:-Math.PI/2} as Record<string,number>)[gate.side!]??0:parent?.yaw??0}]:[]
   }))
-  const result={...meta,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
-  return city.generated ? settlementFronts(city,d,result) : result
+  return {...meta,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
 }

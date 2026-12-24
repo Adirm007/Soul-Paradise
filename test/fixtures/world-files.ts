@@ -16,9 +16,9 @@ const core=['guest-store','guest-files','guest-png','furniture','host','initiati
 const depth=['anomaly','arena','commissions','cookery','delve','enterprise','forge','gathering','growth','husbandry','nightmark','retinue','standing'];
 const world=['depth-bus','depth-types',...depth,'academy','contracts','economy','estate','factions','gambling','life-sim','magic','narrative-sync','newspaper','races','relics','venues','voyage-book',
   ...['index','projection','registry','residents','rules','settlement','templates','types'].map(name=>'cities/'+name),
-  ...['compile','connection','fingerprint','index','interior-data-v4','interior-v4','legacy','nav','polygon','projection','scale','types'].map(name=>'space3d/'+name),
+  ...['compile','connection','fingerprint','index','interior-data-v4','interior-v4','nav','polygon','projection','scale','types'].map(name=>'space3d/'+name),
   ...['index','alden','ashport','blackwell','kalmor','mornhall','sylvane','velk','yoimi'].map(name=>'cities/v4/'+name),
-  ...['dedupe','settlement-dressing','settlement-v4','wild-v3','wild-v4'].map(name=>'procgen/'+name),
+  ...['dedupe','settlement-dressing','settlement-v4','wild-v4'].map(name=>'procgen/'+name),
   'annex','chronicle','combat','commands','company','courier','decisions','devotion','expedition','settlements','systems','travel','watch','edition','events','game','illumination','interior','library','main','map','objects','passage','planning','save',
   'server','shipments','simulation','space','story','transfer','voyage','wayfinding','content-pack',
   'appearance','calendar','components','doors','plant-lamp','scene','scene-facts','scene-space','scene-surfaces',
@@ -27,7 +27,7 @@ export const runtimeFiles=[...core.map(s=>'src/'+s+'.ts'),...world.map(s=>'src/w
   ...['anomalies','arena','commissions','recipes','delve','enterprise','gear','gathering','growth','husbandry','nightmarks','retinue','standing'].map(s=>'content/depth/'+s+'.json'),
   'content/world.json','content/campaign.json','content/society.json','content/life.json','tavern/world/'+BOOK_FILE,
   ...['manifest.json','nations.json','settlement-templates.json',...cityManifest.cities.map(c=>c.file)].map(name=>'src/world/cities/'+name),
-  ...staticFiles,'node_modules/three/LICENSE','node_modules/three/package.json','node_modules/three/src/extras/lib/earcut.js'];
+  ...staticFiles,'web/world/fonts/OFL.txt','node_modules/three/LICENSE','node_modules/three/package.json','node_modules/three/src/extras/lib/earcut.js'];
 const packageInfo={name:'soul-paradise-world',private:true,version:worldVersion,type:'module'};
 
 export function checkReleaseText(file:string,text:string) {
@@ -53,7 +53,7 @@ export function copyWorld(destination:string) {
   assert.deepEqual(actual.sort(),expected,'运行资源超出已验场景清单');
   for (const file of runtimeFiles) {
     const source=join(project,file),copy=join(destination,file);
-    if (!file.startsWith('node_modules/') && !/\.(?:png|glb)$/.test(file)) {
+    if (!file.startsWith('node_modules/') && !/\.(?:png|glb|woff2)$/.test(file)) {
       const text=readFileSync(source,'utf8');
       checkReleaseText(file,text);
       if (file.endsWith('.ts')) for (const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.[^'"]+)['"]/g)) {

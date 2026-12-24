@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repo": "Adirm007/Soul-Paradise",
-  "version": "2.0.0",
-  "contentId": "world-v2-f0daca78e960045b7739e56744c86fd360de0e331e32df5b1eab4a4cabbf0281",
-  "cardId": "5e5a9c3186ad39deea26777f36e889b83c3c9b795689148e6ec59b1bc83e0c1c",
+  "version": "2.1.0",
+  "contentId": "world-v2-8d3017c59320ca99f8539b93ccade7b0f056972788cf838b02545a658a393c23",
+  "cardId": "2f68c073671ec2496b73e8e546f0fe568c29b121b7b25e10bf450d87d8296701",
   "files": {
     "art-af46bd44d19a58ad381b7a4d2aae6e22a59ec9a7c6b9bce10375cea2f4822da7.png": {
       "bytes": 3336342,
@@ -114,6 +114,11 @@
       "bytes": 2512492,
       "sha256": "acdd201fa2e13839fb38a6efe0bb54e91a1443f591d3c9675fda564b38f6bdb8",
       "target": "map/crew.png"
+    },
+    "font-190096026c6eddd1ed38b75c3c94271626ad6419b4b8f5384bbac12611314b0e.woff2": {
+      "bytes": 1402480,
+      "sha256": "190096026c6eddd1ed38b75c3c94271626ad6419b4b8f5384bbac12611314b0e",
+      "target": "map/fonts/soul-serif.woff2"
     },
     "art-9df49ebe8bcfe582fe613e9b6347272e8aa86ceadfcf515172350d9edef2a6af.png": {
       "bytes": 1992627,
@@ -237,20 +242,20 @@
       "sha256": "5776a349b80115a888998e30ec2396eaa1c75a8f95cf12b6937e4d2f349c590b"
     },
     "map.bin": {
-      "bytes": 3018396,
-      "sha256": "a7e8a79b54404a488fe3fcfdef242b9dbe244ba0d11ab6bc7d2a036fdaeb85dc"
+      "bytes": 3014134,
+      "sha256": "15169669cceaffa1a0bde09cfc34aeb7d19b39c4b60bfa374dba367fd0c89b03"
     },
     "engine.js": {
-      "bytes": 2732415,
-      "sha256": "293ebd459a1c5e62f8bb31eb1ea5aa1b60982bc76948fecb71d943dcaebf1f62"
+      "bytes": 2703021,
+      "sha256": "dfad1c1136d5a5ff1985ed6fa5b2da1021c28e44dfa6a6b729f86fb63dd0d5d8"
     },
     "engine.wasm": {
       "bytes": 688280,
       "sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765"
     },
     "runtime.js": {
-      "bytes": 31673,
-      "sha256": "f847ad380ebd97c315eaba989818ea7114e07480497bc32afb2fceba0d285521"
+      "bytes": 33909,
+      "sha256": "ebb3c3fe6267f5b7d3cfe3e733b36404dd1ce9a1313d77521d55e285d9d3cd3e"
     }
   }
 }

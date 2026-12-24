@@ -487,63 +487,10 @@ import {createHD2D,qualityFor} from './hd2d/pipeline.js';
 import {hd2dCamera,frameCamera,streetShot,streetFocus,roomShot,wideShot} from './hd2d/camera.js';
 import {lookFor} from './hd2d/look.js';
 import {createLightRig,lightVisibility,cascadedSun,sunDirection} from './hd2d/lights.js';
-import {adoptWater,isWater} from './hd2d/water.js';
+import {adoptWater} from './hd2d/water.js';
 import {createParticles} from './hd2d/particles.js';
-import {shaftMesh,chainCompile} from './hd2d/volume.js';
+import {shaftMesh} from './hd2d/volume.js';
 import {litActor,SHADOW_LAYER} from './hd2d/sprite.js';
-
-// 仅供旧档中没有 planV4 的整批室内外壳。街区与新版室内不替换材质。
-function legacyRoomSection() {
-  const origin=new T.Vector3(),street=new T.Vector3(),backdrop=new T.Vector3();
-  const variants=[new Map(),new Map()],restore=[];
-  function attach(mesh,back) {
-    const src=mesh.material;
-    if(!src?.isMeshStandardMaterial||isWater(mesh)) return;
-    if(!back&&mesh.userData.model?.startsWith('street.streetLight.')) return;
-    // 不更改共享贴图、投影或独立遮挡件的着色器。
-    const copies=variants[Number(back)];
-    if(!copies.has(src)) {
-      const m=src.clone();
-      m.defines={...src.defines};
-      m.userData={finish:src.userData.finish,kind:src.userData.kind};
-      for(const key of ['hdMacro','hdGrime','hdPuddle','hdSnow']) if(src[key]) m[key]=src[key];
-      m.onBeforeCompile=src.onBeforeCompile.bind(src);
-      m.customProgramCacheKey=src.customProgramCacheKey.bind(src);
-      chainCompile(m,'city-section',shader=>{
-        shader.uniforms.spOrigin={value:origin};
-        shader.uniforms.spPlane={value:back?backdrop:street};
-        shader.fragmentShader='uniform vec3 spOrigin, spPlane;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
-          #include <clipping_planes_fragment>
-          vec3 spDelta=-vViewPosition-spOrigin;
-          float spHeight=dot(spDelta,viewMatrix[1].xyz);
-          float spFront=dot(spDelta.yz,vec2(-viewMatrix[1].z,viewMatrix[1].y));
-          if(spFront>spPlane.x && spHeight>spPlane.y+spFront*spPlane.z) discard;
-        `);
-      });
-      copies.set(src,m);
-    }
-    mesh.material=copies.get(src);
-    restore.push(()=>mesh.material=src);
-  }
-  return {
-    attach,
-    update(camera,foot,wide,aim) {
-      origin.copy(wide?aim:foot).applyMatrix4(camera.matrixWorldInverse);
-      // 旧室内俯瞰只剖掉面向相机的外壳。
-      const m=camera.matrixWorld.elements;
-      street.set(wide?1e4:1.35,.47,.73*m[9]/Math.max(.1,m[5]));
-      backdrop.set(.15,wide?-1e4:-.24,0);
-    },
-    dispose() {
-      for(const reset of restore) reset();
-      restore.length=0;
-      for(const copies of variants) {
-        for(const m of copies.values()) m.dispose();
-        copies.clear();
-      }
-    }
-  };
-}
 
 // 楼梯护靴：角色脚点落在楼梯/石阶段包络内时返回深度前移量，平地为 0。
 // 只看路径段的水平包络与高度区间，不参与点选与落脚。
@@ -583,17 +530,10 @@ export function stairBias(c,at) {
 }
 
 const inFootprint=(b,x,z)=>x>=b.x0-1e-6&&x<=b.x1+1e-6&&z>=b.z0-1e-6&&z<=b.z1+1e-6;
-function currentArea(c,at) {
-  const within=b=>b&&Math.abs(b.y-at.y)<.01&&inFootprint(b,at.x,at.z);
-  // 动画期间 c.area 描述逻辑终点。经过的廊道和侧室以本帧脚点为准。
-  if(within(c.area)&&c.at.x===at.x&&c.at.z===at.z) return c.area;
-  return c.room.corridors.find(within)??c.room.subRooms.find(within);
-}
-
 // 同室换层与转向时平滑跟随，换房间时不继承旧屋的世界坐标。
 export function roomFraming(c,at,frame,state,dt) {
   const {room}=c,{angle,w,h,lens,wide,reduced}=frame;
-  if(!wide && room.planV4) {
+  if(!wide) {
     const plan=room.planV4,floor=frame.cityWalk||c.floor==null?roomFloorAt(room,at.y):c.floor;
     const slabs=plan.slabs.filter(s=>s.floor===floor);
     const top=Math.max(...room.surfaces.filter(s=>roomVisible(c,s.floor)).map(s=>s.y));
@@ -613,36 +553,14 @@ export function roomFraming(c,at,frame,state,dt) {
     state.id=room.id;
     return view;
   }
-  if(wide) {
-    const levels=room.surfaces.filter(b=>roomVisible(c,b.floor));
-    const bound=(key,op)=>op(...levels.map(b=>b[key]));
-    const x0=bound('x0',Math.min),x1=bound('x1',Math.max),z0=bound('z0',Math.min),z1=bound('z1',Math.max);
-    const y0=bound('y',Math.min),y1=bound('y',Math.max)+3;
-    const dx=Math.abs(Math.cos(angle)),dz=Math.abs(Math.sin(angle)),sw=x1-x0,sd=z1-z0;
-    state.id=null;
-    return {x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,
-      halfH:.592*Math.max((dx*sw+dz*sd+1)*h/w,(dx*sd+dz*sw)*Math.sin(1.01)+(y1-y0)*Math.cos(1.01)+2)};
-  }
-  const surface=room.surfaces.reduce((a,b)=>Math.abs(b.y-at.y)<Math.abs(a.y-at.y)?b:a);
-  const area=currentArea(c,at),cell=area??surface;
-  const sw=surface.x1-surface.x0,sd=surface.z1-surface.z0;
-  const aw=cell.x1-cell.x0,ad=cell.z1-cell.z0;
-  const sx=(surface.x0+surface.x1)/2,sz=(surface.z0+surface.z1)/2;
-  const open=area&&['entry','gallery','passage'].includes(area.theme);
-  const base=Math.min(13.7,6.32+.131*sw+.126*sd);
-  const target=base+Math.min(1.23,(aw+ad)*.046)-(open ? .21 : 0);
-  const reach=Math.min(1,w/h)*target*.21*(1-.76*lens);
-  const weight=(open||!area) ? .14 : .36;
-  let ox=(sx-at.x)*.39+((cell.x0+cell.x1)/2-at.x)*weight;
-  let oz=(sz-at.z)*.39+((cell.z0+cell.z1)/2-at.z)*weight;
-  const scale=Math.min(1,reach/Math.max(.01,Math.hypot(ox,oz)));
-  ox*=scale;oz*=scale;
-  const blend=state.id!==room.id||reduced||!dt?1:1-Math.exp(-dt*9.5);
-  state.id=room.id;
-  state.x=(state.x??0)*(1-blend)+ox*blend;
-  state.z=(state.z??0)*(1-blend)+oz*blend;
-  state.height=(state.height??0)*(1-blend)+target*blend;
-  return {x:at.x+state.x,y:at.y+1.04,z:at.z+state.z,halfH:Math.min(4.75,state.height*.5*Math.max(1,.94*h/w))*(1-lens*.32)};
+  const levels=room.surfaces.filter(b=>roomVisible(c,b.floor));
+  const bound=(key,op)=>op(...levels.map(b=>b[key]));
+  const x0=bound('x0',Math.min),x1=bound('x1',Math.max),z0=bound('z0',Math.min),z1=bound('z1',Math.max);
+  const y0=bound('y',Math.min),y1=bound('y',Math.max)+3;
+  const dx=Math.abs(Math.cos(angle)),dz=Math.abs(Math.sin(angle)),sw=x1-x0,sd=z1-z0;
+  state.id=null;
+  return {x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,
+    halfH:.592*Math.max((dx*sw+dz*sd+1)*h/w,(dx*sd+dz*sw)*Math.sin(1.01)+(y1-y0)*Math.cos(1.01)+2)};
 }
 
 // 与 roomSteps 和 roomSlabs 同源。夹层悬挑仅在本层成为可拾取楼板，
@@ -867,7 +785,7 @@ function batchStreetPieces(root,parts) {
 
 export function cutawayRig(root,{street=false,room,lod}={}) {
   root.updateWorldMatrix(true,true);
-  const parts=[],banks=[],section=!street&&room&&!room.planV4?legacyRoomSection():null;
+  const parts=[],banks=[];
   const groundAt=street?root.children.find(node=>node.userData.groundAt)?.userData.groundAt:undefined;
   const hiddenSlabs=new Set(),hiddenLamps=new Set(),fixtures=[],byLamp=new Map();
   const previous=new T.Vector3().setFromMatrixPosition(root.matrixWorld);
@@ -903,8 +821,6 @@ export function cutawayRig(root,{street=false,room,lod}={}) {
         owner=part;
         parts.push(owner);
       }
-    } else if(section&&!owner&&node.isMesh) {
-      section.attach(node,node.layers.mask===8||node.userData.layer==='backdrop');
     }
     for(const child of node.children) collect(child,owner);
   }
@@ -1024,7 +940,6 @@ export function cutawayRig(root,{street=false,room,lod}={}) {
     cutSpans:new Set([...decks.keys()].filter(name=>name.startsWith('bridge/')).map(name=>name.slice(7))),
     framing:parts.some(p=>p.kind==='frame'||p.kind==='beam'),
     update(camera,foot,dt,reduced,wide,target,aim=foot,budget={area:0}) {
-      section?.update(camera,foot,wide,aim);
       hiddenSlabs.clear();hiddenLamps.clear();fixtures.length=0;
       chest.copy(foot);chest.y+=.9;
       if(target) {other.copy(target);other.y+=.92;}
@@ -1137,7 +1052,6 @@ export function cutawayRig(root,{street=false,room,lod}={}) {
       pieces?.dispose();
       for(const p of parts) hide(p,false);
       parts.length=fixtures.length=0;hiddenLamps.clear();hiddenSlabs.clear();byLamp.clear();
-      section?.dispose();
     }
   };
 }
@@ -1432,8 +1346,6 @@ export function cityView(canvas) {
     if(mode==='street') look.dof.sharpNear=streetFocus(camera,focus);
     viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(viewProjection);
-    const upper=c.room?.surfaces.find(b=>b.floor===1&&!c.room.planV4);
-    const under=upper&&c.floor>=0&&focus.y<1.75&&inFootprint(upper,focus.x,focus.z);
     // 交互面与近旁对话者也按整组让视，目标本身所在的部件保留。
     let target;
     if(mode==='room') {
@@ -1457,8 +1369,7 @@ export function cityView(canvas) {
     const foreground={area:0,surface:heroSupport?.surface};
     chunk.cutaway.update(camera,focus,dt,reduced,frame.wide,target,aim,foreground);
     departing?.chunk.cutaway.update(camera,focus,dt,reduced,frame.wide,target,aim,foreground);
-    for(const mesh of shafts) mesh.visible=!frame.wide&&(!under||mesh.userData.shaftY<upper.y)
-      &&chunk.cutaway.lightVisible(mesh.userData.source);
+    for(const mesh of shafts) mesh.visible=!frame.wide&&chunk.cutaway.lightVisible(mesh.userData.source);
     const p=chunk.preset;
     // 私用暗室与停灯室内仍沿用本城色板，明暗随规则投影和旅人实际持灯状态变化。
     const shaded=c.room&&['dark','pitch'].includes(c.lit);
@@ -1471,7 +1382,7 @@ export function cityView(canvas) {
     const lantern=snapshot.statData.pack.lamp;
     const live=lantern.lit&&lantern.oilTicks>0;
     carried.set(focus.x,focus.y+1.3,focus.z);
-    const activeLights=chunk.lights.filter(l=>(!under||l.point.y<upper.y)&&chunk.cutaway.lightVisible(l));
+    const activeLights=chunk.lights.filter(l=>chunk.cutaway.lightVisible(l));
     rig.update(activeLights,aim,{look:look.room?look:{...look,lampGain:look.lampGain*(.6+.35*(p.lampBoost??1))},
       holder:live?carried:null,room:!!c.room,shaded,day:c.localHour>=8 && c.localHour<16,
       seconds,dt,frustum,ground:focus.y,reduced,visible:lightVisibility(data.ground,c.room,focus)});
@@ -1480,7 +1391,7 @@ export function cityView(canvas) {
       const hero=mark===data.hero,at=hero?focus:mark;
       const floor=c.room&&roomFloorAt(c.room,at.y);
       shadows.visible=unit.visible=hero||!c.room||battle.length>0||
-        (roomVisible(c,floor)&&chunk.cutaway.floorVisible(floor)&&(!under||at.y<upper.y));
+        (roomVisible(c,floor)&&chunk.cutaway.floorVisible(floor));
       if(!unit.visible) continue;
       const support=hero?heroSupport:battle.length?undefined:data.ground.walk?.(at);
       unit.position.set(at.x,(support?.y??at.y)+.035,at.z);
@@ -1522,7 +1433,7 @@ export function cityView(canvas) {
       }
     }
     const lampShadowCalls=rig.prepass(renderer,scene,camera);
-    const stats=cascades.render(()=>hd.render(scene,camera,{seconds:ms/1000,focus:mode==='room'&&c.room.planV4?aim:heroFocus,
+    const stats=cascades.render(()=>hd.render(scene,camera,{seconds:ms/1000,focus:mode==='room'?aim:heroFocus,
       sharp,framing:chunk.cutaway.framing,sun,ground:focus.y,lamps:rig.nearest(aim,8),reduced,wide:!!(frame.wide&&!c.room)}));
     // compile 也会提交视锥外的材质，连续换档时它们可能在并行链接查询结束前就被释放。
     // 整批绘制后再完成 Three 的首次链接检查。已绘制程序的 getUniforms 直接返回缓存。
@@ -1546,7 +1457,7 @@ export function cityView(canvas) {
     let best,dist=Infinity;
     for(const target of targets) {
       if(pickRoom&&!battle.length&&roomFloorAt(sceneData.room,target.point.y)!==roomFloorAt(sceneData.room,focus.y)) continue;
-      if(!sceneData.room?.planV4&&target.cityOp?.action==='stairs' && sceneData.at.y!==3*sceneData.floor) continue;
+      if(!sceneData.room&&target.cityOp?.action==='stairs' && sceneData.at.y!==3*sceneData.floor) continue;
       if(!battle.length&&saved.ground.obscured?.(target.point,target.layer)) continue;
       const a=project(target.point),b=project({...target.point,y:target.point.y+1.1});
       const d=Math.hypot(x-a.x,Math.max(0,b.y-y,y-a.y));

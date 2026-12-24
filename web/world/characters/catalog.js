@@ -53,11 +53,6 @@ export const residents=[
   ['tramguide','电车车掌','乌发、深绿硬檐帽','立领制服、票夹与打孔钳','expanded'],
 ].map(([key,role,hair,dress,directory])=>Object.freeze({key,role,hair,dress,expanded:directory==='expanded'}));
 
-export const aliases=Object.freeze({
-  'flax-rope':'sailor','flax-pack':'courier',cart:'merchant',
-  'pine-rope':'fisher','pine-pack':'porter',sentry:'captain',
-});
-
 export const avatarPresets=[
   ['traveler_m1','少年 · 银发','银白碎发，青眼。海蓝短衣配绯红风巾和斜挎旅袋。'],
   ['traveler_m2','少年 · 茶发','深茶色低束发，琥珀眼。苔绿护肩下系着一卷地图。'],
@@ -94,7 +89,6 @@ const playerActions=new Set(['player','player-lit','climb','climb-left','climb-l
 export function artOf(action,avatar=activeAvatar) {
   if(typeof action!=='string') return;
   if(playerActions.has(action)) return avatarOf(avatar);
-  if(Object.hasOwn(aliases,action)) return aliases[action];
   if(action===traveler || castKeys.includes(action) || revivedArt.includes(action)) return action;
 }
 export const drawings=Object.freeze({

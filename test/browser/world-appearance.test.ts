@@ -117,7 +117,7 @@ async function portraits(page:Page) {
     const line=(id:string,index:number)=>({pageId:'p'+index,version:index,
       speaker:{id,name:'梅尔',guest:true,art:'',expression:'天气变化'}});
     const old=line('west-1911',1),now=line('east-1911',2);
-    const game={saveId:'first',branchId:'one',state:{version:2},pages:[old,now]};
+    const game={saveId:'first',branchId:'one',state:{version:2},scene:{},pages:[old,now]};
     const log:string[]=[];
     let open!:()=>void;
     const gate=new Promise<void>(resolve=>{open=resolve;});

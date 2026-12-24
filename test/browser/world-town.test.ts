@@ -30,12 +30,7 @@ for (const width of [1280,320]) test(width+' 宽，两段街面各开同名铺�
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
   t.after(()=>assert.deepEqual(errors,[]));
-  const {el,version,choose,ask}=reader(page);
-  async function press(selector:string) {
-    const button=el(selector);
-    if (mobile) await button.tap();else await button.click();
-    await el('main:not([aria-busy=true])').waitFor();
-  }
+  const {el,click:press,version,choose,ask}=reader(page);
   async function capture(op:'act'|'open',perform:()=>Promise<unknown>) {
     const request=page.waitForResponse(r=>r.url().endsWith('/api') && r.request().method()==='POST' &&
       r.request().postDataJSON()?.op===op);

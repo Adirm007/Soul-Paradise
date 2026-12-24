@@ -204,9 +204,6 @@ function read(v:V2State,r?:WorldRegistry){
   const s=ledger(v)
   const g=Object.assign(empty(),structuredClone(v.growth as Growth|undefined))
   g.actors.pc??=start(s,'pc',r)
-  for(const [id,a] of Object.entries(g.actors)){
-    if(!a.attrTemper||!a.queue||!a.attrs||!a.practice)g.actors[id]={...start(s,id,r),...a}
-  }
   for(const [k,L] of Object.entries(s.pc?.skills??{})){
     if(k.startsWith('training.')||k==='strength'||Object.hasOwn(Object.prototype,k))continue
     const a=g.actors.pc
@@ -215,9 +212,6 @@ function read(v:V2State,r?:WorldRegistry){
     a.prog[k]??=0
   }
   return g
-}
-export function migrateGrowth(v:V2State,r:WorldRegistry):V2State {
-  return {...v,growth:read(v,r),depthVersion:1}
 }
 export function actorData(v:V2State,r:WorldRegistry,id='pc'){
   return read(v,r).actors[id]??start(ledger(v),id,r)

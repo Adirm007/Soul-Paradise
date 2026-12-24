@@ -50,7 +50,7 @@ function tooltipPosition(x,y,w,h,tw,th,faces) {
   return best;
 }
 
-// 两份名册共用人物编号。已登记的精灵优先于旧档遗留的照片标记。
+// 两份名册共用人物编号。已登记的精灵优先于照片标记。
 function castArt(snapshot,p,actor) {
   const member=snapshot.depthView?.members?.find(m=>m.id===p.id);
   const art=artOf(member?.species)??artOf(p.art)??artOf(member?.art)??artOf(actor?.art);
@@ -59,7 +59,7 @@ function castArt(snapshot,p,actor) {
   return {art:guest?null:action,action,picture:guest&&!!(actor?.picture??p.picture??p.guest)};
 }
 
-// 经纬由交战格提供。旧野地按格号找落点，独立的遭遇场才以旅人的脚点作原点。
+// 经纬由交战格提供。野地按格号找落点，独立的遭遇场才以旅人的脚点作原点。
 function combatCast(snapshot,player) {
   const f=(snapshot.s1View??snapshot.views?.s1)?.combat;
   if(!f?.active) return;
@@ -213,12 +213,13 @@ export async function startStage(onSelect,fetchPicture) {
     release?.();
   }
   const labels=$('doorLabels'),survey=$('survey');
+  const keeps=[...document.querySelectorAll('[data-keep]')],hud=document.querySelector('header'),deck=document.querySelector('.deck');
   let wide=false,labelPoints=[];
   const motion=preference('motion',['auto','reduced'],signal,refresh);
   const limited=()=>motion()==='reduced' || media.matches;
   let current,data,hint,travel,cue,blend,finishTrip,mode,renderer,art=false,closed=false,failed=false;
   let turn=0,angle=toAngle(0),near=false,lens=0,orbit,manual=false,paused=document.hidden,last;
-  let w=0,h=0,ready=false,request=0,portraitRevision=0;
+  let w=0,h=0,inset={top:0,bottom:0},ready=false,request=0,portraitRevision=0;
   const crossing=$('crossing'),tooltip=$('tooltip'),button=$('mapMode');
   const compass=document.querySelector('.compass');
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true});
@@ -270,6 +271,8 @@ export async function startStage(onSelect,fetchPicture) {
     if(!ready || closed || paused || !current) return;
     if(limited()) {settle(clock.now(),true);aim(true);blend=undefined;}
     w=stage.clientWidth;h=stage.clientHeight;
+    const box=stage.getBoundingClientRect();
+    inset={top:Math.max(0,hud.getBoundingClientRect().bottom-box.top),bottom:Math.max(0,box.bottom-deck.getBoundingClientRect().top)};
     if(!w || !h) {
       settle(clock.now(),true);
       releaseCityHold();
@@ -353,7 +356,7 @@ export async function startStage(onSelect,fetchPicture) {
     const preference=quality(),style=qualityFor();
     const weatherBlend=blend && !depart?{from:blend.from,weight:smooth(clamp((ms-blend.at)/620))}:null;
     return {snapshot,data:actors,world,player,walking,cue,ms,center,target:localTo(scene,center),
-      turn,angle,lens,near,hint,w,h,level,quality:style,preference,reduced,weatherBlend,orbiting:!!orbit,
+      turn,angle,lens,near,hint,w,h,inset,level,quality:style,preference,reduced,weatherBlend,orbiting:!!orbit,
       sky:skyFor(scene,weatherBlend),faces,portraitRevision,refresh:clock.invalidate};
   }
   function paint(ms,level,dirty) {
@@ -391,11 +394,14 @@ export async function startStage(onSelect,fetchPicture) {
       return paint(ms,level,true);
     }
     if(urban&&wide&&(switched||dirty||last?.snapshot!==frame.snapshot||last?.angle!==angle||last?.wide!==wide)) {
-      const areas=[];
+      const areas=[],box=stage.getBoundingClientRect();
+      // 抬头、通路和镜头按钮压在地图上，门牌让开它们。
+      const held=keeps.map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+        .map(r=>({left:r.left-box.left-48,right:r.right-box.left+48,top:r.top-box.top-18,bottom:r.bottom-box.top+18}));
       for(const {b,at} of labelPoints) {
         const point=mode.project(at);
         const x=Math.min(w-45,Math.max(45,point.x)),y=Math.min(h-24,Math.max(20,point.y));
-        b.hidden=areas.some(a=>Math.abs(x-a.x)<92&&Math.abs(y-a.y)<43)||x>w-104&&y<72;
+        b.hidden=areas.some(a=>Math.abs(x-a.x)<92&&Math.abs(y-a.y)<43)||held.some(r=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom);
         if(b.hidden) continue;
         areas.push({x,y});
         b.style.left=x+'px';b.style.top=y+'px';
@@ -533,7 +539,7 @@ export async function startStage(onSelect,fetchPicture) {
       const person=scene.party?.find(p=>p.id===object.person);
       if(!person && current.statData?.party?.some(p=>p.id===object.person))
         return {...object,citizen:object.person,name:current.statData.party.find(p=>p.id===object.person).name};
-      return person && {...object,name:signature(scene,person)+(person.distress?' · 正在求助':'')};
+      return person && {...object,name:person.role+' · '+signature(scene,person)+(person.distress?' · 正在求助':'')};
     }
     if(object?.drop) {
       // 一个标记可以对应多份独立的残魂，每次命中重新核对当前快照与楼层。
@@ -658,6 +664,12 @@ export async function startStage(onSelect,fetchPicture) {
       const committed=!changedAvatar && moving && before && before.saveId===snapshot.saveId && before.branchId===snapshot.branchId &&
         before.state.version+1===snapshot.state.version;
       const sequence=++loading;
+      if(snapshot.statData?.where.zone==='opening') {
+        // 选城页盖住整张地图，启程后才装配场景。
+        releaseCityHold();clock.suspend();mode?.suspend();
+        mode=last=current=data=hint=undefined;cityWalk=cityLayer=null;waitingAssets=false;
+        return;
+      }
       stage.toggleAttribute('data-camp',!!snapshot.scene.shelter?.beds?.length&&!snapshot.cityScene);
       current=snapshot;hint=null;cityWalk=cityLayer=null;waitingAssets=false;
       if(before?.cityScene?.district!==snapshot.cityScene?.district||
@@ -742,7 +754,7 @@ export async function startStage(onSelect,fetchPicture) {
       if(!travel) {refresh();return;}
       const end=new Promise(resolve=>{finishTrip=resolve;});
       const a=before.scene.space.name,b=current.scene.space.name;
-      crossing.textContent=a===b?'正在走近':a+' → '+b;
+      crossing.textContent=a===b?'正在走近':'前往'+b;
       crossing.hidden=false;
       refresh(true);
       return end;
@@ -777,7 +789,7 @@ function cityActors(snapshot) {
   const {cityScene:c,statData:s}=snapshot;
   const engagement=combatCast(snapshot,c.at),active=!!engagement;
   // 角色组为战斗图标预留 35 mm。v4 的行走精灵落在真实踏面。
-  const grounded=(c.districtLayout||c.room?.planV4?0:.015)-.035;
+  const grounded=(c.districtLayout||c.room?0:.015)-.035;
   const roster=new Map();
   for(const p of [...s.present,...c.residents,...s.party]) roster.set(p.id,{...roster.get(p.id),...p});
   const marks=[];
@@ -836,11 +848,11 @@ function cityActors(snapshot) {
 function cityGround(c) {
   if(!c.room&&c.districtLayout) return districtGround(c);
   const {room,at}=c;
-  const floor=room?.planV4?c.floor:Math.min(0,Math.floor(c.floor));
+  const floor=room?c.floor:Math.min(0,Math.floor(c.floor));
   // 廊台之间由吊笼连接，隔着楼板不能步行到另一个停靠层。
   const gallery=!room && c.galleries?.find(g=>g.y===at.y && Math.abs(at.x)<=g.width/2 && Math.abs(at.z)<=g.depth/2);
   const {width,depth}=gallery||c;
-  const slabs=room?room.surfaces.filter(s=>room.planV4||floor<0?s.floor===floor:s.floor>=0):
+  const slabs=room?room.surfaces.filter(s=>s.floor===floor):
     [{y:gallery?.y??0,x0:-width/2,x1:width/2,z0:-depth/2,z1:depth/2}];
   const treads=[];
   function flight({path,width=2,folded,kind},lanes=false) {
@@ -891,7 +903,7 @@ function cityGround(c) {
       if(!(t>=0 && t<nearest)) continue;
       const x=origin.x+t*dir.x,z=origin.z+t*dir.z;
       if(x<x0 || x>x1 || z<z0 || z>z1) continue;
-      if(room?.planV4&&!room.planV4.slabs.some(s=>s.floor===floor&&inRing({x,z},s.outline)&&!s.holes.some(r=>inRing({x,z},r)))) continue;
+      if(room&&!room.planV4.slabs.some(s=>s.floor===floor&&inRing({x,z},s.outline)&&!s.holes.some(r=>inRing({x,z},r)))) continue;
       if(room?.stairs.some(({path})=>{
         const a=path[0],b=path.at(-1);
         return a.y===y && a.y>b.y && Math.abs(x-a.x)<=1 && z<=a.z && z>=b.z;
@@ -915,7 +927,7 @@ function cityGround(c) {
     return null;
   }
   return {pick,slabs,treads,gallery,top,plan:room?.planV4,
-    ...(room?.planV4?{walk:roomSupport,layer:floor}:{})};
+    ...(room?{walk:roomSupport,layer:floor}:{})};
 }
 
 // S4 已验算每一段高程和转角。按路长而非节点数量取得帧位置，吊笼与楼梯不会跨层跳帧。
@@ -984,7 +996,7 @@ function citySketch(canvas) {
     ground=data.ground;
     w=frame.w;h=frame.h;angle=c.districtLayout?frame.angle:frame.turn*quarter;center=frame.wide?{x:0,y:c.at.y,z:0}:frame.player;
     if(canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
-    pen.fillStyle='#10131e';pen.fillRect(0,0,w,h);
+    pen.fillStyle='#100e0c';pen.fillRect(0,0,w,h);
     scale=Math.min(w,h)*(1+frame.lens)/(c.room?(c.room.door.z===2?9:20):29);
     if(frame.wide) scale=.85*(frame.turn%2?Math.min(w/c.depth,h/c.width):Math.min(w/c.width,h/c.depth));
     if(frame.wide&&ground.layout) {
@@ -1003,7 +1015,7 @@ function citySketch(canvas) {
         ring.map(project).forEach(({x,y},i)=>i?pen.lineTo(x,y):pen.moveTo(x,y));
         pen.closePath();
       }
-      pen.fillStyle=color;pen.fill('evenodd');pen.strokeStyle='#93a4a8';pen.stroke();pen.restore();
+      pen.fillStyle=color;pen.fill('evenodd');pen.strokeStyle='#7d7262';pen.stroke();pen.restore();
     }
     function base(x,z,width,depth,color,yaw=0) {
       const p=project({x,z});
@@ -1013,26 +1025,21 @@ function citySketch(canvas) {
     }
     if(ground.layout) {
       const layers=[...ground.slabs].sort((a,b)=>Number(a.layer===ground.layer)-Number(b.layer===ground.layer)||a.layer-b.layer);
-      for(const f of layers) polygon(f,'hsl('+((210-f.layer*23)%360)+' 18% '+(28+(f.layer%5)*5)+'%)',f.layer===ground.layer);
-      for(const l of ground.layout.lots) polygon({outline:l.footprint},l.door?'#926c4d':'#554b48',
+      for(const f of layers) polygon(f,'hsl('+(34+(f.layer%5-2)*9)+' 15% '+(20+(f.layer%5)*5)+'%)',f.layer===ground.layer);
+      for(const l of ground.layout.lots) polygon({outline:l.footprint},l.door?'#8a6a48':'#443b32',
         l.door?layers.some(s=>s.id===l.door.surface&&s.layer===ground.layer):Math.abs(l.base.y-c.at.y)<1);
-    } else if(c.room?.planV4) {
-      for(const slab of c.room.planV4.slabs) polygon(slab,slab.floor?'#555d74':'#393e51',slab.floor===c.floor);
-      for(const t of c.room.solids) if(roomFloorAt(c.room,t.y)===c.floor) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
     } else if(c.room) {
-      for(const f of ground.slabs) {
-        base((f.x0+f.x1)/2,(f.z0+f.z1)/2,f.x1-f.x0,f.z1-f.z0,f.y>0?'#555d74':'#393e51');
-        for(const t of c.room.solids) if(t.y===f.y) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
-      }
-    } else if(ground.gallery) base(0,0,ground.gallery.width,ground.gallery.depth,'#4b5060');
+      for(const slab of c.room.planV4.slabs) polygon(slab,slab.floor?'#4c443a':'#373029',slab.floor===c.floor);
+      for(const t of c.room.solids) if(roomFloorAt(c.room,t.y)===c.floor) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#675844');
+    } else if(ground.gallery) base(0,0,ground.gallery.width,ground.gallery.depth,'#453d34');
     else {
-      base(0,0,c.width,c.depth,'#323946');
+      base(0,0,c.width,c.depth,'#2e2822');
       if(c.neck) for(const sign of [-1,1]) {
         const d=c.depth/2-c.neck.halfWidth;
-        base(0,sign*(c.neck.halfWidth+d/2),c.neck.halfLength*2,d,'#151828');
+        base(0,sign*(c.neck.halfWidth+d/2),c.neck.halfLength*2,d,'#161310');
       }
-      for(const {solid:b} of c.infill??[]) if(b) base(b.x,b.z,b.width,b.depth,'#4c464a');
-      for(const {solid:b} of c.doors) if(b) base(b.x,b.z,b.width,b.depth,'#675954');
+      for(const {solid:b} of c.infill??[]) if(b) base(b.x,b.z,b.width,b.depth,'#3f372f');
+      for(const {solid:b} of c.doors) if(b) base(b.x,b.z,b.width,b.depth,'#6d5840');
     }
     for(const {a,b,length,ux,uz,width,ramp,layer,from,to} of ground.treads) {
       pen.globalAlpha=layer==null||layer===ground.layer||from===ground.layer||to===ground.layer?1:.4;
@@ -1044,15 +1051,15 @@ function citySketch(canvas) {
     targets=data.cells.length?data.cells.map(point=>({point,tactical:point.tactical,name:String(point.tactical)})):
       cityTargets(c).filter(t=>{
         if(ground.layout) return !ground.obscured(t.point,t.layer);
-        return c.room?.planV4||t.cityOp.action!=='stairs'||c.at.y===3*c.floor;
+        return c.room||t.cityOp.action!=='stairs'||c.at.y===3*c.floor;
       });
     for(const p of data.marks) if(ground.layout?!ground.obscured(p):p.y===c.at.y||c.room&&roomFloorAt(c.room,p.y)===c.floor)
       targets.push({point:p,citizen:p.id,tactical:p.tactical,name:p.name,mark:p});
     targets.push({point:frame.player,citizen:'player',name:data.hero.name,mark:data.hero});
-    pen.font='13px sans-serif';pen.textAlign='center';
+    pen.font='13px "PingFang SC","Microsoft YaHei",sans-serif';pen.textAlign='center';
     for(const t of targets) {
       const {x,y}=project(t.point);
-      pen.fillStyle=t.citizen==='player'?'#fff':t.citizen?'#efcbb0':'#aacbff';
+      pen.fillStyle=t.citizen==='player'?'#fff8ea':t.citizen?'#f0c9a4':'#e2b877';
       pen.beginPath();pen.arc(x,y,t.citizen?6:4,0,2*Math.PI);pen.fill();
       let labelY=y-12;
       if(!frame.wide && t.mark && artOf(t.mark.action)) {
@@ -1066,7 +1073,7 @@ function citySketch(canvas) {
           labelY-=h*.7;
         }
       }
-      if(!t.citizen||t.citizen==='player') {pen.strokeStyle='#10131e';pen.lineWidth=3;pen.strokeText(t.name,x,labelY);pen.fillText(t.name,x,labelY);}
+      if(!t.citizen||t.citizen==='player') {pen.strokeStyle='#100e0c';pen.lineWidth=3;pen.strokeText(t.name,x,labelY);pen.fillText(t.name,x,labelY);}
     }
   }
   function pick(x,y) {

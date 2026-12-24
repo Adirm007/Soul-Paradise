@@ -205,8 +205,6 @@ export const construction={
   grade:{version:5,file:'fabric',sites:['楼面和断面/'],name:'世界铺石、地基共边、过阶露台压边与内外角',anchor:'承托顶面及相邻标高',fallback:'同边线实心断面和石面'},
   apron:{version:3,file:'fabric',sites:['路肩和岸坡'],name:'土坡、断岩和界外旧铺石',anchor:'未拼接的土层外沿',fallback:'顺接地层'},
   trestle:{version:7,file:'fabric',sites:['梁下支承','梯下支承'],name:'平台石券、收分挑石、转台柱脚拱和室外阶侧错缝砌墙',anchor:'平台底、踏面下缘和回转台四脚',fallback:'下层通行列保留空隙和原梯梁'},
-  ridge:{version:4,file:'fabric',sites:['ridge/'],name:'独立岩床、断口石片、苔舌与脊顶',anchor:'野地留出的外坡与地基下缘',fallback:'无崖位只保留岸坡和天际线'},
-  monument:{version:1,file:'fabric',sites:['monument/'],name:'溪谷风标塔',anchor:'已公开路标外侧的三格基座',fallback:'塔位缺失时保留原路标和操作面'},
   channel:{version:4,file:'waterfront',sites:['stream/'],name:'水道、冲积石滩、芦苇与弯岸',anchor:'水位、河床、岸上踏面和流向',fallback:'原水位的静水面与岸坎'},
   span:{version:3,file:'waterfront',sites:['bridge/'],name:'岸台、分带桥板、石券与铜包木扶栏',anchor:'桥板顶、可用墩位和两端接缝',fallback:'同长宽板梁与护边'},
   frontage:{version:7,file:'streets',sites:['house/'],name:'错缝墙脚、封拱和木板盲墙、花槽垂幔、双坡街屋和剖面梁',anchor:'世界墙基、门前外法线与净距',fallback:'同坡实墙封脊，邻段无门窗'},

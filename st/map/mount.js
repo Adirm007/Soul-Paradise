@@ -59,10 +59,18 @@ export function mountMap(frame,files,request,ticket,origin) {
       return result;
     },
   });
+  // 样式表自身也是 blob，里面的相对路径无处解析。字体先换成同源地址再装入。
+  function styles() {
+    const css=decode.decode(bytes('map/world.css')).replaceAll(/url\((\/fonts\/[\w-]+\.woff2)\)/g,
+      (_,path)=>'url('+objectUrl('map'+path,'font/woff2')+')');
+    const url=URL.createObjectURL(new Blob([css],{type:'text/css'}));
+    urls.set('styles',url);
+    return url;
+  }
   try {
     frame.__soulMap=host;
     frame.srcdoc=decode.decode(bytes('map.html'))
-      .replace('__MAP_STYLE__',objectUrl('map/world.css','text/css'))
+      .replace('__MAP_STYLE__',styles())
       .replace('__MAP_SCRIPT__',objectUrl('map/app.js','text/javascript'));
     return dispose;
   } catch(error) {dispose();throw error;}

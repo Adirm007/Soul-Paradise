@@ -40,7 +40,7 @@ function chooseForm(request:string,count:number,culture:Culture,id:string,ruined
   return {layout:family,form:ruined&&family==='cross'?'rebuilt_keep':pool[roll(pool.length)]!}
 }
 
-// 在新蓝图和旧档的注册表副本上补齐，不改原存档。每个区的街网字段由投影直接读取。
+// 街网、铺装和地标由文化与规模定下，每个区的字段由投影直接读取。
 function townIdentity(town:TownAtlas,scale:string,form:string,parent:Atlas){
   const source=town.cultureCityId??parent.id
   const region=style(source),roll=randomFrom(town.id+'/skyline')
@@ -63,20 +63,6 @@ function districtIdentity(town:TownAtlas,d:Block){
     canopy:shore?'forest_mire':'canopy',gorge:shore?'gorge_water':'gorge',
     hillside_terrace:!high||shore?'harbor_slope':'hillside_terrace'
   } as Record<string,string>)[town.terrainProfile!]??town.terrainProfile!
-}
-
-function restoreIdentity(town:TownAtlas,record:Locality,reg:WorldRegistry){
-  if(town.streetLayout&&town.cultureCityId&&town.squareModel&&town.coreLandmark&&
-    town.districts.every(d=>d.streetLayout&&d.terrainProfile&&d.pavingStyle))return
-  const nearest=reg.regions.get(town.regionId??'')?.nearestCityId
-  const candidates=[...reg.cities.values()].filter(c=>!(c as Atlas).generated) as Atlas[]
-  const parent=candidates.find(c=>c.id===town.cultureCityId)??candidates.find(c=>c.architectureStyle===town.architectureStyle)??
-    candidates.find(c=>c.id===nearest)??candidates.find(c=>c.nationId&&c.nationId===town.nationId)??
-    candidates.find(c=>c.climate===town.climate)??candidates[0]
-  if(!parent)return
-  const old:Record<string,string>={straight:'mill_rows',cross:'cross_market',ring:town.roads.length<town.districts.length?'arc_lane':'sun_court',
-    canal:'canal_mesh',slope:'lantern_slope',viaduct:'cliff_walk'}
-  townIdentity(town,record.scale,old[record.layout]??record.layout,parent)
 }
 
 export type Survey={seed:string;origin:string;city?:string;regionId?:string;scale?:string;layout?:string;ruined?:boolean;tick?:number;landform?:string;serial?:number}
@@ -156,7 +142,7 @@ export function generateSettlement(reg:WorldRegistry,options:Survey):Locality{
     build(signature.splice(roll(Math.max(1,signature.length)),1)[0]??pick(fresh.length?fresh:pool))
   }
   const [lo,hi]=culture.priceIndexRange
-  const blueprint:TownAtlas={id,name,alias:name,generated:true,lotVersion:2,architectureStyle:parent.architectureStyle,
+  const blueprint:TownAtlas={id,name,alias:name,generated:true,architectureStyle:parent.architectureStyle,
     entry:first.id,clockOffsetMin:parent.clockOffsetMin,sky:{dawn:parent.sky.dawn,dusk:parent.sky.dusk},
     lore:[{uid:6}],climate:parent.climate,levels:1,
     districts,roads:[],buildings,properties,priceIndex:Math.round((lo+roll(101)/100*(hi-lo))*100)/100,
@@ -171,7 +157,7 @@ export function generateSettlement(reg:WorldRegistry,options:Survey):Locality{
     ...(options.landform?{landform:options.landform}:{}),...(options.serial!==undefined?{serial:options.serial}:
       previous===undefined?{}:{serial:previous+1})}
   const built=generateSettlementV4(seed,origin,template)
-  return {blueprint:built.blueprint,lotVersion:2,layoutV4:built.layout,fingerprint:JSON.stringify(built.fingerprint),scale:scale.id,layout,origin,crisis,solved:false,ruined:options.ruined??false,born:options.tick??0}
+  return {blueprint:built.blueprint,layoutV4:built.layout,fingerprint:JSON.stringify(built.fingerprint),scale:scale.id,layout,origin,crisis,solved:false,ruined:options.ruined??false,born:options.tick??0}
 }
 
 // 只派生本档变化过的城市。不同世界、swipe 或读档不会污染全局资料表。
@@ -185,13 +171,7 @@ export function withSettlements(source:V2State,reg:WorldRegistry):WorldRegistry{
     mergeContentPack(result,pack)
     if(currency&&prior)result.currencies.set(currency.id,{...prior,validIn:[...new Set([...prior.validIn,id])]})
     const town=result.cities.get(id)! as TownAtlas
-    if(record.lotVersion===2&&record.layoutV4){
-      town.lotVersion=2;town.layoutVersion=4
-      town.layoutV4??=structuredClone(record.layoutV4)
-    }else if(record.lotVersion!==2){
-      delete town.layoutVersion;delete town.layoutV4
-    }
-    restoreIdentity(town,record,reg)
+    town.layoutV4??=structuredClone(record.layoutV4)
     if(record.ruined){
       town.population.named=0
       for(const d of town.districts)d.civic=false

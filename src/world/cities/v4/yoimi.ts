@@ -582,7 +582,7 @@ route('', 'arc',[bell,20,-2],[pass,-19,3],2.7,.85)
 for(const d of Object.values(districts))masonry(d)
 const yoimi:CityLayoutV4={
   cityId:'yoimi',layoutVersion:4,topology:'zigzag-spine+contour-lanes+side-ravine',
-  districts,roads,overview:{outline:{},labels:{},roads:[]},legacy:{doors:{},anchors:{}},
+  districts,roads,overview:{outline:{},labels:{},roads:[]},
   civilization:ring([[-130,-25],[-79,-72],[-23,-121],[-21,-167],[59,-170],[60,-155],[62,-136],
     [31,-116],[88,-66],[87,83],[30,119],[-39,130],[-79,125],[-85,33],[-124,24]])
 }

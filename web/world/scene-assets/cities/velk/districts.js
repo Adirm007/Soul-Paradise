@@ -797,7 +797,7 @@ function rimWall(k,ctx,d) {
     const seam=workings[id].find(([bearing,span])=>Math.abs((angle-bearing+540)%360-180)<=span)
     const notch=y<low-.6||h<6
     let style=!notch&&seam?'gallery':back.style
-    // 旧档的背景线可能整圈都是 glacier。长冰壁用雪槽和断层隔开，含首尾接缝。
+    // 背景线可能整圈都是 glacier。长冰壁用雪槽和断层隔开，含首尾接缝。
     if(i===0)first=style
     if((style===last&&run===2)||(style===first&&i===d.backdrop.length-1)) {
       const choices=Math.cos(i*1.39+phase)>0?['blackwellShale','snowSlush','glacier']:['snowSlush','glacier','blackwellShale']

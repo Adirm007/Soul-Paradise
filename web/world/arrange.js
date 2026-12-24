@@ -38,44 +38,44 @@ export function arrange(part,space,{api,run,act,modal,node,line,group,button,not
     pen.save();
     pen.translate(x,z);pen.rotate(p.angle*Math.PI/180);
     const w=p.bodyWidth*size,d=p.bodyDepth*size;
-    pen.fillStyle=chosen?'#356598':'#4f4d5c';pen.strokeStyle=chosen?'#c6e0ff':'#8489a3';pen.lineWidth=3;
+    pen.fillStyle=chosen?'#8a6634':'#3a332b';pen.strokeStyle=chosen?'#f3d5a2':'#857b6b';pen.lineWidth=3;
     pen.fillRect(-w/2+2,-d/2+2,w-4,d-4);pen.strokeRect(-w/2+2,-d/2+2,w-4,d-4);
-    pen.fillStyle='#ffca80';pen.fillRect(-16,d/2-10,32,8);pen.restore();
-    pen.font='24px "Microsoft YaHei",sans-serif';pen.fillStyle='#f3f0e8';pen.textAlign='center';pen.textBaseline='middle';
+    pen.fillStyle='#e2b877';pen.fillRect(-16,d/2-10,32,8);pen.restore();
+    pen.font='24px "PingFang SC","Microsoft YaHei",sans-serif';pen.fillStyle='#ece5da';pen.textAlign='center';pen.textBaseline='middle';
     pen.fillText(p.name.slice(0,2),x,z);
   }
   function draw(delta=0) {
-    pen.fillStyle='#101727';pen.fillRect(0,0,720,560);
+    pen.fillStyle='#0c0a08';pen.fillRect(0,0,720,560);
     for(let x=0;x<9;x++) for(let z=0;z<7;z++) {
-      pen.strokeStyle='#2a364b';pen.strokeRect(x*size,z*size,size,size);
+      pen.strokeStyle='#26211b';pen.strokeRect(x*size,z*size,size,size);
     }
     for (const p of space.parts) if(p.id!==part.id) paint(p,false);
     const {deck,foot}=space;
     function circle(x,z,r,color) {
       pen.fillStyle=color;pen.beginPath();pen.arc(x,z,r,0,Math.PI*2);pen.fill();
     }
-    for(const p of choices) circle(...center(p),5,'#afc8eff0');
+    for(const p of choices) circle(...center(p),5,'#b9af9f');
     if (!choices.length) {status.textContent='没有合适的位置，换个角度试试。';return;}
     index=(index+delta+choices.length)%choices.length;
     const p=choices[index],x=foot.x-deck.x+4.5,z=foot.z-deck.z+3.5;
-    circle(x*size,z*size,18,'#f5e8cc');
-    circle((p.front[0]+.5)*size,(p.front[1]+.5)*size,13,'#f2b769');
+    circle(x*size,z*size,18,'#ece5da');
+    circle((p.front[0]+.5)*size,(p.front[1]+.5)*size,13,'#e2b877');
     paint({...p,name:part.name},true);
     if (light) {
       const spot=p.light??light.at;
       const px=(spot.x-deck.x+4.5)*size,pz=(spot.z-deck.z+3.5)*size;
-      pen.save();pen.translate(px,pz);pen.rotate(Math.PI/4);pen.fillStyle='#c3edff';
-      pen.shadowColor='#71bdff';pen.shadowBlur=12;
-      pen.fillRect(-10,-10,20,20);pen.restore();
+      pen.save();pen.strokeStyle='#bfe3f5';pen.lineWidth=4;
+      pen.beginPath();pen.arc(px,pz,15,0,Math.PI*2);pen.stroke();
+      pen.fillStyle='#e6f6ff';pen.beginPath();pen.arc(px,pz,6,0,Math.PI*2);pen.fill();pen.restore();
     }
     if (door) {
       const [x,z]=door.cell;
       pen.save();
-      pen.strokeStyle=p.clearsDoor?'#a1cfff':'#ffa996';pen.lineWidth=5;
+      pen.strokeStyle=p.clearsDoor?'#ece5da':'#ea977f';pen.lineWidth=5;
       pen.setLineDash([10,6]);pen.strokeRect(x*size+5,z*size+5,size-10,size-10);
       pen.restore();
     }
-    status.textContent='第 '+(index+1)+' / '+choices.length+' 处　·　正面在第 '+(p.front[1]+1)+' 行、第 '+(p.front[0]+1)+' 列。'+
+    status.textContent='第 '+(index+1)+' / '+choices.length+' 处 · 正面在第 '+(p.front[1]+1)+' 行、第 '+(p.front[0]+1)+' 列。'+
       (door?(p.clearsDoor?'能让出':'仍挡住')+side+'。':'');
   }
   function update() {
@@ -108,8 +108,8 @@ export function arrange(part,space,{api,run,act,modal,node,line,group,button,not
   };
   const controls=group(previous,next,put);
   const edit=group(angle,places);edit.className='angle';
-  const hint=(light?'蓝色菱形是'+light.name+'的位置。':'')+(door?'虚线框是'+side+'。':'');
-  modal('搬动'+part.name,label,edit,canvas,line('上北下南。浅蓝点可放，金点是正面，白点是你。'+hint+
+  const hint=(light?'蓝色光圈是'+light.name+'的位置。':'')+(door?'虚线框是'+side+'。':'');
+  modal('搬动'+part.name,label,edit,canvas,line('上北下南。小点可以摆放，金点是正面，白点是你。'+hint+
     '点选位置，或在图上按左右键切换。','meta'),status,controls);
   update();
 }

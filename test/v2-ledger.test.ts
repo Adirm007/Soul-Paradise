@@ -5,9 +5,14 @@ import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {WorldGame} from '../src/world/game.ts';
 import {check,restore,pack,checksum} from '../src/world/transfer.ts';
+import {WorldGame as Field} from './fixtures/generated.ts';
 import type {WorldOp} from '../src/world/contracts.ts';
 
 const seed='潮落，灯还未熄',begin={op:'begin',city:'alden',race:'race.human'};
+async function pointer(g:WorldGame,key:{op:string;chatKey:string}) {
+  const {branchId,rev}=await g.handle(key) as {branchId:string;rev:number};
+  return [branchId,rev];
+}
 test('独立 SQLite 聊天分支。同楼润色去重、切页并列、改指令、前楼删改、按修订回滚、跨聊天隔离', async t=>{
   const g=new WorldGame(':memory:',{seed});
   t.after(()=>g.close());
@@ -53,6 +58,82 @@ test('独立 SQLite 聊天分支。同楼润色去重、切页并列、改指令
   assert.throws(()=>g.rollbackToAnchor('模拟酒馆-书架-二',other.rev),/unknown_revision/);
   assert.equal(g.rollbackToAnchor(chatKey,arrival.rev).statData.where.city,'alden');
   assert.equal(g.rollbackToAnchor(chatKey,0).statData.where.zone,'opening');
+});
+
+test('手记里另开、改选分支后聊天跟着走，下一条回复接在选中的一支上',async t=>{
+  const g=new WorldGame(':memory:',{seed});
+  t.after(()=>g.close());
+  const chatKey='模拟酒馆-书架-三',key={op:'link.stat',chatKey};
+  const ingest=(baseRev:number,messageId:number,op:WorldOp)=>g.syncNarrativeOps({chatKey,messageId,swipeId:0,baseRev,ops:[op],prose:'钟声停了。'});
+  const head=()=>pointer(g,key);
+  const arrival=ingest(0,1,begin),later=ingest(arrival.rev,3,{op:'light',on:true});
+  const main={saveId:arrival.saveId,branchId:'main'};
+  await g.handle({op:'fork',...main,at:1,next:'r-1'});
+  assert.deepEqual(await head(),['main',later.rev]);
+  await g.handle({op:'fork',...main,at:1,next:'b-1',follow:true});
+  assert.deepEqual(await head(),['b-1',arrival.rev]);
+  const next=ingest(arrival.rev,5,{op:'time',minutes:30} as WorldOp);
+  assert.equal(next.branchId,'b-1');
+  assert.equal(next.statData.pack.lamp.lit,arrival.statData.pack.lamp.lit);
+  await g.handle({op:'open',...main});
+  assert.deepEqual(await head(),['b-1',next.rev]);
+  await g.handle({op:'open',...main,follow:true});
+  assert.deepEqual(await head(),['main',later.rev]);
+});
+test('重述先开的分支等正文写进聊天才跟过去，只有方案的一页也算',async t=>{
+  const g=new Field(':memory:',{seed});
+  t.after(()=>g.close());
+  const key={op:'link.stat',chatKey:'模拟酒馆-书架-四'};
+  const {saveId}=await g.handle(key) as {saveId:string},main={saveId,branchId:'main'};
+  assert.ok(g.act({...main,actionId:'lamp',expectedVersion:0,action:{type:'lamp'}}).result.ok);
+  await g.handle({op:'fork',...main,at:0,next:'r-1'});
+  const ask={saveId,branchId:'r-1',expectedVersion:0,mode:'tavern',requestId:'page_1',prompt:'再讲一遍。'};
+  const {prompt}=await g.handle({op:'tell',...ask}) as {prompt:string};
+  assert.deepEqual(await pointer(g,key),['main',1]);
+  const choice=Number(prompt.match(/^act\.(\d+) /m)?.[1]);
+  const {page}=await g.handle({op:'finish',...ask,text:JSON.stringify({choice})}) as {page:{offer?:unknown;ops?:unknown}};
+  assert.ok(page.offer && !page.ops);
+  assert.deepEqual(await pointer(g,key),['r-1',0]);
+});
+
+test('野外与城里共用一只钟。归途写城里的街名，回程数得清段数，旧地图的信仰与邮路不再列出',async t=>{
+  const g=new WorldGame(':memory:',{seed}),ref={saveId:'solo',branchId:'main'};
+  t.after(()=>g.close());
+  g.open(ref);
+  let n=0;
+  const act=(action:Parameters<typeof g.act>[0]['action'])=>{
+    const now=g.act({...ref,actionId:'wild-'+n,expectedVersion:n++,action});
+    assert.ok(now.result.ok,JSON.stringify(now.result));
+    return now;
+  };
+  const same=(now:ReturnType<typeof act>)=>{
+    const {time,pack}=now.statData;
+    assert.deepEqual([now.state.localDay,now.state.clock],[time.day,time.clock]);
+    assert.deepEqual([now.scene.calendar.season,now.scene.calendar.seasonDay],[time.season,time.day]);
+    assert.equal(now.state.jug,pack.zhan);
+    return now;
+  };
+  act({type:'world_op',op:{...begin,wild:true}});
+  const start=same(act({type:'world_op',op:{op:'light',on:true}}));
+  const street=start.scene.exits.find(e=>e.settled)!,wild=start.scene.exits.find(e=>!e.settled)!;
+  const back=start.acts.find(a=>a.op?.op==='city' && a.label.startsWith('返回'))!;
+  assert.equal(back.label,'返回'+street.name);
+  assert.deepEqual(start.scene.panels.map(p=>p.id),['field']);
+  const plan=g.preview({...ref,expectedVersion:n,action:wild.action});
+  assert.ok(plan.turn);
+  assert.deepEqual(plan.forecast,[]);
+  assert.equal(plan.after.clock,'07:30');
+  assert.deepEqual([plan.returning?.segments,plan.returning?.dark,plan.returning?.meal],[3,0,0]);
+  assert.equal(plan.returning?.eta,'第 1 日 08:30');
+  assert.equal(plan.returning?.stops.at(-1),street.name);
+  const there=same(act(wild.action));
+  assert.equal(there.state.clock,plan.after.clock);
+  // 等上十分钟，两边仍指同一刻。
+  const later=same(act({type:'world_op',op:{op:'time',minutes:10}}));
+  assert.equal(later.state.clock,'07:40');
+  const {prompt:text}=await g.handle({...ref,op:'tell',mode:'tavern',expectedVersion:n,requestId:'look-1',prompt:'看看四周'}) as {prompt:string};
+  assert.match(text,/第1日 07:40/);
+  assert.doesNotMatch(text,/献上一份魂|远行与邮递/);
 });
 
 test('存档格式 2 按全局修订重算交错的两条支线与主线。导入后再行动不覆盖旧修订，拒绝调包与异版',t=>{

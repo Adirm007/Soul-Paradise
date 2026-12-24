@@ -2,16 +2,17 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {library} from '../../src/world/library.ts';
 import {travel,fit} from '../fixtures/v2-browser.ts';
+import {press} from '../fixtures/panel.ts';
 
 for(const width of [1366,390,320]) test('默认资金 · '+width+' 选择族脉、逛街、买桩、回到街上，24 页均可打开',async t=>{
   const r=await travel(t,{width}),p=r.page;
   await r.begin('alden','race.beastfolk');
   const wallet=library.opening.souls-library.opening.dayCost;
   assert.equal(r.stat.pack.zhan,wallet);
-  await p.locator('#ledgerFold summary').click();
+  await press(p,'#ledgerFold summary');
   assert.match(await p.locator('#account').innerText(),/桑蒲.*夜历/);
   await fit(p);
-  await p.locator('#ledgerFold summary').click();
+  await press(p,'#ledgerFold summary');
   await r.chapter('city');
   const chapters=await p.locator('#worldChapter option').evaluateAll(opts=>opts.map(e=>(e as HTMLOptionElement).value));
   assert.equal(new Set(chapters).size,24);

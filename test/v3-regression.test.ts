@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {previewGuest} from '../src/guest-files.ts';
-import {card} from '../src/world/card.ts';
 import {WorldGame} from '../src/world/game.ts';
 import {atlas,journal,landing,presentAt,projectCityScene,type Ledger} from '../src/world/cities/index.ts';
 import {roomFoot,roomSlab} from '../src/world/interior.ts';
@@ -19,31 +18,6 @@ import type {WorldOp} from '../src/world/contracts.ts';
 import {conversation,journey,prose,solo} from './fixtures/world-journey.ts';
 import {WorldGame as GeneratedGame} from './fixtures/generated.ts';
 
-// 只替换聊天宿主、楼层读写与本地传输。取成卡的 DATA、解析器、精简引擎及完整 ingestMessage。
-function receive(text:string,linked?:WorldGame,previous?:LinkedStat){
-  const script=card.data.extensions.tavern_helper.scripts[0]!.content;
-  const part=(from:string,to:string)=>{
-    const i=script.indexOf(from),j=script.indexOf(to,i+from.length);
-    assert.ok(i>=0&&j>i,from);
-    return script.slice(i,j);
-  };
-  const code=[
-    part('const DATA =','const doc ='),part('async function digest(','const save ='),
-    part('const OPS_BLOCK=','function parseConfirm('),part('const mini=','let current=null'),
-    part('async function ingestMessage(','async function onSwiped('),
-    `const chatKey='隔离聊天',bound=chatKey,chat=()=>bound,channel=null,mark=()=>null;
-    let mode=link?'linked':'tavern',stamp,stat;
-    const history=()=>[{message_id:1,swipe_id:0,role:'assistant',swipes:[text]}];
-    const baseFor=()=>({rev:previous?._rev??0,stat:previous??mini.blank()});
-    const setMark=(_id,_swipe,data)=>{stamp=data;},writeStat=s=>{stat=s;};
-    return ingestMessage(1).then(()=>({stat,stamp}));`
-  ].join('\n');
-  const send=linked?(_op:string,input:Record<string,unknown>)=>linked.syncNarrativeOps(input):null;
-  return new Function('text','link','previous',code)(text,send,previous) as Promise<{
-    stat:LinkedStat;stamp:{textHash:string;mode:string;rev:number}
-  }>;
-}
-
 const begin={op:'begin',city:'blackwell',race:'race.human'};
 const longText='每一扇窗都有一盏灯。'.repeat(1300)+'最后只剩下三盏。';
 class LedgerGame extends WorldGame {
@@ -53,18 +27,6 @@ class LedgerGame extends WorldGame {
     return action;
   }
 }
-
-test('R9-3 纯酒馆在雾桥开局，进城后的实际提示分段可见全部七门课',async()=>{
-  const {stat,stamp}=await receive(prose('一辆马车驶入桥市。',begin));
-  assert.equal(stamp.mode,'tavern');
-  assert.equal(stat.where.city,begin.city);
-  const ids=[...reg.courses.values()].filter(c=>c.city===begin.city).map(c=>c.id).sort();
-  assert.equal(ids.length,7);
-  assert.deepEqual(stat._ids?.courses?.toSorted(),ids);
-  const scene=renderSegments(stat,{mode:'tavern'}).find(s=>s.key==='scene');
-  assert.ok(scene);
-  for(const id of ids)assert.ok(scene.text.includes(id),id);
-});
 
 test('R7 军械铺的完整可购清单在 24 KiB 镜像内仍有名称，含动作摘要以外的弹药',()=>{
   const s=start('alden',{race:'race.dwarf'});
@@ -104,23 +66,6 @@ test('R9-6/8 独立入口完整保留三千字输入和超一万二千五百字�
   assert.equal(page.text,longText);
   assert.equal(g.open(solo).pages.at(-1)?.text,longText);
   assert.equal(g.lastReply(solo).prose,longText);
-});
-
-test('R9-8 长正文末尾的金额能触发纯酒馆核账，整楼哈希及连接 SQLite 后的正文均无截断',async t=>{
-  const text=prose(longText,begin);
-  const {stat,stamp}=await receive(text);
-  assert.equal(stamp.mode,'tavern');
-  assert.equal(stamp.textHash,hashText(text));
-  assert.equal(stat._rev,1);
-  assert.ok(stat.verdict.some(v=>!v.ok&&v.op==='note'&&v.why?.includes('钱款')));
-  const g=new LedgerGame(':memory:',{seed:'桥下'});
-  t.after(()=>g.close());
-  const linked=await receive(text,g);
-  assert.equal(linked.stamp.mode,'linked');
-  const ref=g.rollbackToAnchor('隔离聊天',linked.stamp.rev);
-  const action=g.lastReply(ref);
-  assert.equal(action.prose,longText);
-  assert.equal(action.textHash,stamp.textHash);
 });
 
 test('R9-7 五张来客卡同时随行，完整设定和长性格均进入提示',async t=>{
@@ -201,7 +146,7 @@ test('G1 酒馆普通步行只同步所选页修订和变量，保留正文、�
   };
   const row={message_id:1,role:'user',swipe_id:1,swipes:['旧页','〔地图〕推开门。'],
     swipes_data:[{soulWorld:{rev:2}},{soulWorld:{rev:3,source:'map',actions:1}}],swipes_info:[{},{}]};
-  const stat={_rev:4,_schema:'soul.stat/1',_mode:'linked'};
+  const stat={_rev:4,_schema:'soul.stat/1'};
   const send=new Function('row','info',[
     `const SCHEMA='soul.stat/1',requireChat=()=>{},history=()=>[row],messageAt=()=>row;
      const mark=item=>item.swipes_data[item.swipe_id].soulWorld;
@@ -474,7 +419,6 @@ function replyOp(s:ReturnType<typeof start>,text:string,op:WorldOp){
 
 const property='alden.p.bread_rowhouse';
 const purchase={op:'buy_home',property,plan:'cash'};
-const alden={...begin,city:'alden'};
 
 test('R11 串联过户先议价，再发一张确认单，确认时按议定价扣款并登记产权',()=>{
   const s=start(),housing=()=>settled(s.v2).housing;
@@ -510,21 +454,6 @@ test('R11 串联过户先议价，再发一张确认单，确认时按议定价�
   const stat=exportStatData(s,library);
   assert.equal(stat.assets.homes.find(h=>h.id===property)?.tenure,'buy');
   assert.deepEqual(stat.pending,[]);
-});
-
-test('R11 纯酒馆余额不足买房、在城内插灯均当轮否决，无待办也无扣款',async()=>{
-  const initial=await receive(prose('抵达奥尔登。',alden));
-  for(const [op,reason] of [[purchase,/封盏不足/],[{op:'plant'},/城外野地/]] as const){
-    const {stat,stamp}=await receive(prose('抵达奥尔登后，我提出了请求。',alden,op));
-    assert.equal(stamp.mode,'tavern');
-    assert.equal(stat.where.city,alden.city);
-    const verdict=stat.verdict.find(v=>v.op===op.op);
-    assert.equal(verdict?.ok,false);
-    assert.match(verdict?.why??'',reason);
-    assert.deepEqual(stat.pending,[]);
-    assert.deepEqual(stat.assets.homes,[]);
-    assert.equal(stat.pack.zhan,initial.stat.pack.zhan);
-  }
 });
 
 const baker={op:'npc',id:'new',name:'琳娜',role:'面包师',race:'人类'};
@@ -575,30 +504,6 @@ test('R13 串联现场两人重名时否决态度变更并提示改用编号，�
   for(const p of people)assert.equal(narrativeOf(s.v2).npcs[p.id]!.attitude,0);
 });
 
-test('R13 纯酒馆中文种族与面包 count 入账，和编号购买两份的账目一致',async()=>{
-  const {stamp,stat}=await receive(prose('琳娜交给我两份面包。',alden,baker,porter,bread));
-  assert.equal(stamp.mode,'tavern');
-  assert.equal(stat.present.find(p=>p.name===baker.name)?.race,'race.human');
-  assert.equal(stat.present.find(p=>p.name===porter.name)?.race,'race.beastfolk');
-  assert.equal(stat.verdict.find(v=>v.op==='buy')?.ok,true);
-  assert.equal(stat.pack.items.find(i=>i.id==='itm.bread')?.n,2);
-  const initial=await receive(prose('抵达奥尔登。',alden));
-  const control=await receive(prose('取走两份面包。',alden,{op:'buy',item:'itm.bread',n:2}));
-  assert.ok(stat.pack.zhan<initial.stat.pack.zhan);
-  assert.equal(stat.pack.zhan,control.stat.pack.zhan);
-});
-
-test('R13 纯酒馆现场两人重名时提示改用编号，不猜测态度变更对象',async()=>{
-  const {stat}=await receive(prose('两位同名的面包师和学徒都在柜台旁。',alden,baker,
-    {...baker,role:'学徒'},{op:'attitude',who:baker.name,delta:1}));
-  const people=stat.present.filter(p=>p.name===baker.name);
-  assert.equal(new Set(people.map(p=>p.id)).size,2);
-  const verdict=stat.verdict.find(v=>v.op==='attitude');
-  assert.equal(verdict?.ok,false);
-  assert.match(verdict?.why??'',/重名.*编号/);
-  assert.ok(people.every(p=>p.attitude===0));
-});
-
 const cast={op:'cast',spell:'spell.wall'};
 const extinguish={op:'light',on:false};
 const cross={op:'city',action:'cross',gate:'alden.gate.0'};
@@ -639,36 +544,10 @@ for(const change of ['leave','join'] as const){
       assert.equal(s.v2.pc.sanity.cur,sanity);
     }
   });
-
-  test('R14 纯酒馆野外熄灯，同轮 '+change+' 后按新观测状态施法并结算理智',async()=>{
-    const field=await receive(prose('出了城门，熄灭提灯。',alden,cross,extinguish));
-    checkDarkField(field.stat,false);
-    const {stat:met}=await receive(prose('托林走过来。',porter),undefined,field.stat);
-    assert.equal(met.present.length,1);
-    const who=met.present[0]!.id;
-    const before=leaving?(await receive(prose('托林与我同行。',{op:'join',who}),undefined,met)).stat:met;
-    // 精简引擎也计入在场目击者。模拟尚未抬头的路人，入队时须按同行者重算。
-    if(!leaving){
-      before.present[0]!.talkable=false;
-      before.where.observed=false;
-    }
-    checkDarkField(before,leaving);
-    const sanity=before.pc.sanity.cur;
-    const {stat,stamp}=await receive(prose(words,{op:change,who},cast),undefined,before);
-    assert.equal(stamp.mode,'tavern');
-    assert.deepEqual(stat.verdict.map(v=>[v.op,v.ok]),[[change,true],['cast',leaving]],JSON.stringify(stat.verdict));
-    assert.equal(stat.where.observed,!leaving);
-    assert.deepEqual(stat.party.map(p=>p.id),leaving?[]:[who]);
-    if(leaving)assert.ok(stat.pc.sanity.cur<sanity);
-    else {
-      assert.match(stat.verdict[1]!.why??'',/有人看着.*观测/);
-      assert.equal(stat.pc.sanity.cur,sanity);
-    }
-  });
 }
 
 test('R15 城内协议完整保留买租顺序、房产字段和赌局续局，预算裁剪不丢行',()=>{
-  const stat=exportStatData(start(),library),env={mode:'linked'} as const;
+  const stat=exportStatData(start(),library),env={};
   assert.equal(stat.where.civic,true);
   const protocol=renderSegments(stat,env).find(s=>s.key==='protocol')!;
   const source=SP_SEGMENTS.find(s=>s.key==='protocol')!;
@@ -782,7 +661,7 @@ test('R17 串联奥尔登灰轨多站省略 to 时明确否决，不出票不扣
 });
 
 test('R17 城内协议区分跨城车船票和远洋赌局，预算裁剪后仍保留完整提示',()=>{
-  const stat=exportStatData(start('yoimi'),library),env={mode:'linked'} as const;
+  const stat=exportStatData(start('yoimi'),library),env={};
   assert.equal(stat.where.civic,true);
   const protocol=renderSegments(stat,env).find(s=>s.key==='protocol')!;
   const source=SP_SEGMENTS.find(s=>s.key==='protocol')!;
@@ -790,24 +669,3 @@ test('R17 城内协议区分跨城车船票和远洋赌局，预算裁剪后仍�
   assert.ok(protocol.text.includes('跨城坐车船用 ticket{line,to?}（两端唯一可省to），voyage 为远洋赌局/航次。'));
 });
 
-for(const ship of [true,false]){
-  test('R17 纯酒馆省略 to '+(ship?'从宵见乘船抵达阿什港':'奥尔登灰轨多站须指定终点，不扣款不换城'),async()=>{
-    const city=ship?'yoimi':'alden';
-    const {stat:before}=await receive(prose('在城里安顿下来。',{...begin,city}));
-    assert.equal(before.where.city,city);
-    before.pack.zhan=ticketMoney;
-    const {stat,stamp}=await receive(prose('我买一张客票。',ship?shipTicket:railTicket),undefined,before);
-    assert.equal(stamp.mode,'tavern');
-    const verdict=stat.verdict.find(v=>v.op==='ticket');
-    assert.ok(verdict);
-    assert.equal(verdict.ok,ship,verdict.why);
-    if(ship){
-      assert.equal(stat.where.city,'ashport');
-      assert.ok(stat.pack.zhan<ticketMoney);
-    }else{
-      assert.match(verdict.why??'',/多个可达站点.*to/);
-      assert.equal(stat.where.city,'alden');
-      assert.equal(stat.pack.zhan,ticketMoney);
-    }
-  });
-}

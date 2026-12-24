@@ -16,10 +16,12 @@ release/
 /PROGRESS.md
 /PLAN.md
 /AGENTS.md
+/交接*.md
+/问题截图/
 /release-assets/*
-!/release-assets/天亮只到城门-卡面.png
+!/release-assets/Soul-Paradise-卡面.png
 /tavern/*.json
 /tavern/world/*.json
-!/tavern/world/夜历四百年-世界书.json
+!/tavern/world/Soul-Paradise-世界书.json
 /tavern/world/*.png
 /web/world/scene-assets/cities/**/*.md

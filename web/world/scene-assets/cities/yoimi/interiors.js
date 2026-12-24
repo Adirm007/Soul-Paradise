@@ -707,7 +707,7 @@ function roomPiece(key,clusters,ctx){
       }
     }
     if(instrument(c)){
-      // 歌舞伎用三味线与扇架。兼容仍保存了多架琴的旧房间。
+      // 歌舞伎用三味线与扇架，神社留一架琴，其余琴位改作柜台。
       if(c===solo&&key==='akamaku_theater'){
         g.b('ink',0,.11,0,w*.88,.22,d*.77)
         const scale=Math.min(.85,d*.62,w*.31)
@@ -729,7 +729,7 @@ function roomPiece(key,clusters,ctx){
     if(c.asset.endsWith('.lowTable')){
       if(c===tea)parlour(g,key,w,d)
       else{
-        // 旧布局中的其余茶位改为等候座与寄物架。
+        // 其余茶位改为等候座与寄物架。
         g.b('cedarWood',0,.278,-d*.13,w*.91,.48,d*.52)
         g.b('silk',-w*.16,.549,-d*.13,w*.51,.07,d*.51)
         prop(g,'strawBundle',w*.272,.52,-d*.13,Math.min(.49,w*.29,d*.44))

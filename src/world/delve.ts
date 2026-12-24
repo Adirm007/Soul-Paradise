@@ -86,16 +86,12 @@ export function spawnDelves(v:Ledger,reg:WorldRegistry,region:string,tick:number
     if(all.some(d=>d.id===id)) continue
     const choices=names.filter(k=>!wandering.some(d=>d.biome===k))
     const biome=pick(!wandering.length&&localBiomes.length?localBiomes:choices.length?choices:names,key,'biome')
-    const d={...defaults(),id,region,seed:key,biome,name:biomeOf(reg,biome).name+'·'+key.slice(0,3),
+    const d={...defaults(),id,region,seed:key,biome,name:biomeOf(reg,biome).name+'·第 '+(parseInt(key.slice(0,3),36)+1)+' 号',
       darkAge:darkAgeOf(distance,skills,s.deepestClear,key),floors:3,landmark:false}
     all.push(d)
     wandering.push(d)
   }
   return all
-}
-// 保留游移入口的区分度，旧档中的三位种子后缀只用于生成中文序号。
-export function siteName(name:string){
-  return name.replace(/·([a-z0-9]{1,3})$/,(_,suffix:string)=>'·第 '+(parseInt(suffix,36)+1)+' 号')
 }
 export function zoneName(v:V2State,r:WorldRegistry,zone:string){
   if(!zone.startsWith('dlv.'))return placeName(r,zone,'野地')
@@ -103,7 +99,7 @@ export function zoneName(v:V2State,r:WorldRegistry,zone:string){
   const id=match?.[1]??zone
   const site=(v.delve as DelveState|undefined)?.sites?.[id]
   const name=site?.name??String(r.depth.landmarks.get(id)?.name??'游移秘境')
-  return siteName(name)+(match?'·第 '+match[2]+' 层':'')
+  return name+(match?'·第 '+match[2]+' 层':'')
 }
 export function roomName(plan:FloorPlan,id:string){
   const index=plan.rooms.findIndex(x=>x.id===id),room=plan.rooms[index]
@@ -294,11 +290,14 @@ function preview(v:Ledger,r:WorldRegistry,op:WorldOp,ctx:DepthCtx):DepthPreview 
   if(!d||!live(d,ctx.tick,a)) return need('G5','找不到此入口，请在本区选择 1 处现存秘境',0,1) // gate:G5
   const b=biomeOf(r,d.biome)
   if(action==='inspect'||action==='deepen'||action==='enter') {
-    const tide=!d.landmark&&flowing(ctx.seed,d.region,ctx.tick)
-    p.gain.push(siteName(d.name)+'，'+b.name+'，暗龄 '+d.darkAge+'，共 '+d.floors+' 层，首领 '+(pool(r,b)[0]?.tier??'?')+' 阶',
-      b.hazard+'，'+(tide?'夜潮中，采集点 ×1.5，宝箱与残念各 +1':'无夜潮')+'，'+(d.deepened?'已深化':'未深化'))
-    if(action==='inspect') return p
-    if(d.region!==local(v,r)||a) return need('G2','请前往'+placeName(r,d.region)+'的'+siteName(d.name)+'入口，身处秘境可先撤出',a?zoneName(v,r,zone(a)):placeName(r,local(v,r)),placeName(r,d.region)) // gate:G2
+    // 概况只在「查看」里说一遍，进入与深化各说各的代价。
+    if(action==='inspect') {
+      const tide=!d.landmark&&flowing(ctx.seed,d.region,ctx.tick)
+      p.gain.push(d.name+'，'+b.name+'，暗龄 '+d.darkAge+'，共 '+d.floors+' 层，首领 '+(pool(r,b)[0]?.tier??'?')+' 阶',
+        b.hazard+'，'+(tide?'夜潮中，采集点 ×1.5，宝箱与残念各 +1':'无夜潮')+'，'+(d.deepened?'已深化':'未深化'))
+      return p
+    }
+    if(d.region!==local(v,r)||a) return need('G2','请前往'+placeName(r,d.region)+'的'+d.name+'入口，身处秘境可先撤出',a?zoneName(v,r,zone(a)):placeName(r,local(v,r)),placeName(r,d.region)) // gate:G2
     if(action==='deepen') {
       if(d.deepened) return need('G8','该入口已深化 1 次，效果永久，其他入口可用罗盘',1,1) // gate:G8
       p.cost={li:100,sanity:2}
@@ -416,7 +415,7 @@ const observe:DepthModule['observe']=(v,r,signals,ctx)=>{
     a.cleared=s.book.cleared=true
     s.deepestClear=Math.max(s.deepestClear,d.darkAge)
     emit.push({k:'delve_clear',delve:d.id,darkAge:d.darkAge})
-    note(siteName(d.name)+'通关，最深暗龄 '+s.deepestClear+'，名望 +'+5*d.darkAge)
+    note(d.name+'通关，最深暗龄 '+s.deepestClear+'，名望 +'+5*d.darkAge)
   }
   for(const f of signals) {
     // 逐笔按实际获得的 base 记账，日界不重置昨天已盖的印。
@@ -535,7 +534,7 @@ const advance:DepthModule['advance']=(v,r,tick,seed,events)=>{
     for(let at=(s.checks[region]??(-5*DAY))+5*DAY;at<=tick;at+=5*DAY) {
       for(const d of Object.values(s.sites)) if(d.region===region&&!live(d,at,s.active)) delete s.sites[d.id]
       for(const d of spawnDelves({...v,delve:s},r,region,at,seed)) {
-        if(!s.sites[d.id]&&rd.nearestCityId) report(at,rd.nearestCityId,rd.name+'发现'+siteName(d.name)+'，暗龄 '+d.darkAge+'，共 '+d.floors+' 层',{delve:d.id})
+        if(!s.sites[d.id]&&rd.nearestCityId) report(at,rd.nearestCityId,rd.name+'发现'+d.name+'，暗龄 '+d.darkAge+'，共 '+d.floors+' 层',{delve:d.id})
         s.sites[d.id]=d
       }
       s.checks[region]=at
@@ -581,10 +580,10 @@ export const delveModule:DepthModule<DelveState>={
         actions.push({label:(how==='defuse'?'拆除':'触发')+String(r.depth.traps.get(t.trap)?.name),op:{op:'defuse',target:t.id,how}})
       for(const [id,t] of r.depth.traps) actions.push({label:'布设'+t.name,op:{op:'set_trap',trap:id}})
     } else for(const d of here(v,r,s,ctx)) {
-      actions.push({label:'查看'+siteName(d.name),op:{op:'delve',action:'inspect',id:d.id}})
+      actions.push({label:'查看'+d.name,op:{op:'delve',action:'inspect',id:d.id}})
       for(const floor of new Set([1,...Object.keys(d.anchored).map(Number)]))
-        actions.push({label:'进入'+siteName(d.name)+'第 '+floor+' 层',op:{op:'delve',action:'enter',id:d.id,floor}})
-      if(!d.deepened) actions.push({label:'深化'+siteName(d.name),op:{op:'deepen',id:d.id}})
+        actions.push({label:'进入'+d.name+'第 '+floor+' 层',op:{op:'delve',action:'enter',id:d.id,floor}})
+      if(!d.deepened) actions.push({label:'深化'+d.name,op:{op:'deepen',id:d.id}})
     }
     return actions.map(x=>({...x,detail:detail(preview(v,r,x.op,ctx))}))
   }

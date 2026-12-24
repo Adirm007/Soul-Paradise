@@ -97,16 +97,9 @@ function grammar(biome:Biome,variant:number,water:number):Grammar{
   }
 }
 
-// 前 48 个值是旧版的六次选路 × 八种扫掠重试。保留原随机流和节点顺序，
-// 让已插灯的路线（包括正在坡中段的脚点）按旧剖面重放。
-const contourOffset=48
-// 每代最多 6 × 8 个重试码。老档显式携带重试码，连旧版侧线、塔基和路肩也原样重算。
-const trailOffset=2*contourOffset
-// 低苇洲的首汊改作漫水汀步。保留已生成木堤的连接、标记及路肩随机流。
-const fordOffset=3*contourOffset
+// 同一生态按水位分出高低两套地势，改主链控制点，不移动分支挂接序号、桥型、避难所和出口。
 function contours(g:Grammar,biome:Biome,water:number):Grammar{
   const upper=water>=3
-  // 只改主链控制点，不移动分支挂接序号、桥型、避难所和出口。
   switch(biome){
     case 'forest':return upper?{...g,min:7,landmark:'伐木瞭望架',
       knots:[[0,0],[.23,.42],[1,.64],[.59,.77],[-1,.58],[-.8,.49],[0,1]],
@@ -129,8 +122,8 @@ function contours(g:Grammar,biome:Biome,water:number):Grammar{
   }
 }
 
-// 新地貌只在初访或持本代重试码时使用。低庭前两段穿过同一个浅池，
-// 高庭先绕到下一层才分汊，上层走崖隙；支链节点与下潜点仍由同一套编号派生。
+// 低庭前两段穿过同一个浅池，高庭先绕到下一层才分汊，上层走崖隙。
+// 支链节点与下潜点仍由同一套编号派生。
 function trails(g:Grammar,biome:Biome,water:number,ascent:number,skeleton:number):Grammar{
   const upper=water>=3
   switch(biome){
@@ -188,8 +181,8 @@ function trails(g:Grammar,biome:Biome,water:number,ascent:number,skeleton:number
   }
 }
 
-// 三列行走的侧线也是旧档的合法落脚点，原样保留。单列只占中线，可按地势
-// 缩窄实际净宽。收窄不会扩大扫掠体，仍由 crossSections / certified 定义通路。
+// 三列行走的侧线同样可以落脚，不收窄。单列只占中线，按地势缩窄实际净宽。
+// 收窄不会扩大扫掠体，仍由 crossSections / certified 定义通路。
 function passageWidth(nominal:number,openness:number){
   return nominal>=2.4?nominal:round(Math.max(1.22,nominal*Math.min(1,openness)))
 }
@@ -261,7 +254,7 @@ function shapeBanks(space:Space,biome:Biome,id:string,cadence:number[]){
 
 // 在岔道外挑一处侧台。交互碑留在可达格，真正的塔基和井架错开桥口，
 // 从四个街景方向看都尽量避开进场脚点及平台中央。
-function lookout(d:Deck,links:Link[],seed:number,contoured:boolean){
+function lookout(d:Deck,links:Link[],seed:number){
   const ports=links.filter(l=>l.from===d.id||l.to===d.id)
     .map(l=>l.from===d.id?l.path[0]!:l.path.at(-1)!)
   const choices=sides.flatMap((side,i)=>[0,1].map(inset=>{
@@ -281,7 +274,7 @@ function lookout(d:Deck,links:Link[],seed:number,contoured:boolean){
     // 让坡面在侧后方收向地标，避免高物贴在来路正前方，或只露出基脚。
     const x=tower.x-d.x,z=tower.z-d.z
     const depth=.972*x-.234*z,across=Math.abs(.234*x+.972*z)
-    const vista=contoured?Math.abs(depth+2.8)*.84+Math.abs(across-6.6)*.72:0
+    const vista=Math.abs(depth+2.8)*.84+Math.abs(across-6.6)*.72
     return {p,front,score:score-vista}
   }))
   return choices.sort((a,b)=>b.score-a.score)[0]!
@@ -292,27 +285,21 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
   const key=(options.region??ground)+'/'+biome
   const {index,digits}=structure('wild',key,options.serial??code(seed))
   const [skeleton,water,ascent,focus,exit]=digits
-  const original=grammar(biome,skeleton,water)
-  const lowFen=biome==='fen'&&water<3
-  const epoch=options.retry===undefined?(lowFen?fordOffset:trailOffset):Math.floor(options.retry/contourOffset)*contourOffset
-  const base=epoch===0?original:contours(original,biome,water)
-  const ford=lowFen&&epoch===fordOffset
-  const modern=epoch===trailOffset||ford
-  const g=modern?trails(base,biome,water,ascent,skeleton):base
-  const contoured=g!==original,upper=water>=3
-  const frame=modern&&biome==='ruin'&&!upper?'reedFront':modern&&biome==='slate'&&ascent>=2?'archSpandrel':
-    contoured&&upper?({forest:'canopyEdge',clay:'archSpandrel',ridge:'eaveCorner'} as Record<string,string>)[biome]??
-    frames[biomes.indexOf(biome)]:frames[biomes.indexOf(biome)]
+  const g=trails(contours(grammar(biome,skeleton,water),biome,water),biome,water,ascent,skeleton)
+  const upper=water>=3,ford=biome==='fen'&&!upper // 低苇洲的首汊走漫水汀步
+  const high:Partial<Record<Biome,string>>={forest:'canopyEdge',clay:'archSpandrel',ridge:'eaveCorner'}
+  const frame=biome==='ruin'&&!upper?'reedFront':biome==='slate'&&ascent>=2?'archSpandrel':
+    upper&&high[biome]||frames[biomes.indexOf(biome)]
   const along=options.along??sides[exit%4]!,flank=sides[(sides.indexOf(along)+(exit%2?1:3))%4]!
   const basis=(u:number,v:number,y:number)=>at(at({x:0,y,z:0},along,u),flank,v)
   function candidate(attempt:number){
-    const retry=options.retry===undefined?attempt:options.retry-epoch
+    const retry=options.retry??attempt
     const id=seed+'/'+ground+'/'+biome+'/'+retry
     const roll=stream(id,'road'),height=stream(id,'height'),prop=stream(id,'prop')
     const relief=g.min+(g.max-g.min)*(.07+height(861)/1000)
     const target=g.ratio+g.range*(.22+roll(510)/1000)
     const space=firstSpace(seed,options.name??'山路入口','wild')
-    space.generatorVersion=4
+    space.metre=true
     const entry=space.decks[0]!
     entry.halfWidth=6;entry.halfDepth=5
     const roles:Record<string,WildNodeRole>={entry:'entry'},bridges:WildSemantic['bridges']=[]
@@ -347,7 +334,7 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
       const nominal=round(2.15+roll(116)/100)
       // 岸肩宽窄与通行带分开。开敞的驮运段仍可错身，沟口、阶道、汀步按单列扫掠。
       const wide=g.cadence[i]!>=1&&!over
-      const width=modern?round((wide?2.4:over?1.54:1.68)+.32*(nominal-2.15)):nominal
+      const width=round((wide?2.4:over?1.54:1.68)+.32*(nominal-2.15))
       return {label:ford&&i===1?'石滩汀步':label,over,width,bow:(.54+roll(biome==='ruin'?72:220)/100)*(roll(2)?1:-1)}
     })
     // 直接在有宽度、含门前落脚线的实路上收敛曲折度。支路长度不计入。
@@ -359,7 +346,7 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
         Object.assign(d,basis(k.u,Math.round(k.v*factor)+0,k.y))
         if(!i)continue
         const a=main[i-1]!,spec=routeSpecs[i-1]!
-        const curl=contoured&&!spec.over&&(upper||i%2===1)
+        const curl=!spec.over&&(upper||i%2===1)
           ?sign(spec.bow)*(i%2?1:-1)*(.87+.17*((skeleton+i)%4)):0
         const link=curve(a,d,along,spec.label,spec.width,spec.bow,spec.over,curl)
         space.links.push(link)
@@ -424,12 +411,12 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
     for(const d of new Set([main[1]!,main[2]!,main[3]!,landmark,main[last-1]!])){
       const post=ford&&d===main[1]
       const corner=at(at(d,along,(prop(2)?2:-2)*(post?-1:1)),flank,prop(2)?2:-2)
-      const {p,front}=d===landmark?lookout(d,space.links,code(id),contoured):{
+      const {p,front}=d===landmark?lookout(d,space.links,code(id)):{
         p:corner,front:at(corner,flank,(corner.z-d.z)*axis[flank][1]+(corner.x-d.x)*axis[flank][0]>0?-1:1)}
       d.marks=[{...p,role:'landmark',name:d===landmark?g.landmark:d.name+'路标',art:d===landmark?g.art:post?'stump':'cairn',front}]
     }
-    // 先按旧版的完整包络选路标和交互正面，避免重建旧档时路标换角。
-    // 实际净宽再同时写入扫掠断面和遮雨面，不改变中线、侧道或寻路格。
+    // 路标和交互正面按完整包络选定后，再把实际净宽同时写入扫掠断面和遮雨面，
+    // 不改变中线、侧道或寻路格。
     for(const [i,l] of space.links.entries()){
       const c=l.curve!
       const branch=c.over ? .9 : (biome==='ridge'||biome==='fen') ? .76 : biome==='ruin'?1:.87
@@ -453,11 +440,10 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
       ;(space.portals??={})[id]={deck:'entry',foot,facing:opposite[side]}
     }
     const ids=main.map(d=>d.id),peak=ids[last-1]!
-    const semantic:Semantic={biome,main:ids,roles,bridges,legacy:{entry:'entry',fork:ids[1]!,creek:ids[2]!,bank:ids[3]!,
-      ridge:ids[last-2]!,peak,summit:summit.id},dungeon:{boss:peak,down:summit.id},
+    const semantic:Semantic={biome,main:ids,roles,bridges,dungeon:{boss:peak,down:summit.id},
       landmark:landmark.id,views:[ids[1]!,landmark.id,ids[last-(focus===last-3?0:1)]!],
       structure:index,tortuosity,span:knots[last-1]!.u-extent(entry,along)-extent(main[last-1]!,along),
-      banks:water,frame:'nature.foregroundFrame.'+frame,seed,retry:retry+epoch}
+      banks:water,frame:'nature.foregroundFrame.'+frame,seed,retry}
     space.semantic=semantic
     const ord=new Map(space.decks.map((d,i)=>[d.id,i]))
     // 指纹含有分汊、攀升和换岸的实际动作顺序，连续踏步不写进历史。
@@ -471,11 +457,11 @@ export function generateWildV4(ref:string|SceneRef,biome:Biome,ground:string,opt
         // 偏距，按第一弯统一镜像；不拿名称、种子或重试次数区分路线。
         const a=l.path[0]!,b=l.path.at(-1)!,mid=l.path[Math.floor(l.path.length/2)]!
         const offset=((b.x-a.x)*(mid.z-a.z)-(b.z-a.z)*(mid.x-a.x))/dist(a,b)
-        const bend=modern&&Math.abs(offset)>.82?[offset*sign(knots[1]!.v)*(exit%2?1:-1)>0?'绕外岸':'切内弯']:[]
+        const bend=Math.abs(offset)>.82?[offset*sign(knots[1]!.v)*(exit%2?1:-1)>0?'绕外岸':'切内弯']:[]
         return [...branches.map(q=>q.from===l.from?'分汊':'汇流'),...bend,l.curve!.over?'跨越':l.curve!.width<2.6?'窄径':'宽道',Math.abs(turn)<9?'直行':Math.abs(turn)>22?'折返':turn>0?'左转':'右转',
           Math.abs(h)<.35?'平进':h>0?'上攀':'下行',roles[l.to]==='landmark'?'望标':roles[l.from]==='branch'?'分汊':l.path.length>=34?'长坡':'回进']
       })})
-    return {space,semantic,fingerprint:fp,generatorVersion:4 as const}
+    return {space,semantic,fingerprint:fp}
   }
   return chooseLayout(options.retry===undefined?options.recent??[]:[],attempt=>{
     for(let shape=0;shape<8;shape++){

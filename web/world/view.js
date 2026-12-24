@@ -32,33 +32,13 @@ const visible=node=>{
 };
 const clamp=t=>Math.max(0,Math.min(1,t));
 
-// 只有走到侧渡的已知连接时才装配该处的水面。桥长由两个岸沿之间的格数决定，
-// 不从楼层种子反推隐蔽支路。熄灯、仅有界灯或尚未公开两端时沿用原来的局部投影。
-function riverView(scene) {
-  if(scene.frame?.metre || !scene.wilderness || !scene.here.lit || scene.here.source==='stake' || !scene.here.outdoor) return scene;
-  const link=scene.space.links.find(l=>l.from==='inlet' && (l.to==='islet'||l.to==='bank'));
-  if(!link || link.path.length<3) return scene;
-  const a=link.path[1],b=link.path.at(-2),x=(a.x+b.x)*.5,z=(a.z+b.z)*.5;
-  const width=Math.abs(a.x-b.x)+1,depth=Math.abs(a.z-b.z)+1;
-  const crossing={x,y:a.y,z,kind:'bridge',width,depth};
-  const flow={north:'east',east:'south',south:'west',west:'north'}[link.side];
-  const main=scene.wilderness.stream;
-  // 侧渡两岸不会投影主桥。按入口轴和眼前的渡口对齐水道中线，保留两端各 16 格雾岸，
-  // 避免踏上桥板、切回完整河道时水纹与岸线整体滑动。只补水面，不补主桥或另一岸的落脚点。
-  const stream=main?{...main,crossing}:{
-    x:width===1?x/2:x,y:a.y-2,z:depth===1?z/2:z,bed:a.y-4,
-    width:width===1?Math.abs(x)+33:width,depth:depth===1?Math.abs(z)+33:depth,flow,crossing,
-  };
-  return {...scene,wilderness:{...scene.wilderness,stream}};
-}
-
 // 不随脚步、时间和相机重新生成整片。仅对已交付的可见几何、遮挡关系和实体状态取键。
 function siteKey(snapshot) {
   if(keys.has(snapshot)) return keys.get(snapshot);
   const {scene,state}=snapshot,{frame,space,here,weather}=scene;
   const obscured=!here.lit || here.source==='stake';
-  const landscape=obscured?[space.tiles,space.adjacent,space.links,space.marks]:[frame?.sections,frame?.components,frame?.fronts,scene.wilderness?.stream,
-    scene.wilderness?.bridge,scene.wilderness?.landmark,scene.wilderness?.cliffs,space.landings,
+  const landscape=obscured?[space.tiles,space.adjacent,space.links,space.marks]:[frame?.sections,frame?.components,frame?.fronts,
+    scene.wilderness?.bridge,scene.wilderness?.landmark,space.landings,
     space.links.map(l=>[l.path,l.curve,l.access,l.broad,l.closed,l.side,l.from,l.to]),
     space.parts.map(p=>[p.id,p.x,p.y,p.open,p.angle,p.bodyWidth,p.bodyDepth,p.slots,
       p.id==='basket' && Object.keys(p.contents).length>0]),
@@ -786,8 +766,7 @@ export function createView(canvas,context) {
       let mode=0;
       if(canopy.length && (part.userData.terrainDetail || component==='grade' || component==='apron')) {
         mode=9;
-      } else if(wildFront && (component==='ridge' || component==='monument' || component==='skyline' ||
-        component==='grove') && obscures(part,eyeLine,wideRadius,1.35)) {
+      } else if(wildFront && (component==='skyline' || component==='grove') && obscures(part,eyeLine,wideRadius,1.35)) {
         mode=10;
       } else if(cut?.kind==='ceiling') {
         mode=cut.planes?.some(keepsArcade)?4:3;
@@ -834,7 +813,7 @@ export function createView(canvas,context) {
     root=group(stage);
     root.position.copy(origin);
     const add=(o,target)=>{o.userData.worldPick=target;interactive.push(o);};
-    makeDeck(root,space,frame.angle,riverView(scene),add,art,sections);
+    makeDeck(root,space,frame.angle,scene,add,art,sections);
     env=art.environment;
     // 黑暗与桩灯只在已交付的触摸面上承接脚影。避免向环境缓存补入隐蔽的楼面。
     if(!env.allowed) env={...env,layer:touchSurfaces(space).map(p=>({...p,kind:p.part}))};

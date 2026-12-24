@@ -4,8 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const original = 'design/v0.3/天亮只到城门-世界与游戏框架.md';
-const html = 'design/v0.3/天亮只到城门-设计书.html';
+const original = 'design/v0.3/Soul-Paradise-世界与游戏框架.md';
+const html = 'design/v0.3/Soul-Paradise-设计书.html';
 const read = (file:string)=>readFileSync(file,'utf8');
 const markdown = (folder:string)=>readdirSync(folder).filter(name=>name.endsWith('.md')).map(name=>resolve(folder,name));
 let links = 0;

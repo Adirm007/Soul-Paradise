@@ -15,7 +15,7 @@ export function watchReply(prompt:string) {
 
 // 从生成的第一条野路开始。使用当前背包和实际所见，遇到和平的空地不消耗道具。
 export async function toWatch(v:Trip,read:Read,mode:'model'|'tavern',shoot?:(name:string)=>Promise<void>) {
-  const {click,el,version,choose,ask}=v;
+  const {click,press,el,version,choose,ask}=v;
   const initial=await read();
   const home=initial.scene.here.id;
   const outside=initial.scene.exits.find(e=>!e.settled)!;
@@ -32,7 +32,7 @@ export async function toWatch(v:Trip,read:Read,mode:'model'|'tavern',shoot?:(nam
     assert.equal((await read()).scene.trouble?.foe?.phase,'peace');
   }
   await click('[data-tab=world]');await click('[data-chapter=town]');
-  await el('[data-decision^="town/camp/"]').first().click();
+  await press(el('[data-decision^="town/camp/"]').first());
   await click('#body button:has-text("查看结果")');await confirm();
   await click('[data-decision="town/post"]');await confirm();
   const assigned=await read(),sheet=assigned.scene.desk!.rosters[0]!;
@@ -67,11 +67,11 @@ export async function toWatch(v:Trip,read:Read,mode:'model'|'tavern',shoot?:(nam
 }
 
 export async function returnToWatch(v:Trip,read:Read,record:Awaited<ReturnType<typeof toWatch>>) {
-  const {click,el,version}=v;
+  const {click,press,el,detail,version}=v;
   await version(record.step);
   await click('[data-tab=world]');await click('[data-chapter=faith]');
-  await el('summary').filter({hasText:'祈告记录'}).click();
-  assert.ok((await el('#detail').innerText()).includes(words));
+  await press(el('summary').filter({hasText:'祈告记录'}));
+  assert.ok((await detail()).includes(words));
   assert.equal(await el('[data-decision^="faith/give/"]').count(),0);
   await click('[data-chapter=town]');
   await click('[data-to-station="'+record.at+'"]');await click('#confirm');await version(record.step+1);

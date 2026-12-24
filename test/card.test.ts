@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { card, worldBook } from '../src/card.ts';
 
 test('可导入的 V2 主卡、精简世界书和唯一助手脚本与源码一致', () => {
-  const saved = JSON.parse(readFileSync(new URL('../tavern/天亮只到城门.json', import.meta.url), 'utf8'));
+  const saved = JSON.parse(readFileSync(new URL('../tavern/Soul-Paradise.json', import.meta.url), 'utf8'));
   assert.deepEqual(saved, card, '请运行 npm.cmd run card 更新主卡');
   assert.equal(saved.spec, 'chara_card_v2');
   assert.equal(saved.data.character_book.entries.length, 7);

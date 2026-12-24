@@ -3,13 +3,12 @@ import { hookIdForBuilding, hookIdForDistrict, hookIdForProperty, hookIdForRoom,
   type CityBlueprint, type ContentExtensionPack, type NationDef, type WorldRegistry } from '../contracts.ts'
 import { layouts } from './v4/index.ts'
 import { compileCity, surfaceOwners, type CheckedSpace } from '../space3d/compile.ts'
-import { legacyDoors } from '../space3d/legacy.ts'
 import { area, pointInRing, unionRings } from '../space3d/polygon.ts'
 import { outlineOf } from '../space3d/projection.ts'
 import { fingerprintHash } from '../space3d/fingerprint.ts'
 import { extendDistrict } from '../planning.ts'
 import { addShopLot } from '../annex.ts'
-import type { CityLayoutV4, CompiledCityV4, V3 } from '../space3d/types.ts'
+import type { CityLayoutV4, CompiledCityV4 } from '../space3d/types.ts'
 import { cityFronts } from '../doors.ts'
 import { cityRoad, connectGrid, settlementGrid } from '../town-layout.ts'
 import { settlementData } from './templates.ts'
@@ -40,8 +39,8 @@ export function starts(reg:WorldRegistry){
     .map(c=>({id:c.id,name:c.name,alias:c.alias,nation:c.nationId,climate:c.climate,entry:(c as Atlas).entry??c.districts[0]!.id}))
 }
 
-// 允许扩展包提供最小契约。没有米制布点的新聚落按街网生成，不会覆盖预装城手排的坐标。
-export function legacyAtlas(reg:WorldRegistry,id:string):Atlas{
+// 允许扩展包提供最小契约。没有米制布点的城按街网生成，不会覆盖预装城手排的坐标。
+export function baseAtlas(reg:WorldRegistry,id:string):Atlas{
   const source=reg.cities.get(id) as Atlas|undefined
   invariant(source&&!source.retired&&source.districts.length,'没有可进入的聚落。')
   const city:Atlas={...source,entry:source.entry??source.districts[0]!.id,
@@ -104,15 +103,6 @@ export function applyLayout(city:Atlas,layout:CityLayoutV4):Atlas{
   let compiled=compiledCache.get(key)
   if(!compiled){
     compiled=compileCity(city,expanded(city,layout))
-    const old:Record<string,V3>={}
-    if(!city.generated&&!city.compiledV4){
-      for(const d of city.districts){
-        if(!layout.districts[d.id])continue
-        const base={...city,buildings:city.buildings.filter(b=>!b.addition||!b.lotV4)}
-        for(const f of cityFronts(base,d).doors)if(f.door)old[f.id]=f.door.outside
-      }
-    }
-    compiled.layout.legacy=legacyDoors(compiled,old)
     compiledCache.set(key,compiled)
     if(compiledCache.size>24)compiledCache.delete(compiledCache.keys().next().value!)
   }
@@ -128,12 +118,11 @@ export function applyLayout(city:Atlas,layout:CityLayoutV4):Atlas{
     return {...d,center:{...space.layout.origin},width:max.x-min.x,depth:max.z-min.z,adj,
       layoutV4:space.layout}
   })
-  return {...city,layoutVersion:4,layoutV4:compiled.layout,compiledV4:compiled,roads,districts}
+  return {...city,layoutV4:compiled.layout,compiledV4:compiled,roads,districts}
 }
 export function atlas(reg:WorldRegistry,id:string):Atlas{
-  const city=legacyAtlas(reg,id)
-  const layout=city.generated?(('lotVersion' in city&&city.lotVersion===2)?city.layoutV4:undefined):
-    layouts[id]??city.layoutV4
+  const city=baseAtlas(reg,id)
+  const layout=layouts[id]??city.layoutV4
   return layout?applyLayout(city,layout):city
 }
 

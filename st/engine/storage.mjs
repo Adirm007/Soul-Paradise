@@ -45,6 +45,8 @@ export async function load(db,current,contentId) {
       // 有数据块却没有目录时不能按新档覆盖。
       return {count:store.count()};
     }
+    // 内容换过版本，原账本按新规则读不通。首次打开时交给 save 换成新账本。
+    if (!current&&head.contentId!==contentId) return {stale:head};
     if (head.contentId!==contentId || current&&current.libraryId!==head.libraryId) throw Error('changed_library');
     if (!Number.isSafeInteger(head.size)||head.size<=0||!Number.isSafeInteger(head.revision)||head.revision<1)
       throw Error('storage_error');
@@ -52,7 +54,7 @@ export async function load(db,current,contentId) {
     return {head,rows:store.getAll(IDBKeyRange.bound(0,Math.ceil(head.size/BLOCK)-1))};
   });
   if (result.count?.result) throw Error('storage_error');
-  if (!result.rows) return {head:result.head};
+  if (!result.rows) return {head:result.head,stale:result.stale};
   const {head}=result,blocks=result.rows.result;
   if (blocks.length!==Math.ceil(head.size/BLOCK)) throw Error('storage_error');
   const image=new Uint8Array(head.size);
@@ -78,11 +80,14 @@ function changes(previous,next) {
   return updates;
 }
 
-export function save(db,head,previous,image,libraryId,contentId) {
+export function save(db,head,previous,image,libraryId,contentId,stale) {
   const updates=changes(previous,image);
   return transaction(db,'readwrite',(store,latest)=>{
     if (head&&(latest?.libraryId!==libraryId||latest?.contentId!==contentId)) throw Error('changed_library');
-    if (latest?.revision!==head?.revision) throw Error('stale_version');
+    const base=head??stale;
+    if (latest?.revision!==base?.revision||stale&&latest.libraryId!==stale.libraryId) throw Error('stale_version');
+    // 原数据块与新目录在同一笔事务里替换，中途失败时原账本仍完整。
+    if (stale) store.clear();
     for (const [index,bytes] of updates) store.put(bytes,index);
     for (let i=Math.ceil(image.length/BLOCK);i<Math.ceil((previous?.length??0)/BLOCK);i++) store.delete(i);
     const next={libraryId,contentId,size:image.length,revision:(head?.revision??0)+1};

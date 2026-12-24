@@ -11,9 +11,10 @@ const pages=['app.js','host.js','view.js','geometry.js','terrain.js','landscape.
 pages.push('depth-panels.js','atlas.js','rooms.js','climber.js','fieldbook.js','visitors.js','render-clock.js','weather.js','lighting.js','water.js','pigment.js');
 const shared=['materials.js','sprites.js','figures.js','models.js','history.js',
   'pilgrims.png','crew.png','ray.png','herd.png','surfaces.png','artisan.png'];
+export const fontFile='fonts/soul-serif.woff2';
 const engine=['three.module.js','three.core.js'];
 const resources=new Map<string,string>([['/','web/world/index.html']]);
-for (const file of [...pages,...sceneFiles,...characterFiles]) resources.set('/'+file,'web/world/'+file);
+for (const file of [...pages,fontFile,...sceneFiles,...characterFiles]) resources.set('/'+file,'web/world/'+file);
 for (const file of shared) resources.set('/'+file,'web/'+file);
 for (const file of engine) resources.set('/'+file,'node_modules/three/build/'+file);
 const base='/scene-assets/';
@@ -56,7 +57,7 @@ export const staticFiles=[...new Set([...resources.values(),...[...worldRegistry
   assets.flatMap(name=>cityFile(base+'cities/'+id+'/'+name)??[]))])];
 const mime=(route:string)=>route==='/'?'text/html; charset=utf-8':route.endsWith('.css')?'text/css; charset=utf-8':
   route.endsWith('.json')?'application/json; charset=utf-8':route.endsWith('.png')?'image/png':
-  route.endsWith('.glb')?'model/gltf-binary':'text/javascript; charset=utf-8';
+  route.endsWith('.glb')?'model/gltf-binary':route.endsWith('.woff2')?'font/woff2':'text/javascript; charset=utf-8';
 const lookup=(route:string)=>route.startsWith(base+'cities/')?cityFile(route):resources.get(route);
 const files={get:(route:string)=>lookup(route)?mime(route):undefined};
 export function startWorld(options:Settings & {port:number;file:string}) {

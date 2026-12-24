@@ -53,10 +53,6 @@ export const residentCatalog = [
   ['tramguide','电车车掌','车掌','电车乘务员'],
 ] as const;
 export type ResidentArt=typeof residentCatalog[number][0];
-export const legacyArt={
-  'flax-rope':'sailor','flax-pack':'courier','cart':'merchant',
-  'pine-rope':'fisher','pine-pack':'porter','sentry':'captain',
-} as const satisfies Record<string,ResidentArt>;
 export const revivedArt=['revived_hare','revived_goat','revived_horse','revived_bees','revived_hound','revived_stag','revived_mastiff','revived_sabertooth','revived_dawnbird'] as const;
 export const creatureArt=['herd','wing',...revivedArt] as const;
 export const avatarKeys=['traveler_m1','traveler_m2','traveler_m3','traveler_f1','traveler_f2','traveler_f3'] as const;
@@ -70,15 +66,13 @@ export const residentArtKeys:readonly ResidentArt[]=Object.freeze(residentCatalo
 const residents=new Set<string>(residentArtKeys);
 
 export function isResidentArt(value:unknown):boolean {
-  return typeof value==='string' && (residents.has(value) || Object.hasOwn(legacyArt,value));
+  return typeof value==='string' && residents.has(value);
 }
 export function isCreatureArt(value:unknown):boolean {
   return typeof value==='string' && creatureArt.some(key=>key===value);
 }
 export function baseArt(key:unknown):ResidentArt|undefined {
-  if(typeof key!=='string') return;
-  if(residents.has(key)) return key as ResidentArt;
-  if(Object.hasOwn(legacyArt,key)) return legacyArt[key as keyof typeof legacyArt];
+  if(isResidentArt(key)) return key as ResidentArt;
 }
 
 // 每条规则只管地图造型和公开职业。阵营、信仰、血统和能力仍取本人的资料。

@@ -4,11 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { GameError, type Input } from './session.ts';
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
-const LINK_OPS = new Set(['link.stat', 'ingest', 'checkout', 'confirm', 'adopt']);
+const LINK_OPS = new Set(['link.stat', 'ingest', 'checkout', 'confirm']);
 const LINK_POST_ROUTES: Record<string, string> = {
   '/api/ingest': 'ingest',
   '/api/checkout': 'checkout',
-  '/api/adopt': 'adopt',
   '/api/confirm': 'confirm',
   '/api/statdata': 'link.stat',
 };

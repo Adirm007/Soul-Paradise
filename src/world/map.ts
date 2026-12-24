@@ -206,58 +206,18 @@ function stack(site:Site,kit:Library,gallery?:Side,cellar?:Side) {
 
 import { buildWilderness } from './wild-layout.ts'
 import type { SceneWork } from './scene-transition.ts'
-import { axis, machinery } from './passage.ts'
-import type { Deck, Point, Link } from './space.ts'
 
-// #510 量的是入口至首个坡顶的主轴净跨。实测视宽约 20.61 格，按 22 格留余量，
-// 另扣两端各 7 格落地偏移。在入口和岔路间铺一段带侧坪的宽路，不改流向与高桥。
+// 入口沿主路走到坡顶，两端平台之间至少隔四屏，途中不会一眼望穿。
 export function buildS4Wilderness(work:SceneWork) {
   const plan=(work.s.v2?.delve as import('./delve.ts').DelveState|undefined)?.active?.plan
   if(!buildWilderness(work,plan,(site,seats)=>{site.nodeSeats=seats}))return false
-  for(const site of work.sites){
-    const space=site.space
-    const {entry='entry',fork='fork',peak:top='peak'}=space.semantic?.legacy??{}
-    const peak=space.decks.find(d=>d.id===top)
-    if(space.semantic){
-      const route=space.semantic.main
-      const start=space.decks.find(d=>d.id===entry)
-      if(!peak||!start||route[0]!==entry||!route.includes(fork)||!route.includes(top)||
-        route.slice(1).some((to,i)=>!space.links.some(l=>l.from===route[i]&&l.to===to)))return false
-      const dx=Math.abs(peak.x-start.x)-(peak.halfWidth??4)-(start.halfWidth??4)
-      const dz=Math.abs(peak.z-start.z)-(peak.halfDepth??3)-(start.halfDepth??3)
-      if(Math.max(dx,dz)<4*27.2)return false
-      continue
-    }
-    const first=space.links.find(l=>l.from==='entry'&&l.to==='fork')
-    if(!peak||!first)return false
-    const [dx,dz]=axis[first.side]
-    const shift=Math.max(0,4*22+14-peak.x*dx-peak.z*dz)
-    if(!shift)continue
-    const move=(p:Point)=>{p.x+=shift*dx;p.z+=shift*dz}
-    for(const d of space.decks)if(d.id!=='entry'){
-      move(d)
-      for(const m of d.marks??[]){move(m);move(m.front)}
-    }
-    for(const c of space.covers??[])move(c)
-    for(const b of space.barriers??[])if(b.deck!=='entry')move(b)
-    for(const l of space.links)if(l!==first){
-      for(const p of l.path)move(p)
-      // 折返梯的分数坐标平移后可能相差一个浮点单位。按新门槛重造整段，保留严格逐步校验。
-      const rig=machinery(l)
-      if(rig)l.path=rig.steps.map(step=>step.p)
-    }
-    const base=first.path[0]!,last=first.path.length-1+shift
-    const at=(n:number)=>({x:base.x+dx*n,y:base.y,z:base.z+dz*n})
-    const path=(from:number,to:number)=>Array.from({length:to-from+1},(_,i)=>at(from+i))
-    if(last<14)first.path=path(0,last)
-    else{
-      const midpoint=Math.floor(last/2),span=Math.min(6,midpoint-3)
-      const deck:Deck={...at(midpoint),id:'approach',name:pickFrom(work.layout.id)(['旧石路的避风坪','风蚀浅湾','碎岩分水岭']),
-        style:'wild',halfWidth:dx?span:5,halfDepth:dz?span:5,layout:{version:2,items:[],fallback:false}}
-      const second:Link={...first,from:deck.id,path:path(midpoint+span,last)}
-      first.to=deck.id;first.path=path(0,midpoint-span)
-      space.links.push(second);space.decks.push(deck)
-    }
-  }
-  return true
+  return work.sites.every(({space})=>{
+    const {main,dungeon}=space.semantic!,deck=(id:string)=>space.decks.find(d=>d.id===id)
+    const start=deck('entry'),peak=deck(dungeon.boss)
+    if(!start||!peak||main[0]!=='entry'||!main.includes(dungeon.boss)||
+      main.slice(1).some((to,i)=>!space.links.some(l=>l.from===main[i]&&l.to===to)))return false
+    const dx=Math.abs(peak.x-start.x)-(peak.halfWidth??4)-(start.halfWidth??4)
+    const dz=Math.abs(peak.z-start.z)-(peak.halfDepth??3)-(start.halfDepth??3)
+    return Math.max(dx,dz)>=4*27.2
+  })
 }

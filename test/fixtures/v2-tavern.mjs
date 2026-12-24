@@ -113,10 +113,6 @@ export function peek() {
     opening:rows[0].swipes_data[0].memo,tail:row.swipes[row.swipe_id],mark:row.swipes_data[row.swipe_id].soulWorld};
 }
 export function selection(id) { return window.fixture.rows[id]; }
-export function mirrored({rev,writes=0,mode}) {
-  const {scope,rows,writes:history}=window.fixture,stat=scope.stat_data;
-  return stat?._rev===rev&&history.length>writes&&(!mode||mode===stat._mode);
-}
 export function settled(id) {
   const {scope,rows}=window.fixture,row=rows[id];
   const mark=row?.swipes_data[row.swipe_id]?.soulWorld;

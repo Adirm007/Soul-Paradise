@@ -26,7 +26,7 @@ type District={
 }
 export type Template={blueprint:Atlas;culture:string;ground:string;form:string;serial?:number;landform?:string;
   recent?:Signature[]}
-type Quarter=Atlas & {lotVersion?:number;landform?:string;innTopology?:string;townScale?:string;structure?:number;layoutSerial?:number;signature?:Signature}
+type Quarter=Atlas & {landform?:string;innTopology?:string;townScale?:string;structure?:number;layoutSerial?:number;signature?:Signature}
 const landforms=settlementData.landforms
 const round=(n:number)=>Math.round(n*1000)/1000+0
 const unit=(yaw:number)=>({x:Math.sin(yaw),z:Math.cos(yaw)})
@@ -3083,7 +3083,7 @@ export function generateSettlementV4(seed:string,origin:string,template:Template
         layers:[layer(quarters[a]!,c.from.surface),layer(quarters[b]!,c.to.surface)]})
     }
     const layout:CityLayoutV4={cityId:town.id,layoutVersion:4,topology:key+' · '+land!.name+' · '+form,
-      districts:{},roads,overview,legacy:{doors:{},anchors:{}}}
+      districts:{},roads,overview}
     const graphNodes:V3[]=[],edges:Edge[]=[],angles:number[]=[]
     const trade=stream(id,'trade')
     // 每片原有门牌保持在本区。旅舍、铺面优先占临街的长段，其余房屋只用 infill 门牌。
@@ -3140,7 +3140,7 @@ export function generateSettlementV4(seed:string,origin:string,template:Template
     const boundary=hull(Object.values(overview.outline).flat())
     layout.civilization=boundary.map(p=>add(p,unit(Math.atan2(p.x,p.z)),3))
     town.levels=new Set(graphNodes.map(p=>p.y)).size
-    Object.assign(town,{lotVersion:2,layoutVersion:4,layoutV4:layout,layoutSerial:serial,structure:slot.index,landform:key,
+    Object.assign(town,{layoutV4:layout,layoutSerial:serial,structure:slot.index,landform:key,
       innTopology:innId,signature:fingerprintValue})
     return {blueprint:town,layout,fingerprint:fingerprintValue}
   }

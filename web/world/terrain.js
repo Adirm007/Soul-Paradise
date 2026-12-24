@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {group,box,rock,rod,cylinder,batch} from './materials.js';
 import {soilOrders} from './scene-catalog.js';
-import {rise,sides,axes,widthOf,depthOf,grain,keyOf,contains,stableCode,gridFor,ridgeCuts} from './scene-assets/layout.js';
+import {rise,sides,axes,widthOf,depthOf,grain,keyOf,contains,stableCode,gridFor} from './scene-assets/layout.js';
 import {skin,disposeSkin,edgePlots,edgeRocks,forestBackup,lowerDistrict,onSlope} from './scene-assets/fabric.js';
 import {soil,wearing} from './scene-assets/soil.js';
 import {fromPieces} from './scene-assets/library.js';
@@ -508,31 +508,6 @@ function nature(root,env,frame,scene,sections,trees,herbs,stones,plots) {
       add('reeds',{...t,x,z},onSlope(t,x,z)-.061,.6+.018*(t.code%13));
     }
   }
-  // 断层凸缘嵌回既有岩床外包内，朝向同一面崖壁。原有体量继续负责支承、挡雨与遮挡。
-  for(const {box,tiers,seed} of env.ridges) {
-    const [dx,dz]=axes[box.side],span=dx?box.depth:box.width,run=dx?box.width:box.depth;
-    const crest=tiers.filter(t=>t.k===2);
-    const kind=communities[biome].crest,size=modelSpec('nature.'+kind)?.dimensions;
-    if(size) {
-      const front=tiers.filter(t=>t.k===0);
-      const ledge=front[Math.floor(front.length*.5)];
-      const k=Math.min(1.08,(span-.38)/size[0],(run-.5)/size[2]);
-      const p={x:box.x-dx*(run-size[2]*k-.28)*.5,z:box.z-dz*(run-size[2]*k-.28)*.5,code:seed};
-      add(kind,p,ledge.y*rise+ledge.height-size[1]*k*.38,k,Math.atan2(-dx,-dz));
-    }
-    // 岩床本身参与碰撞和截雨，位置不动。朝向路口的装饰岩冠不再高出崖顶。
-    const frontRidge=southApproach(env,box);
-    const count=Math.max(1,Math.floor(span/4.9));
-    for(let j=0;j<count;j++) {
-      const u=(j+.5)/count-.5,p=crest[Math.floor((u+.5)*crest.length)];
-      if(!p) continue;
-      const cap=p.y*rise+p.height;
-      const h=Math.min(box.height*.77,2.81+((seed>>>j)%7)*.23);
-      const q={x:box.x-u*span*dz,z:box.z+u*span*dx,code:p.code};
-      add('cliff.'+(snow?3:biome==='clay'?2:1),q,cap-h*(frontRidge?1:.86),
-        [.93*span/count/7.2,h/3.47,.89*run/4.1],Math.atan2(-dx,-dz));
-    }
-  }
   for(const [id,{rows,plots}] of groups) {
     const site='rim/'+id;
     const sector=frame.fixed(site,[kitRevision(),env.layoutVersion,env.fingerprint,rows,far],()=>modelBatch(id,rows,far?1:0),freeBatch);
@@ -613,76 +588,6 @@ function skylineBackup(parent,width,variant,seed) {
     }
     box(g,'#695558',span*.25,h+.24,-.21,.21,1.27,.28,'stone');
   }
-}
-
-// 与 cutBank 的第 15 站共边。再过两道弯才沉入雾底。只延长已公布水口的背景，
-// 末端不放路、可交互的点或新渡口。碎石岸从水下接到崖脚底板。
-function valleyMouth(w,origin,base) {
-  const [dx,dz]=axes[w.flow],end=(dx?w.width:w.depth)/2+15;
-  const half=(dx?w.depth:w.width)/2,H=(w.y-w.bed)*rise,bed=base-w.y*rise-.2;
-  const lip=Math.min(.34,H*.45);
-  const root=new T.Group(),bank=skin(origin,'cliff'),river=skin(origin,'water');
-  root.position.set(w.x,w.y*rise,w.z);
-  root.rotation.y=Math.atan2(-dz,dx);
-  for(const sign of [-1,1]) {
-    let last;
-    const phase=grain(origin,sign,0)%209*.03;
-    for(let i=0;i<=34;i++) {
-      const t=i/34,swirl=Math.sin(i*.21+phase);
-      const fade=T.MathUtils.smoothstep(t,.72,1);
-      const axis=sign*(3.4+5*(1-Math.cos(i*.139))+.75*swirl*t);
-      const reach=half*(1-.76*fade+.12*t*Math.sin(i*.37));
-      const h=bed*fade;
-      const at=(v,y)=>[sign*(end+i),y,axis+v];
-      const row=[at(-reach,h),at(reach,h),at(-reach,h-H),at(reach,h-H)];
-      for(const side of [-1,1]) {
-        const shelf=reach+.5+t*(1+.8*Math.cos(i*.79+side));
-        const rim=h+lip+.15*t*swirl;
-        row.push(at(side*(reach-.045),h-.046),at(side*shelf,rim),
-          at(side*(shelf+1.15+t),rim+.16),at(side*(shelf+2+t),bed));
-      }
-      if(last) {
-        const strip=(mat,a,b,color,plane='y')=>mat.quad(last[a],last[b],row[b],row[a],color,plane,1-t*.55);
-        strip(river,0,1,0x324963);
-        strip(bank,2,3,0x323644);
-        for(const j of [4,8]) {
-          strip(bank,j===4?2:3,j,0x474651,'z');
-          strip(bank,j,j+1,0x655f52);
-          strip(bank,j+1,j+2,0x4c5146);
-          strip(bank,j+2,j+3,0x373743,'z');
-        }
-      }
-      last=row;
-    }
-  }
-  bank.finish(root).castShadow=false;
-  river.finish(root).castShadow=false;
-  return root;
-}
-
-// 阴影与雾两个通道共享岩脚。最低层的断面向外摊开并压到谷底以下，
-// 给倾斜观察时可见的岩台与崖顶模型一条连续的碎石裙边。
-function talus(env) {
-  const root=new T.Group(),face=skin(env.origin,'cliff');
-  for(const ridge of env.ridges) {
-    const {box}=ridge,[dx,dz]=axes[box.side];
-    const cuts=ridgeCuts(ridge,0);
-    const span=dx?box.width:box.depth;
-    const station=(u,v,h)=>[box.x-dz*u+dx*v,h,box.z+dx*u+dz*v];
-    let last;
-    for(const p of cuts) {
-      const spread=(p.code%11)*.056;
-      const low=env.base-.22,h=Math.min(p.high-.24,box.y*rise+.48+spread);
-      const row=[station(p.u,p.front+.71,h),station(p.u,-span*.5+.09,low),
-        station(p.u,span*.5-.09,low),station(p.u,p.back-.71,h)];
-      if(last) for(const j of [0,1,2]) face.quad(last[j],row[j],row[j+1],last[j+1],
-        j===1?0x36313a:p.code%2?0x655c5b:0x5f5454,dx?'x':'z',.87);
-      if(p===cuts[0] || p===cuts.at(-1)) face.quad(...row,0x5c5253,dx?'z':'x',.84);
-      last=row;
-    }
-  }
-  face.finish(root);
-  return root;
 }
 
 // 主山体使用有深度写入的连续法线网格。林梢、剥落的崖带和残垣各自扎在取样点，
@@ -1149,16 +1054,6 @@ function horizon(root,env,frame,scene,sections) {
   const {far}=frame.detail,town=env.kind==='town',vertical=env.rise??rise;
   const order=town?'FAR-01':'FAR-03';
   const center=env.world(scene.space.foot);
-  if(!town && !env.wildV4 && env.allowed && env.ridges.length) {
-    const skirt=frame.fixed('foothills',[env.base,env.ridges.map(r=>r.box)],()=>talus(env),disposeSkin);
-    root.add(skirt);sections.push(skirt);
-  }
-  if(!town && !env.wildV4 && env.allowed && env.stream) {
-    const w=env.stream,origin=env.world(w);
-    const banks=frame.fixed('horizon/banks',[w,origin,env.base],()=>valleyMouth(w,origin,env.base),disposeSkin);
-    banks.name='河湾雾岸';
-    root.add(banks);
-  }
   const u=Math.floor(center.x/12),v=Math.floor(center.z/12);
   const salt=stableCode([scene.frame?.scene,scene.frame?.layout,order].join('/'));
   const hills=env.wildV4?mountainField(scene,env,salt):null;
@@ -1175,15 +1070,7 @@ function horizon(root,env,frame,scene,sections) {
   // 米制野地的曲线步道没有逐格路板，额外为弯道和路肩留空。
   const nearTrail=(x,z,pad)=>env.wildV4&&env.links.some(l=>l.curve&&l.path.some(p=>
     Math.hypot(x-p.x,z-p.z)<pad+l.curve.width*.5+1.5));
-  const onRiver=(x,z,pad)=>{
-    const w=env.stream;
-    if(!w || town) return !!w && contains(w,{x,z},pad);
-    const [a,b]=axes[w.flow];
-    const u=(x-w.x)*a+(z-w.z)*b,v=(z-w.z)*a-(x-w.x)*b;
-    const r=Math.abs(u)-(a?w.width:w.depth)*.5;
-    const bend=r<=0?0:3.4*(1-Math.cos(Math.min(1,r/13)*Math.PI/2))+5*(1-Math.cos(Math.max(0,r-15)*.139));
-    return r<49+pad && Math.abs(v-Math.sign(u)*bend)<(a?w.depth:w.width)*.5+pad+1;
-  };
+  const onRiver=(x,z,pad)=>!!env.stream&&contains(env.stream,{x,z},pad);
   const steps=far?3:4;
   if(!hills)for(let i=-steps;i<=steps;i++) for(let j=-steps;j<=steps;j++) {
     const a=(Math.floor(center.x/4.5)+i+.5)*4.5,b=(Math.floor(center.z/4.5)+j+.5)*4.5;
@@ -1216,11 +1103,6 @@ function horizon(root,env,frame,scene,sections) {
       env.layer.some(p=>contains(p,{x,z},5.15)) || env.solids.some(p=>contains(p,{x,z},4.73)) ||
       onRiver(x,z,5) || nearTrail(x,z,6)) continue;
     const seed=grain(env.origin,x,z,salt);
-    // 远景可斜置，不能只用树心排除岩床。把台肩半径算进留地，避免半片林坡穿过远壁。
-    if(!town) {
-      const radius=skylineWidth(false,skylineVariant(seed),seed)*.66;
-      if(env.ridges.some(({box})=>contains(box,{x,z},radius))) continue;
-    }
     candidates.push({a,b,seed,x,z,distance:i*i+j*j});
   }
   candidates.sort((a,b)=>a.distance-b.distance || a.seed-b.seed);
@@ -1324,7 +1206,6 @@ export function landscape(root,scene,env,frame,sections) {
     else delete node.userData.cutaway;
   }
   horizon(root,env,frame,scene,sections);
-  if(env.kind==='wild' && env.stream) markRiver(root,env.stream);
 }
 
 // 铺面碎边和季节性草木只占已公开的承载面。一个分块合为一张网，

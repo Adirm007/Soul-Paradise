@@ -9,7 +9,7 @@ import { depthModules, depthView, depthPreview, advanceDepth } from '../src/worl
 import { spawnDelves, delveModule } from '../src/world/delve.ts';
 import { commissionsModule } from '../src/world/commissions.ts';
 import { enterpriseModule } from '../src/world/enterprise.ts';
-import { forgeModule, legacyGear } from '../src/world/forge.ts';
+import { forgeModule, stockGear } from '../src/world/forge.ts';
 import type { WorldOp } from '../src/world/contracts.ts';
 
 const r=worldRegistry();
@@ -144,11 +144,13 @@ test('X1 敌对服务提示实际声望和升至首阶的差额',()=>{
   assert.match(result.reason,/声望过低.*当前声望 -17.*还差 17 声望/);
 });
 
-test('X1 秘境发现报道、通关提示与动态消息不露种子短码且兼容旧档',()=>{
+test('X1 秘境发现报道、通关提示与动态消息不露种子短码',()=>{
   const {s}=fixture();
   const stat=exportStatData(s,library);
-  const lines=stat._map??[];
+  // 各地的发现报道留在回执里供报刊和秘境图取用，不抄进旅人这一步的字幕。
+  const lines=(s.v2.receipt?.hooks??[]).map(h=>h.text);
   assert.ok(lines.some(line=>line.includes('发现')&&line.includes('暗龄')));
+  assert.ok(stat._map?.length&&!stat._map.some(line=>line.includes('暗龄')));
   for(const line of lines) assert.doesNotMatch(line,/·[a-z0-9]{1,3}(?=[，。；,\s]|通关|$)/);
   const d=delveModule.read(s.v2);
   const wandering=Object.values(d.sites).find(x=>!x.landmark)!;
@@ -162,15 +164,6 @@ test('X1 秘境发现报道、通关提示与动态消息不露种子短码且�
   assert.ok(clearNote);
   assert.match(clearNote.text,/·第 \d+ 号通关/);
   assert.doesNotMatch(clearNote.text,/·[a-z0-9]{1,3}通关/);
-  const legacy=structuredClone(s);
-  const narrative=(legacy.v2.narrative??={mapQueue:[]}) as {mapQueue:{rev:number;tick:number;text:string}[]};
-  narrative.mapQueue.push(
-    {rev:1,tick:0,text:'麦田平原发现废城回廊·1bk，暗龄 1，共 3 层'},
-    {rev:2,tick:1,text:'废城回廊·1bk通关，最深暗龄 1，名望 +5'},
-  );
-  const migrated=exportStatData(legacy,library)._map??[];
-  assert.ok(migrated.includes('麦田平原发现废城回廊·第 1713 号，暗龄 1，共 3 层'));
-  assert.ok(migrated.includes('废城回廊·第 1713 号通关，最深暗龄 1，名望 +5'));
 });
 
 test('X1 百单仅裁剪对话投影，原账本与面板均保留百单',t=>{
@@ -212,7 +205,7 @@ test('X2 零名望十张难度十委托、暗龄十、零级锻造烹调投掷�
   act({op:'delve',action:'enter',id:site.id});
   assert.equal(delveModule.read(s.v2).active!.plan.darkAge,10);
   act({op:'delve',action:'leave'});
-  s.v2.forge={gear:{blade:legacyGear({id:'wpn.sabre',uid:'blade'})}};
+  s.v2.forge={gear:{blade:stockGear({id:'wpn.sabre',uid:'blade'})}};
   s.v2.pack.items.push({id:'frag.joint.3',n:1},{id:'prod.fish',n:1},{id:'itm.water',n:1},{id:'vial.fire',q:2,n:1});
   s.v2.where.tags.push('workshop');
   act({op:'forge',action:'inscribe',uid:'blade',fragment:'frag.joint.3'});

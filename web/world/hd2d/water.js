@@ -212,7 +212,7 @@ export function waterMaterial(opts={}) {
   return material;
 }
 
-/** 城内与野地的大水面：E2 合批后的 city/water 网格、旧版 water 材质、或显式标注 hd2dWater 的网格。 */
+/** 城内与野地的大水面：合批后的 city/water 网格、water 材质，或显式标注 hd2dWater 的网格。 */
 export function isWater(mesh) {
   if(!mesh?.isMesh || mesh.userData.hd2dOwned) return false;
   if(mesh.userData.hd2dWater===true) return true;

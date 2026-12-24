@@ -130,8 +130,10 @@ function tick(s:State,kit:Library,context:Pick<Segment,'danger'|'rest'|'memory'>
   during(s,kit,lit,!!context.rest,!!context.danger,aid,borrowed,sky.source==='stake' && !borrowed);
   const linked=!!cityVisit(s.v2);
   if (linked) {
-    // 行李、饥饿、理智和灯油由本轮末端的四域时钟结算。
+    // 行李、饥饿、理智和灯油由本轮末端的四域时钟结算。这里只留下这一段借到的光，供归程估算。
     s.ticks++;crossTick(s,kit,true);
+    forecast?.push({ticks:before.ticks,clock:before.clock,end:localTime(s).clock,source,fuel:before.fuel,cost:0,
+      sanity:before.sanity.current,limit:before.sanity.recoverableMax,delta:0,causes:{}});
     return;
   }
   if (s.on && s.expedition.holdFuel) s.expedition.holdFuel=false;
@@ -217,7 +219,7 @@ function commitScene(s:State,next:State) {
   refresh(s,next);
 }
 
-function resolveLegacy(s:State,a:LegacyAction,kit:Library,forecast?:Interval[]):Outcome {
+function resolveScene(s:State,a:SceneAction,kit:Library,forecast?:Interval[]):Outcome {
   if (a.at && !sameSceneRef(a.at,sceneRef(s))) return {reason:'stale_scene'};
   // Journal 另有版本、分支和动作号事务。直接调用规则、估算返程也不能留下半张地图或失败的一段账。
   const moves=a.type==='go' || a.type==='walk' && a.exit!==undefined ||
@@ -243,7 +245,7 @@ function resolveLegacy(s:State,a:LegacyAction,kit:Library,forecast?:Interval[]):
   return result;
 }
 
-function applyAction(s:State,a:LegacyAction,kit:Library,forecast?:Interval[]):Outcome {
+function applyAction(s:State,a:SceneAction,kit:Library,forecast?:Interval[]):Outcome {
   const {at,jug,ticks}=s, mind=s.sanity.current;
   let reports='',caught=false;
   let motion:{scenePath:SceneStep[];crossing:Crossing}|undefined;
@@ -543,7 +545,7 @@ export function trailhead(s:State,kit:Library,to:string) {
   const path=known?streets:[s.at,...streets];
   const source=light(s,kit).source;
   const lightAt=source && source!=='lamp'?{name:here(s).name,source}:null;
-  const meal=journeyCost(s,kit,path.length+1);
+  const meal=cityVisit(s.v2)?0:journeyCost(s,kit,path.length+1);
   return {known,path,lightAt,meal,short:Math.max(0,meal-s.jug),crew:travellingParty(s)};
 }
 
@@ -650,20 +652,18 @@ export function observe(s:State,kit:Library) {
 import { newWorldState, worldPlace, cityVisit, type WorldState, type WorldReceipt } from './scene.ts';
 import { finishDepth } from './depth-bus.ts';
 import { worldBus } from './systems.ts';
-import { alignRegion, crossWorldBoundary } from './scene-transition.ts';
+import { alignRegion } from './scene-transition.ts';
 import { syncWildFacts } from './scene-facts.ts';
-import { scopedRegistry } from './components.ts';
+import { plain, scopedRegistry } from './components.ts';
 import { planRoom } from './annex.ts';
 import { stakeSpec } from './expedition.ts';
 import { cleanOp, type WorldAction } from './commands.ts';
-import { TICKS_PER_DAY, type StatData, type WorldOp, type WorldRegistry } from './contracts.ts';
+import { type Hook, type WorldOp, type WorldRegistry } from './contracts.ts';
 import { DEFAULT_SEASONS, DEFAULT_YEAR, DAYS_PER_SEASON, STAT_LIMIT_BYTES, OP_INDEX, availableIds, expandAct, stageOf, project,
-  confirmPending, ingestOps, narrativeOf, adoptNotes, mergeHooks, queueMapAction, validateStatData,
-  type OpEnvironment, type OpOutcome, type LinkedStat, type IdPools, type ActEntry } from './narrative-sync.ts';
-import { atlas, journal, landing, generateSettlement, refresh as refreshCity, type Ledger as CityLedger } from './cities/index.ts';
-import type { Resident } from './economy.ts';
+  confirmPending, ingestOps, joined, narrativeOf, mergeHooks, queueMapAction, validateStatData,
+  type NarrativeState, type OpEnvironment, type OpOutcome, type LinkedStat, type IdPools, type ActEntry } from './narrative-sync.ts';
 
-type LegacyAction=Exclude<Action,WorldAction>;
+type SceneAction=Exclude<Action,WorldAction>;
 const buses=new WeakMap<Library,ReturnType<typeof worldBus>>();
 const nativeMenu=new WeakMap<State,Action[]>();
 export function opBus(kit:Library) {
@@ -743,7 +743,7 @@ function nativeOp(env:OpEnvironment,o:WorldOp,kit:Library):OpOutcome {
   if (!action || isWorldAction(action) || action.type==='guest'||action.type==='plant'&&!env.confirmed)
     return {ok:false,why:'当前现场没有这项可执行动作。'};
   if (cityVisit(s.v2) && !cityVisit(s.v2)?.outside) return {ok:false,why:'城内请按街道和门牌行动。'};
-  const result=resolveLegacy(trial,action,kit);
+  const result=resolveScene(trial,action,kit);
   if (!result.turn) return {ok:false,why:result.reason};
   if (cityVisit(s.v2)?.outside && sceneOf(trial.map,trial.at).kind!=='wild')
     return {ok:false,why:'从来路城门返回。'};
@@ -821,7 +821,8 @@ export function worldActs(v:WorldState,kit:Library,reg=scopedRegistry(v),offset=
     if (v.where.building && ['venue','buy','sell','home','buy_home','rent_home','renovate','study','gamble','press','chips','bill','ticket'].includes(op)) return 3;
     return op==='guild'?5:4;
   };
-  return visible.sort((a,b)=>priority(a)-priority(b)).map((a,i)=>({...a,id:'act.'+(offset+i+1)}));
+  return visible.sort((a,b)=>priority(a)-priority(b)).map((a,i)=>({...a,id:'act.'+(offset+i+1),label:plain(reg,a.label),
+    ...(a.detail?{detail:plain(reg,a.detail).trim()}:{})}));
 }
 
 function worldIds(s:State,reg:WorldRegistry,current=s.v2.where.settlement??s.v2.where.city,forStat=false) {
@@ -875,8 +876,8 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
   const town=reg.cities.get(where.city??where.settlement??'');
   const building=town?.buildings.find(b=>b.id===where.building);
   if (building?.facilities.includes('arena')) stage.push('arena');
-  const stat=project({registry:reg,rev:v.rev,base:v.base,mode:'linked',v2:v,acts,...(v.anchor?{anchor:v.anchor}:{}),
-    legacy:{pc:v.pc,time:v.time,where,party:v.party,present:v.present,pack:v.pack,_ids:pools,_stage:stage},
+  const stat=project({registry:reg,rev:v.rev,base:v.base,v2:v,acts,...(v.anchor?{anchor:v.anchor}:{}),
+    scene:{pc:v.pc,time:v.time,where,party:v.party,present:v.present,pack:v.pack,_ids:pools,_stage:stage},
     partials:opBus(kit).partials(v,reg)});
   stat.time={...stat.time,clock:v.time.clock,tick:v.time.tick};
   const lost=new Set((v.transport?.lostResidents??[]) as string[]);
@@ -893,7 +894,12 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
   }
   stat.hooks=stat.hooks.filter(h=>!v.acknowledged?.includes(h.id));
   if (v.origin) stat._notes=[v.origin,...stat._notes??[]];
-  if (where.wild) Object.assign(stat.where,{wild:where.wild,lit:where.lit,observed:where.observed});
+  if (where.wild) {
+    Object.assign(stat.where,{wild:where.wild,lit:where.lit,observed:where.observed});
+    // 野地没有街区和门牌，地名跟着场景编号走，状态条与现场说明都从这里取。
+    const {area,sites}=s.map,site=sites[s.at]!;
+    Object.assign(stat._names??={},{[area.id]:area.name,['field.'+site.scene]:site.name});
+  }
   // 超限时先裁历史与辅助，保留在场者与本城核心编号，与 fitStatData 同序（R9-5）。
   const large=()=>Buffer.byteLength(JSON.stringify(stat))>STAT_LIMIT_BYTES;
   if (large()) stat.world.news=stat.world.news.slice(-5).map(({body:_b,...rest})=>rest);
@@ -901,6 +907,7 @@ export function exportStatData(s:State,kit:Library,reg=scopedRegistry(s.v2),acts
   if (large()) { stat.world.news=[]; stat._notes=[]; stat.quests=[]; }
   if (large()) {
     const keep=new Set([where.nation,where.city,where.district,where.settlement,where.room,where.building,
+      where.wild?.regionId,...where.tags,
       stat.pc.race,stat.pc.lineage,stat.pc.faith.primary,
       ...stat.present.flatMap(p=>[p.id,p.race]),...stat.party.flatMap(p=>[p.id,p.race]),
       ...stat.pack.items.map(i=>i.id),...stat.pack.weapons.map(w=>w.id),...stat.pack.relics.map(i=>i.id),
@@ -991,114 +998,6 @@ export function ackNarratedEvents(v:WorldState,ids:string[]) {
   v.acknowledged=[...new Set([...v.acknowledged??[],...ids])].slice(-96);
   v.narrative={...n};
 }
-function adoptSnapshot(s:State,a:Extract<WorldAction,{type:'world_adopt'}>,kit:Library,env:OpEnvironment):WorldReceipt {
-  const stat=structuredClone(a.stat);
-  if (!validateStatData(stat).ok) throw new Error('酒馆快照无效。');
-  const old=s.v2,v=structuredClone(old);
-  const {time,where,pc,pack,assets,present,party}=stat;
-  const anchored=where.wild?.anchored;
-  const season=DEFAULT_SEASONS.indexOf(time.season);
-  const date=((time.year-DEFAULT_YEAR)*DEFAULT_SEASONS.length+season)*DAYS_PER_SEASON+time.day-1;
-  const cityId=where.settlement??where.city??time.clockCity;
-  const local=env.registry.cities.get(cityId);
-  const minutes=Number(time.clock.slice(3))%30;
-  const stamp=(date*TICKS_PER_DAY+time.tick)*30+minutes-(local?.clockOffsetMin??0);
-  const absolute=Math.max(0,Math.floor(stamp/30));
-  v.minute=((stamp%30)+30)%30;
-  if (season<0 || !Number.isSafeInteger(absolute) || !Number.isSafeInteger(time.day) || time.day<1 ||
-      time.day>DAYS_PER_SEASON || pc.race&&!env.registry.races.has(pc.race) || where.city&&!env.registry.cities.has(where.city))
-    throw new Error('快照的日历或地点无效。');
-  Object.assign(v,{time,where,pc,pack,party,present,tick:absolute,anchor:a.anchor});
-  v.sanity={...v.sanity,tick:absolute,processed:absolute};
-  v.needs={...v.needs,tick:absolute,credited:pc.hunger.mealsToday};
-  if (pc.race) v.race={...v.race,applied:pc.race};
-  const j=journal(v as CityLedger,absolute);
-  j.tick=absolute;
-  if (where.settlement && !local) {
-    const found=generateSettlement(env.registry,{seed:s.seed,origin:where.settlement,tick:absolute,
-      ...(where.city?{city:where.city}:{})});
-    found.blueprint.name=(stat as LinkedStat)._names?.[where.settlement]??where.settlement;
-    found.ruined=false;
-    v.settlements={byId:{...v.settlements?.byId as object,[found.blueprint.id]:found}};
-    where.settlement=found.blueprint.id;
-  }
-  if (where.settlement) where.city=null;
-  if (where.wild) {where.city=null;where.settlement=null;}
-  const reg=scopedRegistry(v);
-  if (where.zone==='opening') delete j.visit;
-  else {
-    const city=atlas(reg,where.settlement??where.city??(local?.id||reg.cities.keys().next().value!));
-    const district=city.districts.some(d=>d.id===where.district)?where.district:null;
-    j.visit=landing(city,district,where.building);
-    if (where.wild || where.zone==='wild' || where.zone==='sea') {
-      const gate=city.gates.find(g=>g.to!=='line');
-      j.visit={...landing(city,gate?.district),outside:true,via:gate?.to??'wild',gate:gate?.id??city.id};
-    }
-    refreshCity(v as CityLedger,reg);
-  }
-  const n=narrativeOf(old);
-  adoptNotes(n,(stat as LinkedStat)._notes,env.rev,v.origin);
-  n.hooks=stat.hooks;n.verdict=stat.verdict;n.pcExpression=pc.expression;
-  n.pending=stat.pending.map(p=>({...p,op:cleanOp(p.op),createdRev:env.rev}));
-  for (const p of n.pending) n.seq=Math.max(n.seq,Number(p.id.replace(/^cf\./,''))||0);
-  for (const p of present) {
-    n.faces[p.id]=p.expression;
-    if (!v.present.some(x=>x.id===p.id)) n.npcs[p.id]={...p,createdRev:env.rev,place:worldPlace(v),memory:[]};
-  }
-  for (const q of stat.quests) n.quests[q.id]={...q,rev:env.rev};
-  v.narrative={...n};
-  s.v2=v;
-  if (!crossWorldBoundary(s,kit,reg,old)) throw new Error('酒馆快照无法落地。');
-  if (anchored!==undefined && cityVisit(s.v2)?.outside) {
-    // 降级页只有定路事实，本机重算合法桩位。离线已支付桩价，不再扣物资或时间。
-    const stake=sceneOf(s.map,s.at).anchor;
-    if (anchored && !stake) {
-      const light=lightingKit(s,kit);
-      const paid={...light,opening:{...light.opening}};
-      delete paid.opening.plant;
-      const plan=planPlant(s,paid);
-      if ('reason' in plan || 'reason' in plantLamp(s,paid,plan.action,spatial(s.map.sites[s.at]!.space,true)))
-        throw new Error('没有安全的界灯落点。');
-    }
-    if (!anchored && stake && !removeStake(s)) throw new Error('无法恢复撤灯记录。');
-    syncWildFacts(s);
-  }
-  // 精简引擎已支付离线期间的生活开支，补齐其它域时不再扣第二遍。
-  env.tick=absolute;
-  opBus(kit).advance(env,[]);
-  const dest=s.v2 as WorldState & Resident;
-  dest.pc=pc;dest.pack=pack;
-  const until=(x:string|undefined,fallback:number)=>x&&Number.isSafeInteger(Number(x))?Number(x):fallback;
-  dest.economy.bills=assets.bills.filter(x=>!x.id.startsWith('tax.'));
-  const tax=assets.bills.filter(x=>x.id.startsWith('tax.'));
-  if (tax.length) {
-    const own=dest.assets as Partial<StatData['assets']>|undefined;
-    const rows=new Map((own?.bills??[]).map(b=>[b.id,b]));
-    for(const x of tax) rows.set(x.id,x);
-    dest.assets={...own,bills:[...rows.values()]};
-  }
-  dest.economy.debts=assets.debts.map(d=>{
-    const known=dest.economy.debts.find(x=>x.id===d.id);
-    const kind=known?.kind??assets.contracts.find(c=>c.id===d.id)?.kind??'loan';
-    return {kind,throat:kind==='throat',...known,...d,due:until(d.due,known?.due??absolute+30*TICKS_PER_DAY)};
-  });
-  for (const c of assets.contracts) if (!dest.economy.contracts.some(x=>x.id===c.id))
-    dest.economy.contracts.push({...c,due:until(c.due,0)});
-  const homes=dest.housing.homes;
-  dest.housing.homes={};
-  for (const h of assets.homes) {
-    const p=reg.properties.get(h.id);
-    if (!p) continue;
-    dest.housing.homes[h.id]={key:true,storage:{},paid:0,condition:100,capacity:p.tier*8,guests:[],visitors:[],
-      nextTax:absolute+30*TICKS_PER_DAY,proceeds:0,paper:'ct.'+h.id,...homes[h.id],id:h.id,tenure:h.tenure,
-      mods:h.mods,slots:Object.fromEntries(h.mods.map((m,i)=>[m,homes[h.id]?.slots[m]??i+1])),
-      ...(h.tenure==='rent'?{until:until(h.until,absolute+7*TICKS_PER_DAY)}:{})};
-  }
-  for (const c of assets.courses) dest.schools.records[c.id]={practice:0,attempts:0,terms:0,pass:false,answer:0,
-    ...dest.schools.records[c.id],attended:c.attended,of:c.of,exam:c.exam??'听课'};
-  return {verdicts:[{op:'adopt',ok:true,rev:env.rev}],hooks:[],ops:[]};
-}
-
 function isWorldAction(a:Action):a is WorldAction & {at?:SceneRef} {return a.type.startsWith('world_');}
 function prepareOp(o:WorldOp):WorldOp {
   const clean=cleanOp(o);
@@ -1113,7 +1012,6 @@ function cityStep(op:WorldOp|undefined) {
 
 export function syncNarrativeOps(s:State,kit:Library,action:WorldAction,env:OpEnvironment):WorldReceipt {
   const bus=opBus(kit),v=s.v2;
-  if (action.type==='world_adopt') return adoptSnapshot(s,action,kit,env);
   if (action.type==='world_ack') {
     ackNarratedEvents(v,action.ids);
     return {verdicts:[{op:'ack',ok:true,rev:env.rev}],hooks:[],ops:[]};
@@ -1183,6 +1081,8 @@ export function syncNarrativeOps(s:State,kit:Library,action:WorldAction,env:OpEn
   return {verdicts:outcome.verdicts,hooks:outcome.hooks,ops};
 }
 
+// 各地风声带着发生时刻，归报刊、秘境图和下一轮钩子。旅人的字幕只写亲历的事。
+const told=(hooks:Hook[])=>joined(hooks.filter(h=>h.kind!=='rumor'||h.meta?.tick==null).map(h=>h.text));
 export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revision=s.v2.rev+1):Outcome {
   if (a.at && !sameSceneRef(a.at,sceneRef(s))) return {reason:'stale_scene'};
   const next=structuredClone(s),before=s.v2,base=before.rev;
@@ -1190,19 +1090,27 @@ export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revisi
   next.v2.rev=revision;next.v2.base=base;
   delete next.v2.anchor;delete next.v2.opsHash;delete next.v2.textHash;delete next.v2.receipt;
   let turn:Turn,receipt:WorldReceipt;
+  // 回执和叙事账本各存一份文字，两处都把编号换成名称。
+  const name=({hooks,verdicts}:WorldReceipt)=>{
+    const n=next.v2.narrative as Partial<NarrativeState>|undefined;
+    for(const h of [...hooks,...n?.hooks??[]]) h.text=plain(env.registry,h.text);
+    for(const v of [...verdicts,...n?.verdict??[]]) if(v.why) v.why=plain(env.registry,v.why);
+    for(const p of n?.pending??[]) p.say=plain(env.registry,p.say);
+  };
   if (isWorldAction(a)) {
     if (a.type==='world_confirm' && !narrativeOf(before).pending.some(p=>p.id===a.id)) return {reason:'unknown_pending'};
     receipt=syncNarrativeOps(next,kit,a,env);
+    name(receipt);
     const last=receipt.verdicts.at(-1);
     if (a.type==='world_op' && last && !last.ok && !receipt.verdicts.some(v=>v.ok)) return {reason:last.why??'unavailable'};
     // 静默步行照常提交位置、修订和动画路径。跨界、换区及实际事件以本次新回执为准。
     const step=a.type==='world_op'&&cityStep(receipt.ops[0]);
     const label=a.type==='world_op'?OP_INDEX.get(a.op.op)?.label:undefined;
-    const text=receipt.hooks.map(h=>h.text).join(' ')||last?.why||(step?'':label||'世界记录已更新。');
+    const text=told(receipt.hooks)||last?.why||(step?'':label||'世界记录已更新。');
     turn={text,from:worldPlace(before),to:worldPlace(next.v2),ticks:env.tick-before.tick,
       souls:next.v2.pack.zhan-before.pack.zhan,sanity:next.v2.pc.sanity.cur-before.pc.sanity.cur};
   } else {
-    const result=resolveLegacy(next,a,kit,forecast);
+    const result=resolveScene(next,a,kit,forecast);
     if (!result.turn) return result;
     // 独立的生成地图也可直接开局。只有成功在该地图上行动才离开选城页。
     if (!cityVisit(before) && before.where.zone==='opening' && a.type!=='guest')
@@ -1219,7 +1127,8 @@ export function resolve(s:State,a:Action,kit:Library,forecast?:Interval[],revisi
       }
       finishDepth(env,before,{op:a.type},receipt.hooks,before.tick);
       opBus(kit).advance(env,receipt.hooks);
-      if (!turn.text && receipt.hooks.length) turn.text=receipt.hooks.map(h=>h.text).join(' ');
+      name(receipt);
+      turn.text||=told(receipt.hooks);
     }
   }
   const state=next.v2;

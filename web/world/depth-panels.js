@@ -105,12 +105,12 @@ function model(v) {
       affixes:list(g.affixes).map(x=>x.known?name(x.id)+' '+(g.insight===100?x.power:'？'):'？')});
   }
   for(const g of values(pack.gear)) instances.set(g.uid,{...instances.get(g.uid),...g});
-  // 旧档的首件武器可能还未实体化，用服务器菜单提供的 uid 对应行囊记录。
+  // 还没操作过的武器没有实例，用菜单提供的 uid 对应行囊记录。
   const options=v.menu?.find(e=>e.op.op==='equip'&&e.fields?.uid)?.fields?.uid;
   for(const uid of list(options)) if(!instances.has(uid)) {
-    const w=list(pack.weapons).find(x=>x.uid===uid||x.id===uid||uid.startsWith(x.id+'.legacy.'));
+    const w=list(pack.weapons).find(x=>x.uid===uid||x.id===uid||uid.startsWith(x.id+'.'));
     if(w) instances.set(uid,{uid,slot:'weapon',base:w.id,name:name(w.id),quality:'待鉴定',seal:'？',
-      holder:v.s1?.arms?.weapon===uid?'pc':null,wear:v.s1?.arms?.wear?.[w.id]??0,insight:0,legacy:true});
+      holder:v.s1?.arms?.weapon===uid?'pc':null,wear:v.s1?.arms?.wear?.[w.id]??0,insight:0,untouched:true});
   }
   const gear=[...instances.values()];
   for(const [i,g] of gear.entries()) names.set(g.uid,join(['第 '+(i+1)+' 件',g.name??name(g.base)]));
@@ -124,7 +124,7 @@ function describe(result,name) {
   const detail=result?.detail?.trim?.();
   if(typeof p==='string') return detail||p;
   const c=p?.cost??{};
-  // 旧快照可能只有结构化试算。地点用名称，数量保留数值和差额。
+  // 只有结构化试算时，地点用名称，数量保留数值和差额。
   const requirement=n=>{
     if(typeof n.have==='number'&&typeof n.want==='number')
       return n.what+(/还差|现有/.test(n.what)?'':'（已有 '+n.have+' / 需要 '+n.want+'）');
@@ -163,8 +163,9 @@ function previewControl(v,form,entry,read) {
   if(entry.module) form.dataset.module=entry.module;
   function show(result) {
     const text=describe(result,name);
-    detail.classList.toggle('warn',(result?.preview??result)?.ok===false);
-    detail.textContent=text;
+    // 办不成时只点亮缘由那一行，其余条款照常阅读。
+    const [first,...rest]=text.split('\n');
+    detail.replaceChildren((result?.preview??result)?.ok===false?node('span',first,'warn'):first,rest.length?'\n'+rest.join('\n'):'');
     submit.title=text;
     return text;
   }
@@ -185,11 +186,11 @@ function previewControl(v,form,entry,read) {
         return;
       }
       let result;
-      try {result=await api('depthPreview',{depthOp});} catch { /* 旧版离线账本仍可提交。 */ }
+      try {result=await api('depthPreview',{depthOp});} catch { /* 取不到预览仍可提交，由账本核对。 */ }
       if(form.isConnected&&id===revision&&!show(result)) show({detail:'未取得预览，提交时由账本核对。'});
     },delay);
   };
-  form.append(detail,submit);
+  form.append(submit,detail);
   form.oninput=()=>quote(150);
   form.onchange=()=>quote();
   form.onsubmit=e=>{
@@ -311,7 +312,7 @@ export function depthPanel(v,key) {
 function characterPage(b) {
   const {root,actor:a,pc,name,catalog,time,assets,note,take,page,progress,v,button,profile}=b;
   const day=time.almanac??{},affinity=list(a.affinity??b.view.affinity??pc.affinity);
-  root.append(button('旅人资料 · 更换外观',profile,{profile:'traveler'},'depth-profile'));
+  root.append(button('旅人与外观',profile,{profile:'traveler'},'depth-profile'));
   note(root,join([day.label??(day.today?'今日宜'+name(day.today):'今日日课待定'),
     day.tomorrow?'明日宜'+name(day.tomorrow):'明日日课待定']),'ledger-callout');
   if(day.week) note(root,'未来七日　'+list(day.week).map(name).join('、'));
@@ -372,7 +373,7 @@ function comparison(b,host) {
       note(body,join([name(g.slot),name(g.quality),name(g.seal)]),'gold');
       note(body,join([g.holder?name(g.holder):'未装备','磨损 '+num(g.wear),'鉴定 '+num(g.insight)+'%']));
       for(const [i,x] of list(g.affixes).entries()) note(body,i+'　'+x);
-      if(!g.affixes?.length) note(body,g.legacy?'尚未鉴定':'无铭文');
+      if(!g.affixes?.length) note(body,g.untouched?'尚未鉴定':'无铭文');
     };
     select.onchange=()=>{
       render();
@@ -462,7 +463,7 @@ function commissionsPage(b) {
   const ledger=summary.commissions??{},active=list(ledger.active??ledger);
   const orders=values(assets.commissions?.orders).filter(o=>o.settledAt==null);
   const arena=summary.arena??assets.arena??{};
-  note(root,'在办 '+active.length+' 份　·　当地可接 '+values(view.board).length+' 份','ledger-callout');
+  note(root,'在办 '+active.length+' 份 · 当地可接 '+values(view.board).length+' 份','ledger-callout');
   const pit=page('斗坑 · 个人 '+(arena.solo??0)+' 胜 / 驯伴 '+(arena.ward??0)+' 胜',true);
   if(arena.active) note(pit,'进行中　'+name(arena.active.line??arena.active)+'赛','gold');
   if(arena.next) note(pit,'下一里程碑　'+arena.next,'gold');
@@ -745,7 +746,7 @@ function tactics(b,m,host) {
 function retinuePage(b) {
   const {v,page,root,note,button,open,members,retinue,s,gear,name,take}=b;
   const party=list(retinue.party??s.party).map(p=>p.id??p);
-  note(root,'随行 '+party.length+' / '+(retinue.cap??'—')+' 人　·　在册 '+members.size+' 人','ledger-callout');
+  note(root,'随行 '+party.length+' / '+(retinue.cap??'—')+' 人 · 在册 '+members.size+' 人','ledger-callout');
   if(!members.size) note(root,'在街上邀请同行，到酒馆或招工板签约，亦可从化石复育旧纪同伴。');
   for(const m of members.values()) {
     const entry=page(join([m.name??m.id,party.includes(m.id)?'随行':m.post?name(m.post.kind):'待命',name(m.role)]),members.size===1);

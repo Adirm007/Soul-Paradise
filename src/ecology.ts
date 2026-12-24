@@ -78,7 +78,7 @@ function born(world:World,site:Range,tick:number,key:string,king:boolean,used:Se
     souls:king?4:1};
 }
 
-// 每个半小时只经过一次。旧快照从当前时间开始，不追补旧时段的收获。
+// 每个半小时只经过一次。
 export function rangeTick(world:World,ground:Record<Range,Habitat>) {
   const {ticks,at}=world.region!;
   const ecology:Ecology=world.ecology??={through:ticks,grounds:{street:empty(),arch:empty()}};

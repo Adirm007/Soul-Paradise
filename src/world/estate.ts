@@ -138,27 +138,27 @@ export function applyEstate(d:Desk){
  check(p.city===d.city&&!s.where.wild,'需在房产所在聚落办理')
  if(action==='view'||action==='inspect'){
    check(!h,p.name+'已在你名下，无需再看房')
-   check(here,'请先 move 到'+p.name+'（'+p.id+'）现场，再用 home 的 view（买房带 tenure:"buy"，租房带 tenure:"rent"）看房')
+   check(here,'请先到'+p.name+'，到了再看房（view，买断写 buy，租住写 rent）')
    const tenure=o.tenure==='buy'||o.tenure==='rent'?o.tenure:(p.tenure.length===1?p.tenure[0]!:'rent'),quote=terms(d,p,tenure)
    a.offers[id]={tenure,quote,accepted:false}
-   note(d,p.name+' · '+(tenure==='buy'?'买断':'租住')+'挂牌'+quote+'厘，'+p.modSlots+'处装修位。'+(p.restriction??'可用 home offer 出价议定。'),'rent',{id,quote});return
+   note(d,p.name+' · '+(tenure==='buy'?'买断':'租住')+'挂牌'+quote+'厘，'+p.modSlots+'处装修位。'+(p.restriction??'可以出价（offer）议定。'),'rent',{id,quote});return
  }
  if(action==='offer'){
    check(!h,p.name+'已在你名下')
-   check(offer,'先到现场看房：请先 move 到'+p.name+'（'+p.id+'）现场，用 home 的 view（买房带 tenure:"buy"，租房带 tenure:"rent"）看房后再用 offer 出价')
+   check(offer,'先到现场看房：去'+p.name+'看过（view）再出价（offer）')
    const bid=pos(o.amount??(typeof o.zhan==='number'?Math.round(o.zhan*100):undefined)??offer.quote)
    const floor=Math.round(terms(d,p,offer.tenure)*(negotiation.baseRate-Math.min(negotiation.lawCap,(s.pc.skills.law??0)*negotiation.lawPerLevel)-roll(d,'ask'+id)*negotiation.discount))
    offer.accepted=bid>=floor;offer.quote=offer.accepted?Math.min(bid,Math.max(floor,offer.quote)):floor
-   note(d,offer.accepted?p.name+'议定'+offer.quote+'厘，请'+(notary?'先 move 到公证所（'+notary.id+'）':'到公证所')+'提出 '+(offer.tenure==='buy'?'buy_home':'rent_home')+'。':p.name+'屋主还价'+floor+'厘，可按此用 home offer 再次出价。','rent');return
+   note(d,offer.accepted?p.name+'议定 '+offer.quote+' 厘，请到'+(notary?.name??'公证所')+(offer.tenure==='buy'?'过户（buy_home）。':'签租约（rent_home）。'):p.name+'屋主还价 '+floor+' 厘，可照此价再出一次（offer）。','rent');return
  }
  if(action==='buy_home'||action==='rent_home'||action==='notarize'){
    const want=action==='rent_home'?'rent':'buy'
    check(!h,p.name+'已在你名下')
-   check(offer,'需先议定价格：请先 move 到'+p.name+'（'+p.id+'）现场用 home 的 view（tenure:"'+want+'"）看房，再用 home offer 出价后到公证所办理')
+   check(offer,'需先议定价格：到'+p.name+'看房（view），再出价（offer），谈妥后到公证所办理')
    const {tenure,quote}=offer
-   check(action==='notarize'||action===tenure+'_home',p.name+'当前看房登记为'+(tenure==='buy'?'买房':'租房')+'，请按议定方式签约，或回'+p.name+'（'+p.id+'）现场重新用 home view（tenure:"'+want+'"）看房并出价')
-   check(offer.accepted,'需先议定价格：请先对'+p.name+'（'+p.id+'）用 home 的 offer 出价（挂牌 '+offer.quote+' 厘）后再到公证所办理')
-   check(d.site&&d.site.facilities.includes('notary'),notary?'请先 move 到公证所设施（'+notary.id+'）再办理'+p.name+'签约过户':'请前往公证所设施办理'+p.name+'签约过户')
+   check(action==='notarize'||action===tenure+'_home',p.name+'登记的是'+(tenure==='buy'?'买房':'租房')+'，请按议定方式签约，或回现场重新看房（view，'+want+'）并出价（offer）')
+   check(offer.accepted,'需先议定价格：先对'+p.name+'出价（offer，挂牌 '+offer.quote+' 厘），再到公证所办理')
+   check(d.site&&d.site.facilities.includes('notary'),'请到'+(notary?.name??'公证所')+'办理'+p.name+'的签约过户')
    check(!p.permit||s.pc.race===p.exemptRace||s.pc.licenses.includes(p.permit),p.restriction??'需要许可')
    const mortgage=tenure==='buy'&&o.mortgage===true?Math.floor(quote*sale.loanRate):0
    if(tenure==='buy')high(d,'过户 '+p.name+'，支付'+(quote-mortgage)+'厘。'+(mortgage?loan.days+'日内还清'+Math.ceil(mortgage*loan.multiplier)+'厘，否则收房。':''))
@@ -168,7 +168,7 @@ export function applyEstate(d:Desk){
    const until=tenure==='rent'?{until:now+periods*term(p)}:{}
    const paper=contract(d,tenure,p.name+' · '+quote+'厘',until.until?{due:until.until}:{})
    const mods=[...(p.fitted??[])]
-   // 初次交付按整件宽度找墙段，读旧档时绝不重排 slots。
+   // 初次交付按整件宽度找墙段，之后不再重排 slots。
    const room=cityInterior(p),slots:Home['slots']={},taken=new Set<number>()
    for(const key of mods){
      const n=r.homeMods.get(key)?.slots??1

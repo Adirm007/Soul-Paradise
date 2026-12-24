@@ -138,7 +138,7 @@
     if (!chat()) return;
     frame = doc.createElement('iframe');
     frame.id = 'soul-kitchen';
-    frame.title = '天亮只到城门 · 灰港食堂';
+    frame.title = 'Soul Paradise · 灰港食堂';
     frame.style.cssText = 'position:fixed;top:42px;left:0;width:100%;height:calc(100dvh - 42px);background:#10121c;border:none;z-index:10001';
     frame.onload = () => {
       if (!frame) return;

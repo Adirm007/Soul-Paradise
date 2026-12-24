@@ -6,7 +6,7 @@ import { growthModule, actorData, hash, itemName, facilityLabels, placeName, ski
 import { forgeModule, rollGear } from './forge.ts';
 import { cookeryModule, dishEffect } from './cookery.ts';
 import { nightmarkModule } from './nightmark.ts';
-import { delveModule, spawnDelves, roomName, siteName } from './delve.ts';
+import { delveModule, spawnDelves, roomName } from './delve.ts';
 import { anomalyModule, context } from './anomaly.ts';
 import { commissionsModule, boardFor, commissionTitle } from './commissions.ts';
 import { arenaModule } from './arena.ts';
@@ -259,7 +259,6 @@ function shared(s:WorldState,r:WorldRegistry,hooks:Hook[],ctx:DepthCtx) {
 }
 
 function synchronize(s:WorldState,r:WorldRegistry) {
-  s.depthVersion=1;
   const roster=retinueModule.read(s), members=roster.members;
   const team=partyIds(s,r),prior=s.party;
   const artByRole:Record<string,string>={vanguard:'knight',marksman:'hunter',lampbearer:'lamplighter',medic:'apothecary',scout:'ranger'};
@@ -311,7 +310,7 @@ export function settleDepth(env:OpEnvironment,signals:DepthSignal[]):Hook[] {
 }
 export function finishDepth(env:OpEnvironment,before:V2State,op:WorldOp,hooks:Hook[],from:number) {
   const ctx=depthContext(env),r=env.registry,s=env.state.v2! as WorldState;
-  // 未给 uid 的旧指令先由 S1 验证携带和部位，首次穿戴后才建立实例。
+  // 指令没给 uid 时先由 S1 验证携带和部位，首次穿戴后才建立实例。
   if (op.op==='equip'&&!op.uid&&!op.armor&&s.arms?.weapon) {
     const f=forgeModule.read(s);
     const row=s.pack.weapons.find(w=>w.id===s.arms?.weapon&&(!w.uid||!f.gear[w.uid]?.holder||f.gear[w.uid]?.holder==='pc'));
@@ -319,7 +318,7 @@ export function finishDepth(env:OpEnvironment,before:V2State,op:WorldOp,hooks:Ho
       let uid=row.uid??row.id;
       if (!row.uid) {
         const used=new Set([...Object.keys(f.gear),...s.pack.weapons.map(w=>w.uid)]);
-        for (let i=1;used.has(uid);i++) uid=row.id+'.legacy.'+i;
+        for (let i=1;used.has(uid);i++) uid=row.id+'.'+i;
       }
       const linked=forgeModule.resolve(s,r,{op:'equip',uid,holder:'pc'},ctx);
       if (linked.verdict.ok) {
@@ -452,7 +451,7 @@ export function depthView(v:WorldState,r:WorldRegistry,seed:string,stake?:StakeQ
   const members=Object.values(retinueModule.read(v).members);
   const actors=Object.fromEntries(['pc',...members.map(x=>x.id)].map(id=>[id,actorData(v,r,id)]));
   const region=v.where.wild?.regionId??r.cities.get(city)?.regionId??'region.'+city;
-  const sites=city||v.where.wild?spawnDelves(v,r,region,v.tick,seed).map(d=>({...d,name:siteName(d.name)})):[];
+  const sites=city||v.where.wild?spawnDelves(v,r,region,v.tick,seed):[];
   const panels:Record<string,(MenuEntry&{module:string;detail:string;preview:DepthPreview})[]>=
     {character:[],forge:[],delve:[],commissions:[],enterprise:[],retinue:[]};
   const add=(module:string,entry:MenuEntry)=>panels[panelsByModule[module]!]!.push({...entry,module,...depthPreview(v,r,entry.op,seed,stake)});

@@ -326,9 +326,9 @@ export function readFileOrReport(d:Desk){
 
 export function venueMenu(d:Desk):Menu[]{
  const out:Menu[]=[],{s,r}=d,f=s.facilities
- for(const id of f.books)out.push({label:'研读 '+id,op:{op:'read_book',id}})
+ for(const [i,id] of f.books.entries())out.push({label:'研读第 '+(i+1)+' 册藏书',op:{op:'read_book',id}})
  if(!d.site)return out
- for(const c of f.cases)if(c.site===d.site.id)out.push({label:'取报告 '+c.id+' · 第'+c.due+'段',op:{op:'report',id:c.id}})
+ for(const c of f.cases)if(c.site===d.site.id)out.push({label:'取调查报告 · 第 '+c.due+' 段可取',op:{op:'report',id:c.id}})
  // 原有业务入口仍然可用。分店同一业态的柜台只在本屋内寻址，露天摊位不创建室内。
  const room=d.site.interior!=='none'&&s.where.room===d.site.id+'.i.main'?cityInterior(d.site):undefined
  for(const svc of r.facilities.values() as Iterable<Service>){
@@ -354,8 +354,8 @@ export function venueMenu(d:Desk):Menu[]{
      case 'auction':
        for(const rel of r.relics.values())if(!rel.retired&&!s.pack.relics.some(x=>x.id===rel.id)&&!f.lots.some(x=>x.relic===rel.id))add(rel.name,{relic:rel.id,action:'list'})
        for(const l of f.lots.filter(x=>x.venue===d.site?.id)){
-         add('验拍 '+l.id,{action:'inspect',lot:l.id})
-         add('投标 '+l.id+' 底价'+l.reserve,{action:'bid',lot:l.id,amount:Math.max(l.bid+1,l.reserve)},{amount:'出价厘'})
+         add('验拍 '+l.relic,{action:'inspect',lot:l.id})
+         add('投标 '+l.relic+' · 底价 '+l.reserve+' 厘',{action:'bid',lot:l.id,amount:Math.max(l.bid+1,l.reserve)},{amount:'出价厘'})
        }
        break
      case 'arms':for(const w of r.weapons.values())if(w.firearm&&!w.mountedOnly&&!w.retired)add(w.name+' 加价'+Math.ceil(price(d,w.price)*rules.arms.markup),{weapon:w.id});break

@@ -122,7 +122,7 @@ export function newWorldState(kit:Library):WorldState {
   pc.hp.cur=pc.hp.max=kit.opening.hp;
   pc.stamina.cur=pc.stamina.max=kit.opening.stamina;
   pc.sanity.cur=kit.opening.sanity;
-  return {version:2,depthVersion:1,rev:0,base:0,minute:0,tick:time.tick,where,time,pc,pack,party,present,
+  return {version:2,rev:0,base:0,minute:0,tick:time.tick,where,time,pc,pack,party,present,
     sanity:{tick:time.tick,processed:time.tick},needs:{tick:time.tick,anchor:time.tick,lastSleep:time.tick}};
 }
 export function cityVisit(v:V2State) {return (v as CityLedger).cities?.visit;}
@@ -134,6 +134,5 @@ export function worldSceneRef(v:WorldState) {
   const visit=cityVisit(v);
   if (!visit || visit.outside) return null;
   return {area:visit.city,scene:visit.owner??visit.city,section:visit.district,
-    layout:v.where.room??visit.district,at:visit.at,floor:visit.floor??visit.at.y/3,via:visit.via,
-    layoutVersion:visit.layoutVersion??v.cities?.layout?.[visit.city]??3};
+    layout:v.where.room??visit.district,at:visit.at,floor:visit.floor??visit.at.y/3,via:visit.via};
 }

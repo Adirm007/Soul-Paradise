@@ -23,12 +23,12 @@ async function checkBook(page: Page, name: string, expected:Book) {
   })),name);
 }
 
-export async function isolated(host:string,run:(page:Page)=>Promise<void>,mode:'helper'|'bare'='helper') {
+export async function isolated(host:string,run:(page:Page)=>Promise<void>) {
   const stock = (path:string)=>readFileSync(join(host,path),'utf8');
   const version = JSON.parse(stock('package.json')).version;
-  const helper = mode==='helper'?JSON.parse(stock('public/scripts/extensions/third-party/JS-Slash-Runner/manifest.json')).version:undefined;
+  const helper = JSON.parse(stock('public/scripts/extensions/third-party/JS-Slash-Runner/manifest.json')).version;
   assert.equal(version,'1.19.1');
-  if (mode==='helper') assert.equal(helper,'4.13.0');
+  assert.equal(helper,'4.13.0');
   const listener = createServer().listen(0,'127.0.0.1');
   await once(listener,'listening');
   const address = listener.address();
@@ -41,7 +41,7 @@ export async function isolated(host:string,run:(page:Page)=>Promise<void>,mode:'
   const local = 'http://127.0.0.1:' + address.port;
   const defaults=stock('default/config.yaml')
     .replace(/(autoUpdate|autoDownload|enableDownloadableTokenizers|whitelistDockerHosts): true/g,'$1: false');
-  writeFileSync(config,mode==='bare'?defaults.replace(/(^extensions:\s*(?:#[^\n]*\s*)?enabled:) true/m,'$1 false'):defaults);
+  writeFileSync(config,defaults);
   const proc = spawn(process.execPath,['server.js','--configPath',config,'--dataRoot',data,'--port',String(address.port),
     '--listen','false','--browserLaunchEnabled','false'],{cwd:host,windowsHide:true,
     env:{SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,ComSpec:process.env.ComSpec,
@@ -59,7 +59,7 @@ export async function isolated(host:string,run:(page:Page)=>Promise<void>,mode:'
     assert.ok(ready,'隔离宿主未能启动');
     const browser = await chromium.launch({channel:process.env.SOUL_BROWSER || 'chrome',args:['--enable-unsafe-swiftshader']});
     try {
-      console.log('SillyTavern',version,helper?'助手 '+helper:'关闭界面扩展','Chrome',browser.version());
+      console.log('SillyTavern',version,'助手 '+helper,'Chrome',browser.version());
       const page = await browser.newPage({viewport:{width:1380,height:900},locale:'zh-CN',reducedMotion:'reduce'});
       page.setDefaultTimeout(12000);
       await page.route('**/*',route=>{
@@ -107,32 +107,9 @@ export async function reopenCard(page:Page,displayName:string,greeting:RegExp) {
   await first.getByText(greeting).first().waitFor();
 }
 
-// 首次选卡会先读取尚未导入的内嵌书。只扣住那一次真实的空响应，等写盘成功再送达。
-async function delayEmptyBook(page:Page,name:string) {
-  let held=false;
-  const {promise,resolve:release}=Promise.withResolvers<void>();
-  await page.route('**/api/worldinfo/get',async route=>{
-    if (held || route.request().postDataJSON().name!==name) return route.fallback();
-    const res=await route.fetch();
-    if (!Object.keys((await res.json()).entries??{}).length) {
-      held=true;
-      await promise;
-    }
-    await route.fulfill({response:res});
-  });
-  return async()=>{
-    release();
-    assert.ok(held,'这次没有经过首次选卡的空读');
-    await page.waitForFunction(async name=>{
-      const st=(window as any).SillyTavern.getContext();
-      return !Object.keys((await st.loadWorldInfo(name)).entries).length;
-    },name);
-  };
-}
-
-export async function importCard(page:Page,folder:string,expected:Book,displayName:string,selector:string,greeting:RegExp,filename='天亮只到城门.json',mode:'helper'|'bare'='helper',lateBook=false) {
-  const separate=readdirSync(folder).find(name=>name.endsWith('.json') && name!=='天亮只到城门.json')!.slice(0,-5);
-  const embedded:string=JSON.parse(readFileSync(join(folder,'天亮只到城门.json'),'utf8')).data.character_book.name;
+export async function importCard(page:Page,folder:string,expected:Book,displayName:string,selector:string,greeting:RegExp,filename='Soul-Paradise.json') {
+  const separate=readdirSync(folder).find(name=>name.endsWith('.json') && name!=='Soul-Paradise.json')!.slice(0,-5);
+  const embedded:string=JSON.parse(readFileSync(join(folder,'Soul-Paradise.json'),'utf8')).data.character_book.name;
   const entries:Book = JSON.parse(readFileSync(join(folder,separate+'.json'),'utf8'));
   assert.deepEqual(entries,expected);
   const ok = page.locator('dialog[open] .popup-button-ok').last();
@@ -152,18 +129,16 @@ export async function importCard(page:Page,folder:string,expected:Book,displayNa
     console.error(at);
     errors.push(at);
   });
-  if (mode==='helper') await importSeparate(page,folder,separate,entries);
+  await importSeparate(page,folder,separate,entries);
   const imported = page.waitForResponse(r=>r.url().endsWith('/api/characters/import'));
   await page.setInputFiles('#character_import_file',join(folder,filename));
   assert.ok((await imported).ok());
   await page.locator('dialog[open]').getByText('全部导入',{exact:true}).click();
-  const sendLate=lateBook?await delayEmptyBook(page,embedded):undefined;
   await selectCard(page,displayName);
   const saved = page.waitForResponse(r=>r.url().endsWith('/api/worldinfo/edit'));
   await page.locator('dialog[open]').filter({hasText:'embedded World/Lorebook'}).locator('.popup-button-ok').click();
   const book = await saved;
   assert.ok(book.ok());
-  await sendLate?.();
   const body = book.request().postDataJSON();
   assert.equal(body.name,embedded);
   assert.equal(Object.keys(body.data.entries).length,Object.keys(entries.entries).length);
@@ -173,42 +148,31 @@ export async function importCard(page:Page,folder:string,expected:Book,displayNa
     assert.equal(row.selective,entry.selective);
   }
   const button = page.locator(selector);
-  if (mode==='helper') {
-    await page.locator('h4').filter({hasText:displayName+'.png'}).waitFor();
-    // 入口先出现，助手启用记录稍后才写入宿主。立刻刷新会丢失刚勾选的开关。
-    const [settings]=await Promise.all([
-      page.waitForResponse(r=>r.url().endsWith('/api/settings/save') &&
-        r.request().postDataJSON().extension_settings?.tavern_helper?.script?.enabled?.characters?.includes(displayName+'.png')),
-      page.getByText('确认',{exact:true}).filter({visible:true}).last().click(),
-    ]);
-    assert.ok(settings.ok());
-    await button.waitFor();
-    assert.equal(await button.count(),1);
-  }
+  await page.locator('h4').filter({hasText:displayName+'.png'}).waitFor();
+  // 入口先出现，助手启用记录稍后才写入宿主。立刻刷新会丢失刚勾选的开关。
+  const [settings]=await Promise.all([
+    page.waitForResponse(r=>r.url().endsWith('/api/settings/save') &&
+      r.request().postDataJSON().extension_settings?.tavern_helper?.script?.enabled?.characters?.includes(displayName+'.png')),
+    page.getByText('确认',{exact:true}).filter({visible:true}).last().click(),
+  ]);
+  assert.ok(settings.ok());
+  await button.waitFor();
+  assert.equal(await button.count(),1);
   await page.locator('#world_editor_select option').filter({hasText:embedded}).waitFor({state:'attached'});
   const count=()=>page.evaluate(async name=>{
     const loaded=await (window as any).SillyTavern.getContext().loadWorldInfo(name);
     return Object.keys(loaded.entries).length;
   },embedded);
-  const seen=await count();
-  if (lateBook) assert.equal(seen,0,'应先复现空读');
-  if (!seen) {
-    if (mode==='helper') await page.getByRole('status').filter({hasText:/见闻.*刷新酒馆/}).waitFor();
+  if (!await count()) {
+    await page.getByRole('status').filter({hasText:/见闻.*刷新酒馆/}).waitFor();
     await reopenCard(page,displayName,greeting);
     assert.equal(await count(),Object.keys(entries.entries).length,'刷新后仍未恢复内嵌书');
-    if (mode==='helper') {
-      await button.waitFor();
-    }
+    await button.waitFor();
     console.log('先读到迟来的空书，整页刷新后恢复全部 '+Object.keys(entries.entries).length+' 条见闻。');
   }
-  if (mode==='helper') {
-    await checkBook(page,embedded,entries);
-    assert.equal(await page.getByRole('status').filter({hasText:/见闻.*刷新酒馆/}).count(),0);
-    console.log('世界书两种导入各 '+Object.keys(entries.entries).length+' 条，逐条一致，仅关联内嵌版。主卡入口唯一。');
-  } else {
-    assert.equal(await page.evaluate(()=>typeof (window as any).TavernHelper),'undefined');
-    assert.equal(await button.count(),0);
-  }
+  await checkBook(page,embedded,entries);
+  assert.equal(await page.getByRole('status').filter({hasText:/见闻.*刷新酒馆/}).count(),0);
+  console.log('世界书两种导入各 '+Object.keys(entries.entries).length+' 条，逐条一致，仅关联内嵌版。主卡入口唯一。');
   await page.waitForFunction(name=>(document.querySelector('#character_world') as HTMLSelectElement)?.value===name,embedded);
   assert.equal(await page.locator('#world_info option:checked').filter({hasText:separate}).count(),0);
   assert.match(await page.innerText('#chat .mes .mes_text'),greeting);

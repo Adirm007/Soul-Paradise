@@ -25,7 +25,7 @@ function show(ledger: SoulLedger, branch: Branch, title: string, expected: numbe
 }
 
 try {
-  console.log('天亮只到城门  /  灰港的食堂');
+  console.log('Soul Paradise  /  灰港的食堂');
   open(ledger => {
     ledger.create(main, {
       seed: 'morning', balances: { jug: 8, pot: 0, cake: 0 },

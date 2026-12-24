@@ -35,7 +35,7 @@ const modules = [
 ];
 const sources = [
   ...modules.map(s=>'src/' + s + '.ts'), ...staticFiles, 'node_modules/three/LICENSE','content/snow.json','content/east-bridge.json',
-  'tavern/bridge.js','tavern/天亮只到城门.json','tavern/灰港-旅行见闻.json',
+  'tavern/bridge.js','tavern/Soul-Paradise.json','tavern/灰港-旅行见闻.json',
   'examples/伊沃.guest.json','examples/伊沃.v2.json','examples/伊沃.v2.png','examples/伊沃-肖像.png',
 ];
 
@@ -68,7 +68,7 @@ async function stage(root: string, work:string) {
   assert.equal(process.arch,'x64');
   assert.equal(process.version,'v24.22.1');
   assert.equal(json('node_modules/three/package.json').version,pkg.dependencies.three);
-  assert.deepEqual(json('tavern/天亮只到城门.json'),card,'请先运行 npm.cmd run card');
+  assert.deepEqual(json('tavern/Soul-Paradise.json'),card,'请先运行 npm.cmd run card');
   assert.deepEqual(json('tavern/灰港-旅行见闻.json'),worldBook,'请先运行 npm.cmd run card');
   assert.equal(card.data.character_version,pkg.version);
   const guest=generateGuestExample();

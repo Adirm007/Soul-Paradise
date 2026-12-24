@@ -24,7 +24,7 @@ test('只放行本机酒馆的同步操作。校验预检、IPv6、Host/CSP、Co
     fetch(url+route,{method:'POST',headers:{Origin:from,'Content-Type':type},body});
   const call={...key,op:'link.stat'};
   for(const local of [origin,'http://[::1]:49152','http://127.0.0.1:9020']) {
-    for(const route of ['/api','/api/ingest','/api/adopt','/api/confirm','/api/statdata','/api/checkout','/api/cities']){
+    for(const route of ['/api','/api/ingest','/api/confirm','/api/statdata','/api/checkout','/api/cities']){
       const pre=await opts(local,route);
       assert.equal(pre.status,204);
       assert.equal(pre.headers.get('Access-Control-Allow-Origin'),local);
@@ -60,7 +60,7 @@ test('只放行本机酒馆的同步操作。校验预检、IPv6、Host/CSP、Co
   assert.equal((await post(padded(key,262145),'/api/statdata')).status,413);
   const wrong=await fetch(url+'/api/statdata?chatKey=one',{headers:{'X-Soul-Library':'old'}});
   assert.equal(wrong.status,409);
-  const p=await fetch(url+'/api/statdata?chatKey=one&op=adopt&__proto__=evil',{headers:{Origin:origin}});
+  const p=await fetch(url+'/api/statdata?chatKey=one&op=ingest&__proto__=evil',{headers:{Origin:origin}});
   assert.equal(p.status,200);
   assert.equal((await p.json()).statData._rev,0);
 });

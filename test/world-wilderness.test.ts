@@ -8,14 +8,11 @@ import { rescueTicks } from '../src/sanity.ts';
 import { validAction } from '../src/world/commands.ts';
 import { WorldGame } from './fixtures/generated.ts';
 import { library, type Library } from './fixtures/generated.ts';
-import { covered } from '../src/world/passage.ts';
 import { hasLayout, routeFor, sceneOf, sceneRef } from '../src/world/scene.ts';
 import { landingAt, sectionFits, supportAt, validSpace } from '../src/world/scene-space.ts';
 import { create, here, light, observe, resolve, type Action, type Interval, type State } from '../src/world/simulation.ts';
 import { atDeck, board, navigation, position, type Space } from '../src/world/space.ts';
 import { pack, restore } from './fixtures/generated.ts';
-import { facts } from '../src/world/story.ts';
-import {restoreCreek} from './fixtures/wild-route.ts';
 import { solo } from './fixtures/world-journey.ts';
 
 function move(s:State,a:Action,kit:Library=library) {
@@ -67,45 +64,20 @@ test('相同种子和来路在原档与重放中落成相同的路。替换地�
   assert.equal(observe(changed,kit).wilderness?.landmark?.name,here(changed).space.decks.find(d=>d.id===m.landmark)!.marks![0]!.name);
 });
 
-test('旧档林口、桥下、坡顶和回环有连续承载面。半途读档与对峙都不换现场',()=>{
+test('主路每一处都有承载面，半途读档与对峙都不换现场',()=>{
   const kit=structuredClone(library);
   kit.density.foes=100;
   for (const seed of ['冷泉过桥','风吹旧屋','半道遇雨']) {
-    const s=enter(seed,kit),ref=sceneRef(s);
-    restoreCreek(s,kit);
-    const space=here(s).space;
-    const start=s.ticks;
+    const s=enter(seed,kit),ref=sceneRef(s),space=here(s).space,start=s.ticks;
     assert.ok(validSpace(space) && sectionFits(s.map,s.at));
-    assert.equal(observe(s,kit).wilderness?.landmark,null);
-    hike(s,'fork',kit);
-    hike(s,'creek',kit);
-    const low=observe(s,kit).wilderness!;
-    assert.ok(low.landmark && low.bridge);
-    const under=space.decks.find(d=>d.id==='creek')!;
-    assert.ok(covered(under,low.bridge));
-    const above={x:under.x,y:low.bridge.y,z:under.z};
-    assert.equal(supportAt(space,under)?.deck,'creek');
-    assert.equal(supportAt(space,above)?.kind,'hall');
-    assert.ok(!covered(above,low.bridge));
-    hike(s,'bank',kit);
-    const stairs=space.links.find(l=>l.from==='bank' && l.to==='ridge')!;
-    const step=stairs.path.find(p=>p.y===5)!;
-    move(s,{type:'walk',to:position(step),at:ref},kit);
-    const resumed=JSON.parse(JSON.stringify(s)) as State;
-    assert.deepEqual(observe(resumed,kit),observe(s,kit));
-    assert.equal(observe(s,kit).wilderness?.action,null);
-    hike(s,'ridge',kit);
-    hike(s,'peak',kit);
-    const peak=observe(s,kit);
-    assert.deepEqual(peak.wilderness?.landmark,low.landmark);
-    // 地标是现场说明的最后一个分句。正文、地图读屏和模型分别在输出时封句。
-    assert.ok(peak.space.facts.endsWith('从这里能望见溪谷边的'+low.landmark.name),peak.space.facts);
-    assert.ok(facts(peak,s,kit).includes(peak.space.facts+'。'));
-    hike(s,'ridge',kit);
-    move(s,{type:'walk',to:position(above),at:ref},kit);
-    assert.equal(observe(s,kit).space.transit?.kind,'hall');
-    hike(s,'slope',kit);
-    hike(s,'fork',kit);
+    const [,first,second]=space.semantic!.main;
+    for (const node of [first!,second!]) {
+      hike(s,node,kit);
+      assert.equal(supportAt(space,space.foot)?.deck,node);
+      const resumed=JSON.parse(JSON.stringify(s)) as State;
+      assert.deepEqual(observe(resumed,kit),observe(s,kit));
+    }
+    hike(s,first!,kit);
     hike(s,'entry',kit);
     assert.equal(s.ticks,start);
     assert.deepEqual(sceneRef(s),ref);

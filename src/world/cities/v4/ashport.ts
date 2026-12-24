@@ -402,7 +402,7 @@ function precinct(name:keyof typeof routes,x:number,z:number,y:number,bands:numb
 // 闸坞。船肋下是可走的干底，吊车检修梁悬在坞口，旅客由东侧检票栈登船。
 {
   const {floor,link,door,fill,view,gate,frame,back,stall}=precinct('dry_docks',-70,52,0,[0,-6,3])
-  // 两个 T 形栈头并入原有岸面，旧档站位和升降桥端点仍在同一层。
+  // 两个 T 形栈头并入原有岸面，与升降桥端点在同一层。
   const rim=floor('gatewall','quay',0,'weatheredStone',[[-24,-12],[-19,-17],
     [-8.2,-17],[-8.2,-20.4],[-21.8,-20.4],[-21.8,-22.2],[5.5,-22.2],[5.5,-20.4],[-5.8,-20.4],[-5.8,-17],
     [11.9,-17],[11.9,-22.2],[24.5,-22.2],[24.5,-20.4],[14.3,-20.4],[14.3,-17],
@@ -769,7 +769,7 @@ road('bridge',2.5,['breakwater','causeway',3,24],['salvage_beach','shingle',26,5
 
 const ashport:CityLayoutV4={
   cityId:'ashport',layoutVersion:4,topology:'crescent-shore+inlet-two-banks+cliff-zigzag',
-  districts,roads,overview:{outline:{},roads:[],labels:{}},legacy:{doors:{},anchors:{}},
+  districts,roads,overview:{outline:{},roads:[],labels:{}},
   civilization:ring([[-163,-131],[-60,-140],[98,-116],[132,-58],[140,-22],[140,2],[127,42],
     [138,136],[106,158],[24,154],[-32,164],[-54,161],[-73,168],[-113,163],[-174,170],[-183,139],[-175,41]])
 }

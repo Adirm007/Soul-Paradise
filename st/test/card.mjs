@@ -34,7 +34,7 @@ test('直导 PNG 与固定资源逐一对应',async()=>{
     assert.ok(script.includes(sha256));
     index.add(file,m.files[file],data);
   }
-  const expected=staticFiles.filter(k=>/\.(png|css|json|glb)$/.test(k)).map(k=>k.replace(/^web\/(?:world\/)?/,'map/'));
+  const expected=staticFiles.filter(k=>/\.(png|css|json|glb|woff2)$/.test(k)).map(k=>k.replace(/^web\/(?:world\/)?/,'map/'));
   assert.deepEqual(Object.keys(index.finish()).sort(),[...expected,'map.html','map/app.js','NOTICE.txt','engine.wasm','engine.js','runtime.js'].sort());
 });
 test('首启损坏重试、缓存断网、更新校验和手动选择',async t=>{

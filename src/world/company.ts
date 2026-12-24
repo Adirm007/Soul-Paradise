@@ -60,13 +60,14 @@ export function supportOf(p:Member,kit:Library) {
 
 export const rosterName=(p:Member)=>p.roster??p.name;
 // 尾号只作称呼。遇到重号就延长到能区分为止，仍然用原始 id 记账。
-export function memberLabel(p:Member,s?:State) {
+/** 名字后面的短编号只用来分开同名的人。 */
+export function memberLabel(p:Member,s:State) {
+  const name=rosterName(p);
+  const others=Object.values(s.company.members).filter(q=>q.id!==p.id && (q.met || q.joined) && rosterName(q)===name);
+  if(!others.length) return name;
   let n=4;
-  if(s) {
-    const others=Object.values(s.company.members).filter(q=>q.id!==p.id && (q.met || q.joined));
-    while(n<p.id.length && others.some(q=>q.id.endsWith(p.id.slice(-n)))) n++;
-  }
-  return rosterName(p)+' · '+p.id.slice(-n);
+  while(n<p.id.length && others.some(q=>q.id.endsWith(p.id.slice(-n)))) n++;
+  return name+' · '+p.id.slice(-n);
 }
 export const rescueLeft=(p:Member)=>p.alive && !p.removed?timeToRescue(p.mind,p.pursuit):null;
 export function villagers(s:State,kit:Library) {
@@ -487,7 +488,7 @@ export function together(ctx:Context) {
       });
   }
   for(const [id,b] of Object.entries(s.company.bonds)) {
-    const p=s.company.members[id],label=p?memberLabel(p,s):b.name+' · '+id.slice(-4);
+    const p=s.company.members[id],label=p?memberLabel(p,s):b.name;
     if (b.skills.includes(80)) offer('recall/'+id,'回想和'+label+'的经历','半小时 · 休整额外恢复 2 点理智。',()=>({
       text:'想起了和'+label+'一起度过的时光。',ticks:1,context:{rest:true,memory:true},
     }));

@@ -13,7 +13,6 @@ export function mapPortrait(node,person,yaw=0) {
   canvas.setAttribute('role','img');
   canvas.dataset.art=cel.art;
   canvas.dataset.face=cel.face;
-  canvas.style.imageRendering='pixelated';
   const pen=canvas.getContext('2d');
   pen.imageSmoothingEnabled=false;
   pen.drawImage(tile,32-Math.round(cel.foot*cel.w),60-Math.round(cel.base*cel.h));
@@ -25,7 +24,6 @@ export function avatarPicker({node,button},initial,onPick) {
   const choices=node('div',null,'avatar-picker');
   choices.setAttribute('role','group');
   choices.setAttribute('aria-label','旅人外观');
-  Object.assign(choices.style,{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'6px'});
   const select=key=>{
     for(const b of choices.children) {
       const selected=b.dataset.avatar===key;
@@ -34,13 +32,13 @@ export function avatarPicker({node,button},initial,onPick) {
     }
   };
   for(const {key,label,portrait} of avatarPresets) {
-    const pick=button(label,()=>{select(key);onPick(key);},{avatar:key});
+    const pick=button('',()=>{select(key);onPick(key);},{avatar:key});
+    pick.title=label;
     const img=node('img');
-    img.alt='';
+    img.alt=label;
     img.decoding='async';
-    img.width=56;img.height=56;
-    Object.assign(img.style,{display:'block',margin:'0 auto',maxWidth:'100%',objectFit:'contain'});
-    img.onerror=()=>img.remove();
+    img.width=96;img.height=96;
+    img.onerror=()=>img.replaceWith(label);
     img.src=characterImage(portrait);
     pick.prepend(img);
     choices.append(pick);
@@ -57,7 +55,6 @@ export function travelerProfile(ui) {
     const image=node('img',null,'speaker-'+kind);
     image.alt=label;
     image.width=kind==='portrait'?96:320;
-    image.style.objectFit='contain';
     image.decoding='async';
     image.onerror=()=>image.replaceWith(line(label+'暂时无法显示。','meta'));
     image.src=src;
@@ -90,9 +87,10 @@ export function travelerProfile(ui) {
   modal('旅人资料',avatarPicker(ui,current,preview),profile,...(confirm?[confirm]:[]));
 }
 
-// 名册、角色详情、对话和预览使用相同的辨认方式。实际行动保留完整编号。
+// 名册、角色详情、对话和预览使用相同的辨认方式。同名的人才在名字后带短编号，实际行动保留完整编号。
+export const known=scene=>[...scene.party??[],...scene.targets??[],...scene.bonds??[]];
 export function personCode(scene={},id,otherIds=[]) {
-  const ids=[...scene.party??[],...scene.targets??[],...scene.bonds??[]].map(p=>p.id);
+  const ids=known(scene).map(p=>p.id);
   if(scene.job?.id) ids.push(scene.job.id);
   for(const mail of scene.mailbox??[]) ids.push(mail.who);
   ids.push(...otherIds);
@@ -100,7 +98,7 @@ export function personCode(scene={},id,otherIds=[]) {
   while(n<id.length && ids.some(other=>other && other!==id && other.endsWith(id.slice(-n)))) n++;
   return id.slice(-n);
 }
-export const signature=(scene,p)=>p.name+' · '+personCode(scene,p.id);
+export const signature=(scene,p)=>known(scene).some(q=>q.id!==p.id && q.name===p.name)?p.name+' · '+personCode(scene,p.id):p.name;
 export function participant(scene,id) {
   const key=/^(?:people\/[^/]+|travel\/(?:on|back)\/(?:comfort|rescue)|travel\/letter\/[^/]+|story\/send\/[^/]+\/[^/]+)\/([^/]+)/.exec(id)?.[1];
   return key && [...scene.party,...scene.bonds,...scene.targets].find(p=>p.id===key);
@@ -124,7 +122,7 @@ export function pursuit(node,line,remaining,kind='herd',words='有一团黑影�
     pen.drawImage(sprite,x,y,w,h);
     pen.shadowBlur=0;
     pen.globalCompositeOperation='source-atop';
-    pen.fillStyle='#100f1ee6';pen.fillRect(0,0,336,212);
+    pen.fillStyle='#120d0be6';pen.fillRect(0,0,336,212);
     pen.globalCompositeOperation='source-over';
     pen.globalAlpha=.24;pen.drawImage(sprite,x,y,w,h);
     view.append(picture);
@@ -261,7 +259,7 @@ export function visitors(ui) {
         const {step}=person.guide;
         controls.append(button(step.label,()=>ui.preview(step.action,step.label,'stay:'+person.id)));
       }
-      if(ui.canWrite()) controls.append(button('在输入框写下姓名和编号',()=>ui.address(name),{addressPerson:person.id}));
+      if(ui.canWrite()) controls.append(button('在输入框写下名字',()=>ui.address(name),{addressPerson:person.id}));
       if(controls.childElementCount) rows.push(controls);
       if(person.sight && person.alive) {
         rows.push(button('翻看本人见闻',()=>witness(person),{witness:person.id},'primary'));

@@ -124,7 +124,7 @@ export function shelters(space:Space,n:number,expanded=false) {
   const cells=view.tiles.filter(t=>t.y===deck.y && !blocked.has(t.key) && Math.abs(t.x-deck.x)<=(expanded?5:3) && Math.abs(t.z-deck.z)<=(expanded?4:2));
   const free=new Set(cells.map(p=>p.key));
   const actual=space.decks[0]!;
-  const styles=societyData.legacy.shelters;
+  const styles=societyData.shifts.shelters;
   return (Object.keys(styles) as (keyof typeof styles)[]).flatMap(name=>{
     const mode=styles[name];
     const candidates:Bunk[]=[];

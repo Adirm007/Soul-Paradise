@@ -285,7 +285,7 @@ export function gambleMenu(d:Desk):Menu[]{
    if(distress.canPledge)m.push({label:'以喉契周转赌资，七日违约即死',op:{op:'sign',kind:'throat',days:credit.throat.days,amount:distress.loss}})
  }
  if(d.site.facilities.some(x=>['casino','arena'].includes(x)))for(const side of ['buy','sell'])
-   m.push({label:(side==='buy'?'兑换筹码':'赎回筹码')+' · 现有'+d.s.casino.chips,op:{op:'chips',amount:casino.chipAmount,side},fields:{amount:'厘'}})
+   m.push({label:(side==='buy'?'兑换筹码':'赎回筹码')+' · 现有'+d.s.casino.chips,op:{op:'chips',amount:casino.chipAmount,side},fields:{amount:'数量（厘）'}})
  for(const g of d.r.casinoGames.values()){
    if(g.retired||g.venue!==d.site.id)continue
    const b=d.s.casino.bets.find(x=>x.game===g.id&&!x.due)

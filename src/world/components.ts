@@ -212,8 +212,10 @@ import { registerS1, validateS1 } from './library.ts';
 import { createRequire } from 'node:module';
 const loadWorldModule=createRequire(import.meta.url);
 import { registerS3, withApprenticeships } from './life-sim.ts';
-import { registerS4, atlas, validateAtlas, starts, cityManifest } from './cities/registry.ts';
+import { registerS4, atlas, baseAtlas, validateAtlas, starts, cityManifest } from './cities/registry.ts';
 import { settlementData, withSettlements } from './cities/settlement.ts';
+import { residentName } from './cities/residents.ts';
+import type { Atlas } from './cities/types.ts';
 
 import { depthModules } from './depth-bus.ts';
 const extensionRoot=fileURLToPath(new URL('../../content/extensions/',import.meta.url));
@@ -289,10 +291,46 @@ export function registryDigest() {worldRegistry();return cache!.digest;}
 export function scopedRegistry(v2:V2State,reg=worldRegistry()) {
   return withApprenticeships(withSettlements(v2,reg));
 }
+const nameTables=new WeakMap<WorldRegistry,Record<string,string>>();
+function itemNames(reg:WorldRegistry) {
+  const names:Record<string,string>={};
+  for(const p of settlementData.prototypes) names[p.id]=p.name;
+  for (const group of [reg.items,reg.ammo,reg.weapons,reg.armor,reg.homeMods,reg.courses,reg.jobs,reg.casinoGames,
+    reg.orgs,reg.presses,reg.spells,reg.facilities,reg.lines,reg.relics,reg.properties,reg.races,reg.cities])
+    for (const entry of group.values()) names[entry.id]=entry.name;
+  // 执照没有单独的条目，随发证的课程、分会和见证过的事件取名。
+  for(const c of reg.courses.values()) for(const g of c.grants??[])
+    if('license' in g&&g.license) names[g.license]=c.name.replace(/许可$/,'')+(c.name.endsWith('许可')?'许可':'执照');
+  for(const org of reg.orgs.values() as Iterable<{id:string;name:string;services?:object;stories?:{grant:string;title:string}[]}>) {
+    for(const q of org.stories??[]) names[q.grant]=org.name+'凭证「'+q.title+'」';
+    for(const service of Object.keys(org.services??{})) names['lic.'+org.id+'.'+service]=org.name+'许可';
+  }
+  return Object.assign(names,{'lic.safe_passage':'清白通行证','lic.vault':'禁书地库阅览证','lic.apprentice':'学徒册'});
+}
+/** 各部门按编号记账。写进菜单、短讯和裁决给人看时，编号一律换成名称。 */
+export function plain(reg:WorldRegistry,text:string):string {
+  return text.replace(/\b[a-z]+(?:\.[\w-]+)+/g,id=>{
+    if(id.startsWith('hunter.')) return '无名猎手';
+    const town=reg.cities.get(/^npc\.r\.(.+)\.\d+$/.exec(id)?.[1]??'');
+    if(town) return residentName(town as unknown as Atlas,id)??id;
+    const home=/^witness\.(.+)$/.exec(id)?.[1];
+    if(home) return (reg.cities.get(home)?.name??'远方')+'的街坊';
+    const ward=/^lic\.shelter\.(.+)$/.exec(id)?.[1];
+    if(ward) return '收容凭证（'+plain(reg,ward)+'）';
+    let table=nameTables.get(reg);
+    if(!table) {
+      table=itemNames(reg);
+      for(const god of reg.deities.values()) for(const face of [god,...god.aliases]) table[face.id]=face.name;
+      for(const city of reg.cities.values()) for(const place of [...city.districts,...city.buildings,...city.gates]) if('name' in place) table[place.id]=place.name as string;
+      nameTables.set(reg,table);
+    }
+    return Object.hasOwn(table,id)?table[id]!:id;
+  });
+}
 export function cityCatalog(reg=worldRegistry()) {
   const cities=starts(reg).map(row=>{
     const entry=cityManifest.cities.find(e=>e.id===row.id);
-    const city=atlas(reg,row.id);
+    const city=baseAtlas(reg,row.id); // 只列名目，不编译立体结构：八座城全编译要好几秒
     const module='/scene-assets/'+(entry?.module??'cities/'+row.id+'/index.js');
     const addresses=[...city.buildings,...city.properties].filter(p=>!p.retired).map(p=>({
       id:p.id,name:p.name,district:p.district,facilities:'facilities' in p?p.facilities:[],
@@ -300,14 +338,10 @@ export function cityCatalog(reg=worldRegistry()) {
     const hooksUrl=module.replace(/index\.js$/,'hooks.json');
     const custom=entry || [module,hooksUrl].every(file=>existsSync(new URL('../../web/world'+file,import.meta.url)));
     return {...row,addresses,...(custom?{module,hooksUrl}:{}),levels:city.levels,
+      greeting:city.greeting,architectureStyle:city.architectureStyle,
       lightingPreset:city.lightingPreset,loreUids:city.lore.map(l=>l.uid)};
   });
-  const names:Record<string,string>={};
-  for(const p of settlementData.prototypes) names[p.id]=p.name;
-  for (const group of [reg.items,reg.ammo,reg.weapons,reg.armor,reg.homeMods,reg.courses,reg.jobs,reg.casinoGames,
-    reg.orgs,reg.presses,reg.spells,reg.facilities,reg.lines,reg.relics,reg.properties,reg.races,reg.cities])
-    for (const entry of group.values()) names[entry.id]=entry.name;
-  return {version:cityManifest.version,cities,names,
+  return {version:cityManifest.version,cities,names:itemNames(reg),
     games:[...reg.casinoGames.values()].filter(g=>!g.retired).map(({id,name,kind,venue,minBet,maxBet,houseEdge})=>
       ({id,name,kind,venue,minBet,maxBet,houseEdge})),
     races:[...reg.races.values()].filter(r=>!r.retired),

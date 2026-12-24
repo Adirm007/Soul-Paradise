@@ -137,7 +137,7 @@
   ],
   "format": "soul-v2-pack/1",
   "id": "solan",
-  "name": "夜历四百年·索兰大陆",
+  "name": "索兰大陆",
   "year": 400,
   "unit": "厘",
   "races": [
@@ -283,10 +283,10 @@
     {"id":"minor.cost.slow","kind":"cost","mechanicId":"slow","text":"脚踝如同挂上铁球。","origin":"night_king_remnant"}
   ],
   "loreMap": [
-    {"uid":0,"title":"总纲｜夜历四百年的索兰大陆","category":"总纲","targets":["solan"]},
+    {"uid":0,"title":"总纲｜索兰大陆","category":"总纲","targets":["solan"]},
     {"uid":1,"title":"总纲｜八大聚落与大陆版图","category":"总纲","targets":["alden","ashport","velk","kalmor","sylvane","blackwell","mornhall","yoimi"]},
     {"uid":2,"title":"规则｜叙事质感与视角边界","category":"规则","targets":["sp.style"]},
-    {"uid":3,"title":"世界｜旧纪、第一次祈祷与夜历四百年","category":"世界","targets":["solan"]},
+    {"uid":3,"title":"世界｜旧纪、第一次祈祷与夜历","category":"世界","targets":["solan"]},
     {"uid":4,"title":"世界｜魂的规则与餐桌日常","category":"世界","targets":["itm.jug","itm.hot_meal","itm.bread","itm.ale","itm.beetle"]},
     {"uid":5,"title":"世界｜货币、封盏与大陆物价","category":"世界","targets":["lamp.brass","itm.stake","wpn.longsword","itm.hot_meal","itm.cake","itm.wine","itm.oil","itm.seal"]},
     {"uid":6,"title":"世界｜昼夜边界、废城与开拓建城","category":"世界","targets":["alden.crisis.east_station"]},

@@ -18,7 +18,7 @@ export function prepare(args:string[],root:string,env:NodeJS.ProcessEnv) {
 async function run(args:string[]) {
   const settings=prepare(args,process.cwd(),process.env);
   const game=await startWorld(settings);
-  console.log('天亮只到城门 · 世界主卡  '+game.url);
+  console.log('Soul Paradise · 世界主卡  '+game.url);
   const extra=settings.kit.extension;
   if (extra) console.log('已加载 '+extra.name+'（'+extra.id+' 第 '+extra.version+' 版）。迁档时请同时保管 content-pack.json。');
   console.log(settings.model?'独立模型已配置，仅在选择模型并发送后调用。':'使用本地叙事。酒馆内可选用宿主生成。');

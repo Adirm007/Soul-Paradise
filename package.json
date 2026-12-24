@@ -1,7 +1,7 @@
 {
   "name": "soul-paradise",
   "version": "0.3.8",
-  "stVersion": "2.0.0",
+  "stVersion": "2.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -31,11 +31,6 @@
     "world:shortcuts": "node test/fixtures/world-shortcuts.ts",
     "world:names": "node test/fixtures/world-names.ts",
     "world:bundle": "node st/build.mjs",
-    "world:stage": "node test/fixtures/world-bundle.ts",
-    "world:verify:bundle": "node test/fixtures/check-world-bundle.ts",
-    "world:verify:rollback": "node test/fixtures/world-rollback.ts",
-    "world:verify:tavern": "node test/fixtures/world-tavern.ts",
-    "world:verify:bare": "node test/fixtures/world-bare.ts",
     "world:card": "node st/build.mjs",
     "st:build": "node st/build.mjs",
     "st:test": "node st/test/card.mjs && node st/test/engine.mjs && node st/test/map.mjs",
@@ -63,10 +58,8 @@
   },
   "devDependencies": {
     "@noble/hashes": "2.5.1",
-    "@types/ejs": "^3.1.5",
     "@types/node": "^24.0.0",
     "buffer": "6.0.3",
-    "ejs": "^7.0.2",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
     "playwright-core": "^1.66.0",

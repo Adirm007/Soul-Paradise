@@ -3,11 +3,18 @@ import {signature,participant,avatarPicker,mapPortrait} from './visitors.js';
 import {avatarOf,avatarPresets,dialogueArt} from './characters/catalog.js';
 import {skillOptions} from './depth-panels.js';
 
-const effects={heal:'恢复生命',delay:'拖慢对方',guard:'格挡伤害',shine:'照亮周围'};
+// 物品效用的说法。没写在这里的用途只供规则内部判断，不列给旅人。
+const effects={heal:n=>'恢复生命 '+n,delay:n=>'拖慢对方 '+n,guard:n=>'格挡伤害 '+n,shine:n=>'照亮周围 '+n+' 段',meal:n=>'充饥 '+n+' 厘',
+  comfort:n=>'平复理智 '+n,bandage:()=>'包扎止血',fuel:n=>'灯油 '+n+' 段',lamp:n=>'灯程 '+n+' 段',capacity:n=>'可装 '+n+' 厘',soul:n=>'封魂 '+n+' 厘'};
+// 英文标签是规则用的分类，旅人只看中文的质地与尺寸。
+const traits=item=>item.tags.filter(t=>!/^[a-z_]+$/.test(t)).join('、');
 const sides={east:'东',west:'西',south:'南',north:'北'};
 const lights={sun:'日光',fixture:'引路灯',lamp:'提灯',glow:'微光',room:'室内光源',camp:'营灯',beacon:'值守路灯',magic:'祈愿余光',help:'借灯',vehicle:'车灯',stake:'灯桩'};
 const seasons={spring:'春',summer:'夏',autumn:'秋',winter:'冬'};
 const phases={dawn:'黎明',morning:'早晨',noon:'正午',afternoon:'午后',dusk:'黄昏',night:'夜晚',eternal:'永夜'};
+// 城市与野外共用的账以厘记，写给人看时折成盏。独立的生成地图按份数记。
+export const linkedGame=game=>!!game.statData&&!game.nativeMap;
+export const souls=(game,n)=>linkedGame(game)?(n/100).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 盏':n+' 份魂';
 export const duration=ticks=>ticks?ticks===1?'1 段 · 半小时':'共 '+ticks+' 段 · '+ticks/2+' 小时':'0 段 · 不耗时';
 export function calendarText(calendar) {
   return seasons[calendar.season]+'季第 '+calendar.seasonDay+' 天 · '+phases[calendar.phase];
@@ -47,6 +54,7 @@ export function routeFor(scene,id) {
 
 export function travel(game,ui) {
   const {scene,state,items}=game,{here,job,space,trouble}=scene;
+  const linked=linkedGame(game),cost=n=>souls(game,n);
   const {line,heading,node,button,group,row,choose,lookAt,modal,run,api,act,notice,titleFor}=ui;
   const targetJob=here.lit && scene.jobs.find(j=>!j.paid && j.origin===here.id && j.inside?.zone===space.deck?.id && j.inside);
   const requested=targetJob && space.parts.find(p=>p.id===targetJob.inside.on);
@@ -73,7 +81,8 @@ export function travel(game,ui) {
       if(turn.ticks || turn.crossing || scene.calendar.phase!==trial.calendar.phase) {
         pair('时节',calendarText(scene.calendar),calendarText(trial.calendar));
       }
-      pair('魂',state.jug,after.jug);
+      if(!linked) pair('魂',state.jug,after.jug);
+      else if(state.jug!==after.jug) pair('封盏',cost(state.jug),cost(after.jug));
       const mind=s=>s.sanity.current+' / '+s.sanity.recoverableMax;
       pair('理智',mind(state),mind(after));
       if (state.hp!==after.hp || trouble?.foe) pair('生命',state.hp,after.hp);
@@ -99,7 +108,7 @@ export function travel(game,ui) {
       const detail=[line('预计结果','meta'),line(turn.text)];
       if(turn.plant) {
         const p=turn.plant;
-        const fee=p.souls+' 份魂'+(p.item?'，'+p.item.name+' × '+p.item.count:'');
+        const fee=[p.souls?cost(p.souls):'',p.item?p.item.name+' × '+p.item.count:''].filter(Boolean).join('，')||'不费材料';
         detail.splice(0,2,heading('落点 · '+p.location),line('重访保留'+p.scope,'gold'),
           line('灯火只照同层 '+p.radius+' 格内无遮挡的地方，预计亮 '+p.remaining+' 段。灯熄后仍保留旧路。'),
           line('插灯消耗 '+fee+'，'+duration(p.ticks)+'。照不到的地方仍暗，聚落边界和永夜不变。','meta'));
@@ -131,7 +140,7 @@ export function travel(game,ui) {
       else if (state.on && !after.on && turn.ticks) detail.push(line('余油会在这次行动后耗尽。','warn'));
       const out=trial.forecast.find(p=>p.roomLeft===1);
       if (out) detail.push(line('室内光源将在 '+out.end+' 熄灭。','warn'));
-      if (after.hp && after.jug<scene.dayCost) detail.push(line('下次三餐还差 '+(scene.dayCost-after.jug)+' 份魂。可以在聚落街面找远行队出工。','warn'));
+      if (!linked && after.hp && after.jug<scene.dayCost) detail.push(line('下次三餐还差 '+(scene.dayCost-after.jug)+' 份魂。可以在聚落街面找远行队出工。','warn'));
       if(trial.returning) {
         const r=trial.returning;
         const back=node('section',null,'travel-estimate');
@@ -145,8 +154,8 @@ export function travel(game,ui) {
         else if(r.fallen) back.append(line('照这样走会在回城前倒下。','warn'));
         else if(!r.arrived) back.append(line('目前没法确认这条路能走到聚落。','warn'));
         else {
-          back.append(line('来回 '+r.segments+' 段，'+(r.dark?r.dark+' 段无光':'一路有光')+'。途中三餐 '+r.meal+' 份魂。'),
-            line('预计 '+r.eta+' 回城，余 '+r.jug+' 份魂、灯油 '+r.fuel+' 段，理智 '+r.mind+' / '+r.limit+'。',
+          back.append(line('来回 '+r.segments+' 段，'+(r.dark?r.dark+' 段无光':'一路有光')+'。'+(linked?'':'途中三餐 '+r.meal+' 份魂。')),
+            line('预计 '+r.eta+' 回城，余'+(linked?'灯油 ':' '+r.jug+' 份魂、灯油 ')+r.fuel+' 段，理智 '+r.mind+' / '+r.limit+'。',
               r.mind<=30?'warn':'meta'));
           if(r.rescue!==null) back.append(line('到那时黑影还在，剩余 '+r.rescue+' 段。','warn'));
         }
@@ -243,10 +252,10 @@ export function travel(game,ui) {
     const box=node('div',null,'objective');
     const route=j.inside?j.inside.site+(j.inside.speaker==='entry'?'':' · '+j.originName)+'　'+j.person:
       j.originName+' → '+j.directions.join(' → ');
-    box.append(line(j.name+'　·　'+j.reward+' 份魂','gold'),line(route,'meta'));
+    box.append(line(j.name+' · '+cost(j.reward),'gold'),line(route,'meta'));
     if (!j.paid) {
       for (const [i,goals] of j.goals.entries()) {
-        box.append(line((i?'或  ':'')+goals.map(g=>(g.done?'✓ ':'◇ ')+g.name).join('　'),'goal'));
+        box.append(line((i?'或  ':'')+goals.map(g=>(g.done?'✓ ':'')+g.name).join('　'),'goal'));
       }
       if (j.inside) box.append(line('或　当面交一份有「'+j.inside.need+'」用途的物品','goal'));
       if(j.inside) for(const back of scene.routes.filter(r=>r.id===j.origin))
@@ -274,9 +283,9 @@ export function travel(game,ui) {
     if (scene.supply?.lit) target.append(line('在'+scene.supply.place+'旁可以向远行队补给。','meta'));
     for (const item of items) {
       const local=here.room && item.shine;
-      const text=[...(local?[item.tags.join('、')]:[]),...item.effects.filter(e=>e.op!=='shine').map(e=>effects[e.op]+' '+e.value),
-        ...(item.shine?[effects.shine+' '+item.shine+' 段']:[])].join(' · ');
-      const use=row(item.name+' × '+item.charges,local?(here.roomLight?'屋里已有光源':'放在脚下照明'):item.tags.join('、'),
+      const text=[local?traits(item):'',...item.effects.filter(e=>e.op!=='shine').map(e=>effects[e.op]?.(e.value)),
+        item.shine?effects.shine(item.shine):''].filter(Boolean).join(' · ');
+      const use=row(item.name+' × '+item.charges,local?(here.roomLight?'屋里已有光源':'放在脚下照明'):traits(item),
         ()=>preview({type:'use',id:item.id},local?'放在脚下照明':'使用'+item.name),{use:item.id});
       use.disabled=!item.charges || !!(local && here.roomLight);
       target.append(use);
@@ -405,7 +414,7 @@ export function travel(game,ui) {
     for(const e of scene.exits) {
       const {action}=e;
       const from=sides[e.side],boundary=e.settled?'聚落内':'永夜';
-      const sign=scene.jobs.some(j=>!j.paid && (j.ready?j.origin:j.destination)===e.id)?' ◇':'';
+      const sign=scene.jobs.some(j=>!j.paid && (j.ready?j.origin:j.destination)===e.id)?' · 委托':'';
       const name=scene.routes.find(r=>r.exit===e.exit)?.label??e.name;
       target.append(row(from+'　'+name+sign,boundary+' · '+duration(e.ticks),()=>preview(action,'前往'+name),{go:e.id,exit:e.exit,boundary:e.settled?'town':'wild'}));
     }
@@ -448,14 +457,14 @@ export function travel(game,ui) {
       if(!i)item.setAttribute('aria-current','step');
       times.append(item);
     }
-    target.append(header,times,line('时间暂停　·　对方速度条 '+f.gauge+' / 100','meta'));
+    target.append(header,times,line('时间暂停 · 对方速度条 '+f.gauge+' / 100','meta'));
     if(f.reaction) target.append(line(f.reaction,'meta reaction'));
     if(f.assistance) {
       const a=f.assistance;
       target.append(line(a.name+' · '+a.method+'　'+a.gauge+' / 100'+(a.cover?'　待用格挡 '+a.cover:''),'meta support'));
     }
     target.append(
-      line(f.tell+'　'+timing+'，威力 '+f.power+'。','gold'),grid,line('上北下南　·　× 是预告范围　·　点亮格移动','meta'),
+      line(f.tell+'　'+timing+'，威力 '+f.power+'。','gold'),grid,line('上北下南 · × 是预告范围 · 点亮格移动','meta'),
       group(fight('pulse','魂力震荡 −2','primary'),fight('guard','防守 +2'),fight('leave','退开')),
       group(button('使用物品',()=>choose('bag'))));
     if (f.warned) target.append(line(f.warning+' · 若局势不变，下一招是这样的。'+f.warned,'room-light'));
@@ -465,7 +474,7 @@ export function travel(game,ui) {
     if (f) {
       if (f.phase==='won') {
         if (f.remains) {
-          target.append(heading('路上的残魂'),group(actionButton('收取 '+f.remains+' 份魂',{type:'claim'},'primary')));
+          target.append(heading('路上的残魂'),group(actionButton('收取 '+cost(f.remains)+(linked?'魂':''),{type:'claim'},'primary')));
         } else target.append(line('残魂已收回。','meta'));
       } else {
         target.append(heading(f.name));
@@ -496,7 +505,8 @@ export function travel(game,ui) {
         line('提灯只管照明。插灯成功后，整片野地都能重访。','meta'));
       else if(wild.retained) box.append(line('重访保留'+wild.scope+
         (wild.anchor?wild.anchor.remaining?'灯桩还能亮 '+wild.anchor.remaining+' 段。':'灯火已熄，路还在。':''),'meta'));
-      else box.append(line(titleFor(wild.reason),'meta'));
+      // 缺什么材料，世界账本的插灯一栏已经写明。
+      else if(!linked) box.append(line(titleFor(wild.reason),'meta'));
       target.append(box);
     }
     describeLight(target);
@@ -555,7 +565,7 @@ export function travel(game,ui) {
           groups.set(key,options);
           target.append(options);
         }
-        groups.get(key).append(row(p.name,p.role+' · '+p.reward+' 份魂',()=>preview(p.action,p.label),{op:'errand',zone,on,motive}));
+        groups.get(key).append(row(p.name,p.role+' · '+cost(p.reward),()=>preview(p.action,p.label),{op:'errand',zone,on,motive}));
       }
     }
     if (scene.prospects.length) {
@@ -590,18 +600,21 @@ export function openingPanel(v) {
   const cities=catalog.cities?.length?catalog.cities:game.starts??[];
   const races=catalog.races??game.races??[];
   const form=node('form',null,'arrival-form');
-  form.append(heading('夜历四百年 · 启程'),line('选一座城作为故乡，也可以从它的城门外或一处自定名的聚落出发。','meta'));
-  const field=(title,key,kind='input')=>{
-    const label=node('label',title),control=node(kind);
-    control.name=key;label.append(control);form.append(label);return control;
+  const section=title=>{
+    const part=node('section');part.append(heading(title));form.append(part);return part;
+  };
+  const field=(part,title,key,kind='input',half=false)=>{
+    const label=node('label',title,half?'half':''),control=node(kind);
+    control.name=key;label.append(control);part.append(label);return control;
   };
   function choices(control,rows) {
     control.replaceChildren(...rows.map(r=>typeof r==='string'?new Option(r,r):new Option(r.name,r.id)));
   }
-  const city=field('故乡','city','select'),summary=line('','meta');
-  const wheel=document.getElementById('origins');
-  const likeness=node('div',null,'arrival-likeness');
-  wheel.replaceChildren(likeness);
+  const homes=node('div',null,'homes'),home=node('div',null,'home'),likeness=node('div',null,'arrival-likeness');
+  homes.setAttribute('role','group');homes.setAttribute('aria-label','故乡');
+  document.getElementById('origins').replaceChildren(likeness,homes,home);
+
+  const traveler=section('旅人');
   const caption=line('','meta'),turns=node('div',null,'traveler-turns');
   caption.setAttribute('aria-live','polite');
   let avatar=avatarOf(game.statData?.pc?.avatar??game.depthView?.avatar);
@@ -615,7 +628,7 @@ export function openingPanel(v) {
     image.src=art.illustration;
     likeness.replaceChildren(image);
     likeness.dataset.avatar=key;
-    caption.textContent=preset.description;
+    caption.replaceChildren(node('b',preset.label),preset.description);
     turns.replaceChildren();
     for(const [i,label] of ['正面','右侧','背面','左侧'].entries()) {
       const tile=mapPortrait(node,{id:'player',name:'旅人',art:key},i*Math.PI/2);
@@ -624,30 +637,24 @@ export function openingPanel(v) {
     if(!turns.childElementCount) turns.append(line('四向地图精灵暂时无法显示。','meta'));
   }
   dress(avatar);
-  const picker=avatarPicker(v,avatar,dress);
-  form.insertBefore(picker,city.parentElement);
-  picker.after(turns,caption);
-  for(const [index,entry] of cities.entries()) {
+  const look=node('div',null,'look');look.append(caption,turns);
+  traveler.append(avatarPicker(v,avatar,dress),look);
+  const hero=field(traveler,'姓名','name');hero.autocomplete='off';
+
+  const birth=section('出身');
+  const city=field(birth,'故乡','city','select',true);
+  for(const entry of cities) {
     const b=button(entry.name,()=>{city.value=entry.id;city.onchange();},{origin:entry.id});
     b.append(node('small',entry.alias??''));
-    const angle=2*Math.PI*index/cities.length;
-    b.style.setProperty('--cx',50+37*Math.sin(angle)+'%');
-    b.style.setProperty('--cy',50-37*Math.cos(angle)+'%');
-    wheel.append(b);
+    homes.append(b);
   }
-  wheel.classList.toggle('long-list',cities.length>10);
-  choices(city,cities.map(x=>({...x,name:[x.name,x.alias].filter(Boolean).join(' · ')})));
-  form.append(summary);
-  city.onchange=()=>{
-    const x=cities[city.selectedIndex];
-    for(const b of wheel.querySelectorAll('[data-origin]')) b.setAttribute('aria-pressed',String(city.value===b.dataset.origin));
-    summary.textContent=x?[name(x.climate),x.levels?x.levels+' 层':'',x.addresses?.length?x.addresses.length+' 处门牌':''].filter(Boolean).join('　'):'未读到开局城市。';
-  };
-  city.onchange();
-  const race=field('种族','race','select'),lineage=field('支脉','lineage','select');
+  choices(city,cities);
+  const race=field(birth,'种族','race','select',true),lineage=field(birth,'支脉','lineage','select',true);
   choices(race,races);
+  const belief=field(birth,'信仰','deity','select',true);
+  choices(belief,[{id:'',name:'暂不立誓'},...catalog.deities??[]]);
   const traits=line('','meta'),affinities=node('fieldset',null,'affinities');
-  affinities.append(node('legend','人类亲和 · 可选三项'));
+  affinities.append(node('legend','人类亲和，可选三项'));
   const options=skillOptions(game.depthView?.catalog,v.name);
   const slots=Array.from({length:3},(_,i)=>{
     const select=node('select');
@@ -658,37 +665,40 @@ export function openingPanel(v) {
     affinities.append(select);
     return select;
   });
-  form.append(traits,affinities);
+  birth.append(traits,affinities);
+  const describe=()=>{
+    const x=cities[city.selectedIndex],r=races[race.selectedIndex],chosen=city.value;
+    for(const b of homes.children) b.setAttribute('aria-pressed',String(chosen===b.dataset.origin));
+    home.replaceChildren(...(x?[...(x.greeting?[line(x.greeting)]:[]),
+      line([x.climate,x.architectureStyle,x.levels>1?x.levels+' 层街区':'',x.addresses?.length?x.addresses.length+' 处门牌':'']
+        .filter(Boolean).map(name).join(' · '),'meta')]:[line('未读到开局城市。','warn')]));
+    const attitude=r?.social?.cityAttitude?.[chosen];
+    const alerts=r?.social?.bounties?.filter(b=>b.cityId===chosen).map(b=>b.reason)??[];
+    const forbidden=(catalog.deities??[]).filter(d=>r?.forbiddenDeities?.includes(d.id)).map(d=>d.name);
+    traits.textContent=[name(r?.diet),r?.description,r?.lineages?.[lineage.selectedIndex]?.description,
+      attitude!=null?'本地态度 '+attitude:'',...alerts,forbidden.length?'不可立誓　'+forbidden.join('、'):''].filter(Boolean).join(' · ');
+  };
   race.onchange=()=>{
     const r=races[race.selectedIndex],rows=r?.lineages??[];
     affinities.hidden=r?.id!=='race.human';
     choices(lineage,rows);
     lineage.parentElement.hidden=!rows.length;
-    lineage.onchange=()=>{
-      const chosen=city.value;
-      const attitude=r?.social?.cityAttitude?.[chosen];
-      const alerts=r?.social?.bounties?.filter(b=>b.cityId===chosen).map(b=>b.reason)??[];
-      const forbidden=(catalog.deities??[]).filter(d=>r?.forbiddenDeities?.includes(d.id)).map(d=>d.name);
-      traits.textContent=[name(r?.diet),r?.description,rows[lineage.selectedIndex]?.description,
-        attitude!=null?'本地态度 '+attitude:'',...alerts,forbidden.length?'不可立誓　'+forbidden.join('、'):''].filter(Boolean).join(' · ');
-    };
-    lineage.onchange();
+    describe();
   };
+  city.onchange=lineage.onchange=describe;
   race.onchange();
-  const describe=city.onchange;
-  city.onchange=()=>{describe();lineage.onchange();};
-  const hero=field('姓名','name');hero.autocomplete='off';
-  const belief=field('信仰','deity','select');
-  choices(belief,[{id:'',name:'暂不立誓'},...catalog.deities??[]]);
-  const start=field('启程地点','start','select');
+
+  const leave=section('启程');
+  const start=field(leave,'启程地点','start','select',true);
   choices(start,[{id:'city',name:'城内'},{id:'wild',name:'城外永夜'},{id:'settlement',name:'自定义小聚落'}]);
-  const village=field('聚落名','settlement');
+  const village=field(leave,'聚落名','settlement','input',true);
   start.onchange=()=>{village.parentElement.hidden=!(village.required=start.value==='settlement');};
   start.onchange();
-  const origin=field('来历与此行目的','origin','textarea');origin.rows=3;
-  const submit=node('button','提灯启程','primary');submit.type='submit';submit.disabled=!cities.length||!races.length;
-  if(submit.disabled) form.append(button('重新读取旅程目录',()=>location.reload()));
-  form.append(submit);
+  const origin=field(leave,'来历与此行目的','origin','textarea');origin.rows=3;
+  const submit=node('button','提灯启程','primary'),launch=node('div',null,'launch');
+  submit.type='submit';submit.disabled=!cities.length||!races.length;
+  if(submit.disabled) launch.append(button('重新读取旅程目录',()=>location.reload()));
+  launch.append(submit);form.append(launch);
   form.onsubmit=e=>{
     e.preventDefault();
     const op={op:'begin',city:city.value,race:race.value,avatar};
@@ -702,28 +712,15 @@ export function openingPanel(v) {
   return form;
 }
 
-// 兼容只保留跨区路的城市投影。街区扩建后的新路仍来自当前现场，旧街内的折线取自区名对应的街心。
-export function streetOverview(overview) {
-  if(!overview||!Object.values(overview.labels??{}).some(p=>p.streets)) return overview;
-  const roads=new Map(overview.roads.map(r=>[r.id,r]));
-  const outline={...overview.outline},labels={};
-  for(const [id,{x,z,streets,footprint}] of Object.entries(overview.labels)) {
-    labels[id]={x,z};
-    if(footprint) outline[id]=footprint;
-    for(const road of streets??[]) roads.set(road.id,road);
-  }
-  return {roads:[...roads.values()],outline,labels};
-}
-
 // 保留水平朝向与各区相对间距。井壁和悬廊的重叠点在图上错开，仍只发送街区编号。
-function streetChart(v) {
+function streetChart(v,shown) {
   const {c,node,button,line,send}=v;
   const frame=node('div',null,'street-scroll');
   const map=node('div',null,'street-chart');
   const ns='http://www.w3.org/2000/svg',paths=document.createElementNS(ns,'svg');
   paths.setAttribute('aria-hidden','true');
   map.append(paths);
-  const overview=streetOverview(c.cityOverview);
+  const overview=c.cityOverview;
   const town=c.generated&&overview;
   const anchors=c.map.map(d=>overview?.labels?.[d.id]??d.center);
   const polygons=Object.values(overview?.outline??{});
@@ -745,25 +742,24 @@ function streetChart(v) {
     for(const [key,value] of Object.entries({d,...attrs})) path.setAttribute(key,String(value));
     paths.append(path);
   }
-  if(border.length>2) linework(border.map(coords),{fill:'#142026',stroke:'#657465','stroke-width':1.4},true);
+  if(border.length>2) linework(border.map(coords),{class:'land'},true);
   for(const [id,ring] of Object.entries(overview?.outline??{})) {
     const active=id===c.district;
-    linework(ring.map(coords),{fill:active?'#34465c':'#1e2b35',stroke:active?'#bfdbec':'#6a817f'},true);
+    linework(ring.map(coords),{class:active?'block here':'block'},true);
   }
   const level=c.currentLayer??0;
   const roads=[...overview?.roads??[]].sort((a,b)=>Math.max(...a.layers)-Math.max(...b.layers));
   // 跨层折返和低层虚线保留一条连续的细底线，桥头正好接到同层引道。
   if(town) for(const road of roads) linework(road.poly.map(coords),{
-    fill:'none',stroke:'#9d8770','stroke-width':road.id.includes('.c.')?1.25:2,
-    'stroke-linecap':'round','stroke-linejoin':'round'
+    class:'lane',fill:'none','stroke-width':road.id.includes('.c.')?1.25:2
   });
   for(const road of roads) {
     const points=road.poly.map(coords),[a,b]=road.layers;
     if(points.length<2) continue;
     function route(pts,l) {
       const local=town&&road.id.includes('.c.');
-      linework(pts,{fill:'none',stroke:l===level?'#ecbd83':'#aab7cb','stroke-width':(l===level?3:2)*(local?.7:1),
-        'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':l<Math.max(level,a,b)?'5 4':'none',
+      linework(pts,{class:l===level?'way level':'way',fill:'none','stroke-width':(l===level?3:2)*(local?.7:1),
+        'stroke-dasharray':l<Math.max(level,a,b)?'5 4':'none',
         opacity:l===level?1:town?.72:.4});
     }
     if(a===b) route(points,a);
@@ -780,7 +776,7 @@ function streetChart(v) {
     let {y}=anchor;
     const occupied=Array.from(nodes.values());
     while(!town&&occupied.some(p=>Math.abs(p.x-x)<90&&Math.abs(p.y-y)<54)) y+=54;
-    if(y!==anchor.y) linework([anchor,{x,y}],{stroke:"#d4cabe","stroke-dasharray":"2 3"});
+    if(y!==anchor.y) linework([anchor,{x,y}],{class:'tie','stroke-dasharray':'2 3'});
     nodes.set(d.id,{x,y,anchor});
   }
   const points=[...nodes.values(),...extent.map(coords)];
@@ -808,7 +804,7 @@ function streetChart(v) {
     map.append(b);
   }
   frame.append(map);
-  const sheet=v.details('全城街区 · '+c.map.length);
+  const sheet=v.details('全城街区 · '+c.map.length,shown);
   sheet.append(line('上北下南 · 虚线为下层 · 点街区沿道路前往','meta'),frame);
   sheet.ontoggle=()=>{
     if(!sheet.open||!current) return;
@@ -818,7 +814,8 @@ function streetChart(v) {
   return sheet;
 }
 
-export function cityTravel(section,v) {
+// 眼前只列能走的去处，街区页先展开全城图，旅程里的城市页两者都有。
+export function cityTravel(section,v,part='all') {
   const {c,s,s2,node,line,heading,button,group,amount,details,entries,actions,record,name,reach,send}=v;
   const box=node('div',null,'city-travel'),note=t=>line(t,'meta');
   const add=(...parts)=>box.append(...parts);
@@ -835,8 +832,11 @@ export function cityTravel(section,v) {
       row.append(heading(r.name+' · '+name(r.to.place)),
         line(r.leave+'　→　'+r.arrive),note(name(r.from.at)+' → '+name(r.to.at)+'　'+amount(r.fare)));
       if(r.disruption) row.append(line(r.disruption,'warn'));
-      if(c && c.building!==r.from.at) row.append(button('前往'+name(r.from.at),()=>send({op:'move',to:r.from.at},'前往'+name(r.from.at))));
-      actions(row,menu.filter(({op})=>op.op==='ticket'&&op.from===r.from.at&&op.to===r.to.at&&op.line===r.line));
+      const desk=group();
+      if(c && c.building!==r.from.at) desk.append(button('前往'+name(r.from.at),()=>send({op:'move',to:r.from.at},'前往'+name(r.from.at))));
+      for(const {op,label} of menu.filter(({op})=>op.op==='ticket'&&op.from===r.from.at&&op.to===r.to.at&&op.line===r.line))
+        desk.append(button('买票',()=>send(op,label),{op:'ticket'}));
+      if(desk.childElementCount) row.append(desk);
       add(row);
     }
     const voyages=t.voyages??[];
@@ -864,38 +864,44 @@ export function cityTravel(section,v) {
     return box;
   }
   const here=c.doors.find(x=>x.id===c.building);
-  add(heading(here?.name??c.districtName),
-    note((c.room?(c.floor<0?'地下 '+(-c.floor)+' 层':c.floor?'夹层':'入口层'):'高程 '+(c.center.y+c.at.y)+' 米')+' · '+c.localClock+
-      (c.boundary&&!c.room?' · 明暗界在 '+c.boundary.axis.toUpperCase()+' = '+c.boundary.limit+' 米':'')));
-  if(!c.room&&c.stops) {
-    const lift=node('div',null,'lift-stops');
-    for(const [i,y] of c.stops.entries()) {
-      const b=button((c.level+i+1)+' 层 · '+y+' 米',()=>send({op:'city',action:'stop',floor:i},'吊笼至 '+y+' 米'));
-      b.disabled=c.at.y===y;b.setAttribute('aria-pressed',String(b.disabled));lift.append(b);
+  if(part==='all') add(heading(here?.name??c.districtName),
+    note((c.room?(c.floor<0?'地下 '+(-c.floor)+' 层':c.floor?'夹层':'入口层'):'高程 '+(c.center.y+c.at.y)+' 米')+' · '+c.localClock));
+  if(part!=='chart') {
+    if(!c.room&&c.stops) {
+      const lift=node('div',null,'lift-stops');
+      for(const [i,y] of c.stops.entries()) {
+        const b=button((c.level+i+1)+' 层 · '+y+' 米',()=>send({op:'city',action:'stop',floor:i},'吊笼至 '+y+' 米'));
+        b.disabled=c.at.y===y;b.setAttribute('aria-pressed',String(b.disabled));lift.append(b);
+      }
+      add(lift);
     }
-    add(lift);
+    actions(box,routes.filter(x=>!['stop','shop','expand'].includes(x.op.action)));
+    if(c.room?.slots.length) add(button('住宅与布置',()=>v.open('estate')));
+    for(const item of c.furniture) {
+      if(item.description) add(line(item.name+' · '+item.description));
+      const slot=item.slots.find(p=>p.at.y===c.at.y);
+      if(slot) add(button('走近'+item.name,()=>send({op:'city',action:'walk',...slot.front},'走近'+item.name)));
+    }
+    if(c.room&&part==='all') add(button('查看店内服务',()=>v.open('services')));
   }
-  const exits=routes.filter(x=>!['stop','shop','expand'].includes(x.op.action));
-  actions(box,exits);
-  const walk=details('按坐标步行');
-  actions(walk,[{label:'走到此处',op:{op:'city',action:'walk',...c.at},fields:{x:'横向（米）',z:'纵向（米）'}}]);
-  add(walk);
-  if(c.room?.slots.length) add(button('住宅与布置',()=>v.open('estate')));
-  for(const item of c.furniture) {
-    if(item.description) add(line(item.name+' · '+item.description));
-    const slot=item.slots.find(p=>p.at.y===c.at.y);
-    if(slot) add(button('走近'+item.name,()=>send({op:'city',action:'walk',...slot.front},'走近'+item.name)));
+  if(part!=='ways') {
+    if(c.map.length) add(streetChart(v,part==='chart'));
+    reach(box,[],'按门牌前往');
+    const works=routes.filter(x=>['shop','expand'].includes(x.op.action));
+    if(works.length) {
+      const build=details('增辟街口与铺位');actions(build,works);add(build);
+    }
+    const walk=details('按坐标步行');
+    if(c.boundary&&!c.room) walk.append(note('明暗界在 '+c.boundary.axis.toUpperCase()+' = '+c.boundary.limit+' 米'));
+    actions(walk,[{label:'走到此处',op:{op:'city',action:'walk',...c.at},fields:{x:'横向（米）',z:'纵向（米）'}}]);
+    add(walk);
   }
-  if(c.room) add(button('查看店内服务',()=>v.open('services')));
-  if(c.map.length) add(streetChart(v));
-  reach(box,[],'按门牌前往');
-  actions(box,routes.filter(x=>['shop','expand'].includes(x.op.action)));
   return box;
 }
 
 // 战术格保留实际高度和不规则边。选格先列出所有针对该格、该敌人或暗角的合法菜单项。
 export function tacticalBoard(v) {
-  const {s1,node,line,heading,button,group,name,actions,menu}=v;
+  const {s1,node,line,heading,button,name,actions,details,menu}=v;
   const f=s1.combat,box=node('section',null,'combat-panel');
   if(s1.omen) box.append(heading(s1.omen.name??'夜王预兆'),line([s1.omen.lastOmen,s1.omen.law].filter(Boolean).join(' · '),'warn'));
   if(!f?.active||!f.board.length) return box;
@@ -910,7 +916,20 @@ export function tacticalBoard(v) {
   for(const height of [...new Set(cells.map(p=>p.y))].sort((a,b)=>a-b))
     floor.add(new Option('高度 '+height+' 米',height,false,height===byId(f.position)?.y));
   floor.hidden=floor.options.length===1;
-  box.append(heading('第 '+f.round+' 回合 · '+name(f.stance)),line('我 · 落脚　◇ · 可达　！· 受击区　× · 断路','meta'),floor,grid,selected);
+  const key=node('p',null,'tactics-key');
+  for(const [kind,text] of [['go','可以走到'],['risk','会被打到'],['shut','走不通']]) {
+    const mark=node('span',text);mark.dataset.mark=kind;key.append(mark);
+  }
+  box.append(heading('第 '+f.round+' 回合 · '+name(f.stance)));
+  for(const x of f.foes) {
+    const track=node('meter');track.min=0;track.max=Math.max(100,x.gauge);track.value=x.gauge;track.ariaLabel='行动进度';
+    const title=node('div',null,'pair');
+    title.append(node('b',(x.owner?'友方 · ':'')+x.name),node('small','生命 '+x.hp+' · 格 '+x.cell));
+    box.append(title,track,
+      line([x.anomaly,x.mask,x.stun?'晕眩 '+x.stun:'',x.weak?'虚弱 '+x.weak:'',x.action,x.tell].filter(Boolean).join(' · '),'meta'));
+  }
+  for(const p of f.pursuit) box.append(line('追兵还需 '+p.remaining+' 回合抵达','warn'));
+  box.append(key,floor,grid,selected);
   if(f.hull||f.water) box.append(line('船体 '+f.hull+'　积水 '+f.water,'meta'));
   for(const [id,location] of Object.entries(f.friends)) box.append(line(name(id)+' · 格 '+location+'　生命 '+f.allyHp[id],'meta'));
   const foes=id=>f.foes.filter(x=>x.cell===id);
@@ -931,15 +950,19 @@ export function tacticalBoard(v) {
     for(const foe of threat(p.id)) selected.append(line(foe.name+' · '+foe.tell,'warn'));
     const choices=menu.filter(({op})=>op.cell===p.id||targets.includes(op.target)||
       op.op==='cast' && ['dark','pitch'].includes(p.light)).map(x=>x.op.op==='cast'?{...x,op:{...x.op,origin:p.id}}:x);
-    actions(selected,choices);
+    const cast=choices.filter(x=>x.op.op==='cast');
+    actions(selected,choices.filter(x=>x.op.op!=='cast'));
+    if(cast.length) {const spells=details('从这一格析出法术 · '+cast.length);actions(spells,cast);selected.append(spells);}
   }
   floor.onchange=()=>{
     grid.replaceChildren();
     for(const p of cells.filter(c=>c.y===Number(floor.value))) {
       const enemy=foes(p.id)[0],danger=threat(p.id).length>0;
-      const glyph=p.id===f.position?'我':enemy?(enemy.owner?'友':'敌'):allies(p.id).length?'伴':f.blocked.includes(p.id)?'×':f.reachable.includes(p.id)?'◇':String(p.id);
-      const b=button(glyph+(danger?'!':''),()=>choose(p),{cell:p.id,light:p.light,edge:p.edge});
-      b.ariaLabel='第 '+p.id+' 格 · '+name(p.light)+' · '+(enemy?.name??glyph)+(danger?' · 受击区':'');
+      const shut=f.blocked.includes(p.id),open=!shut&&f.reachable.includes(p.id);
+      const glyph=p.id===f.position?'我':enemy?(enemy.owner?'友':'敌'):allies(p.id).length?'伴':shut?'':String(p.id);
+      const b=button(glyph,()=>choose(p),{cell:p.id,light:p.light,edge:p.edge,...(open?{go:'yes'}:shut?{shut:'yes'}:{})});
+      b.ariaLabel='第 '+p.id+' 格 · '+name(p.light)+(enemy?' · '+enemy.name:glyph&&glyph!==String(p.id)?' · '+glyph:'')+
+        (open?' · 可以走到':shut?' · 走不通':'')+(danger?' · 会被打到':'');
       b.title=b.ariaLabel;
       b.classList.toggle('risk',danger);
       b.style.gridColumn=String(p.x-minX+1);b.style.gridRow=String(p.z-minZ+1);
@@ -948,11 +971,5 @@ export function tacticalBoard(v) {
     choose(cells.find(c=>c.y===Number(floor.value)&&c.id===f.position)??byId(Number(grid.firstChild.dataset.cell)));
   };
   floor.onchange();
-  for(const x of f.foes) {
-    const track=node('meter');track.min=0;track.max=Math.max(100,x.gauge);track.value=x.gauge;track.ariaLabel='行动进度';
-    box.append(heading((x.owner?'友方 · ':'')+x.name+'　生命 '+x.hp+'　格 '+x.cell),track,
-      line([x.anomaly,x.mask,x.stun?'晕眩 '+x.stun:'',x.weak?'虚弱 '+x.weak:'',x.action,x.tell].filter(Boolean).join(' · '),'meta'));
-  }
-  for(const p of f.pursuit) box.append(line('追兵还需 '+p.remaining+' 回合抵达','warn'));
   return box;
 }

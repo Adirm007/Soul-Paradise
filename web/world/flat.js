@@ -23,7 +23,7 @@ export function createSketch(canvas) {
   }
   function slab(p,w,h,fill,edge,thick=0) {
     const x=p.x-w/2,y=p.y-h/2;
-    if(thick) {pen.fillStyle='#161823';pen.fillRect(x,y+thick,w,h);}
+    if(thick) {pen.fillStyle='#14110e';pen.fillRect(x,y+thick,w,h);}
     pen.fillStyle=fill;pen.fillRect(x,y,w,h);
     pen.strokeStyle=edge;pen.strokeRect(x+.5,y+.5,w-1,h-1);
   }
@@ -49,7 +49,7 @@ export function createSketch(canvas) {
     const hit=(at)=>{if(!unitData.departing) picks.unshift({kind,at});};
     if(!tile) {
       const n=unit*.83;
-      slab({x,y:y-.08*n},n,n,'#382f38','#cfb484',3);
+      slab({x,y:y-.08*n},n,n,'#352c25','#cfb484',3);
       label(x,y-.08*n,name.slice(0,1),'#fff1db',Math.max(11,n*.62));
       hit((u,v)=>Math.abs(u-x)<n/2 && Math.abs(v-y)<n*.65);
       return sample;
@@ -58,7 +58,7 @@ export function createSketch(canvas) {
     const left=x-w*(flip?1-cel.foot:cel.foot),top=y-h*cel.base-(lift??0)*unit;
     pen.save();
     if(sample.motion!=='climb') {
-      pen.fillStyle='#090d1c82';
+      pen.fillStyle='#0a080682';
       pen.beginPath();pen.ellipse(x,y,unit*.32,unit*.105,0,0,Math.PI*2);pen.fill();
     }
     pen.imageSmoothingEnabled=!cel.pixel;
@@ -123,7 +123,9 @@ export function createSketch(canvas) {
       points.push({...plane(frame.player),a:.5,b:dy*.5});
       const left=Math.min(...points.map(p=>p.x-p.a)),right=Math.max(...points.map(p=>p.x+p.a));
       const top=Math.min(...points.map(p=>p.y-p.b)),bottom=Math.max(...points.map(p=>p.y+p.b+.34));
-      const pad=Math.min(w,h)*.025,above=Math.min(100,h*.24),below=Math.min(88,h*.22);
+      // 抬头和底栏压在画面上，能走的地方都落在两者之间。
+      const {top:head=0,bottom:foot=0}=frame.inset??{};
+      const pad=Math.min(w,h)*.025,above=Math.min(Math.max(100,head+12),h*.3),below=Math.min(Math.max(88,foot+12),h*.3);
       unit=Math.min(unit,(w-2*pad)/(right-left),(h-above-below)/(bottom-top));
       ox=Math.max(pad-left*unit,Math.min(ox,w-pad-right*unit));
       oy=Math.max(above-top*unit,Math.min(oy,h-below-bottom*unit));
@@ -178,8 +180,8 @@ export function createSketch(canvas) {
       if (!env.allowed) {
         const lit=reached.has(pos(t));
         slab(p,Math.max(2,unit*spanX(t)),Math.max(2,dy*unit*spanY(t)),
-          lit?'#865e41':t.known?'#222436':rung?'#c59b67':'#3f465f',lit?'#e4b769':'#8897b2');
-        if (t.known && !lit) halo(t,'#abbcdd');
+          lit?'#865e41':t.known?'#26211c':rung?'#c59b67':'#453e36',lit?'#e4b769':'#8f8677');
+        if (t.known && !lit) halo(t,'#cfc4b1');
         continue;
       }
       slab(p,Math.max(2,unit*spanX(t)),Math.max(2,dy*unit*spanY(t)),t.part==='hatch'?'#813e39':rung?'#eec78f':floorColor(delta>0?'#967653':delta<0?'#414965':'#786756',t,env,frame),
@@ -224,7 +226,7 @@ export function createSketch(canvas) {
     }
     for (const t of data.cells) {
       const p=project(t);
-      slab(p,unit,unit*dy,t.danger?'#813e39':'#273249',t.reachable?'#a1cfff':'#cec4b8');
+      slab(p,unit,unit*dy,t.danger?'#813e39':'#2c261f',t.reachable?'#e2b877':'#6f6557');
       label(p.x,p.y,String(t.cell+1),'#eee3cc',unit*.37);
     }
     if (deck && here.roomLight && !frame.walking?.passage) {
@@ -249,7 +251,7 @@ export function createSketch(canvas) {
       label(center.x,center.y,String(i+1),'#fff1db',Math.max(11,unit*.55));
       picks.unshift({kind:{role:'camp',bed:i},at:(u,v)=>Math.abs(u-center.x)<width/2 && Math.abs(v-center.y)<height/2});
     }
-    if (hint) halo(hint,'#a1cfff');
+    if (hint) halo(hint,'#f4ead8');
     const litDrops=new Set();
     for(const drop of scene.remains??[]) {
       const p=drop.point;

@@ -73,7 +73,7 @@ export interface GearInstance {
   affixes: { id: string; power: number; known: boolean }[];
   insight: number; wear: number; holder: ActorId | null; name?: string;
   known: { material: boolean; quality: boolean };
-  origin: { kind: 'shop' | 'loot' | 'craft' | 'reward' | 'legacy'; darkAge?: number; bought?: boolean };
+  origin: { kind: 'shop' | 'loot' | 'craft' | 'reward' | 'stock'; darkAge?: number; bought?: boolean };
 }
 
 export interface FloorPlan {

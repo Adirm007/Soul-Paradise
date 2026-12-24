@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import type { FrameLocator, Page } from 'playwright-core';
+import type { FrameLocator, Locator, Page } from 'playwright-core';
 import { library } from './generated.ts';
+import { press as pressIn, read, toMap as unfold, turnTo as open } from './panel.ts';
 
 // waitForFunction 的轮询条件需要同步返回布尔值。先取当前页模块，避免把 Promise 当成已释放。
 export async function waitForSceneRelease(page:Page) {
@@ -45,13 +46,40 @@ export function roomFromPrompt(prompt:string,name:string,preferred:string) {
     layout:{furniture:['stool','basket','crate'],rules:[{item:'basket',relation:'leftOf',target:'crate'}],facing:{crate:'south'}},
     clue:{on:'crate',sign:library.signs[2]!.id}}};
 }
+// 各栏里的控件。当前栏找不到时翻到这里。
+const homes:[RegExp,string][]=[
+  [/^\[data-(?:go|hatch|shortcut|blocked-door)|^#(?:search|findRoom|knownRooms)/,'route'],
+  [/^\[data-(?:op=(?:accept|report|rest|shift)|errand-step|seek|give|illuminate|calls)/,'here'],
+  [/^\[data-(?:part|op=(?:lid|study|arrange)|store|take|kindle)\b/,'objects'],
+  [/^\[data-(?:use|stored)/,'bag'],
+];
 export function reader(view:Page|FrameLocator) {
   const el=(selector:string)=>view.locator(selector);
-  const click=async(selector:string)=>{await el(selector).click();await el('main:not([aria-busy=true])').waitFor();};
-  const ask=async (text:string)=>{await el('#words').fill(text);await click('#send');};
-  const story=()=>el('#story').innerText();
+  // 正文、翻页与提案都在「正文」栏，其余各栏共用 #detail。
+  const turnTo=(tab?:string)=>open(view,tab);
+  const press=(target:string|Locator)=>pressIn(view,target);
+  const toMap=()=>unfold(view);
+  const click=async(selector:string,label?:string)=>{
+    const tab=/^\[data-tab=(\w+)\]$/.exec(selector)?.[1];
+    if(tab) await turnTo(tab);
+    else {
+      const target=label?el(selector).filter({hasText:label}):el(selector);
+      const home=homes.find(([at])=>at.test(selector))?.[1];
+      if(home && !await target.count()) await turnTo(home);
+      await press(target);
+    }
+    await el('main:not([aria-busy=true])').waitFor();
+  };
+  const ask=async (text:string)=>{
+    if(!await el('#words').isVisible()) await turnTo('story');
+    await el('#words').fill(text);await click('#send');
+  };
+  const story=()=>read(view,'#story'),detail=()=>read(view,'#detail'),links=()=>read(view,'#links');
   const version=async (n:number)=>{await el('main[data-ready=yes][data-version="'+n+'"]').waitFor();};
-  const choose=async (mode:string)=>{await el('#mode').selectOption(mode);};
+  const choose=async (mode:string)=>{
+    if(!await el('#mode').isVisible()) await turnTo('story');
+    await el('#mode').selectOption(mode);
+  };
   const proposal=async(base=0)=>{
     await ask(requestPlace);
     assert.match(await story(),/待确认.*修表间.*理货员.*修表间的木箱/);
@@ -59,13 +87,13 @@ export function reader(view:Page|FrameLocator) {
     assert.match(await el('#body').innerText(),/理货员.*修表间的木箱/);
     assert.ok(!(await el('#body').innerText()).includes(library.signs[0]!.text));
     await click('#close');await click('[data-tab=route]');
-    assert.ok(!(await el('#detail').innerText()).includes(idea.name));
+    assert.ok(!(await detail()).includes(idea.name));
     await version(base);
     await click('#offer');await click('#confirm');await version(base+1);
     await click('#lamp');await version(base+2);
-    await el('[data-go]').filter({hasText:idea.name}).click();
+    await turnTo('route');await press(el('[data-go]').filter({hasText:idea.name}));
     await click('#confirm');await version(base+3);
-    assert.match(await el('#detail').innerText(),/理货员.*修表间的木箱/s);
+    assert.match(await detail(),/理货员.*修表间的木箱/s);
     assert.equal(await el('[data-op=accept]').count(),1);
     await click('[data-way=up]');await version(base+4);
     assert.equal(await el('[data-op=accept]').count(),0);
@@ -76,7 +104,7 @@ export function reader(view:Page|FrameLocator) {
     assert.equal(await el('#site').innerText(),'修表间');
     await click('[data-tab=objects]');await click('[data-part=chest]');await click('[data-op=lid]');
     await click('[data-op=study]');await el('[data-examined=yes]').waitFor();
-    assert.match(await el('#detail').innerText(),/记号指向旧钟表铺/);
+    assert.match(await detail(),/记号指向旧钟表铺/);
     await version(base+6);
   };
   const turnIn=async()=>{
@@ -84,13 +112,13 @@ export function reader(view:Page|FrameLocator) {
     const before=Number(await el('#jug').innerText());
     await click('[data-way=down]');await version(7);
     await click('[data-op=accept]');await click('#confirm');await version(8);
-    assert.match(await el('#detail').innerText(),/✓ 细看修表间的木箱/);
+    assert.match(await detail(),/✓ 细看修表间的木箱/);
     await click('[data-op=report]:not([data-give])');await click('#confirm');await version(9);
     assert.equal(Number(await el('#jug').innerText()),before+library.errands[0]!.reward);
-    assert.match(await el('#detail').innerText(),/结清/);
+    assert.match(await detail(),/结清/);
     assert.equal(await el('[data-op=report]').count(),0);
   };
-  return {el,click,ask,story,version,choose,proposal,study,turnIn};
+  return {el,turnTo,toMap,press,click,ask,story,detail,links,version,choose,proposal,study,turnIn};
 }
 
 // 先经本地提案和预览生成需要的街屋，门面和内部留空由正式算法分配。
@@ -112,7 +140,7 @@ export async function workshop(p:Page,name:string,room?:{way:string,name:string,
 export async function stepOutside(v:ReturnType<typeof reader>) {
   await v.click('#lamp');await v.version(1);
   await v.click('[data-tab=route]');
-  await v.el('[data-go][data-boundary=wild]').first().click();
+  await v.press(v.el('[data-go][data-boundary=wild]').first());
   await v.el('#confirm').waitFor();
   assert.match(await v.el('#body').innerText(),/耗时.*永夜/s);
   await v.click('#confirm');await v.version(2);
@@ -207,7 +235,7 @@ export async function twoAtOnePoint(page:Page,v:ReturnType<typeof reader>,enter:
   try {
     await Promise.all([page.waitForRequest(r=>r.url().endsWith('/api') && r.postDataJSON()?.op==='preview'),
       v.el('[data-drop=two]').click()]);
-    await v.el('#close').click();
+    await v.press('#close');
   } finally {hold.resolve();}
   await v.el('main[aria-busy=false]').waitFor();
   assert.equal(await v.el('#sheet').isVisible(),false);
@@ -230,8 +258,13 @@ export async function pointAt(page:Page,way:string,height?:number) {
   const hit=await canvas.evaluate(async (canvas,{way,height})=>{
     const file='/view.js',view=(await import(file)).inspectView(canvas);
     if(way.startsWith('part/')) return view.parts.find((p:{id:string})=>p.id===way.slice(5));
-    const path=view.links.find((p:{way:string})=>p.way===way)?.path;
-    return height===undefined?path?.[Math.floor(path.length/2)]:path?.find((p:{height:number})=>p.height===height);
+    const path=view.links.find((p:{way:string})=>p.way===way)?.path??[];
+    if(height!==undefined) return path.find((p:{height:number})=>p.height===height);
+    // 长廊可能伸出画面。取露在外面、离中点最近的一处。
+    const {clientWidth:w,clientHeight:h}=canvas,half=Math.floor(path.length/2),edge=12;
+    return path.map((p:{x:number;y:number},i:number)=>({p,off:Math.abs(i-half)}))
+      .filter(({p}:{p:{x:number;y:number}})=>p.x>edge&&p.y>edge&&p.x<w-edge&&p.y<h-edge)
+      .sort((a:{off:number},b:{off:number})=>a.off-b.off)[0]?.p;
   },{way,height});
   assert.ok(hit,way+' 目标未进入已知现场');
   await canvas.click({position:{x:hit.x,y:hit.y}});

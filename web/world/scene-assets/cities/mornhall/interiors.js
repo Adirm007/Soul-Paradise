@@ -443,7 +443,7 @@ function furnishing(key,c,clusters){
   const name=c.asset.split('.').at(-1),ground=c.at.y===0,first=c===clusters[0]
   const instrument=a=>/\.(organ|piano)(\.|$)/.test(a.asset)
   const tea=a=>a.asset.endsWith('.lowTable')||a.decor?.some(id=>id.endsWith('.teaSet'))
-  // 旧档沿用原操作面和朝向。只有礼拜厅保留第一架琴，茶肆各留一处茶席。
+  // 只有礼拜厅保留第一架琴，茶肆各留一处茶席，其余席位改作本行的器具。
   if(instrument(c)){
     if((key==='axis_shrine'||key==='toplight_niche')&&clusters.find(instrument)===c)return
     if(key.includes('inn'))return 'luggage'

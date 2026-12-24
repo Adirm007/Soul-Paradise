@@ -69,7 +69,6 @@ for(let i=0;i<100;i++){
   const record=generateSettlement(reg,opts)
   if(i===0)assert.deepEqual(record,generateSettlement(reg,opts))
   const {blueprint:town,layoutV4:layout}=record
-  assert.equal(record.lotVersion,2)
   for(const service of ['inn','meal','notary','school','casino','jobboard',record.crisis.solution])
     assert(town.buildings.some(b=>b.facilities.includes(service)))
   townSignatures.push(town.signature)

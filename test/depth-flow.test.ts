@@ -4,17 +4,14 @@ import { create, resolve, exportStatData } from '../src/world/simulation.ts';
 import { library } from '../src/world/library.ts';
 import { worldRegistry } from '../src/world/components.ts';
 import { depthModules, materialize } from '../src/world/depth-bus.ts';
-import { legacyGear, forgeModule, gearStats } from '../src/world/forge.ts';
+import { stockGear, forgeModule, gearStats } from '../src/world/forge.ts';
 import { commissionsModule } from '../src/world/commissions.ts';
 import { WorldGame } from '../src/world/game.ts';
 
 const r=worldRegistry();
 const bytes=(x:unknown)=>Buffer.byteLength(JSON.stringify(x));
-test('C1 旧 V2 无任何新字段，懒读和投影不改档，武器保持旧数值',()=>{
-  const old=create('before',library);
-  const v=old.v2;
-  delete v.depthVersion;
-  for(const m of depthModules) delete v[m.key];
+test('C1 各片系统的读取和投影都不写账，未操作过的武器用目录数值',()=>{
+  const s=create('before',library),v=s.v2;
   v.pack.weapons.push({id:'wpn.sabre',loaded:0,damp:false,ammo:{}});
   const copy=structuredClone(v);
   assert.equal(new Set(depthModules.map(m=>m.key)).size,13);
@@ -22,22 +19,11 @@ test('C1 旧 V2 无任何新字段，懒读和投影不改档，武器保持旧�
     assert.ok(m.read(v));
     assert.ok(m.project(v,r));
   }
-  assert.deepEqual(forgeModule.read(v).gear,{});
-  const blade=legacyGear(v.pack.weapons.at(-1)!);
+  const blade=stockGear(v.pack.weapons.at(-1)!);
   assert.deepEqual(gearStats(r,blade).dmg,r.weapons.get(blade.base)!.damage);
   assert.equal(gearStats(r,blade).hit,0);
-  exportStatData(old,library);
+  exportStatData(s,library);
   assert.deepEqual(v,copy);
-  resolve(old,{type:'world_op',op:{op:'begin',city:'alden'}},library);
-  old.v2.pack.weapons=[{id:'wpn.sabre',loaded:0,damp:false,ammo:{}}];
-  old.v2.arms={...old.v2.arms,wear:{'wpn.sabre':5}};
-  const first=resolve(old,{type:'world_op',op:{op:'equip',weapon:'wpn.sabre'}},library);
-  assert.ok('turn' in first);
-  const uid=old.v2.pack.weapons[0]!.uid!;
-  const migrated=forgeModule.read(old.v2).gear[uid]!;
-  assert.equal(migrated.origin.kind,'legacy');
-  assert.equal(migrated.wear,5);
-  assert.deepEqual(gearStats(r,migrated).dmg,r.weapons.get(migrated.base)!.damage);
 });
 test('C2 十三片读档、独立实例种子、品质暗龄与投影预算',()=>{
   const s=create('roundtrip',library);

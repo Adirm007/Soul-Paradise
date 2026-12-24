@@ -6,7 +6,7 @@ import {library} from './generated.ts';
 type Shot=(name:string)=>Promise<void>;
 
 export async function clearDoor(p:Page,shoot?:Shot) {
-  const {el,click,version}=reader(p);
+  const {el,click,detail,version}=reader(p);
   await click('#lamp');await click('[data-way=north]');await version(2);
   assert.equal(await el('#site').innerText(),'茶座');
   await click('[data-tab=route]');
@@ -30,7 +30,7 @@ export async function clearDoor(p:Page,shoot?:Shot) {
   assert.equal(await el('#site').innerText(),'读书角');
   await click('[data-way=west]');await version(6);
   await click('[data-tab=objects]');await click('[data-part=counter]');
-  assert.match(await el('#detail').innerText(),/旧木桌 · 37°/);
+  assert.match(await detail(),/旧木桌 · 37°/);
 }
 
 const name='拓印室';
@@ -40,10 +40,10 @@ export const roomReply=(n:number)=>JSON.stringify(n===1?{annex:{name,way:'east',
   n===2 || n===3?{annex:{name}}:{beats:[1,2]});
 
 export async function findPassage(p:Page,shoot?:Shot) {
-  const {el,click,ask,choose,story,version}=await workshop(p,'红砂工坊');
+  const {el,turnTo,click,ask,choose,story,detail,version}=await workshop(p,'红砂工坊');
   const confirm=async(n:number)=>{await click('#confirm');await version(n);};
   await click('#lamp');await click('[data-tab=route]');
-  await el('[data-go]').filter({hasText:'红砂工坊'}).click();await confirm(2);
+  await click('[data-go]','红砂工坊');await confirm(2);
   await choose('model');
   await ask('工坊东边能不能找到一间拓印室？去那儿找人，问问柜台西边那只果篮。');
   assert.match(await story(),/待确认.*红砂工坊向东.*拓印室.*编藤果篮/);
@@ -53,6 +53,7 @@ export async function findPassage(p:Page,shoot?:Shot) {
   await shoot?.('annex-corridor');
   await confirm(3);
   assert.equal(await el('#site').innerText(),'红砂工坊');
+  await turnTo('here');
   assert.equal(await el('[data-op=accept]').count(),0);
   assert.match((await el('#world').getAttribute('aria-label'))!,/向东通往拓印室/);
   await shoot?.('annex-workshop');
@@ -71,10 +72,11 @@ export async function findPassage(p:Page,shoot?:Shot) {
   await click('#lamp');await version(6);await ask('亮起灯后，继续去拓印室。');
   assert.match(await story(),/待确认.*向东到拓印室/);
   await click('#offer');await confirm(7);assert.equal(await el('#site').innerText(),name);
+  await turnTo('here');
   assert.equal(await el('[data-op=accept]').count(),1);
   const facts=(await el('#world').getAttribute('aria-label'))!;
   assert.ok(facts.includes('编藤果篮朝南') && !facts.includes(library.signs[1]!.text));
-  const label=await el('#detail').innerText();assert.match(label,/保管员/);
+  assert.match(await detail(),/保管员/);
   await click('#mapMode');await el('#flat:visible').waitFor();
   assert.equal(await el('#flat').getAttribute('aria-label'),facts);
   await click('#mapMode');await el('#world:visible').waitFor();
@@ -87,17 +89,12 @@ export async function findPassage(p:Page,shoot?:Shot) {
   assert.equal(await el('[data-op=report]').count(),0);
   await click('[data-errand-step]');await version(11);
   await click('[data-op=report]:not([data-give])');await confirm(12);
-  assert.match(await el('#detail').innerText(),/结清/);
+  assert.match(await detail(),/结清/);
 }
 
 // 从已生成的工坊出发，另一间旧屋作中转，整条路线无需调用模型。
 export async function findLoft(p:Page,shoot?:Shot) {
-  const {el,version}=await workshop(p,'松果工坊',{way:'north',name:'偏室'});
-  const tap=async(selector:string,label?:string)=>{
-    const loc=el(selector);
-    await (label?loc.filter({hasText:label}):loc).tap();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
+  const {el,turnTo,click:tap,detail,version,links}=await workshop(p,'松果工坊',{way:'north',name:'偏室'});
   const confirm=async(n:number)=>{await tap('#confirm');await version(n);};
   const fit=async()=>assert.ok(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('#body,#scroll')]
     .every(e=>e.scrollWidth<=e.clientWidth+1)));
@@ -105,7 +102,7 @@ export async function findLoft(p:Page,shoot?:Shot) {
   await tap('[data-tab=route]');assert.equal(await el('#findRoom').count(),0);
   await tap('#lamp');await version(2);
   assert.equal(await el('#findRoom').count(),1);
-  const old=await el('#links').innerText();
+  const old=await links();
   await tap('#findRoom');
   assert.equal(await el('#roomWay option[value=north]').count(),0);
   await el('#roomWay').selectOption('down');
@@ -128,7 +125,7 @@ export async function findLoft(p:Page,shoot?:Shot) {
   await fit();await shoot?.('annex-form');
   await tap('#tryRoom');await shoot?.('annex-stairs');
   await tap('#close');await version(2);
-  assert.equal(await el('#links').innerText(),old);
+  assert.equal(await links(),old);
   await tap('#findRoom');await el('#roomName').fill('轮值阁');
   await el('#roomWay').selectOption('up');await el('#roomKind').selectOption('值夜室');
   await el('#roomStyle').selectOption('timber');await el('#roomEvent').selectOption('auto');
@@ -143,6 +140,7 @@ export async function findLoft(p:Page,shoot?:Shot) {
   await tap('[data-room]','轮值阁');
   assert.match(await el('#sheet').innerText(),/松果工坊.*轮值阁/s);
   await confirm(6);await p.reload();await version(6);
+  await turnTo('here');
   assert.match(await el('.returning').innerText(),/去轮值阁.*上楼/s);
   await tap('[data-next-route]');await confirm(7);
   assert.equal(await el('.returning').count(),0);
@@ -150,10 +148,10 @@ export async function findLoft(p:Page,shoot?:Shot) {
   assert.equal(await el('[data-op=report]').count(),0);
   await fit();await shoot?.('annex-loft');
   await tap('[data-seek=counter]');await tap('[data-op=study]');await version(8);
-  assert.match(await el('#detail').innerText(),/记号指向松果工坊/);
+  assert.match(await detail(),/记号指向松果工坊/);
   await tap('[data-way=down]');await version(9);
   await tap('[data-op=report]:not([data-give])');await confirm(10);
-  assert.match(await el('#detail').innerText(),/委托已结清/);
+  assert.match(await detail(),/委托已结清/);
   await tap('[data-tab=route]');await tap('#findRoom');
   assert.equal(await el('#roomEvent option[value=auto]').count(),0);
   await el('#roomName').fill('轮 值阁');await tap('#tryRoom');

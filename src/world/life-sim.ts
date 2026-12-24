@@ -72,7 +72,7 @@ function startWait(d:Desk,j:Shift){
 export function applyWork(d:Desk){
  const {s,r,o}=d,j:Shift=live(r.jobs.get(ask(o.job??o.id))),pc=s.pc
  if(j.id==='job.penance'){
-   check(onboard(d,j)||s.where.tags.includes('temple'),'请到白日圣座教堂或宗教设施 temple 执行 1 班劳役') // gate:G2
+   check(onboard(d,j)||s.where.tags.includes('temple'),'请到教堂（temple）服 1 班劳役') // gate:G2
    d.duration=j.shiftTicks;note(d,'完成圣座劳役 1 班','job',{job:j.id,skill:j.id});return
  }
  check(onboard(d,j),'请到招工板或岗位所在地接班')
@@ -459,7 +459,7 @@ export function s3Menu(state:V2State,reg:WorldRegistry):Menu[]{
      op:{op:'work',job:j.id,wait:wait>0,pace:'normal'},fields:{pace:['normal','safe','rush']}})
  }
  const wind=diet(d)==='soul_charge'
- out.push({label:wind?'上弦':'进食一盏魂',op:{op:'eat'}},{label:'开封入餐壶',op:{op:'fill_jug',amount:UNIT},fields:{amount:'厘'}})
+ out.push({label:wind?'上弦':'进食一盏魂',op:{op:'eat'}},{label:'开封入餐壶',op:{op:'fill_jug',amount:UNIT},fields:{amount:'开封数量（厘）'}})
  if(!wind)for(const x of s.pack.items){
    const item=d.r.items.get(x.id)
    if(item&&(edible(item.id)||nutrition.edible.includes(item.category)))out.push({label:'食用 '+item.name+' ×'+x.n,op:{op:'eat',item:x.id}})

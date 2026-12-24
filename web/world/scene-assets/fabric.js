@@ -1,6 +1,6 @@
 import * as T from '../three.module.js';
 import {box,group,rod,rock,cylinder,batch} from '../materials.js';
-import {archRing,axes,bracketProfile,causewayBays,contains,firMask,firSprays,grain,gridFor,keyOf,ridgeCuts,rise,stableCode,supportFrame,terraceBays} from './layout.js';
+import {archRing,axes,bracketProfile,causewayBays,contains,firMask,firSprays,grain,gridFor,keyOf,rise,stableCode,supportFrame,terraceBays} from './layout.js';
 import {finishResponse} from '../scene-catalog.js';
 import {soil} from './soil.js';
 import {discardGeometry,fromPieces} from './library.js';
@@ -977,142 +977,6 @@ function foundations(env,steps,ground) {
   return root;
 }
 
-// 每道岩脊只交一张带世界纹理的网。错台和断口由同一组挡光、承雪的外沿向内切出。
-function escarpment(env,ridge,ground) {
-  const root=new T.Group(),mesh=skin(env.origin,'cliff');
-  const moss=backgrounds[ground]??backgrounds.slate;
-  const tint=ground==='clay'?[0x905a4c,0x975e4b,0xa47258,0x875051]:[0x5f5761,0x6f6366,0x766d68,0x635f69];
-  const {box}=ridge,[dx,dz]=axes[box.side];
-  const point=(u,v,y)=>[box.x-dz*u+dx*v,y,box.z+dx*u+dz*v];
-  const face=dx?'x':'z',end=dx?'z':'x';
-  const mix=(a,b,t)=>a.map((v,r)=>v+(b[r]-v)*t);
-  // 顺断层剥落的石片和从上沿垂下的苔舌。根部沿该三角面的边走，不另铺一张贯通全崖的色带。
-  function spall(a,b,c,code,dir,wet) {
-    const p=mix(b,c,.03+(code%6)*.036),q=mix(b,c,.63+(code>>>6)%8*.045);
-    const heel=mix(mix(p,q,.15+((code>>>3)%7)*.11),a,.25+((code>>>7)%7)*.067);
-    const ledge=t=>{
-      const lip=mix(p,q,t),reach=wet?.061:.115;
-      lip[0]+=dir*dx*reach;lip[2]+=dir*dz*reach;
-      lip[1]-=.024+((code>>>12)%7)*.012;
-      return lip;
-    };
-    const l=ledge(.11),r=ledge(.81);
-    const base=wet?moss[(code>>>6)%4]:tint[(code>>>11)%4];
-    mesh.quad(p,q,r,l,wet?base:0x95806e,'y',1.18);
-    mesh.quad(q,heel,r,r,base,face,.84);
-    mesh.quad(heel,p,l,l,base,face,1.13);
-    mesh.quad(heel,l,r,r,base,face,.94);
-    if(!wet || ground!=='forest') return;
-    // 只从湿石片的外唇出枝。用同一张网铺相互错开的藤叶，避免逐列重复的倒三角。
-    for(let i=0;i<4;i++) {
-      const h=.15+((code>>>(i*4))%11)*.048;
-      const root=mix(l,r,(i+.5)*.25);
-      for(let j=0;j<3;j++) {
-        const leaf=(t,s)=>[root[0]-dz*s+dx*dir*t*.046,root[1]-t*h,root[2]+dx*s+dz*dir*t*.046];
-        const w=.083-j*.018,lean=((code>>>(i+j))%3-1)*.042;
-        mesh.quad(leaf(j/3,0),leaf((j+.48)/3,-w),leaf((j+1)/3,lean),leaf((j+.38)/3,w),
-          [0x56703e,0x516543,0x74814b,0x667739][(code+i+3*j)%4],face,1.17-.15*j);
-      }
-    }
-  }
-  for(let k=0;k<3;k++) {
-    const run=ridgeCuts(ridge,k);
-    const n=Math.max(3,Math.round(Math.max(...run.map(p=>p.high-p.low))/1.36));
-    // 露头的斜层、风化凹带和碎裂的台唇在相邻岩块上连续，谷底较深，岩尖吃光。
-    const contour=(p,i,f)=>{
-      const {u,front,back,high,low,code}=p;
-      const salt=grain(env.origin,i,k,code),t=(i+f)/n;
-      const drift=((code>>>9)%11-5)*.032+.22*Math.sin(u*.71+i*.51);
-      const y=low+(high-low)*(t+drift*Math.sin(t*Math.PI)/n);
-      const inset=Math.min(.48,(back-front)*.21);
-      const lip=f===.26?1:f===.91?.14:.56;
-      const a=front+inset*(.23+lip*.29+.028*(salt%9)+t*t*.22);
-      const b=back-inset*(.19+lip*.28+.035*((salt>>>8)%9)+t*.24);
-      // 岩顶随走向倾斜，尖峰的两侧高低错开。下一级用原留地标高与上一级相接。
-      const drop=k===2?t*t*Math.min(.64,(high-low)*.28):0;
-      return [point(u,a,y-drop*(.4+((code>>>5)%9)/15)),point(u,b,y-drop*(.4+((code>>>9)%8)/14))];
-    };
-    let previous=run.map(p=>contour(p,0,0));
-    if(k===0) {
-      // 与最下排岩壁用完全相同的端点。底盖沉入谷底，避免与独立雾面共面闪烁。
-      for(const pair of previous) for(const p of pair) p[1]=env.base-.16;
-      for(let j=1;j<previous.length;j++) {
-        const [a,b]=previous[j-1],[c,d]=previous[j];
-        mesh.quad(a,b,d,c,tint[run[j].code%4],'y',.73);
-      }
-    }
-    for(let i=0;i<n;i++) for(const f of [.26,.91,1]) {
-      const row=run.map(p=>contour(p,i,f));
-      const edge=f===1,cap=i===n-1 && edge;
-      for(let j=1;j<row.length;j++) {
-        const code=run[j].code;
-        const stratum=grain(env.origin,j,i,code);
-        const token=(stratum>>>4)%4;
-        const color=cap && code%5<3?moss[(code>>>7)%4]:tint[token];
-        const gain=(.76+.11*k+.13*i/n)*(edge?1.07:f<.4?.87:.94+.029*(stratum%7));
-        const [a,b]=previous[j-1],[c,d]=previous[j],[e,g]=row[j-1],[h,m]=row[j];
-        mesh.quad(a,c,h,e,color,face,gain);
-        mesh.quad(b,g,m,d,tint[token],face,gain*.81);
-        if(f===.91 && (i===n-1?stratum%5<2:stratum%10===0)) {
-          spall(a,e,h,stratum,-1,i===n-1 && code%3!==1);
-          spall(b,g,m,stratum>>>5,1,i===n-1 && code%3!==0);
-        }
-        if(j===1) mesh.quad(a,e,g,b,tint[token],end,gain*.92);
-        if(j===row.length-1) mesh.quad(c,d,m,h,tint[token],end,gain*.85);
-        if(!cap) continue;
-        const top=moss[(code>>>8)%4];
-        mesh.quad(e,h,m,g,top,'y',.8+.067*(code%7));
-        // 露头的碎石棱线与山壁共边，只从岩帽内侧起伏。
-        if(k<2 || code%5===1) continue;
-        const x=mix(e,h,.11),z=mix(e,h,.93),y=mix(g,m,.45);
-        const crest=mix(mix(x,z,.3+(code%11)*.04),y,.36);
-        crest[1]=Math.min(box.y*rise+box.height,crest[1]+.065+.023*((code>>>3)%8));
-        mesh.quad(x,z,crest,crest,top,'y',1.39);
-        mesh.quad(z,y,crest,crest,top,'y',.82);
-        mesh.quad(y,x,crest,crest,tint[token],'y',.86);
-      }
-      previous=row;
-    }
-  }
-  mesh.finish(root);
-  return root;
-}
-
-// 溪谷共用的四面风标。大基座在标记后方，标记、操作面和高桥下的步道仍各占原位。
-function signalTower(env,p) {
-  const root=new T.Group(),h=p.height,foot=p.y*rise-env.base;
-  root.position.set(p.x,p.y*rise,p.z);
-  const slate='#62565b',trim='#aa9276',iron='#423b49';
-  box(root,slate,0,-foot/2,0,3,foot,3,'stone');
-  for(let i=0;i<3;i++) box(root,i===2?trim:slate,0,(i+.5)*.23,0,3-i*.22,.23,3-i*.22,'stone');
-  const shaft=h-3.18,n=Math.ceil(shaft/.49);
-  for(let i=0;i<n;i++) {
-    const r=1.31-.23*i/n;
-    cylinder(root,i%3?slate:'#776b66',0,.69+shaft*(i+.5)/n,0,r-.23/n,r,shaft/n-.005,'stone',8);
-  }
-  for(const y of [1.03,h-2.66,h-2.45,h-.42]) {
-    const r=y<2?1.36:1.245;
-    cylinder(root,trim,0,y,0,r,r-.037,.169,'stone',8);
-  }
-  for(let i=0;i<4;i++) {
-    const face=group(root,0,0,0,i*Math.PI/2);
-    for(const s of both) {
-      rod(face,trim,[s*.62,.76,1.03],[s*.49,h-2.5,.91],.17,'stone');
-      rod(face,iron,[s*.61,h-2.48,.73],[s*.61,h-.43,.73],.142,'metal');
-      rod(face,trim,[s*.61,h-1.03,.73],[0,h-.46,.73],.107,'metal');
-    }
-    box(face,'#906846',0,h-2.08,.89,1.3,.128,.14,'metal');
-    const facePlate=box(face,iron,0,h-3.79,1.17,.68,.68,.07,'metal');
-    facePlate.rotation.z=Math.PI/4;
-    box(face,trim,0,h-3.79,1.216,.34,.34,.052,'metal').rotation.z=Math.PI/4;
-  }
-  cylinder(root,'#b18152',0,h-1.45,0,.48,.58,.81,'metal',12);
-  cylinder(root,iron,0,h-.83,0,.085,.085,.55,'metal',8);
-  cylinder(root,slate,0,h-.183,0,.37,1.14,.366,'stone',8);
-  batch(root);
-  return root;
-}
-
 export function groundWorks(root,scene,env,frame,sections) {
   if (!env.allowed || !env.layer.length) return;
   const {ground}=scene,{far}=frame.detail,at=env.decks[0]??env.layer[0];
@@ -1151,23 +1015,6 @@ export function groundWorks(root,scene,env,frame,sections) {
     if(env.kind==='town' && scene.frame?.abutments?.length)
       bank.userData.cutaway={kind:'span',span:env.stream.crossing};
     sections.push(bank);
-  }
-  for(const ridge of env.ridges) {
-    const site='ridge/'+keyOf(ridge.box);
-    const mass=frame.fixed(site,[env.origin,env.base,ground,ridge.box,ridge.seed],
-      ()=>escarpment(env,ridge,ground),disposeSkin);
-    mass.name=site;
-    frame.record(mass,'ridge',site,ridge.box,'stone');
-    root.add(mass);
-    sections.push(mass);
-  }
-  if(env.tower) {
-    const p=env.tower,site='monument/'+keyOf(p);
-    const tower=frame.fixed(site,[env.base,p],()=>signalTower(env,p),disposeSkin);
-    tower.name=site;
-    frame.record(tower,'monument',site,p,'stone');
-    root.add(tower);
-    sections.push(tower);
   }
   if (env.links.some(l=>l.structure) || env.decks.length>1) {
     const stair=build('trestle','梯下支承',()=>foundations(env,true,ground),'stone');

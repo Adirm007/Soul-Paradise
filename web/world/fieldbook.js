@@ -10,7 +10,7 @@ export function fieldbook(ui) {
   const open=id=>{
     selected=id;
     const game=get();
-    choose(game.statData&&!game.nativeMap?'legacy':'world');
+    choose(game.statData&&!game.nativeMap?'journal':'world');
   };
   const guests=visitors({...ui,open,interact,chooseAction});
   const signed=p=>signature(get().scene,p);
@@ -104,8 +104,8 @@ export function fieldbook(ui) {
   function optionTitle(option) {
     const {scene}=get(),who=participant(scene,option.action.id);
     if(!who) return option.label;
-    const code=personCode(scene,who.id);
-    return option.label.includes('· '+code)?option.label:option.label+' · '+code;
+    const name=signature(scene,who);
+    return name===who.name||option.label.includes(name)?option.label:option.label+' · '+personCode(scene,who.id);
   }
   function actions(target,options) {
     for(const option of options) {
@@ -154,7 +154,7 @@ export function fieldbook(ui) {
         strip.setAttribute('aria-valuemax',String(a.total));
         strip.setAttribute('aria-valuenow',String(a.progress));
         for(let i=0;i<a.total;i++)strip.append(node('i',null,i<a.progress?'done':''));
-        item.append(strip,line(a.progress+' / '+a.total+' 段工作　·　'+a.until+' 交班，剩 '+a.left+' 段','meta'));
+        item.append(strip,line(a.progress+' / '+a.total+' 段工作 · '+a.until+' 交班，剩 '+a.left+' 段','meta'));
       } else item.append(line(sheet.team.length?'等人到岗再开班。':'值守人已迁回。','meta'));
       if(sheet.team.length) {
         const team=node('ul',null,'watch-crew');
@@ -229,7 +229,7 @@ export function fieldbook(ui) {
     for(const c of pending) {
       const call=node('div',null,'watch-request');
       call.dataset.petition=c.id;
-      call.append(line(c.left===null?'掌心的呼唤':'掌心的呼唤　·　还剩 '+c.left+' 段','gold'),line(c.voice,'speech'));
+      call.append(line(c.left===null?'掌心的呼唤':'掌心的呼唤 · 还剩 '+c.left+' 段','gold'),line(c.voice,'speech'));
       actions(call,responses.filter(o=>o.action.id.endsWith('/'+c.id)));
       target.append(call);
     }
@@ -295,7 +295,8 @@ export function fieldbook(ui) {
       sheet.append(line(current.title,'gold'),line(current.origin+' · '+current.site+' → '+current.target,'meta'));
       const steps=node('ol',null,'milestones');
       labels.forEach((label,i)=>{
-        const item=node('li',i<stage?'✓ '+label:label);
+        const item=node('li',label);
+        if(i<stage) item.dataset.done='yes';
         if(i===stage) item.setAttribute('aria-current','step');
         steps.append(item);
       });
@@ -338,7 +339,7 @@ export function fieldbook(ui) {
         for(const route of current.steps) {
           const done=route.count>=route.minimum;
           ways.append(line(route.title+' · '+(done?'已核对':'还需 '+(route.minimum-route.count)+' 项'),done?'gold':''),
-            line(route.note,'meta'),line(route.needs.map(n=>(n.done?'✓ ':'○ ')+n.name).join('　'),'meta'));
+            line(route.note,'meta'),line(route.needs.map(n=>(n.done?'✓ ':'')+n.name).join('　'),'meta'));
         }
         sheet.append(ways);
       }
@@ -735,6 +736,7 @@ const vocabulary={
   line:'线路',from:'起点',id:'编号',bet:'下注',record:'档案',effect:'效力',cost:'代价',
   pay:'酬金',office:'事务所',body:'内容',reason:'原因',created:'登记',expires:'到期',progress:'进度'
 };
+const measures={zhan:'盏',amount:'厘',stake:'厘',minutes:'分钟',nights:'夜',shifts:'班',days:'天'};
 const numbers=new Set('slot amount n terms aim face count index cell origin tier ticks x y z floor stake number days nights due share oil medical minutes depth zhan'.split(' '));
 const byOp=new Map(Object.entries(chapters).flatMap(([key,[,ops]])=>ops.split(' ').map(op=>[op,key])));
 function chapterOf({op}) {
@@ -743,8 +745,16 @@ function chapterOf({op}) {
   if(op.op==='city' && ['discover','visit','depart','return','relief'].includes(op.action)) return 'frontier';
   return byOp.get(op.op)??'all';
 }
+// 去处左侧的小图标按动作种类选。条目文字不变，读屏也只念文字。
+const signs={go:'road',depart:'road',cross:'gate',exit:'door',enter:'door',stairs:'rise',stop:'rise',walk:'pin'};
+export function sign(icon,{op,label}) {
+  const climb=/^[上下]/.exec(label)?.[0];
+  const mark=icon(climb?'rise':signs[op.action]??'mark');
+  if(climb==='下') mark.classList.add('down');
+  return mark;
+}
 const formatAmount=li=>Number.isFinite(li)?(li/100).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 盏':'—';
-export function actionForm(v,entry) {
+export function actionForm(v,entry,text=entry.label) {
   if(entry.depthChapter||depthKey(entry.op)) return depthAction(v,entry);
   const {node,line,button,send,name,s1}=v;
   const {id,label,detail,op,fields={}}=entry;
@@ -771,9 +781,10 @@ export function actionForm(v,entry) {
     args.push({key,numeric,control});
     field.append(control);form.append(field);
   }
-  if(detail) form.prepend(line(detail,'meta'));
-  const submit=node('button',label);submit.type='submit';
+  const submit=node('button',text);submit.type='submit';
+  if(op.op==='city'&&!args.length&&v.icon) submit.prepend(sign(v.icon,entry));
   form.append(submit);
+  if(detail) form.append(line(detail,'meta'));
   form.onsubmit=e=>{
     e.preventDefault();
     if(!form.isConnected) return;
@@ -795,7 +806,13 @@ export function nightBook(ui) {
   const {node,line,button,heading,group,row,choose,get,send,confirm,modal}=ui;
   let active='life',query='',person;
   const profile=()=>travelerProfile(ui);
-  const profileButton=()=>button('旅人资料 · 更换外观',profile,{profile:'traveler'});
+  const profileButton=()=>button('旅人与外观',profile,{profile:'traveler'});
+  // 条目左侧是名称，右侧是此刻能办的件数。
+  const counted=(label,count,click,data)=>{
+    const link=button(label,click,data);
+    if(count) link.append(node('small',String(count)));
+    return link;
+  };
   const open=key=>{active=key;query='';choose('world');};
   function context() {
     const game=get(),s=game.statData,c=game.cityScene,catalog=ui.catalog();
@@ -817,7 +834,9 @@ export function nightBook(ui) {
       if(Array.isArray(data)) return data.map(format).filter(Boolean).join('、');
       if(typeof data==='boolean') return data?'是':'否';
       if(typeof data!=='object') return name(data);
-      return Object.entries(data).filter(([,v])=>v!=null).map(([k,v])=>name(k)+' '+format(v)).join(' · ');
+      // 有名字的条目直接写名字和说明，不再列编号。
+      return Object.entries(data).filter(([k,v])=>v!=null&&!(k==='id'&&(data.name??data.title)))
+        .map(([k,v])=>['name','title','summary','body'].includes(k)?format(v):name(k)+' '+format(v)).join(' · ');
     }
     function record(parent,title,data) {
       if(data==null || typeof data==='object'&&!Object.keys(data).length) return;
@@ -826,10 +845,25 @@ export function nightBook(ui) {
       parent.append(d);
     }
     const entries=key=>menu.filter(x=>chapterOf(x)===key);
-    function actions(parent,items) {
+    // 同一处经办的几件事共用一行抬头，按钮只写事由，相同的说明只写一遍。
+    // lead 是外层已经写过的抬头。
+    function actions(parent,items,lead) {
       if(!items.length) return;
       const list=node('div',null,'orders');
-      for(const item of items) list.append(actionForm(v,item));
+      const headOf=({label,op,depthChapter})=>depthChapter||depthKey(op)||op.op==='city'?'':label.split(' · ').slice(0,-1).join(' · ');
+      for(let i=0;i<items.length;) {
+        const head=headOf(items[i]),told=!!lead&&head.startsWith(lead);
+        let end=i+1;
+        while(head&&end<items.length&&headOf(items[end])===head) end++;
+        const desk=items.slice(i,end);i=end;
+        if(!head||desk.length<2&&!told) {list.append(actionForm(v,desk[0]));continue;}
+        const same=desk.length>1&&desk.every(x=>x.detail&&x.detail===desk[0].detail);
+        const box=told?list:node('section',null,'order-group');
+        if(!told) box.append(heading(head));
+        if(same) box.append(line(desk[0].detail,'meta'));
+        for(const x of desk) box.append(actionForm(v,same?{...x,detail:null}:x,x.label.slice(head.length+3)));
+        if(!told) list.append(box);
+      }
       parent.append(list);
     }
     function reach(parent,kinds,title,homes=false) {
@@ -860,32 +894,52 @@ export function nightBook(ui) {
 
   function pending(parent,v) {
     for(const p of v.s.pending??[]) {
-      const card=node('section',null,'ratify');
+      const card=node('section',null,'ratify'),about=phrase(p.op)[1];
       card.dataset.pending=p.id;
-      card.append(heading('待确认 · '+v.name(p.op.op)),line(p.say),line(v.format(p.op),'meta'),
-        line('剩余 '+p.expires+' 轮 · '+p.id,'meta'),
+      card.append(line('待确认 · '+p.expires+' 轮内有效','gold'),heading(p.say),
+        ...(about&&!p.say.includes(about)?[line(about,'meta')]:[]),
         group(button('确认',()=>confirm(p,true),{accept:p.id},'primary'),button('拒绝',()=>confirm(p,false),{reject:p.id})));
       parent.append(card);
     }
   }
+  function crowd({c,s}) {
+    const all=new Map();
+    for(const p of [...c?.residents??[],...s.present,...s.party]) all.set(p.id,{...all.get(p.id),...p});
+    return [...all.values()];
+  }
+  const roleOf=(p,s)=>s.party.some(a=>a.id===p.id)?'同行':p.role??'来客';
+  // 名册用地图上的同一张精灵，和场景里看见的人对得上。
+  function figure(p) {
+    const art=mapPortrait(node,artOf(p.art)?{...p,guest:false}:p)??node('span',null,'map-portrait');
+    art.removeAttribute('role');art.removeAttribute('aria-label');art.setAttribute('aria-hidden','true');
+    return art;
+  }
+  function gathering(parent,v) {
+    const strip=node('div',null,'gathering');
+    strip.setAttribute('role','group');strip.setAttribute('aria-label','在场的人');
+    for(const p of crowd(v)) {
+      const b=button('',()=>inspect(p.id),{present:p.id});
+      b.title=p.name+' · '+roleOf(p,v.s);
+      b.append(figure(p),node('span',p.name));strip.append(b);
+    }
+    if(strip.childElementCount) parent.append(strip);
+  }
   function present(parent,v,one) {
-    const {s,c,name,actions,entries}=v;
-    const crowd=new Map();
-    for(const p of [...c?.residents??[],...s.present,...s.party]) crowd.set(p.id,{...crowd.get(p.id),...p});
-    for(const p of crowd.values()) {
+    const {s,name,actions,entries}=v,people=crowd(v);
+    for(const p of people) {
       if(one&&one!==p.id) continue;
       const member=s.party.some(a=>a.id===p.id);
-      const profile=v.details(p.name+' · '+(member?'同行':p.role??'来客'),one===p.id);
+      const profile=v.details('',one===p.id),title=profile.firstElementChild;
+      profile.classList.add('person');
+      title.append(figure(p),node('span',p.name),node('small',roleOf(p,s)));
       const expression=p.expression??'neutral';
       profile.dataset.expression=expression;
       const art=dialogueArt(p.art,expression);
-      const portrait=mapPortrait(node,artOf(p.art)?{...p,guest:false}:p);
       if(art?.portrait) {
         const img=node('img',null,'speaker-portrait');img.alt=p.name;img.src=art.portrait;
         img.onerror=()=>{img.onerror=null;img.src=dialogueArt(p.art,'neutral').portrait;};profile.append(img);
-      } else if(portrait) profile.append(portrait);
-      profile.append(line([name(p.race),name(expression),p.task,p.mood,p.attitude!=null?'态度 '+p.attitude:''].filter(Boolean).join(' · '),'meta'),
-        line('编号　'+p.id,'meta'));
+      }
+      profile.append(line([name(p.race),name(expression),p.task,p.mood,p.attitude!=null?'态度 '+p.attitude:''].filter(Boolean).join(' · '),'meta'));
       const who=p.id;
       actions(profile,[{op:{op:'talk',who},label:'交谈',fields:{topic:'话题'}},
         {op:{op:member?'leave':'join',who},label:member?'告别':'邀请同行'},
@@ -895,7 +949,7 @@ export function nightBook(ui) {
         ...entries('people').filter(x=>x.op.target===who)]);
       parent.append(profile);
     }
-    if(!crowd.size) parent.append(line('这里没有其他人。','meta'));
+    if(!people.length) parent.append(line('这里没有其他人。','blank'));
   }
   function search(text='') {query=text;active='all';choose('world');document.querySelector('#opSearch')?.focus();}
   function inspect(id) {
@@ -911,14 +965,13 @@ export function nightBook(ui) {
     if(tab==='here') {
       pending(parent,v);
       if(s1.combat?.active) return combatPage(parent,v);
-      parent.append(group(profileButton(),button('角色与修习',()=>open('character'),{section:'character'})));
       const offers=['estate','school','casino','services','money','life','guild','travel','faith','news','frontier'];
       const bar=node('div',null,'counter-links');
       for(const key of offers) {
-        const n=entries(key).length;
-        bar.append(button(chapters[key][0]+(n?' · '+n:''),()=>open(key),{section:key}));
+        bar.append(counted(chapters[key][0],entries(key).length,()=>open(key),{section:key}));
       }
       if(c) {
+        gathering(parent,v);
         const site=c.doors.find(a=>a.id===s.where.building);
         const use=site?.facilities??[];
         const local=node('div',null,'actions');
@@ -931,27 +984,29 @@ export function nightBook(ui) {
         if(site?.shellKit==='shellResidence') local.append(button('看房与地契',()=>open('estate'),{},'primary'));
         if(use.length) local.append(button('店内办理',()=>open('services')));
         for(const [part,text] of Object.entries(c.details??{})) parent.append(line(v.name(part)+' · '+text,'meta'));
-        parent.append(local,cityTravel('city',v));
+        if(local.childElementCount) parent.append(local);
+        parent.append(cityTravel('city',v,'ways'));
       }
       if(!c) {
         parent.append(group(button('永夜秘境',()=>open('delve'),{section:'delve'}),button('同伴与战术',()=>open('retinue'),{section:'retinue'})));
         actions(parent,entries('frontier'));
       }
       const services=details('生活、信仰与城务');services.append(bar);parent.append(services);
+      const self=node('div',null,'counter-links');
+      self.append(profileButton(),button('角色与修习',()=>open('character'),{section:'character'}));parent.append(self);
       return;
     }
     if(tab==='objects'&&c) {present(parent,v,person);person=null;return;}
-    if(tab==='route'&&c) {parent.append(cityTravel('city',v));return;}
+    if(tab==='route'&&c) {parent.append(cityTravel('city',v,'chart'));return;}
     const key=tab==='bag'?'pack':active;
     if(tab==='world') {
       const select=node('select');select.ariaLabel='选择行动面板';select.id='worldChapter';
       for(const [k,[label]] of Object.entries(chapters)) select.add(new Option(label,k,false,k===key));
       select.onchange=()=>open(select.value);
       const rail=node('div',null,'chapter-rail');
-      rail.append(select,button('总览',()=>index(v)));parent.append(rail);
+      rail.append(select);parent.append(rail);
     }
-    if(key==='people'||key==='pack') parent.append(group(profileButton(),button('同伴与战术',()=>open('retinue'))));
-    if(key==='pack') parent.append(group(button('角色与修习',()=>open('character')),button('锻造与调剂',()=>open('forge'))));
+    if(key==='people') parent.append(group(profileButton(),button('同伴与战术',()=>open('retinue'))));
     if(Object.hasOwn(depthChapters,key)) parent.append(depthPanel(v,key));
     else if(key==='all') {
       const find=node('input');find.id='opSearch';find.type='search';find.ariaLabel='查找现场行动';find.value=query;
@@ -968,7 +1023,13 @@ export function nightBook(ui) {
     else if(key==='combat') combatPage(parent,v);
     else if(['pack','faith','relic','magic','news','guild'].includes(key)) worldRecords(parent,key,v);
     else parent.append(lifeCounter(key,v));
-    if(tab==='world') parent.append(button('来客、寄送与旅程手记',ui.legacy));
+    if(key==='pack') {
+      const self=node('div',null,'counter-links');
+      self.append(profileButton());
+      for(const [to,label] of [['character','角色与修习'],['retinue','同伴与战术'],['forge','锻造与调剂'],['life','用餐与休息'],['combat','武器与伤势'],['relic','遗物']])
+        self.append(button(label,()=>open(to)));
+      parent.append(heading('旅人'),self);
+    }
   }
   function index(v=context()) {
     const links=node('div',null,'counter-links');
@@ -976,16 +1037,36 @@ export function nightBook(ui) {
     for(const [key,[label]] of Object.entries(chapters)) {
       const count=key==='all'?v.menu.length:Object.hasOwn(depthChapters,key)?
         v.menu.filter(e=>(depthKey(e.op)??e.depthChapter)===key).length:v.entries(key).length;
-      (Object.hasOwn(depthChapters,key)?ledger:links).append(button(label+(count?' · '+count:''),()=>{ui.close();open(key);},{section:key}));
+      (Object.hasOwn(depthChapters,key)?ledger:links).append(counted(label,count,()=>{ui.close();open(key);},{section:key}));
     }
-    modal('旅程总览',profileButton(),ledger,links);
+    const own=node('div',null,'counter-links');
+    own.append(profileButton(),button('来客、寄送与手记',()=>{ui.close();ui.journal();}));
+    modal('旅程总览',heading('旅人与冒险'),ledger,heading('城中事务'),links,heading('随身'),own);
   }
-  return {render,open,inspect,profile,search,index,pending:parent=>pending(parent,context())};
+  // 一项变动写成动作名和对象，如「赠予」「奥托·海斯 · 1 盏」。认不出名称的编号不露给旅人。
+  function phrase(op) {
+    const v=context(),bits=[];
+    for(const [key,value] of Object.entries(op)) {
+      if(key==='op'||value==null||value===''||typeof value==='object') continue;
+      if(typeof value==='number') {
+        if(key==='n') {if(value>1) bits.push('×'+value);}
+        else if(measures[key]) bits.push(value+' '+measures[key]);
+      } else if(typeof value==='boolean') {if(key==='on') bits.push(value?'点亮':'熄灭');}
+      else {
+        const text=v.name(value);
+        if(text!==value||/[^\x00-\x7f]/.test(value)) bits.push(text);
+      }
+    }
+    return [ui.catalog().verbs?.[op.op]??'',bits.join(' · ')];
+  }
+  return {render,open,inspect,profile,search,index,phrase,pending:parent=>pending(parent,context())};
 }
 
 function combatPage(parent,v) {
-  const {line,heading,name,actions,entries,record,group,button,open,s,s1}=v;
-  parent.append(tacticalBoard(v),group(...['magic','faith','relic','pack','retinue','forge','delve'].map(k=>button(chapters[k][0],()=>open(k)))));
+  const {node,line,heading,name,actions,entries,record,button,open,s,s1}=v;
+  parent.append(tacticalBoard(v));
+  // 指定格子的走位、引铃和抛灯在棋盘上点格子选，不再逐格列一遍。
+  actions(parent,entries('combat').filter(x=>!s1.combat?.active||x.op.cell==null));
   const arms=s1.arms??{};
   parent.append(heading('武器 · '+name(arms.weapon)),line('枪声会引来追兵。受潮和磨损会增加哑火风险，装填前核对弹种。','meta'));
   for(const w of s.pack.weapons) {
@@ -996,7 +1077,9 @@ function combatPage(parent,v) {
   }
   for(const wound of s.pc.wounds) parent.append(line(name(wound.part)+' · '+name(wound.kind)+' '+wound.grade+' 级'+
     (wound.bleeding?' · 流血':'')+(wound.treated?' · 已处理':''),wound.bleeding?'warn':'meta'));
-  actions(parent,entries('combat'));
+  const more=node('div',null,'counter-links');
+  for(const k of ['magic','faith','relic','pack','retinue','forge','delve']) more.append(button(chapters[k][0],()=>open(k)));
+  parent.append(heading('其他手段'),more);
 }
 
 function worldRecords(parent,key,v) {
@@ -1024,8 +1107,9 @@ function worldRecords(parent,key,v) {
     actions(parent,rows);
     reach(parent,['darkroom','shop_tailor'],'暗室与衣装');
   } else if(key==='relic') {
-    add(heading('遗物与认主'));
-    for(const rel of s1.relics??s.pack.relics) {
+    const held=s1.relics??s.pack.relics;
+    if(!held.length) add(line('身上还没有遗物。从回收品里挑拣，或去鉴定铺和暗拍打听。','meta'));
+    for(const rel of held) {
       const item=details(rel.name??name(rel.id),true);
       item.append(line((!rel.appraised?'未经鉴定':rel.fake?'赝品':'真品')+(rel.usedToday?' · 今日已用':' · 今日未用')+
         (s.pc.faith.marks.includes(rel.id)?' · 已认主':'')+(rel.reset!=null?' · 重置 '+rel.reset:'')));
@@ -1035,25 +1119,46 @@ function worldRecords(parent,key,v) {
     reach(parent,['appraisal','blackmarket'],'鉴定与暗拍');
   } else if(key==='pack') {
     const pc=s.pc,m=pc.sanity;
+    const tally=rows=>{
+      const list=node('dl',null,'stats');
+      for(const [label,value] of rows) {
+        const cell=node('div');cell.append(node('dt',label),node('dd',String(value)));list.append(cell);
+      }
+      return list;
+    };
+    add(tally([['封盏',amount(s.pack.zhan)],['餐壶',amount(s.pack.jug.stored)],
+      ['提灯',s.pack.lamp.kind?'余油 '+s.pack.lamp.oilTicks+' 段':'未携带']]));
+    // 能直接用的东西，用法和按钮就在它自己那一行。
+    const goods=node('div'),spent=new Set();
+    for(const item of s.pack.items) {
+      const entry=node('div',null,'good'),title=node('span',name(item.id));
+      title.append(node('small','× '+item.n));entry.append(title);
+      const use=rows.find(x=>x.op.op==='use_item'&&x.op.item===item.id&&!Object.keys(x.fields??{}).length);
+      if(use) {
+        const form=actionForm(v,use),submit=form.querySelector('button');
+        submit.ariaLabel=use.label;submit.textContent='使用';
+        entry.append(form);spent.add(use);
+      }
+      goods.append(entry);
+    }
+    add(heading('随身物品'),goods.childElementCount?goods:note('行囊里还没有物品。'));
     add(heading([pc.name,s1.race?.name,s1.race?.lineage].filter(Boolean).join(' · ')),
-      line('理智 '+m.cur+' / '+m.cap+' / '+m.base+'　'+name(m.band)),
-      note('当前 / 可恢复上限 / 基础上限　压损 '+(m.base-m.cap)+'　暴露 '+(s1.sanity?.exposure??0)));
+      tally([['理智',m.cur+' / '+m.cap],['状态',name(m.band)],['基础上限',m.base],['压损',m.base-m.cap],['暴露',s1.sanity?.exposure??0]]));
+    actions(parent,rows.filter(x=>!spent.has(x)));
     record(parent,'损耗来源',s1.sanity?.causes);
     record(parent,'技能',pc.skills);
     record(parent,'随身手记',s._notes);
     record(parent,'旅途委托',s2.quests??s.quests);
     record(parent,'伤口',pc.wounds);
-    add(line('封盏 '+amount(s.pack.zhan)+'　餐壶 '+amount(s.pack.jug.stored)),
-      group(button('用餐与休息',()=>open('life')),button('武器与伤势',()=>open('combat')),button('遗物',()=>open('relic'))));
-    for(const item of s.pack.items) add(note(name(item.id)+' × '+item.n));
-    actions(parent,rows);
   } else if(key==='faith') {
     const faith=s2.faith??s.pc.faith;
     add(heading('主信仰 · '+name(faith.primary??'none')),
       line(faith.backlash||'多神立誓有反噬风险。'+(faith.readerMark?'已持有读者印记。':''),faith.backlash?'warn':'meta'));
+    const paid=Object.entries({pray:'祈祷',maintain:'维系',receive:'受印',art:'神术'}).filter(([k])=>faith.costs?.[k])
+      .map(([k,label])=>label+' '+faith.costs[k]);
     record(parent,'信仰深度',faith.depth);record(parent,'神印与寄宿',faith.marks);
     record(parent,'性情印记',faith.imprints);record(parent,'常驻神术',faith.passive);
-    record(parent,'神术时限',faith.until);record(parent,'代价与禁忌',faith.costs);record(parent,'收到的祈告',faith.petitions);
+    record(parent,'神术时限',faith.until);record(parent,'付出的理智',paid);record(parent,'收到的祈告',faith.petitions);
     record(parent,'神谕',faith.signals);record(parent,'查明的线索',faith.known);
     for(const god of faith.names??[]) {
       const sheet=details(god.name+(god.also?' · '+god.also:'')+'　'+(faith.depth[god.id]??0));
@@ -1072,7 +1177,7 @@ function worldRecords(parent,key,v) {
       sheet.append(note('折让 '+Math.round(g.discount*100)+'%　下一阶 '+(g.next?.name??'已到最高位阶')));
       for(const address of g.seats) sheet.append(button('前往'+name(address),()=>v.send({op:'move',to:address},'前往'+name(address))));
       record(sheet,'派系',g.branches);record(sheet,'竞争组织',g.rivals);
-      actions(sheet,v.menu.filter(a=>a.op.org===g.id));add(sheet);
+      actions(sheet,v.menu.filter(a=>a.op.org===g.id),g.name);add(sheet);
     }
     actions(parent,rows.filter(a=>!org.groups?.some(g=>g.id===a.op.org)));
   } else if(key==='news') {

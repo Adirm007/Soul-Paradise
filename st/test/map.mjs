@@ -118,7 +118,6 @@ async function start(page,id,wild) {
   });
   assert.equal(mark?.source,'map');
   assert.equal(mark.rev,stat._rev);
-  assert.equal(stat._mode,'linked');
   if(wild) {
     assert.equal(stat.where.zone,'wild');
     const canvas=frame.locator('#stage[data-render=three] #world[data-art-state=ready]');

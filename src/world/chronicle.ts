@@ -227,7 +227,7 @@ export function stories(ctx:Context) {
   }
   for(const other of c.pending) {
     const title=specFor(kit,other).name;
-    const phase=societyData.legacy.phases[other.step];
+    const phase=societyData.shifts.phases[other.step];
     offer('resume/'+other.id,'翻到「'+title+'」',areaName(s,other.origin)+' · '+other.name+' · '+phase+'。保留其余记录。',()=>{
       c.pending=c.pending.filter(v=>v.id!==other.id);
       if(t) c.pending.push(t);

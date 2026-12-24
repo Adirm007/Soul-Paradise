@@ -178,7 +178,7 @@ export function pressAction(t:Turn) {
   spend(t,newspaper.adFee)
   const id='ad.'+(++b.serial)
   b.ads.push({id,city,kind,words,amount,property,at:tick,printed:false,settled:false})
-  announce(t,'receipt',typeset(copy.receipt,{id}))
+  announce(t,'receipt',typeset(copy.receipt,{no:b.serial}))
 }
 function shockOnLead(t:Turn) {
   const pending=[...t.r.secrets.values()].flatMap(x=>x.clues).find(c=>c.cityId===t.city && !(t.s.faith?.clues as string[]|undefined)?.includes(c.id))
@@ -367,6 +367,12 @@ export function s2Menu(state:V2State,r:WorldRegistry):Menu[] {
     if(!s.where.city&&!s.where.settlement&&['guild','sign','surgery','press','advertise','post','crisis','voyage','insure','ticket'].includes(op.op))return
     options.push({label,op,...(detail?{detail}:{}),...(fields?{fields}:{})})
   }
+  // 账本里的地点写作「城/门牌」或建筑编号，菜单上写名称。外地的带上城名。
+  const placeName=(at:string)=>{
+    const [town,house]=at.includes('/')?at.split('/'):[at.split('.')[0],at.split('.').at(-1)]
+    const place=r.cities.get(town!),door=place?.buildings.find(b=>b.id.endsWith('.'+house))?.name
+    return [town===city?'':place?.name.split('（')[0],door].filter(Boolean).join('的')||at
+  }
   const talk=deityView(s,r,city,'pc')
   for(const name of talk) {
     const g=active(r.deities).find(d=>d.id===name.id||d.aliases.some(a=>a.id===name.id))
@@ -390,11 +396,12 @@ export function s2Menu(state:V2State,r:WorldRegistry):Menu[] {
       add('受祷 · '+title,{op:'respond',id:call.id,action},call.voice)
   }
   const clues=(s.faith?.clues??[]) as string[]
+  let folio=0
   for(const c of r.secrets.values()) {
     if((s.faith?.secrets as string[]|undefined)?.includes(c.id) && s.present?.some(x=>x.talkable))
       add('出示卷宗 · '+c.title,{op:'investigate',action:'confide',id:c.id},'对方会记住所见',{target:s.present.filter(x=>x.talkable).map(x=>x.id)})
     const x=c.clues.find(v=>!clues.includes(v.id))
-    if(x && x.cityId===city && (!x.buildingId||x.buildingId===s.where.building)) add('核对残卷 · '+x.id,{op:'investigate',id:x.id})
+    if(x && x.cityId===city && (!x.buildingId||x.buildingId===s.where.building)) add('核对残卷 · 第 '+(++folio)+' 份',{op:'investigate',id:x.id})
   }
   for(const row of timetable(s,r,tick)) if(!s.where.building || row.from.at===s.where.building) {
     const dest=r.cities.get(row.to.place)?.buildings.find(x=>x.id===row.to.at)
@@ -416,20 +423,20 @@ export function s2Menu(state:V2State,r:WorldRegistry):Menu[] {
       const story=g.stories?.find(x=>x.steps[Number((s.orgs?.chains as Record<string,number>|undefined)?.[x.id]??0)]===order.id)
       const tag=story?' · '+story.title:''
       if(w) {
-        add('交差 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id},'第 '+w.due+' 段 · '+order.place+tag)
+        add('交差 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id},'第 '+w.due+' 段 · '+placeName(order.place)+tag)
         if(tick<w.due&&!(s.commissions as {orders?:Record<string,unknown>})?.orders?.[w.id]) add('随队办差至交单 · '+order.title,{op:'guild',action:'finish',org:g.id,id:w.id,onDuty:true},
           '跟班 '+(w.due-tick)/2+' 小时，路费与医疗按公证书分摊。')
       }
       else add(badge+' · '+order.title,{op:'guild',action:'accept',org:g.id,order:order.id},
-        order.pay+' 厘，'+(g.ranks[order.rank]?.name??'普通委托')+' · '+order.place+tag)
+        order.pay+' 厘 · '+placeName(order.place)+tag)
     }
     for(const [action,fee] of Object.entries(g.services??{})) {
       const label=badge+' · '+(services[action]??action)
-      const detail=(g.cityStyles?.[city]??g.subfactions?.find(x=>x.id==='branch.'+action)?.summary??'')+' '+Math.round(fee*(1-discount))+' 厘'
+      const detail=[fee?Math.round(fee*(1-discount))+' 厘':'免费',g.cityStyles?.[city]??g.subfactions?.find(x=>x.id==='branch.'+action)?.summary].filter(Boolean).join('。')
       if(['will','share','throat'].includes(action)) {
         const fields:NonNullable<Menu['fields']>={beneficiary:'受益人'}
         if(action==='share') Object.assign(fields,{share:'分成百分比',medical:'医疗分摊',oil:'油费分摊',remains:'阵亡残魂归属'})
-        if(action==='throat') Object.assign(fields,{amount:'偿付厘数',due:'到期绝对段，当前 '+tick})
+        if(action==='throat') Object.assign(fields,{amount:'偿付厘数',due:'到期段（现 '+tick+'）'})
         add(label,{op:'sign',kind:action,org:g.id},detail,fields)
       } else if(action==='chart') {
         for(const l of active(r.lines) as Route[]) for(const x of l.fleet??[])
@@ -450,7 +457,7 @@ export function s2Menu(state:V2State,r:WorldRegistry):Menu[] {
     if(progress?.ended || progress?.seen.includes(c.stages[stage]?.id??'')) continue
     const near=!c.sites?.[stage] || c.sites[stage]===s.where.building
     for(const x of c.branches) add(c.title+' · '+x.when,{op:'crisis',id:c.id,branch:x.id},
-      c.stages[stage]?.text+(near?' 现场作证':' 可捐三盏，或去 '+c.sites?.[stage]+' 作证。'))
+      c.stages[stage]?.text+(near?'可在此作证。':'可捐三盏，或去'+placeName(c.sites![stage]!)+'作证。'))
   }
   for(const id of cases?.cities[city]?.missing??[]) add('搜救 · '+id,{op:'rescue',id})
   const visible=press?.issues.filter(i=>(i.arrivals[city]??Infinity)<=tick)??[]

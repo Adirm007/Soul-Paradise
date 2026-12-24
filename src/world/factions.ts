@@ -85,12 +85,11 @@ type Campaign={id:string,title:string,steps:string[],grant:string,consequence:st
 type Diocese={charity?:number,oilOffense?:number,petition?:number,dockRival?:string}
 export type Guild=Org & {orders?:Order[],stories?:Campaign[],services?:Record<string,number>,facilities?:string[],watch?:boolean,
   dioceses?:Record<string,Diocese>,purchases?:Record<string,number>}
-const occupations:Record<string,string>=societyData.occupations
 export const defaultOrgs:Guild[]=societyData.orgs
 
 type Contract={id:string,kind:string,beneficiary:string,amount:number,due:number,share:number,oil:number,medical:number,
   remains:string,summary:string,status:'live'|'paid'|'broken'|'superseded'}
-type Work={id:string,org:string,order:string,city:string,start:number,due:number,contract?:string}
+type Work={id:string,org:string,order:string,city:string,start:number,due:number}
 function newSocieties() {
   return {tick:0,serial:0,contracts:[] as Contract[],transfers:{} as Record<string,number>,work:[] as Work[],
     career:{} as Record<string,number>,chains:{} as Record<string,number>,warrants:0,questioned:false,
@@ -204,59 +203,8 @@ function finishWork(t:Turn,g:Guild,b:Societies) {
   const w=b.work.find(w=>w.id===t.op.id && w.org===g.id)
   requireFact(w,'找不到接单底联。')
   const claim=commissionsModule.read(t.s).orders[w.id]
-  if(claim)return guildCommission(t,claim,'report')
-  // 已签订的旧版分账契约沿用原结算。
-  const order=g.orders?.find(o=>o.id===w.order)
-  requireFact(order,'委托已撤销。')
-  const {s,r,tick}=t,pc=s.pc,kind=order.kind
-  const contract=b.contracts.find(c=>c.id===w.contract)
-  if(w.contract) requireFact(contract?.status==='live','分账契约已失效。')
-  const remote=order.place.replace('/','.b.')!==s.where.building
-  const deliveries=s.transport?.mail as Array<{sent:number,status:string}>|undefined
-  const passage=s.transport?.tickets as Array<{issued:number,status:string}>|undefined
-  const evidence=kind==='post'?deliveries?.some(m=>m.sent>=w.start && ['signed','received'].includes(m.status)):
-    kind==='survey'?s.where.wild?.anchored:kind==='hunt'?passage?.some(x=>x.issued>=w.start && x.status==='arrived'):false
-  requireFact(evidence||tick>=w.due,'本单仍在进行，可凭实地记录提前交差。')
-  const before=b.career[order.job]??0
-  const hazard=!!occupations[kind]
-  const base=hazard ? .21 : .04
-  const skill=Number(pc.skills[order.job]??0)+before
-  const trouble=chance(t.seed,w.id,'order')<Math.max(0,base+order.rank*.05-skill*.02-(evidence ? .2 : 0))
-  if(kind==='food') spend(t,100)
-  if(kind==='medical') {stock(s,'itm.bandage',-1);learn(s,'anatomy')}
-  if(kind==='repair') {learn(s,'gunsmith');b.training[g.id]=(b.training[g.id]??0)+1}
-  if(kind==='survey') {learn(s,'cartography');if(s.where.wild?.stakeId) b.liveMap.push(s.where.wild.stakeId)}
-  if(kind==='archive') {shock(s,3);learn(s,'investigation')}
-  if(kind==='witness') learn(s,'law')
-  if(kind==='salvage' && !trouble) stock(s,'itm.salvage',1)
-  if(kind==='hunt' && !trouble) stock(s,'itm.monster_soul',1)
-  if(kind==='post') learn(s,'navigation')
-  b.work=b.work.filter(x=>x!==w)
-  if(trouble) {
-    pc.hp.cur=Math.max(0,pc.hp.cur-(contract?.medical?3:9))
-    shock(s,hazard?5:1);gain(t,g,-2)
-    announce(t,'casualty',order.title+' 途中失手，医药和灯油照付。',w.city,{order:order.id});return
-  }
-  const rate=hazard?Number(r.races.get(pc.race)?.mods.hazardPay??1):1
-  const gross=Math.round(order.pay*rate*(1+Math.min(.6,before*.04)+(remote?0:.2)))
-  const cut=contract?Math.floor(gross*contract.share/100):0
-  if(contract) transfer(b,contract.beneficiary,cut)
-  s.pack.zhan+=gross-cut
-  const policy=g.dioceses?.[t.city]
-  const extra=kind==='food'?policy?.charity:kind==='post'?policy?.petition:0
-  if(policy?.dockRival) pc.rep[policy.dockRival]=(pc.rep[policy.dockRival]??0)-2
-  b.career[order.job]=before+1;learn(s,order.job);gain(t,g,7+order.rank+(extra??0))
-  for(const q of g.stories??[]) if(g.chains.includes(q.id)) {
-    const n=b.chains[q.id]??0
-    if(q.steps[n]!==order.id) continue
-    b.chains[q.id]=n+1
-    if(n+1===q.steps.length) {
-      license(s,q.grant);gain(t,g,18)
-      if(g.watch) b.warrants=0
-      announce(t,'deed',q.title+'。'+q.consequence,t.city,{grant:q.grant})
-    }
-  }
-  announce(t,'deed',order.title+' 已交付。分账后实领 '+(gross-cut)+' 厘。',t.city,{order:order.id,job:order.job})
+  requireFact(claim,'委托簿里没有这张底单。')
+  guildCommission(t,claim,'report')
 }
 export function monitor(t:Turn,kind:string,delta=1) {
   const b=guildBook(t.s)

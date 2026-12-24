@@ -141,8 +141,8 @@ export function rainLayers(space:Space,planes=supportPlanes(space)):Layer[] {
   const water=streamFor(space);
   if (water) add(water.crossing,null,null,bridgeFinish(space,water.crossing.y),slabDepth);
   for (const c of space.covers??[]) {
-    // 曲桥按每个切向踏面测遮雨。中心点的旧版标识只用于文案和模型定位。
-    if (space.generatorVersion===4 && c.kind==='bridge') continue;
+    // 曲桥按每个切向踏面测遮雨，中心点只用于文案和模型定位。
+    if (space.metre && c.kind==='bridge') continue;
     const material=c.kind==='bridge'?bridgeFinish(space,c.y):c.kind==='roof'?'tile':c.kind==='canopy'?'cloth':c.kind==='floor'?'stone':'wood';
     add(c,belongsTo(space,c),null,material,c.kind==='canopy'?.04:c.kind==='roof' || c.kind==='eave'?.14:slabDepth);
   }

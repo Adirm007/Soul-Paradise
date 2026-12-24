@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {fileURLToPath} from 'node:url';
-import {build} from 'esbuild';
 import type {CityBlueprint,Course} from '../../src/world/contracts.ts';
 import {reg} from '../fixtures/v2-world.ts';
 import {travel,fit,type Route} from '../fixtures/v2-browser.ts';
 import {deed,install,gateOut,returnCity} from '../fixtures/v2-civic.ts';
-import {installTavern,peek} from '../fixtures/v2-tavern.mjs';
+import {peek} from '../fixtures/v2-tavern.mjs';
+import {openTavern} from '../fixtures/bridge.ts';
 
 const syllabus:Record<string,string>={alden:'literacy',ashport:'navigation',velk:'valve',kalmor:'metal',
   sylvane:'herbal',blackwell:'psychiatry',mornhall:'geology',yoimi:'sword'};
@@ -228,36 +227,8 @@ test('宵见港町 · 减少动态时资源到达补绘，点选鸟居石阶及�
 });
 
 test('酒馆地图 · 同街连走只更新修订，换街仍合并一条有正文的动作',async t=>{
-  // 和成卡相同的桥接、专用端口和助手消息接口。此处地图及内存账本由测试服务提供。
   const {page:p}=await travel(t);
-  const origin=new URL(p.url()).origin;
-  await p.route('**/walk-host',route=>route.fulfill({contentType:'text/html;charset=utf-8',body:
-    '<!doctype html><body><iframe hidden id="assistant" name="assistant"></iframe><div id="chat"></div><form id="send_form"></form>'}));
-  await p.goto(origin+'/walk-host');
-  await p.evaluate(installTavern,{greeting:'雨停了。',title:'石阶',book:'街景'});
-  await p.addInitScript(()=>{
-    if(window.frameElement?.id!=='soul-world') return;
-    const request=async(data:{op:string})=>{
-      const res=data.op==='cities'?await fetch('/api/cities'):await fetch('/api',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-      const body=await res.json();
-      if(!res.ok) throw Error(body.error);
-      return body;
-    };
-    Object.assign(window,{__soulMap:{origin:location.origin,ticket:location.hash.slice(1),request,
-      asset:(path:string)=>new URL(path,location.origin).href,
-      load:(url:string)=>import(url),hooks:async(url:string)=>(await fetch(url)).json()}});
-  });
-  const bundle=await build({entryPoints:[fileURLToPath(new URL('../../st/bridge.js',import.meta.url))],
-    bundle:true,write:false,platform:'browser',format:'iife',globalName:'bridge'});
-  const helper=p.frame({name:'assistant'})!;
-  await helper.addScriptTag({content:bundle.outputFiles[0]!.text});
-  await helper.evaluate(()=>{
-    (window as any).bridge.startBridge({autoOpen:true,
-      request:async(data:unknown)=>(await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(data)})).json(),
-      mountMap:(frame:HTMLIFrameElement,ticket:string,origin:string)=>{frame.src=origin+'/#'+ticket;}});
-  });
+  await openTavern(p,new URL(p.url()).origin,{title:'石阶',greeting:'雨停了。',autoOpen:true});
   const map=p.frameLocator('#soul-world');
   await map.locator('#origins [data-origin="yoimi"]').click();
   const form=map.locator('.arrival-form');

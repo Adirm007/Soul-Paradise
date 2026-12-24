@@ -74,7 +74,7 @@ function lookup(s:State,name:string,lit:boolean,frontage?:Side,exit?:string):Pla
   if (choices.length>1) return {fallback:false,reason:'ambiguous_place',choices};
   const [hit]=choices;
   if (hit) return {fallback:false,existing:{id:hit.id,name:hit.name,...(exit?{exit:hit.exit}:{})}};
-  // 本人站立处和去过的野外边界可按稳定地点问路。旧布局的出口坐标不在选择结果中。
+  // 本人站立处和去过的野外边界可按稳定地点问路，结果只给地点，不带出口坐标。
   if (!frontage && !exit) {
     const known=s.visited.map(id=>s.map.sites[id]!).filter(p=>p.kind!=='room' && match(p));
     if (known.length===1) return {fallback:false,existing:{id:known[0]!.id,name:known[0]!.name}};

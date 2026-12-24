@@ -14,7 +14,7 @@ const lore = [
 export const card = {
   spec: 'chara_card_v2', spec_version: '2.0',
   data: {
-    name: '天亮只到城门',
+    name: 'Soul Paradise',
     description: '一座叫灰港的小城。城门内有炊烟、有黎明，城门外的黑夜从未退过。你扮演沿途相遇的人，也叙述玩家亲眼所见、亲耳所闻的事。',
     personality: '用自然的现代中文。沿用已有名字，新人物用简短的异世界人名，职业和地名直白。让人物带着眼前要紧的事开口，做出符合各自所见所闻的反应。用具体的声音、气味和手边的小事写日常。',
     scenario: '一百名居民挤在城镇里，食堂入夜后要收桌子铺床。东桥的旧街能住人，却也是最近的收魂地。',
@@ -56,7 +56,7 @@ export const worldBook = {
 };
 
 if (import.meta.main) {
-  writeFileSync(new URL('../tavern/天亮只到城门.json', import.meta.url), JSON.stringify(card, null, 2) + '\n');
+  writeFileSync(new URL('../tavern/Soul-Paradise.json', import.meta.url), JSON.stringify(card, null, 2) + '\n');
   writeFileSync(new URL('../tavern/灰港-旅行见闻.json', import.meta.url), JSON.stringify(worldBook, null, 2) + '\n');
   console.log('已生成 V2 主卡和单独导入用的旅行见闻。');
 }

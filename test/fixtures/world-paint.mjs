@@ -59,10 +59,9 @@ if(wants('wild','fork','creek','bank','ridge','peak','summit','slope','hut','bat
     assert.equal(action?.type,'plant');
     advance(action);shots.stake=state;
   } else if(keys.some(k=>!['wild','idle','dark'].includes(k))) {
-    const {main,legacy,bridges}=fieldRoute(seed,kit,state.scene.frame.layout);
+    const {main,bridges}=fieldRoute(seed,kit,state.scene.frame.layout);
     for(const id of main.slice(1)) {
       walk(id);shots[id]=state;
-      for(const [alias,node] of Object.entries(legacy)) if(node===id) shots[alias]=state;
       if(bridges.some(b=>b.node===id))shots.slope=state;
       if(wants('hut')&&state.scene.space.connections.some(c=>c.toDeck==='hut')) {
         walk('hut');shots.hut=state;break;

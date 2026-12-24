@@ -1,4 +1,5 @@
 import { filmPage } from '../fixtures/world-film.ts';
+import { press } from '../fixtures/panel.ts';
 import { reader, stepOutside, waitForSceneRelease } from '../fixtures/world-talk.ts';
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
@@ -52,7 +53,7 @@ async function capture(page:Page,op:'act'|'open'|'fork',perform:()=>Promise<unkn
   return snapshot;
 }
 async function setting(page:Page,id:string,value:string) {
-  await page.click('#display');
+  await press(page,'#display');
   await page.selectOption('#preferences #'+id,value);
   await page.click('#preferences [popovertargetaction=hide]');
 }
@@ -466,17 +467,14 @@ test('阻断地图原稿后可在简图继续，重取后恢复原角色。无 W
     await page.waitForSelector(flat);
     const target=await page.evaluate(async snapshot=>{
       const path='/flat.js';
-      const {createSketch}=await import(path);
+      const {inspectSketch}=await import(path);
       const {space,exits}=snapshot.scene;
       const canvas=document.querySelector<HTMLCanvasElement>('#flat')!;
-      const sketch=createSketch(document.createElement('canvas'));
-      const w=canvas.clientWidth,h=canvas.clientHeight;
-      sketch.draw(snapshot,{marks:[],cells:[],player:space.foot,direction:0},
-        {w,h,target:space.foot,turn:0,near:false});
+      const near=space.adjacent.filter(p=>!exits.some(e=>e.gate.key===p.key));
+      const {projection}=inspectSketch(canvas,near);
       const rect=canvas.getBoundingClientRect();
-      for(const p of space.adjacent) {
-        if(exits.some(e=>e.gate.key===p.key)) continue;
-        const {x,y}=sketch.project(p);
+      for(const [i,p] of near.entries()) {
+        const {x,y}=projection[i];
         if(document.elementFromPoint(x+rect.x,y+rect.y)!==canvas) continue;
         canvas.dispatchEvent(new PointerEvent('pointermove',{clientX:rect.x+x,clientY:rect.y+y,pointerType:'mouse'}));
         if(canvas.style.cursor==='pointer' && document.querySelector<HTMLElement>('#tooltip')!.hidden)

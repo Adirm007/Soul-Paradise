@@ -23,7 +23,8 @@ export function prepareRegion(s:State,kit:Library) {
 }
 const pages={field,people:together,faith:prayers,town:community,travel:connections,story:stories};
 function accessible(ctx:Context) {
-  if(!ctx.s.hp) return [field];
+  // 接上城市后，同行、信仰、聚落和邮路都归世界账本，野外只翻远征这一页。
+  if(!ctx.s.hp || cityVisit(ctx.s.v2)) return [field];
   if(ctx.s.travel.road) return voices(ctx.s).pending.length?[connections,prayers]:[connections];
   if(ctx.engaged) return [field];
   return Object.values(pages);
@@ -71,7 +72,7 @@ export function notebook(s:State,kit:Library,lit:boolean,view:ReturnType<typeof 
   const counter=counterGuide(s,kit,view,lit,s.map.area.id,'出发柜台',routes);
   const remains=knownRemains(s).map(drop=>{
     const space=areaOf(s,drop.area)!.map.sites[drop.site]!.space,location=lostPlace(space,drop);
-    const label=drop.who+'残魂 · '+drop.amount+' 份';
+    const label=drop.who+'残魂 · '+(cityVisit(s.v2)?drop.amount/100+' 盏':drop.amount+' 份');
     const guide=reunion(s,kit,view,lit,location,'找回'+drop.who+'残魂',routes);
     const {point}=drop;
     const visible=point && social && lit && s.at===drop.site && s.map.area.id===drop.area &&
@@ -111,7 +112,7 @@ export function during(s:State,kit:Library,lit:boolean,rest:boolean,danger:boole
 }
 export function crossTick(s:State,kit:Library,linked=false) {
   advanceWeather(s,kit);
-  // V2 交通、契约及委托由总线收口。旧档若没有在途邮件和托运，无需重复巡查旧柜台。
+  // 交通、契约及委托由总线收口。没有在途邮件和托运时不必再巡查柜台。
   if (linked && !s.travel.letters.length && !s.travel.shipments.length && !s.travel.mail.length) return;
   post(s);
   returnLogs(s);
@@ -263,12 +264,12 @@ function interpersonal(env:OpEnvironment,op:WorldOp):OpOutcome {
   };
   switch (op.op) {
     case 'talk':{
-      const out=success(env,'talk','同'+name+'交谈。'+String(op.topic??''),env.tick+1);
+      const out=success(env,'talk','同'+name+'交谈'+(op.topic?'，说起'+op.topic:'')+'。',env.tick+1);
       const claim=Object.values(commissionsModule.read(v).orders).find(c=>c.family==='fam.retrieve'&&c.holder===who&&!c.progress&&c.settledAt==null);
       if (claim?.item) {
         v.pack.items.push({id:claim.item,n:1});
         out.hooks![0]!.meta={emit:[{k:'trade',actor:'pc',meta:{from:who,item:claim.item,commission:claim.id}}]};
-        out.hooks![0]!.text+=' 取回委托物品 '+claim.item;
+        out.hooks![0]!.text+='取回了'+(env.registry.items.get(claim.item)?.name??'委托物品')+'。';
       }
       return out;
     }
@@ -303,7 +304,7 @@ function interpersonal(env:OpEnvironment,op:WorldOp):OpOutcome {
       if (amount>50*LI_PER_ZHAN && !env.confirmed) return fail('大额转交须确认。');
       v.pack.zhan-=amount;
       if (item) {item.n-=n;v.pack.items=v.pack.items.filter(i=>i.n>0);}
-      return success(env,'gift',name+'收下了'+(amount?amount+' 厘':'')+(item?'物品 ×'+n:'')+'。');
+      return success(env,'gift',name+'收下了'+[amount?' '+amount+' 厘':'',item?(env.registry.items.get(item.id)?.name??'物品')+' ×'+n:''].filter(Boolean).join('和')+'。');
     }
   }
 }

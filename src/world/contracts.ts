@@ -5,7 +5,7 @@
 // 1. 本文件为全项目只读共享契约，S1/S2/S3/S4/L1/J1 仅 import，不得随意破坏签名。
 // 2. 所有世界实体 ID（城市、国家、地区、种族、支脉、神祇、组织、武装分类、建筑分类、
 //    设施分类、交通分类、天空光照、赌局分类、表情等）均采用开放 string 别名，
-//    严禁在类型、规则代码、UI 或 EJS 中写死具体实体数量或硬编码某个 ID 的特例分支。
+//    严禁在类型、规则代码或 UI 中写死具体实体数量或硬编码某个 ID 的特例分支。
 // 3. 任何特例规则（如某神无性格浸染、某神豁免多神、某族不能信某神、某城切换叙事语感、
 //    某城悬赏某族、某城正午光柱/无源白昼/15点气灯等）全部声明在数据结构中，由通用规则引擎解释。
 // 4. 后续扩展（例如八城扩为九城/八国九国、新增神祇/种族/组织/设施/课程/赌局）
@@ -51,7 +51,7 @@ export const LI_PER_ZHAN: Li = 100;
 export type Tick = number;
 export const TICKS_PER_DAY = 48;
 
-/** 指向世界书（默认 tavern/world/夜历四百年-世界书.json）的条目索引。 */
+/** 指向世界书（默认 tavern/world/Soul-Paradise-世界书.json）的条目索引。 */
 export interface LoreRef {
   uid: number;
   book?: string;
@@ -71,7 +71,7 @@ export function isValidId(id: string): boolean {
 export interface NarrativeStyleProfile {
   id: string;
   name: string;
-  /** 注入 EJS / 独立提示词的文风指令。 */
+  /** 注入提示词的文风指令。 */
   tonePrompt: string;
   /** 优先选用的词汇意象或称谓习惯。 */
   glossary?: string[];
@@ -526,7 +526,7 @@ export interface District {
   adj: DistrictId[];
   civic: boolean;
   model: true;
-  /** 可选兼容字段；主城由实测可走面积计算，不再写死。 */
+  /** 扩展包可填的街区屏数；主城由实测可走面积计算。 */
   screens?: number;
   /** 城市与区段地形类型（驱动非同构地势）。 */
   terrainProfile?: string;
@@ -745,7 +745,6 @@ export interface StatData {
   _schema: 'soul.stat/1';
   _rev: number;
   _base: number;
-  _mode: 'linked' | 'tavern';
   _engine: string;
   _anchor: { messageId: number; swipeId: number };
   time: {
@@ -773,7 +772,7 @@ export interface StatData {
     lit: LightLevel;
     observed: boolean;
     civic: boolean;
-    /** 当前位置的叙事语感（数据驱动，供 EJS 直接消费，禁止硬编码城市判断）。 */
+    /** 当前位置的叙事语感（数据驱动，禁止硬编码城市判断）。 */
     style?: { id: string; tonePrompt: string };
     /** 本轮按状态需要强制拉取的世界书 UID 列表（数据驱动，含城市/种族/神/怪/遗物）。 */
     loreUids?: number[];
@@ -888,7 +887,6 @@ export interface IngestResult {
 export interface V2State {
   version: number;
   rev: number;
-  depthVersion?: number; // +修订（E2 玩法拓展）
   race?: Record<string, unknown>;
   arms?: Record<string, unknown>;
   combat?: Record<string, unknown>;

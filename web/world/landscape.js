@@ -852,7 +852,7 @@ export function renderWildV4(root,scene,assets,sections,kit){
     (v.x-p.x)**2+(v.z-p.z)**2<(r+l.curve.sections[i].width*.5)**2));
   const free=(p,r)=>clearPath(p,r)&&
     !landings.some(v=>Math.abs(p.x-v.x)<=v.halfWidth+r+.55&&Math.abs(p.z-v.z)<=v.halfDepth+r+.55);
-  // promontory 同时参与旧档选址与远山退让，保留其外沿。主体沿有支撑的内岸回收。
+  // promontory 同时参与路碑选址与远山退让，保留其外沿。主体沿有支撑的内岸回收。
   // 朝向与路碑绑定；从邻区看也不跟随观察者旋转。井架在支路旁需要退回原来的崖嘴。
   function towerSeat({foot,front}){
     const dx=foot.x-front.x,dz=foot.z-front.z;
@@ -1108,7 +1108,7 @@ export function renderWildV4(root,scene,assets,sections,kit){
       const faces=[-1,1].map((sign,j)=>{
         const original=l.curve.banks?.[i]?.[j]??1.83+.55*Math.cos(run*.51+banks+sign*1.3);
         const end=i<profiles.length*.5?l.path[0]:l.path.at(-1);
-        // 旧档可能没有路肩或仍有宽阔的旧断面，接缝附近同样收至岩唇以内。
+        // 接缝附近收至岩唇以内。
         const margin=Math.min(original,1.18+Math.max(0,Math.hypot(p.x-end.x,p.z-end.z)-2.4)*.91);
         const grit=(stableCode(key+'/'+i+'/'+j)%128)/128;
         const wave=Math.sin(phase+run*.47+sign*1.13);
@@ -1824,7 +1824,7 @@ export function renderWildV4(root,scene,assets,sections,kit){
       thicket(crest,nx,nz,detail,d.id+'/grove/'+i,high,next.flat);
       if(prior!==placements.length)groups--;
     }
-    // 只在实际支撑处加框景，旧版的拱肩和屋檐也按现在的岸型落地。
+    // 只在实际支撑处加框景，拱肩和屋檐按岸型落地。
     if(!far&&local&&info.frame&&seed%4!==1){
       const frame=info.frame;
       if(/reedFront|rockLip/.test(frame)){

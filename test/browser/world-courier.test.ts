@@ -20,12 +20,7 @@ for(const width of [320,1280]) test('异地寄灯与托运 · '+width+' 宽从�
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.setDefaultTimeout(10000);
-  const {el,click,version}=reader(page);
-  const hit=async(selector:string)=>{
-    if(!touch) return click(selector);
-    await el(selector).tap();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
+  const {el,press,click:hit,version}=reader(page);
   const fit=async()=>assert.deepEqual(await page.evaluate(()=>[document.documentElement,
     ...document.querySelectorAll('#detail,#body,.envelope,.letter-writer,.person-guide,.travel-log,.ticket-stub')]
     .filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
@@ -57,7 +52,7 @@ for(const width of [320,1280]) test('异地寄灯与托运 · '+width+' 宽从�
   await act('[data-decision="people/stay/'+who+'"]');
   await step('[data-way=up]');
   await chapter('travel');
-  await el('details.order summary').first().click();
+  await press(el('details.order summary').first());
   await act('[data-decision^="travel/depart/"]:visible');
   await act('[data-decision="travel/on"]');
   await chapter('travel');
@@ -76,7 +71,7 @@ for(const width of [320,1280]) test('异地寄灯与托运 · '+width+' 宽从�
   assert.deepEqual(await el('.letter-trail li').allInnerTexts(),[counter,room]);
   const cargo=kit.items.find(i=>!i.effects.some(e=>e.op==='shine'))!;
   const ship='[data-decision="travel/ship/'+home+'/'+cargo.id+'"]';
-  await el('details.order').filter({has:el(ship)}).locator('summary').click();
+  await press(el('details.order').filter({has:el(ship)}).locator('summary'));
   await write(ship,note);await step('#confirm');
   await hit('[data-tab=here]');
   // 邮路一段、当地一段、封信一段、按原路返回两段。

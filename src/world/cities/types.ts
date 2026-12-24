@@ -44,24 +44,23 @@ export type Atlas = Omit<CityBlueprint,'districts'|'gates'|'buildings'|'properti
   architectureStyle:string; entry:string; districts:Block[]; roads:Road[]; buildings:Parcel[]; gates:Gate[]; properties:Residence[]
   generated?:boolean
   population:CityBlueprint['population'] & { lineages?:string[]; deities?:string[]; names?:string }
-  layoutVersion?:number; layoutV4?:CityLayoutV4; compiledV4?:CompiledCityV4
+  layoutV4?:CityLayoutV4; compiledV4?:CompiledCityV4
 }
 export type CrisisSeed = {id:string;name:string;pressure:string;problem:string;solution:string;relief:string;days:number}
 export type Locality = {
   blueprint:Atlas;ruined:boolean;crisis:CrisisSeed;solved:boolean;origin:string;scale:string;layout:string;born:number
-  lotVersion?:number;layoutV4?:CityLayoutV4;fingerprint?:string
+  layoutV4:CityLayoutV4;fingerprint?:string
 }
 export type DistrictAddition = {district:Block; road:Road; connectionV4?:Connection}
 export type Visit = {
   city:string; district:string; owner?:string; at:Point; path:Point[]; gate?:string
   // 只有下车端发生变化时重新定位。跨门路径绝不跨不同坐标系插值。
-  layoutVersion?:number; floor?:number; roomVersion?:number
+  floor?:number
   outside?:boolean; via?:string; approach?:StatData['where']; previousPath?:Point[]
 }
 export type Journal = {
   tick:number; visit?:Visit; returnTo?:Visit; changes:Record<string, {streets:DistrictAddition[];shops:(Building & {lotV4?:Lot})[]}>
   effects:Record<string,number>; decisions:Record<string,string>; temperature:number
-  layout?:Record<string,number>; legacyVisit?:Visit; legacyReturnTo?:Visit; layoutRollback?:Record<string,boolean>
 }
 export type Ledger = V2State & {
   pc?:StatData['pc']; pack?:StatData['pack']; time?:StatData['time']; where?:StatData['where']

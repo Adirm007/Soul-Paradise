@@ -6,11 +6,11 @@ import {eaveLines,layersAt,located,openingsFor,rainLayers,roomHeight,sceneSurfac
   type Waterway} from '../src/world/scene-surfaces.ts';
 import {axis,bodyHeight,buildPassage,lift,slabDepth,type Cover} from '../src/world/passage.ts';
 import {routesFrom,sceneOf,opposite} from '../src/world/scene.ts';
-import {sceneFrame,sharedEdge,siteOrigin,spaceSurfaces,supportAt,visibleEnds,worldPoint} from '../src/world/scene-space.ts';
-import {firstSpace,gate,navigation,position,sideLanes,spatial,type Point,type Side,type Space} from '../src/world/space.ts';
-import {create,here,observe,resolve} from '../src/world/simulation.ts';
+import {sceneFrame,sharedEdge,siteOrigin,spaceSurfaces,visibleEnds,worldPoint} from '../src/world/scene-space.ts';
+import {firstSpace,gate,position,spatial,type Point,type Side,type Space} from '../src/world/space.ts';
+import {create,here,observe} from '../src/world/simulation.ts';
 import {library} from '../src/world/library.ts';
-import {bankProfile,bayOrnament,bracketProfile,bridgeArches,bridgePlan,canopyCloth,canopyPlans,causewayBays,contains,edgeLots,environmentFor,firMask,firSprays,grain,grateSeat,gridFor,heightAt,ridgeCuts,ridgeProfile,roofPlan,shaftBounds,stakeMount,supportFrame,terraceBays,traceryAt} from '../web/world/scene-assets/layout.js';
+import {bankProfile,bayOrnament,bracketProfile,bridgeArches,bridgePlan,canopyCloth,canopyPlans,contains,edgeLots,environmentFor,firMask,firSprays,grain,grateSeat,gridFor,heightAt,roofPlan,shaftBounds,stakeMount,supportFrame,terraceBays,traceryAt} from '../web/world/scene-assets/layout.js';
 import {construction,finishResponse,proofOrders,sceneEdition,sceneFiles,sceneOrders,sceneUses} from '../web/world/scene-catalog.js';
 
 const origin={x:0,y:0,z:0};
@@ -40,29 +40,6 @@ test('地库铁箅与家具留出一格，满库或狭小房间保留原地面',
   assert.ok(seat && Math.hypot(seat.x,seat.z)>1.57);
   assert.equal(grateSeat({mounts:[{...m,size:{width:7,depth:7}}]},deck,12),null);
   assert.equal(grateSeat({mounts:[]},{...deck,halfDepth:1},12),null);
-});
-test('四向岩床的上层抵达原定主峰，台缘独立缓升，共边重定位后不抬高或离地',()=>{
-  for(const side of sides) for(let i=0;i<36;i++) {
-    const span=8+i%9,depth=7+i%3,alongX=axis[side][0]===0;
-    const box={x:i*2-20,y:0,z:i*3,side,height:8.64+(i%20)*.72,
-      width:alongX?span:depth,depth:alongX?depth:span};
-    const ridge=ridgeProfile({origin,base:-3.24},box),delta={x:7,y:10,z:-12};
-    const other=ridgeProfile({origin:delta,base:-3.24-delta.y*lift},
-      {...box,x:box.x-delta.x,y:-delta.y,z:box.z-delta.z});
-    const bands=[0,1,2].map(k=>ridgeCuts(ridge,k));
-    close(Math.max(...bands[2]!.map(({high}:{high:number})=>high)),box.height);
-    for(const [k,band] of bands.entries()) {
-      const moved=ridgeCuts(other,k);
-      for(const [j,p] of band.entries()) {
-        close(p.high,moved[j]!.high+delta.y*lift);
-        close(p.front,moved[j]!.front);close(p.back,moved[j]!.back);
-        close(p.low,k?bands[k-1]![j]!.high:-3.24);
-        assert.ok(p.high>p.low && p.back>p.front && p.front>=-depth/2-.0001 && p.back<=depth/2+.0001);
-        if(k<2 && j>0) assert.ok(Math.abs(p.high-band[j-1]!.high)<box.height*.083);
-        if(k) assert.ok(p.front>bands[k-1]![j]!.front && p.back<bands[k-1]![j]!.back);
-      }
-    }
-  }
 });
 test('室内直梯、直跑和折返的井壁都在实际梯身以外，两层回望取同一副墙架',()=>{
   for(const side of sides) for(const access of ['ladder','stairs','straight'] as const) {
@@ -725,75 +702,6 @@ test('独立上厅先查顶板和外墙。柱间五联拱的实色、铅条、�
   assert.ok(!openingsFor(s,d).some(w=>w.tracery));
 });
 
-import {restoreCreek} from './fixtures/wild-route.ts';
-test('旧档野地的山口、灯外遮蔽、桥边横移和高台来自同一布局。无光时不给出高桥与岩脊',()=>{
-  const s=create('穿石谷',library);
-  const read=()=>observe(s,library);
-  assert.ok(resolve(s,{type:'lamp'},library).turn);
-  assert.ok(resolve(s,read().exits.find(e=>e.kind==='boundary')!.action,library).turn);
-  restoreCreek(s,library);
-  const land=here(s).space,seen=read();
-  assert.equal(seen.wilderness?.landmark,null);
-  const hike=(toDeck:string)=>{
-    const c=read().space.connections.find(c=>c.toDeck===toDeck)!;
-    assert.ok(resolve(s,{type:'walk',to:c.to,at:seen.frame},library).turn);
-  };
-  if (read().space.connections.some(c=>c.toDeck==='approach')) hike('approach');
-  hike('fork');hike('creek');
-  const low=read(),env=environmentFor(low);
-  assert.ok(env.tower && env.ridges.length>0 && env.tower.height>=7.92);
-  for(const ridge of env.ridges) for(const t of ridge.tiers) {
-    assert.ok(Math.abs(t.x-ridge.box.x)+t.width/2<=ridge.box.width/2+.0001);
-    assert.ok(Math.abs(t.z-ridge.box.z)+t.depth/2<=ridge.box.depth/2+.0001);
-    assert.ok(env.shadeAt(t).some((c:Point)=>Math.abs((c.y-t.y)*lift-t.height)<.001));
-  }
-  for(const ridge of env.ridges) {
-    const {width,depth,side}=ridge.box;
-    const across=['east','west'].includes(side),span=across?depth:width,limit=(across?width:depth)*.5;
-    const courses=[0,1,2].map(k=>ridgeCuts(ridge,k));
-    for(const [k,band] of courses.entries()) {
-      close(band[0]!.u,-span/2);close(band.at(-1)!.u,span/2);
-      for(const [i,p] of band.entries()) {
-        assert.ok(p.high>p.low && p.back>p.front);
-        assert.ok(!i || p.u>band[i-1]!.u);
-        assert.ok(p.front>=-limit-.0001 && p.back<=limit+.0001);
-        if(k) close(p.low,courses[k-1]![i]!.high);
-      }
-    }
-  }
-  assert.ok(resolve(s,{type:'lamp'},library).turn);
-  const dark=read();
-  assert.deepEqual(dark.wilderness?.cliffs,[]);
-  assert.equal(dark.wilderness?.landmark,null);
-  assert.deepEqual(environmentFor(dark).ridges,[]);
-  assert.ok(resolve(s,{type:'lamp'},library).turn);
-  hike('bank');hike('ridge');hike('peak');hike('summit');
-  assert.equal(read().frame.foot.y,20);
-  assert.deepEqual(read().wilderness?.landmark,low.wilderness?.landmark);
-  hike('peak');hike('ridge');
-  const embankment=environmentFor(read()),arches=causewayBays(embankment);
-  assert.ok(arches.length>=2);
-  for(const b of arches) {
-    assert.ok(!b.source.bridge && b.source.kind==='hall' && b.width>=1);
-    for(const q of embankment.layer) if(q.y<b.y &&
-      Math.abs(q.x-b.x)<(q.width+(b.alongZ?b.depth:b.width))/2 &&
-      Math.abs(q.z-b.z)<(q.depth+(b.alongZ?b.width:b.depth))/2)
-      assert.ok((b.y-q.y)*lift-.25-b.drop>=bodyHeight);
-  }
-  const link=land.links.find(l=>l.from==='slope' && l.to==='ridge')!;
-  const i=Math.floor(link.path.length/2),tiles=navigation(land)!;
-  const stops=sideLanes(link).map(lane=>lane[i-1]!);
-  assert.equal(stops.length,2);
-  for(const p of stops) {
-    assert.ok(tiles.get(position(p))?.exits.includes(position(link.path[i]!)));
-    assert.ok(resolve(s,{type:'walk',at:seen.frame,to:position(p)},library).turn);
-    assert.equal(supportAt(land)?.step,i);
-    assert.equal(surfaceAt(land).material,'metal');
-    assert.ok(environmentFor(read()).onSpan(p));
-  }
-  hike('slope');
-});
-
 test('原票与新增装配件分列，组合验图只留在资料清单中',()=>{
   const mounted=new Set<string>(Object.values(sceneUses).flat());
   const proofs=Object.values(proofOrders).flat();
@@ -805,8 +713,8 @@ test('原票与新增装配件分列，组合验图只留在资料清单中',()=
     const info=sceneOrders.get(id) as {batch:string;version:number};
     assert.equal(sceneEdition(info.batch,id),info.version);
   }
-  assert.equal(Object.keys(construction).length,17);
-  for(const k of ['gate','ridge','monument','vault','skyline','stall']) assert.ok(Object.hasOwn(construction,k));
+  assert.equal(Object.keys(construction).length,15);
+  for(const k of ['gate','vault','skyline','stall']) assert.ok(Object.hasOwn(construction,k));
   for(const [name,p] of Object.entries(construction)) {
     assert.ok(sceneFiles.includes('scene-assets/'+p.file+'.js'),name);
     assert.ok(p.sites.length && p.anchor && p.fallback && p.version>0);

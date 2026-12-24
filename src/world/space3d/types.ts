@@ -1,4 +1,4 @@
-// Soul Paradise v4 统一空间契约（纯类型，无 DOM / fs，兼容 st/engine/build.mjs）
+// Soul Paradise v4 统一空间契约（纯类型，无 DOM / fs，浏览器构建可直接引用）
 // 依据 design-spec/01-spatial-architecture-and-contracts.md §2, §6 与 04 册 §2.1
 
 export type V2 = { x: number; z: number }
@@ -148,11 +148,6 @@ export interface DistrictLayout {
   fingerprint?: string
 }
 
-export interface LegacyMap {
-  doors: Record<string, { v3: V3; v4: V3; surface: string }>
-  anchors: Record<string, { v3: V3; v4: { surface: string; at: V3 } | { connection: string; t: number } }>
-}
-
 export interface CityOverviewV4 {
   outline: Record<string, Ring>
   roads: { id: string; poly: V2[]; layers: [number, number] }[]
@@ -167,7 +162,6 @@ export interface CityLayoutV4 {
   roads: Connection[]
   overview: CityOverviewV4
   civilization?: Ring         // 城界多边形（01 册 §6.5）
-  legacy: LegacyMap
 }
 
 // ── 编译输出（唯一真相）──
@@ -249,9 +243,8 @@ export type WildNodeRole =
 export interface WildSemantic {
   main: string[]
   roles: Record<string, WildNodeRole>
-  legacy: { entry: string; fork: string; creek?: string; bank?: string; ridge?: string; peak: string; summit: string }
   bridges: { node: string; over: 'water' | 'gap' | 'track' }[]
-  dungeon?: { boss: string; down: string }
+  dungeon: { boss: string; down: string }
 }
 
 // ── 三尺度去重指纹（01 册 §5 / 04 册 §3）──

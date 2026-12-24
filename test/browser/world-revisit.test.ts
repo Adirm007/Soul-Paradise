@@ -35,12 +35,7 @@ async function enter(t:TestContext,{mobile,...settings}:Settings & {mobile:boole
 
 for (const mobile of [true,false]) test((mobile?'320 宽简图':'桌面立体')+'离线在同一处折返三次，只有确认插灯的分支留地',async t=>{
   const page=await enter(t,{mobile,seed:mobile?'暗河的岔路':'雨中坡顶'});
-  const {el,version}=reader(page);
-  const press=async(target:ReturnType<typeof el>)=>{
-    if (mobile) await target.tap();else await target.click();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
-  const click=(selector:string)=>press(el(selector));
+  const {el,press,click,version}=reader(page);
   type Snapshot=ReturnType<WorldGame['open']>;
   // 只读本次界面请求的回执。所有行动、取消、分支和重连均走页面控件。
   async function snapshot(op:string,perform:()=>Promise<unknown>):Promise<Snapshot> {
@@ -134,12 +129,12 @@ test('320 宽简图，从旧屋找房间，改提案、查门牌、跨层返回�
 
 test('房间名留空时，建议名避开空格和全角数字不同的旧门牌。手写同名仍按原路走',async t=>{
   const p=await enter(t,{mobile:true,seed:'画眉'});
-  const {el,click,version}=reader(p);
+  const {el,click,version,links}=reader(p);
   const confirm=async(n:number)=>{await click('#confirm');await version(n);};
   await click('[data-tab=route]');await click('#search');
   await el('#placeName').fill('值 夜室');await el('#template').selectOption('workshop');
   await click('#propose');await confirm(1);
-  await el('[data-go]').filter({hasText:'值 夜室'}).tap();await confirm(2);
+  await click('[data-go]','值 夜室');await confirm(2);
   await click('#lamp');await version(3);
   const suggest=async(n:number)=>{
     await click('[data-tab=route]');await click('#findRoom');
@@ -158,7 +153,7 @@ test('房间名留空时，建议名避开空格和全角数字不同的旧门�
   await suggest(3);await click('#tryRoom');
   assert.match(await el('#body').innerText(),/值夜室 3/);
   await confirm(7);
-  assert.match(await el('#links').innerText(),/值夜室 3/);
+  assert.match(await links(),/值夜室 3/);
 });
 
 test('320 宽楼内记路，重开后还能找见过的门牌，没看到的器物库不提前出现，留空也能另找一间',async t=>{
@@ -168,7 +163,7 @@ test('320 宽楼内记路，重开后还能找见过的门牌，没看到的器�
   assert.ok(entry && entry!=='值夜室');
   const known=async()=>{await click('[data-tab=route]');await click('#knownRooms');};
   const follow=async(name:string,n:number)=>{
-    await el('[data-room]').filter({hasText:name}).tap();
+    await click('[data-room]',name);
     await click('#confirm');await version(n);
   };
   await click('#lamp');await click('[data-way=up]');await version(2);
@@ -198,7 +193,7 @@ test('320 宽楼内记路，重开后还能找见过的门牌，没看到的器�
 
 test('从没有照明的小客房返回街面，重开后只记来路，在房里点过灯才记住器物库',async t=>{
   const p=await enter(t,{mobile:true,seed:'天色'});
-  const {el,click,version}=reader(p);
+  const {el,click,version,links}=reader(p);
   const back=async(n:number)=>{
     await click('[data-way=down]');await version(n);
     await p.reload();await version(n);
@@ -212,14 +207,14 @@ test('从没有照明的小客房返回街面，重开后只记来路，在房�
   await click('#close');
   await click('[data-way=up]');await version(3);
   await click('#lamp');await version(4);
-  assert.match(await el('#links').innerText(),/器物库/);
+  assert.match(await links(),/器物库/);
   await click('#lamp');await version(5);
   await back(6);
-  await el('[data-room]').filter({hasText:'器物库'}).tap();
+  await click('[data-room]','器物库');
   assert.match(await el('#sheet').innerText(),/上楼到小客房.*目的地是器物库/s);
   await click('#confirm');await version(7);
   assert.equal(await el('#site').innerText(),'小客房');
-  assert.doesNotMatch(await el('#links').innerText(),/器物库/);
+  assert.doesNotMatch(await links(),/器物库/);
 });
 
 test('320 宽替换资料，同名用途只列一次，按方向选择木屋后走进去能看到对应的木箱和木桶',async t=>{
@@ -231,7 +226,7 @@ test('320 宽替换资料，同名用途只列一次，按方向选择木屋后�
   await click('[data-tab=route]');await click('#search');
   await el('#placeName').fill('沿河商店');await el('#template').selectOption('workshop');
   await click('#propose');await confirm(1);
-  await el('[data-go]').filter({hasText:'沿河商店'}).tap();await confirm(2);
+  await click('[data-go]','沿河商店');await confirm(2);
   await click('#lamp');await version(3);
   await click('[data-tab=route]');await click('#findRoom');
   const styles=()=>el('#roomStyle option').evaluateAll(rows=>rows.map(o=>(o as HTMLOptionElement).value).sort());
@@ -269,7 +264,7 @@ test('重复约人只保留可行的房间和记号，翻回方案与再次预�
   const p=await enter(t,{mobile:true,seed:'薄荷糖',model:model.options});
   const {el,click,ask,choose,story,version}=await workshop(p,'红砂工坊');
   await click('#lamp');await click('[data-tab=route]');
-  await el('[data-go]').filter({hasText:'红砂工坊'}).click();await click('#confirm');await version(2);
+  await click('[data-go]','红砂工坊');await click('#confirm');await version(2);
   await choose('model');await ask('找拓印室和保管员。');
   await click('#offer');await click('#confirm');await version(3);
   await ask('再上楼找纸样间，也约人在那里见面。');
@@ -326,16 +321,12 @@ test('地面光源留在地下室。行到外梯时消失，真正走回房间�
 test('320 宽离线先找线索，重访原址再约人。预览可以取消，见面后另行接下委托',async t=>{
   // 此卷的线索在可开合的木箱上，同时核对记录和寄存。
   const page=await enter(t,{mobile:true,seed:'针线篓1'});
-  const {el,version}=reader(page);
-  const tap=async(selector:string)=>{
-    await el(selector).tap();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
+  const {el,click:tap,detail,version}=reader(page);
   const confirm=async(n:number)=>{await tap('#confirm');await version(n);};
   const fit=()=>page.evaluate(()=>[document.documentElement,...document.querySelectorAll('#body,#scroll')]
     .every(e=>e.scrollWidth<=e.clientWidth+1));
   const noSpoiler=async(selector:string)=>{
-    const text=await el(selector).innerText();
+    const text=selector==='#detail'?await detail():await el(selector).innerText();
     assert.ok(!library.signs.some(s=>text.includes(s.text)));
   };
   await tap('[data-tab=route]');await tap('#search');
@@ -349,7 +340,7 @@ test('320 宽离线先找线索，重访原址再约人。预览可以取消，�
   assert.match(await el('#body').innerText(),/零件库.*记号/s);
   await noSpoiler('#body');assert.ok(await fit());
   await confirm(1);
-  await el('[data-go]').filter({hasText:'修伞铺'}).tap();await confirm(2);
+  await tap('[data-go]','修伞铺');await confirm(2);
   await tap('#lamp');await version(3);
   assert.equal(await el('[data-op=accept],[data-op=errand]').count(),0,'尚未去过零件库');
   await tap('[data-way=west]');await version(4);
@@ -423,7 +414,7 @@ test('同一座楼的两只果篮可分别选。独立模型从行囊提出见�
   const {el,click,version,choose,ask,story}=reader(page);
   await choose('model');await ask('我想找一家染布坊，上楼晾布，地下存染料。');
   await click('#offer');await click('#confirm');await click('#lamp');
-  await el('[data-go]').filter({hasText:place.name}).click();await click('#confirm');await version(3);
+  await click('[data-go]',place.name);await click('#confirm');await version(3);
   await click('[data-way=down]');await click('[data-way=up]');await click('[data-way=up]');await version(6);
   for (const name of ['染布坊','染料库']) {
     const group=page.getByRole('group',{name:new RegExp(name+'.*编藤果篮')});
@@ -461,15 +452,11 @@ for (const mobile of [true,false]) test((mobile?'320 宽离线':'桌面模型')+
   const street=(await initial.json() as ReturnType<WorldGame['open']>).scene.exits.find(e=>e.settled && e.kind==='street');
   assert.ok(street);
   const other=street.name;
-  const {el,choose,version,ask,story}=await workshop(page,room,
+  const {el,turnTo,click:press,choose,version,ask,story}=await workshop(page,room,
     {way:mobile?'west':'up',name:mobile?'小库房':'排版室',clue:true});
-  const press=async(selector:string,text?:string)=>{
-    const target=text?el(selector).filter({hasText:text}):el(selector);
-    if (mobile) await target.tap();else await target.click();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
   const confirm=async(n:number)=>{await press('#confirm');await version(n);};
   const route=()=>press('[data-tab=route]');
+  const next=async()=>{await turnTo('here');return el('[data-next-route]').innerText();};
   const go=async(name:string,n:number)=>{await route();await press('[data-go]',name);await confirm(n);};
   const home=await el('#site').innerText();
   await press('#lamp');await go(room,2);
@@ -503,7 +490,7 @@ for (const mobile of [true,false]) test((mobile?'320 宽离线':'桌面模型')+
   await confirm(10);
   assert.equal(await el('#site').innerText(),other);
   await page.reload();await version(10);
-  assert.ok((await el('[data-next-route]').innerText()).includes(home));
+  assert.ok((await next()).includes(home));
   await press('#save');await el('#version').selectOption('0');await press('#fork');await reader(page).version(0);
   await route();
   assert.equal(await el('[data-next-route],[data-return-job]').count(),0);
@@ -514,15 +501,15 @@ for (const mobile of [true,false]) test((mobile?'320 宽离线':'桌面模型')+
   assert.ok(!(await el('#body').innerText()).includes(room));
   await press('#close');
   await press('#save');await press('#body [data-branch=main]');await version(10);
-  assert.ok((await el('[data-next-route]').innerText()).includes(home));
+  assert.ok((await next()).includes(home));
   await press('[data-way=down]');await version(11);
-  assert.ok((await el('[data-next-route]').innerText()).includes(other));
+  assert.ok((await next()).includes(other));
   await press('[data-stop-route]');await route();
   assert.equal(await el('[data-next-route]').count(),0);
   await press('[data-addresses]');await press('#body [data-address]',room);await confirm(12);
   await press('[data-next-route]');await confirm(13);
   assert.equal(await el('#site').innerText(),home);
-  assert.ok((await el('[data-next-route]').innerText()).includes(room));
+  assert.ok((await next()).includes(room));
   assert.ok(await el('#scroll').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await press('[data-next-route]');await confirm(14);
   assert.equal(await el('#site').innerText(),room);
@@ -530,7 +517,7 @@ for (const mobile of [true,false]) test((mobile?'320 宽离线':'桌面模型')+
   await press('#lamp');await version(15);
   await route();
   assert.ok((await el('[data-errand-step]').innerText()).includes(annex));
-  await press('[data-tab=here]');await press('[data-give=prism]');await confirm(16);
+  await press('[data-give=prism]');await confirm(16);
   assert.match(await el('#detail').innerText(),/结清/);
   if (model) assert.equal(model.prompts.length,1);
 });

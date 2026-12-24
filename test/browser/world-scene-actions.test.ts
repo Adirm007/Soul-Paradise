@@ -35,8 +35,8 @@ async function standalone(t:TestContext,api=false,seed='灯桩与岔路',short?:
 for(const [width,height,seed] of [[320,568,'雨堂复步/0'],[390,628,'潮湿石阶的黄昏']] as const) {
   test(`短屏 ${width}×${height} 查行动时输入与触控提交不挪位，收起后能转镜`,async t=>{
     const {v,enter,page,calls}=await standalone(t,false,seed,{width,height});
-    await enter();
-    await v.el('#localIntent').tap();
+    await enter();await v.turnTo();
+    await v.press('#localIntent');
     await page.keyboard.insertText('点灯');
     const button=v.el('#send');
     const box=await button.boundingBox();
@@ -47,8 +47,8 @@ for(const [width,height,seed] of [[320,568,'雨堂复步/0'],[390,628,'潮湿石
     const search=v.el('#actionQuery');
     await search.waitFor({timeout:3000});
     assert.equal(await search.inputValue(),'点灯');
-    await v.el('#close').tap();
-    await v.el('#right').tap();
+    await v.press('#close');
+    await v.press('#right');
     await v.el('#stage[data-angle="1"]').waitFor();
     assert.equal(await v.el('#localIntent').inputValue(),'');
     assert.ok(calls.every(r=>r.op!=='act' && r.op!=='tell'));
@@ -65,14 +65,14 @@ test('窄屏本地见闻可用触控和键盘查行动，提灯与留地分开�
   assert.match(await v.el('#area').innerText(),/[春夏秋冬]季第 \d+ 天/);
   assert.ok(await v.el('#weather').innerText());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await v.el('#display').tap();
+  await v.press('#display');
   await v.el('#quality').selectOption('compact');await v.el('#motion').selectOption('reduced');
-  await v.el('#preferences button').tap();
-  await v.el('#findAction').tap();await v.el('#actionQuery').fill('旅人资料');
-  await v.el('.action-results button').first().tap();
+  await v.press('#preferences [popovertargetaction=hide]');
+  await v.press('#findAction');await v.el('#actionQuery').fill('旅人资料');
+  await v.press(v.el('.action-results button').first());
   assert.equal(await v.el('#sheetTitle').innerText(),'旅人资料');
   await v.click('#close');
-  await v.el('#localIntent').fill('点灯');await v.el('#send').tap();
+  await v.turnTo('here');await v.el('#localIntent').fill('点灯');await v.press('#send');
   await v.el('#actionQuery').press('ArrowDown');await page.keyboard.press('Enter');
   await v.el('#confirm').waitFor();
   assert.match(await v.el('#body').innerText(),/提灯只管照明/);
@@ -82,15 +82,15 @@ test('窄屏本地见闻可用触控和键盘查行动，提灯与留地分开�
   assert.ok((await v.story()).includes(await v.el('#weather').innerText()));
   assert.match(await v.story(),/永夜.*插灯/s);
   await v.el('#localIntent').fill('我想在这里插一盏灯');await v.el('#localIntent').press('Enter');
-  await v.el('.action-results button').filter({hasText:'在此插灯'}).tap();
+  await v.press(v.el('.action-results button').filter({hasText:'在此插灯'}));
   await v.el('#confirm').waitFor();
   const first=await v.el('#body').innerText();
   assert.match(first,/重访保留.*照不到.*耗时/s);
   assert.ok(await v.el('#body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  await v.el('#close').tap();await v.version(2);
+  await v.press('#close');await v.version(2);
   await v.click('[data-tab=world]');await v.click('[data-chapter=field]');await v.click('[data-op=plant]');
   assert.equal(await v.el('#body').innerText(),first);
-  await v.el('#confirm').tap();await v.version(3);
+  await v.press('#confirm');await v.version(3);
   assert.match(await v.el('#area').innerText(),/永夜/);
   assert.match(await v.el('#retention').innerText(),/已插灯/);
   const requests=calls.filter(c=>c.action?.type==='plant');
@@ -123,7 +123,7 @@ test('窄屏跨日试算同时显示日期与换季，关闭后仍读本页钟�
   });
   await enter();
   const before=await v.el('#sceneStatus').textContent();
-  await v.el('[data-op=rest]').filter({hasText:'休息到清晨'}).tap();
+  await v.press(v.el('[data-op=rest]').filter({hasText:'休息到清晨'}));
   await v.el('#confirm').waitFor();
   const changes=await v.el('#body .changes').innerText();
   assert.match(changes,/第 \d+ 日 .*→ 第 \d+ 日/);
@@ -162,7 +162,7 @@ test('两扇门共用起步。搜索选第二扇，试算与旧址面板同路�
   assert.equal(site,house.id);
   await doors.first().click();await v.el('#confirm').waitFor();
   const first=calls.at(-1);
-  await v.click('#close');await v.el('#localIntent').fill('去'+house.name);await v.click('#send');
+  await v.click('#close');await v.turnTo('here');await v.el('#localIntent').fill('去'+house.name);await v.click('#send');
   const found=v.el('.action-results button').filter({hasText:house.name});
   assert.equal(await found.count(),2);
   await found.nth(1).click();await v.el('#confirm').waitFor();

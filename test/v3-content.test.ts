@@ -27,7 +27,6 @@ test('R6A 社会资料逐表注册，神系、交通班次、日报与危机链�
   assert.deepEqual([lines.length,lines.flatMap(l=>l.schedule).length,lines.flatMap(l=>l.fleet??[]).length],[10,107,4]);
   assert.deepEqual([presses.length,presses.flatMap(p=>p.templates).length,society.newspaper.ads.length,
     crises.length,crises.flatMap(c=>c.stages).length,crises.flatMap(c=>c.branches).length],[8,120,4,16,64,32]);
-  assert.equal(Object.keys(society.occupations).length,4);
   for(const stage of ['camp','outpost','handover'] as const)assert.ok(Object.keys(society.frontier[stage]).length);
   assert.equal(new Set(s2.s2Ops).size,22);
   for(const fn of [s2.registerS2,s2.resolveS2,s2.projectS2,s2.advanceS2,s2.s2Menu,s2.s2View,s2.projectS2Inventory])

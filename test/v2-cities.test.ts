@@ -7,11 +7,9 @@ import {newWorldState,type WorldState} from '../src/world/scene.ts';
 import {library} from '../src/world/library.ts';
 import {advanceS4,resolveS4,resolveCityMove,projectS4,projectCityScene,generateSettlement,s4Menu,
   atlas,validateAtlas,settlementData} from '../src/world/cities/index.ts';
-import {roomSlab,roomSpan,mapLegacyInterior} from '../src/world/interior.ts';
+import {roomSlab,roomSpan} from '../src/world/interior.ts';
 import {isolatedGallery,cityPath} from '../src/world/town.ts';
-import {migrateJournal,rollbackLayout} from '../src/world/space3d/legacy.ts';
-import {journal,landing} from '../src/world/cities/index.ts';
-import {edition} from '../src/world/game.ts';
+import {landing} from '../src/world/cities/index.ts';
 import {resolveS2} from '../src/world/newspaper.ts';
 import {s3Menu} from '../src/world/life-sim.ts';
 import {reg,traveler,turn,start,run,view} from './fixtures/v2-world.ts';
@@ -249,43 +247,16 @@ test('隔离外部 JSON 包首次载入第九城、第九国和独立受祷者�
   assert.ok(!reg.cities.has('reedport')&&!reg.deities.has('deity.ferry'));
 });
 
-test('v1.1.0 原账本按旧房间和门外点投影，双向回退和失败回滚保留原件与槽号',()=>{
-  assert.equal(edition(library),'world-v2-f0daca78e960045b7739e56744c86fd360de0e331e32df5b1eab4a4cabbf0281');
-  const city=atlas(reg,'yoimi'),owner='yoimi.p.onsen_annex';
-  const entry=landing(city,null,owner),door=city.compiledV4!.layout.legacy.doors[owner]!;
-  const s=traveler(city.id),j=journal(s,20);
-  delete j.layout;
-  const before={x:-6,y:3,z:8};
-  j.visit={city:city.id,district:entry.district,owner,at:before,path:[before],previousPath:[before]};
-  j.returnTo={city:city.id,district:entry.district,at:door.v3,via:owner+'.door',path:[door.v3]};
-  const original=structuredClone(j),copy=structuredClone(j);
-  assert.ok(migrateJournal(copy,city,mapLegacyInterior));
-  assert.deepEqual(copy.visit!.path,[]);
-  assert.equal(copy.visit!.previousPath,undefined);
-  assert.deepEqual(copy.returnTo!.at,door.v4);
-  assert.equal(copy.layout?.[city.id],4);
-  assert.deepEqual(j,original);
-  const current=structuredClone(copy);
-  assert.ok(migrateJournal(copy,city,mapLegacyInterior));
-  assert.deepEqual(copy,current);
-  rollbackLayout(copy,city.id);
-  assert.deepEqual(copy.visit,original.visit);
-  assert.deepEqual(copy.returnTo,original.returnTo);
-  const broken=structuredClone(original);
-  broken.returnTo!.district='missing';
-  assert.equal(migrateJournal(broken,city,mapLegacyInterior),false);
-  assert.equal(broken.layoutRollback?.[city.id],true);
-  assert.deepEqual(broken.visit,original.visit);
-  assert.deepEqual(broken.returnTo!.path,[door.v3]);
-
+test('二十八号陈设槽从入账到投影是同一处，出门再进仍在原位',()=>{
+  const city=atlas(reg,'yoimi'),owner='yoimi.p.onsen_annex',{district}=landing(city,null,owner);
   const mod=[...reg.homeMods.values()].find(m=>m.slots===1)!.id;
+  const s=turn(resolveCityMove,traveler(city.id),{op:'move',to:owner},20).state as WorldState;
   Object.assign(s,{housing:{homes:{[owner]:{guests:[],visitors:[],slots:{[mod]:28}}}}});
   const projected=projectCityScene(s,reg)!;
   assert.ok(roomSlab(projected.room!,projected.at));
   assert.equal(projected.room!.slots.length,28);
   assert.deepEqual(projected.furniture[0]!.slots,[projected.room!.slots[27]]);
-  assert.deepEqual(j,original);
-  const exit=turn(resolveCityMove,s,{op:'move',to:entry.district},20).state;
+  const exit=turn(resolveCityMove,s,{op:'move',to:district},20).state;
   assert.equal(projectCityScene(exit,reg)!.room,null);
   const inside=turn(resolveCityMove,exit,{op:'move',to:owner},20).state;
   assert.deepEqual(projectCityScene(inside,reg)!.furniture,projected.furniture);

@@ -639,7 +639,7 @@ const kalmor:CityLayoutV4={
   layoutVersion:4,cityId:'kalmor',topology:'valley-ladder(three-shelves+rail-trench)',districts,roads,
   civilization:ring([[-164,37],[-136,-69],[-71,-123],[130,-139],[158,-12],[158,36],[139.5,49],
     [139.5,89],[50,99],[-90,96],[-159,88]]),
-  overview:{labels:{},outline:{},roads:[]},legacy:{doors:{},anchors:{}}
+  overview:{labels:{},outline:{},roads:[]}
 }
 kalmor.overview=cityOverview(kalmor)
 export default kalmor

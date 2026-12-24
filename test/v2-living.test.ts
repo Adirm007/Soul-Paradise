@@ -20,7 +20,7 @@ test('过户需议价与公证。按揭到期前可还贷，逾期失房，余�
   const sign={op:'buy_home',home:address,plan:'loan'};
   assert.match(refused(counter(offer,'notary'),sign),/议定/);
   const ok=home(offer,'offer',{amount:seen.housing.offers[address]!.quote});
-  assert.match(refused(ok,sign),/设施/);
+  assert.match(refused(ok,sign),/请到公证所/);
   const notary=counter(ok,'notary');
   assert.ok(resolveS3(notary,reg,sign).pending?.say.includes('收房'));
   const mortgaged=getHouse(s,address,true);

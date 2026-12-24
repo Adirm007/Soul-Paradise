@@ -1,9 +1,9 @@
-import { fieldbook,nightBook } from './fieldbook.js';
+import { fieldbook,nightBook,sign } from './fieldbook.js';
 import { cityDirectory } from './scene-catalog.js';
 import { artOf,dialogueArt,setPlayerAvatar } from './characters/catalog.js';
 import { startStage } from './stage.js';
 import { arrange } from './arrange.js';
-import { travel, routeFor, atScene, calendarText, surroundings } from './journey.js';
+import { travel, routeFor, atScene, calendarText, surroundings, linkedGame } from './journey.js';
 import { reading } from './reading.js';
 import { connectHost, preferences } from './host.js';
 
@@ -44,7 +44,7 @@ const titleFor=code=>causes[code]??(typeof code==='string'&&/[\u3400-\u9fff]/.te
   globalThis.__soulMap?'没有收到回应。请重新打开地图。':'没有收到回应。请检查本地服务后重试。');
 const storageKey='world:'+library+':';
 const savedIndex=preferences('localStorage'),directions=preferences('sessionStorage');
-const embedded=location.hash.startsWith('#tavern') || window!==parent;
+const embedded=!!globalThis.__soulMap || window!==parent;
 const host=embedded?connectHost({storageKey,changed:checkRows,disconnected:hostGone,get:()=>game,statChanged}):null;
 let catalog={},pendingSync=false,narrated,linkMessage='';
 const directory=cityDirectory().then(value=>{catalog=value;}).catch(()=>{linkMessage='城市目录读取失败';});
@@ -100,6 +100,56 @@ function modal(title,...items) {
   if(!sheet.open) sheet.showModal();
   $('sheetTitle').focus({preventScroll:true});
 }
+// 手机把正文与账页收进底部抽屉，宽屏停靠在右侧。两种版式共用同一块面板。
+const drawer=matchMedia('(max-width:600px),(max-width:760px) and (min-height:480px)');
+const pane=document.querySelector('.pane');
+function slide(state) {
+  main.dataset.sheet=state;
+  $('grip').setAttribute('aria-label',state==='full'?'收低面板':'展开面板');
+}
+function fold(closed) {
+  main.dataset.panel=closed?'closed':'open';
+  $('fold').setAttribute('aria-expanded',String(!closed));
+  $('fold').title=$('fold').ariaLabel=closed?'展开右侧面板':'收起右侧面板';
+}
+// 从地图、摘要或按钮打开的内容，先让收起的面板露出来。
+function unveil() {
+  if(main.dataset.sheet==='peek') slide('half');
+  if(main.dataset.panel==='closed') fold(false);
+}
+function openStory(end=false) {
+  delete document.querySelector('[data-tab=story]').dataset.new;
+  if(main.dataset.ledger==='opening') return $('story').scrollIntoView({block:'start'});
+  if(tab!=='story') {tab='story';selection='';renderTab();}
+  unveil();
+  $('scroll').scrollTop=end?$('scroll').scrollHeight:0;
+}
+$('fold').onclick=()=>fold(main.dataset.panel!=='closed');
+let dragged=false;
+$('grip').onclick=()=>{if(!dragged) slide(main.dataset.sheet==='full'?'half':'full');};
+$('grip').onpointerdown=e=>{
+  const grip=e.currentTarget,start=e.clientY,height=pane.offsetHeight,tall=innerHeight;
+  let next=height,last={y:start,at:e.timeStamp},speed=0;
+  dragged=false;
+  grip.setPointerCapture(e.pointerId);
+  grip.onpointermove=ev=>{
+    if(!dragged && Math.abs(ev.clientY-start)<5) return;
+    dragged=true;main.dataset.drag='yes';
+    speed=(ev.clientY-last.y)/Math.max(1,ev.timeStamp-last.at);
+    last={y:ev.clientY,at:ev.timeStamp};
+    next=Math.max(0,height+start-ev.clientY);
+    pane.style.height=next+'px';
+  };
+  // 松手时按去向收拢，慢拖则停在最近的一档。
+  grip.onpointerup=grip.onpointercancel=()=>{
+    grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;
+    delete main.dataset.drag;pane.style.height='';
+    if(!dragged) return;
+    if(speed>.5) slide(height>tall*.7&&next>tall*.4?'half':'peek');
+    else if(speed<-.5) slide('full');
+    else slide(next<tall*.28?'peek':next<tall*.74?'half':'full');
+  };
+};
 $('close').onclick=()=>sheet.close();
 sheet.onclose=()=>{if(!sheet.open) body.replaceChildren();};
 sheet.oncancel=e=>{if(conflict || host?.closed) e.preventDefault();};
@@ -119,7 +169,7 @@ function hostGone() {
 
 function checkRows() {
   if (!host || host.closed || !game || busy) return;
-  // 新卡以服务器精确修订和桥接脚本的逐页锚点为准。旧的文本指纹只兼容旧入口。
+  // 城内以精确修订和逐页锚点为准。野外的生成地图再按楼层指纹核对所选的页。
   if(game.statData?._schema==='soul.stat/1'&&!game.nativeMap) return;
   const same=host.compare(game);
   if (same.ok) {
@@ -134,16 +184,17 @@ function checkRows() {
   }
   const at=same.version;
   conflict=true;main.inert=true;$('close').hidden=true;
-  const accept=snapshot=>{
-    host.remember(snapshot.branchId);
+  const accept=()=>{
+    host.remember();
     conflict=false;main.inert=false;$('close').hidden=false;
     sheet.close();
   };
-  const keep=button('保留本地进度',()=>{if(!busy) accept(game);},{},'primary');
+  const keep=button('保留本地进度',()=>{if(!busy) accept();},{},'primary');
   keep.id='keep';
   const fork=button('从第 '+at+' 步另开分支',()=>run(async()=>{
-    const snapshot=await api('fork',{at,next:'b-'+uuid()});
-    accept(snapshot);show(snapshot);
+    const snapshot=await api('fork',{at,next:'b-'+uuid(),follow:true});
+    await tellChat(snapshot);
+    accept();show(snapshot);
     const pageId=same.selected.at(-1);
     if (pageId && snapshot.pages.some(p=>p.pageId===pageId && p.version===snapshot.state.version)) book.select(pageId);
   },true));
@@ -152,6 +203,12 @@ function checkRows() {
     line('选择后，之前的聊天只作背景，新的回复从这里接续。','meta'),group(keep,fork));
 }
 
+/** 换了分支，聊天也从那一支接续。进度不同时留一句话，后面的回复据此认清时间和处境。 */
+async function tellChat({statData,state}) {
+  const baseRev=game.statData?._rev;
+  if(!host || host.closed || !statData || statData._rev===baseRev) return;
+  await host.mapAction({text:'旅程改从第 '+state.version+' 步接续，时间和处境以现在为准。',rev:statData._rev,baseRev,statData});
+}
 async function post(input) {
   if(globalThis.__soulMap) return globalThis.__soulMap.request(input);
   let response,result;
@@ -291,7 +348,7 @@ function display(next) {
     (game.scene.trouble?.foe?.phase==='active')!==(scene.trouble?.foe?.phase==='active');
   if (host?.closed) return;
   if (game && game.branchId!==next.branchId) {
-    if(!next.branchId.startsWith('r-')&&!next.branchId.startsWith('v2_')) host?.remember(next.branchId);
+    if(!next.branchId.startsWith('r-')&&!next.branchId.startsWith('v2_')) host?.remember();
     $('words').value='';
     $('localIntent').value='';
   }
@@ -318,7 +375,7 @@ function display(next) {
     area:scene.area+' · '+calendarText(scene.calendar),site:space.name,level:space.level,light,
     weather:scene.weather.text,retention:kept,localClock:'当地'+(s.localDay>0?'第 '+s.localDay+' 日':'前一日')+' '+s.clock+'，已经过 '+s.ticks+' 段。',
     loc:space.location,
-    feedback:[mood,distress.length?distress.length+' 人求助':'',subtitle].filter(Boolean).join('　·　'),
+    feedback:[mood,distress.length?distress.length+' 人求助':'',subtitle].filter(Boolean).join(' · '),
     guide:space.deck?'点地面移动，点人或物件查看':space.transit?.kind==='ladder'?'点横档攀爬，或选择要去的一端':'点踏面逐级走，或选择要去的一端'};
   for (const [k,v] of Object.entries(fields)) $(k).textContent=v;
   $('feedback').classList.toggle('warn',!!mood || !!distress.length);
@@ -329,21 +386,20 @@ function display(next) {
   meter.style.setProperty('--current',(mind/(recoverableMax||1)*100)+'%');
   document.querySelector('.time use').setAttribute('href',['eternal','night'].includes(here.sky)?'#moon':'#sun');
   const lit=s.on,oil=s.fuel;
-  $('lamp').querySelector('span').textContent=lit?'熄灯 · '+oil:oil?'点灯 · '+oil:'点灯 −1';
+  $('lamp').querySelector('span').textContent=lit?'熄灯 · '+oil:oil?'点灯 · '+oil:'点灯 · 1 份魂';
   $('lamp').setAttribute('aria-pressed',String(lit));
   $('lamp').title=(lit?'熄灯保留余油':oil?'用剩余灯油点灯':'消耗 1 份魂点灯')+'。提灯只管照明。';
   $('lamp').disabled=!s.hp || scene.trouble?.foe?.phase==='active';
-  if (scene.trouble?.foe?.phase==='active') $('guide').textContent='时间暂停　·　点选相邻格预览';
+  if (scene.trouble?.foe?.phase==='active') $('guide').textContent='时间暂停 · 点选相邻格预览';
   else if (distress.length || s.mood==='hunted') $('guide').textContent='打开「眼前」查看互助与退路';
-  else if (scene.road) $('guide').textContent='每段半小时　·　可前进或折返';
-  else if (scene.shortcuts.length) $('guide').textContent='发现近路　·　在路线中查看';
+  else if (scene.road) $('guide').textContent='每段半小时 · 可前进或折返';
+  else if (scene.shortcuts.length) $('guide').textContent='发现近路 · 在路线中查看';
   $('links').replaceChildren(...(s.hp?space.connections.map(road):[]));
   if(game.statData&&!game.nativeMap) updateLedger(recent);
   else {
     $('ledgerStrip').hidden=true;$('origins').hidden=true;delete main.dataset.ledger;
     $('origins').replaceChildren();
-    document.querySelector('[data-tab=objects]').textContent='物件';
-    document.querySelector('[data-tab=route]').textContent='路线';
+    tabName('objects','物件','tabObjects');tabName('route','路线','tabRoute');
   }
   renderTab();
   book.render();
@@ -353,25 +409,35 @@ function display(next) {
 }
 
 function renderTab() {
-  const d=$('detail'),{scene,state}=game,{space,job,here}=scene;
-  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',String(b.dataset.tab===(tab==='ledger'?'world':tab)));
+  const d=$('detail');
+  main.dataset.view=shownTab();
+  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',String(b.dataset.tab===shownTab()));
   d.replaceChildren();
+  if(tab==='story') return;
   if(game.statData&&!game.nativeMap) {
-    if(tab==='legacy') return desk.render(d);
+    if(tab==='journal') return desk.render(d);
     if(game.cityScene || game.statData.where.zone==='opening' || tab==='world'||tab==='bag' ||
       tab==='here'&&game.s1View?.combat?.active) return night.render(d,tab);
-    if(tab==='here') night.render(d,tab);
   }
   // 野地沿用现场手记与原有行走操作，另开账页供秘境换层、战术与个人资料使用。
+  let more;
   if(game.statData&&game.nativeMap) {
     if(tab==='ledger') return night.render(d,'world');
     if(tab==='here'&&game.s1View?.combat?.active) return night.render(d,'here');
     if(tab==='here'||tab==='world') {
       if(tab==='here'&&game.statData.pending?.length) night.pending(d);
-      d.append(group(button('永夜秘境',()=>night.open('delve'),{section:'delve'}),
-        button('旅程总览',()=>night.index()),button('更换外观',()=>night.profile())));
+      more=node('div',null,'counter-links');
+      more.append(button('永夜秘境',()=>night.open('delve'),{section:'delve'}),
+        button('旅程总览',()=>night.index()),button('更换外观',()=>night.profile()));
     }
   }
+  scenePage(d);
+  // 先交代眼前，再列营地、界灯和回城。
+  if(tab==='here'&&linkedGame(game)) night.render(d,tab);
+  if(more) d.append(more);
+}
+function scenePage(d) {
+  const {scene,state}=game,{space,job,here}=scene;
   if(tab==='world') return desk.render(d);
   if(tab==='here' && (scene.road || !state.hp)) {
     if(scene.road) journey.returning(d);
@@ -428,8 +494,16 @@ function renderTab() {
   journey.current(d);
   if (scene.trouble?.foe?.phase==='active') desk.quick(d);
 }
+// 「旅程」下还有野地手记和随身账页两种内容，分栏上都归在同一格。
+const shownTab=()=>['ledger','journal'].includes(tab)?'world':tab;
+function tabName(id,text,symbol) {
+  const b=document.querySelector('[data-tab='+id+']');
+  b.querySelector('span').textContent=text;
+  b.querySelector('use').setAttribute('href','#'+symbol);
+}
 function choose(name) {
-  tab=name;selection='';stage.focus(null);renderTab();$('scroll').scrollTop=0;
+  if(name==='story') return openStory();
+  tab=name;selection='';stage.focus(null);renderTab();unveil();$('scroll').scrollTop=0;
 }
 function rearrange(p,door) {
   const {space,here}=game.scene;
@@ -437,7 +511,7 @@ function rearrange(p,door) {
 }
 function lookAt(p) {
   selection=p.id;tab='objects';
-  stage.focus(p.front);renderTab();
+  stage.focus(p.front);renderTab();unveil();
 }
 function recover(id) {
   const drop=game.scene.remains.find(d=>d.id===id && d.point);
@@ -507,7 +581,10 @@ function pick(p) {
     }
   }
 }
-for (const b of document.querySelectorAll('nav button')) b.onclick=()=>choose(b.dataset.tab);
+for (const b of document.querySelectorAll('nav button')) b.onclick=()=>{
+  if(drawer.matches && main.dataset.sheet!=='peek' && b.dataset.tab===shownTab()) slide('peek');
+  else choose(b.dataset.tab);
+};
 $('lamp').onclick=()=>game.statData&&!game.nativeMap?worldAction({op:'light',on:!game.statData.pack.lamp.lit},'操作提灯'):act({type:'lamp'});
 
 function journal() {
@@ -515,42 +592,47 @@ function journal() {
   for (const s of [...branchSteps].reverse()) versions.add(new Option('第 '+s.version+' 步'+(s.text?' · '+s.text:''),String(s.version)));
   versions.add(new Option('旅程开始','0'));
   const fork=button('另开分支',()=>run(async()=>{
-    const created=await api('fork',{at:Number(versions.value),next:'b-'+uuid()});
+    const created=await api('fork',{at:Number(versions.value),next:'b-'+uuid(),follow:true});
+    await tellChat(created);
     sheet.close();show(created);
   }),{},'primary');fork.id='fork';
-  modal('旅途手记',line('行动后自动保存。选择从哪一步继续，原来的旅程仍会保留。'),versions,fork,
-    line(game.content,'meta'),line(game.saveId==='solo'?'迁档请保留原版游戏、独立备份和使用过的自制内容包。':
-      '本次旅程与酒馆聊天配对。请同时保留整个 data-world 和原聊天、角色及世界书。','meta'),heading('切换分支'));
+  modal('旅途手记',line('行动后自动保存。选择从哪一步继续，原来的旅程仍会保留。'),versions,fork,heading('切换分支'));
   for (const [i,b] of game.branches.entries()) {
     const active=b.branchId===ref.branchId;
     const entry=row(i?'分支 '+i:'最初的旅程','第 '+b.version+' 步'+(active?' · 当前':''),()=>run(async()=>{
-      const data=await api('open',{branchId:b.branchId});sheet.close();show(data);
+      const data=await api('open',{branchId:b.branchId,follow:true});
+      await tellChat(data);
+      sheet.close();show(data);
     }),{branch:b.branchId});entry.disabled=active;
     body.append(entry);
   }
+  body.append(line(game.saveId==='solo'?'迁档请保留原版游戏'+(game.content?'、独立备份和内容包「'+game.content+'」。':'和独立备份。'):
+    '存档在这个浏览器里，和当前聊天一一对应。清除酒馆网站的数据会一并删掉存档。','meta footnote'));
 }
 $('save').onclick=()=>{if(!busy) journal();};
-$('help').onclick=()=>modal('在现场移动',line('点地面，或按方向键和 W A S D 移动。按 Q / E 转镜头。点台阶可以停在途中，点下方的通路可以直接走到另一端。'),
- line('按 / 或点「查行动」，用名字、编号或关键词找人和查路线。点人物可翻看本人见闻。点「展开阅读」查完整行动字幕和历次原话。'),
- line('在「旅程」里换装、邀请同行、祈愿、安排聚落和寄信远行。留意「线索」里随旅途变化的记录。'),
- line('同一片街巷和楼里走动不耗时。过界、赶路和休整时，预览会列出段数，每段半小时。当地钟点、季节与脚下亮度分开看，城外四季永夜。通过「手记」可以另开分支。'),
- line('点灯只管照明。在野地的平地上点旅人，或在「眼前」挑「在此插灯」。看过位置和代价、确认成功后，整片野地才会留到下一趟。'),
- line('在暗室可以从行囊里取一份照明物品放在脚下。看清容器后，也能把自己寄存的一份挂在外侧。它只照这间屋。想省灯油，记得收起提灯。'),
- line('点人与物件查看详情，或从列表选择。转镜头和近看不会改变人和物的位置。'));
+$('help').onclick=()=>modal('操作说明',...[
+  ['移动','点地面，或按方向键和 W A S D。点台阶可以停在途中，点画面下方的通路可以直接走到另一端。按 Q / E 转镜头，转镜头和近看不会改变人和物的位置。'],
+  ['查看','点人物与物件看详情，也可以在「眼前」「人物」「物件」里从列表选择。'],
+  ['找行动','按 / 或点「查行动」，用名字或关键词找人、查路线。「展开阅读」里有完整的行动字幕和历次原话。'],
+  ['时间','同一片街巷和楼里走动不耗时。过界、赶路和休整时，预览会列出段数，每段半小时。当地钟点、季节与脚下亮度分开看，城外四季永夜。'],
+  ['照明','点灯只管照明。在野地的平地上点旅人，或在「眼前」挑「在此插灯」。看过位置和代价、确认成功后，整片野地才会留到下一趟。'],
+  ['室内灯火','在暗室可以从行囊里取一份照明物品放在脚下。看清容器后，也能把自己寄存的一份挂在外侧。它只照这间屋。想省灯油，记得收起提灯。'],
+  ['旅程','换装、邀请同行、祈愿、安排聚落和寄信远行都在「旅程」里。留意「线索」中随旅途变化的记录。通过「手记」可以另开分支。'],
+].flatMap(([title,text])=>[heading(title),line(text)]));
 
 const changeAvatar=key=>worldAction({op:'avatar',avatar:key},'更换外观',true);
 const desk=fieldbook({changeAvatar,node,line,button,group,heading,row,notice,modal,choose,get:()=>game,api,run,show,titleFor,
   canWrite:()=>$('mode').value!=='local',
   address:name=>{
     const words=$('words'),insert=name+'，';
-    sheet.close();words.setRangeText(insert,words.selectionStart,words.selectionEnd,'end');words.focus();
+    sheet.close();openStory(true);words.setRangeText(insert,words.selectionStart,words.selectionEnd,'end');words.focus();
   },
   preview:(...args)=>journey.preview(...args)});
-const night=nightBook({changeAvatar,api,node,line,heading,row,group,button,modal,get:()=>game,catalog:()=>catalog,
+const night=nightBook({changeAvatar,api,node,line,heading,row,group,button,icon,modal,get:()=>game,catalog:()=>catalog,
   choose:key=>choose(game.nativeMap&&key==='world'?'ledger':key),send:worldAction,confirm:ratify,
-  close:()=>sheet.close(),legacy:()=>choose(game.nativeMap?'world':'legacy')});
+  close:()=>sheet.close(),journal:()=>choose(game.nativeMap?'world':'journal')});
 function searchActions(query='') {
-  if(game.statData && (!game.nativeMap||tab==='ledger') && tab!=='legacy' && game.statData.where.zone!=='opening') night.search(query);
+  if(game.statData && (!game.nativeMap||tab==='ledger') && tab!=='journal' && game.statData.where.zone!=='opening') night.search(query);
   else desk.search(query);
 }
 $('findAction').onclick=()=>{if(!busy) searchActions();};
@@ -559,8 +641,9 @@ $('changeAvatar').onclick=()=>night.profile();
 $('ratification').onclick=()=>pendingCards();
 $('opPolicy').value=savedIndex.getItem(storageKey+'opPolicy')==='review'?'review':'auto';
 $('opPolicy').onchange=()=>savedIndex.setItem(storageKey+'opPolicy',$('opPolicy').value);
-const book=reading({$,node,line,heading,button,group,run,api,get:()=>game,modal,notice,storageKey,savedIndex,host,
-  preview:(action,title,address,fallback)=>journey.preview(action,title,address,fallback,selectedPage())});
+const book=reading({$,node,line,heading,button,group,run,api,get:()=>game,modal,notice,storageKey,savedIndex,host,phrase:op=>night.phrase(op),
+  preview:(action,title,address,fallback)=>journey.preview(action,title,address,fallback,selectedPage()),
+  reveal:openStory,arrived:()=>{if(tab!=='story') document.querySelector('[data-tab=story]').dataset.new='yes';}});
 // 本地模式继续沿用原本的「看一看」。有输入时只查当页可用操作，不写入正文或联网。
 const localIntent=$('localIntent');
 function localLabel() {
@@ -629,11 +712,6 @@ try {
 }
 
 function statChanged(stat) {
-  if(stat._mode==='tavern') {
-    linkMessage='酒馆离线记录 · 等待合并';
-    if(game?.statData) updateConnection();
-    return;
-  }
   linkMessage='';
   if(game?.statData?._rev===stat._rev&&!busy) {updateConnection();return;}
   pendingSync=true;
@@ -658,8 +736,8 @@ function syncHead() {
 function updateConnection() {
   const stat=game.statData;
   const synced=host?.stat?._rev===stat._rev;
-  $('connection').textContent=linkMessage||(host?(synced?'酒馆同步':'酒馆联动'):'本地账本')+' · '+stat._rev;
-  $('waiting').textContent=stat._map?.length?'待叙 '+stat._map.length:'';
+  $('connection').textContent=linkMessage||(host?(synced?'酒馆同步 · ':'酒馆联动 · '):'')+'第 '+stat._rev+' 步';
+  $('waiting').textContent=stat._map?.length?stat._map.length+' 件待写入正文':'';
   $('connection').title='stat_data · '+stat._schema+' · 修订 '+stat._rev;
 }
 function echoMap(next,baseRev,label) {
@@ -674,8 +752,6 @@ function echoMap(next,baseRev,label) {
     if(!fresh&&!queued) {
       const receipt={silent:true,text:'',rev:statData._rev,baseRev,statData};
       const sent=host.mapAction(receipt);
-      // 卡内端口每次提交都会返回应答 Promise。兼容仍过滤空文本的地图连接器。
-      if(!sent && globalThis.__soulMap) return host.ask('map_action',receipt);
       return sent;
     }
   }
@@ -754,8 +830,9 @@ function updateLedger(recent) {
   const {cur,cap,base}=pc.sanity;
   const currency=li=>(li/100).toLocaleString('zh-CN',{maximumFractionDigits:2});
   main.dataset.ledger=opening?'opening':c?'city':'field';
+  if(opening) fold(false);
+  else $('origins').replaceChildren();
   $('origins').hidden=!opening;
-  if(!opening) $('origins').replaceChildren();
   $('ledgerStrip').hidden=opening;
   $('lamp').disabled=opening||!pc.hp.cur;
   $('lamp').setAttribute('aria-pressed',String(pack.lamp.lit));
@@ -763,29 +840,31 @@ function updateLedger(recent) {
   $('lamp').title='提灯剩余 '+pack.lamp.oilTicks+' 段，与野外界灯分开计量';
   $('day').textContent='第 '+time.day+' 日';$('time').textContent=time.clock;
   $('hp').textContent=pc.hp.cur;$('stamina').textContent=pc.stamina.cur;
-  $('jug').textContent=currency(pack.zhan);$('souls').title='封盏 '+currency(pack.zhan)+' 盏 · 餐壶 '+currency(pack.jug.stored)+' 盏';
+  $('souls').querySelector('i').textContent='封盏';$('jug').textContent=currency(pack.zhan);$('souls').title='封盏 '+currency(pack.zhan)+' 盏 · 餐壶 '+currency(pack.jug.stored)+' 盏';
   $('sanity').textContent=cur+' / '+cap;
   $('mind').title='理智 '+cur+'，可恢复上限 '+cap+'，基础上限 '+base;
   const meter=$('mind').querySelector('.meter span');
   meter.style.width=100*cap/(base||1)+'%';meter.style.setProperty('--current',100*cur/(cap||1)+'%');
-  $('dial').style.setProperty('--hour',(time.tick*7.5)+'deg');
   updateConnection();
-  const cash=line('封盏 '+currency(pack.zhan)+' 盏　餐壶 '+currency(pack.jug.stored)+' 盏　灯油 '+pack.lamp.oilTicks+' 段','meta');
-  const portrait=dialogueArt('player',pc.expression);
-  const identity=node('div',null,'traveler-strip');
-  if(portrait?.portrait) {
-    const image=node('img');image.alt=pc.name||'旅人';image.src=portrait.portrait;
-    image.dataset.avatar=artOf('player');
-    image.dataset.expression=pc.expression??'neutral';
-    image.onerror=()=>{image.onerror=null;image.src=dialogueArt('player','neutral').portrait;};
-    identity.append(image);
+  $('who').textContent=pc.name||'旅人';
+  const face=$('face'),src=dialogueArt('player',pc.expression)?.portrait;
+  face.hidden=!src;
+  if(src) {
+    face.onerror=()=>{face.onerror=null;face.src=dialogueArt('player','neutral').portrait;};
+    if(face.getAttribute('src')!==src) face.src=src;
+    Object.assign(face.dataset,{avatar:artOf('player'),expression:pc.expression??'neutral'});
   }
-  identity.append(line((pc.name||'旅人')+' · 夜历 '+time.year+' 年\n生命 '+pc.hp.cur+'/'+pc.hp.max+'　体力 '+pc.stamina.cur+'/'+pc.stamina.max+
-    '\n理智 '+cur+' / '+cap+' / '+base+'　压损 '+(base-cap)));
-  $('account').replaceChildren(identity,cash);
+  const stats=node('dl',null,'stats');
+  for(const [label,value] of [['生命',pc.hp.cur+' / '+pc.hp.max],['体力',pc.stamina.cur+' / '+pc.stamina.max],
+    ['理智',cur+' / '+cap],['理智基础上限',base],['压损',base-cap],['灯油',pack.lamp.oilTicks+' 段'],
+    ['封盏',currency(pack.zhan)+' 盏'],['餐壶',currency(pack.jug.stored)+' 盏']]) {
+    const cell=node('div');cell.append(node('dt',label),node('dd',String(value)));stats.append(cell);
+  }
+  $('account').replaceChildren(line((pc.name||'旅人')+' · 夜历 '+time.year+' 年','meta'),stats);
   if(s._map?.length) $('account').append(heading('还未写入正文'),line(s._map.join(' · ')));
-  for(const hook of s.hooks??[]) $('account').append(line(hook.text,'meta'));
-  for(const verdict of s.verdict??[]) if(verdict.why) $('account').append(line((verdict.ok?'◇ ':'× ')+verdict.why,verdict.ok?'meta':'warn'));
+  // 各地风声在报刊与秘境页里看，已列在上面的事也不再念一遍。
+  for(const hook of s.hooks??[]) if(hook.kind!=='rumor'&&!s._map?.some(text=>text.includes(hook.text))) $('account').append(line(hook.text,'meta'));
+  for(const verdict of s.verdict??[]) if(verdict.why) $('account').append(line(verdict.why,verdict.ok?'meta':'warn'));
   const wait=node('form',null,'wait-time'),minutes=node('input');
   minutes.type='number';minutes.min='1';minutes.max='240';minutes.value='30';minutes.required=true;minutes.ariaLabel='等待分钟数';
   wait.append(minutes,node('button','等待（分钟）'));
@@ -793,16 +872,17 @@ function updateLedger(recent) {
   $('account').append(wait);
   $('ratification').hidden=!s.pending.length;
   $('ratification').textContent='待定 '+s.pending.length;
-  document.querySelector('[data-tab=objects]').textContent=c?'人物':'物件';
-  document.querySelector('[data-tab=route]').textContent=c?'街区':'路线';
+  if(c) {tabName('objects','人物','tabPeople');tabName('route','街区','tabRoute');}
+  else {tabName('objects','物件','tabObjects');tabName('route','路线','tabRoute');}
+  $('level').classList.toggle('height',!!c&&!c.room);
   if(!c&&!opening) return;
   const site=c?.doors.find(x=>x.id===c.building);
-  $('area').textContent=opening?'夜历四百年':c.name+' · '+c.alias;
-  $('site').textContent=opening?'天亮只到城门':site?.name??c.districtName;
+  $('area').textContent=opening?'':c.name+' · '+c.alias;
+  $('site').textContent=opening?'Soul Paradise':site?.name??c.districtName;
   $('site').classList.toggle('long',$('site').textContent.length>8);
   const level=Number.isInteger(c?.floor)?(c.floor?c.floor<0?'地下 '+(-c.floor)+' 层':c.floor===1?'夹层':'上层 '+c.floor:'门厅'):'楼梯';
-  $('level').textContent=opening?'启程':c.room?c.districtName+' · '+level:'高程 '+Number((c.center.y+c.at.y).toFixed(2))+' 米';
-  $('light').textContent=opening?'选择故乡与来历':({bright:'明亮',dim:'微光',dark:'暗处',pitch:'漆黑'})[where.lit]+(where.observed?' · 被观测':' · 无人直视');
+  $('level').textContent=opening?'':c.room?c.districtName+' · '+level:'高程 '+Number((c.center.y+c.at.y).toFixed(2))+' 米';
+  $('light').textContent=opening?'':({bright:'明亮',dim:'微光',dark:'暗处',pitch:'漆黑'})[where.lit]+(where.observed?' · 被观测':' · 无人直视');
   $('weather').textContent=opening?'':c.room?'室内':({rain:'雨',fog:'雾',snow:'雪',clear:'晴',cloud:'多云',ash:'落灰'})[time.weather?.kind]??'';
   $('retention').textContent=c?.generated?'当地聚落':c&&!c.civic?'界外永夜':'';
   $('localClock').textContent=time.clock;
@@ -813,6 +893,9 @@ function updateLedger(recent) {
   const links=$('links');links.replaceChildren();
   if(c) {
     for(const a of game.acts??s._acts??[]) if(a.op?.op==='city'&&['exit','stairs','stop','go','cross'].includes(a.op.action))
-      links.append(button(a.label,()=>worldAction(a.op,a.label),{pass:a.op.action}));
+{
+      const b=button('',()=>worldAction(a.op,a.label),{pass:a.op.action});
+      b.append(sign(icon,a),node('span',a.label));links.append(b);
+    }
   }
 }

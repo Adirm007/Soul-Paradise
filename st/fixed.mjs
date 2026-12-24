@@ -4,6 +4,7 @@ export const limit=15*1024*1024;
 const core=['engine.js','engine.wasm','runtime.js','map.bin'];
 const sha=/^[0-9a-f]{64}$/;
 const image=/^map\/(?:[\w-]+(?:\.[\w-]+)*\/)*[\w-]+(?:\.[\w-]+)*\.png$/;
+const font=/^map\/fonts\/[\w-]+\.woff2$/;
 const binary=/^map\/scene-assets\/models\/(?:[\w-]+(?:\.[\w-]+)*\/)+[\w-]+(?:\.[\w-]+)*\.glb$/;
 const required=['volumes.json','map.html','map/app.js','map/world.css','NOTICE.txt',
   'map/scene-assets/textures/manifest.json',
@@ -16,8 +17,9 @@ export function valid(m) {
   const targets=new Set();
   for(const [name,f] of Object.entries(m.files)) {
     if(typeof f?.sha256!=='string'||!sha.test(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<=0||f.bytes>limit) return false;
-    if(name==='art-'+f.sha256+'.png') {
-      if(typeof f.target!=='string'||!image.test(f.target)||targets.has(f.target)) return false;
+    const single=name==='art-'+f.sha256+'.png'?image:name==='font-'+f.sha256+'.woff2'?font:null;
+    if(single) {
+      if(typeof f.target!=='string'||!single.test(f.target)||targets.has(f.target)) return false;
       targets.add(f.target);
     } else if(Object.hasOwn(f,'target')||(!core.includes(name)&&name!=='pack-'+f.sha256+'.bin')) return false;
   }

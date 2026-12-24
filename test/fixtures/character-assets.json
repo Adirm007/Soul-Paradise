@@ -1,8 +1,8 @@
 [
   {
     "path": "web/world/characters/catalog.js",
-    "bytes": 8432,
-    "sha256": "8ec722090eaca56ead0c5f85b726128e916993ea9cb523c5c7dd148a01a9dbf9"
+    "bytes": 8206,
+    "sha256": "3d5a768df5e2fe08b38778de45305ff9e6c046a1776b76de38cc1471cfe91827"
   },
   {
     "path": "web/world/characters/motion.js",

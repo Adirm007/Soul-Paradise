@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import { crc32, inflateSync } from 'node:zlib';
 import { previewGuest } from '../src/guest-files.ts';
 import { guestId, guestIndex, prepareGuest } from '../src/guest-store.ts';
-import { baseArt, creatureArt, isCreatureArt, isResidentArt, legacyArt, residentArt, residentArtKeys,
+import { baseArt, creatureArt, isCreatureArt, isResidentArt, residentArt, residentArtKeys,
   residentCatalog, avatarKeys, revivedArt, travelerArt } from '../src/world/appearance.ts';
 import { WorldGame } from '../src/world/game.ts';
 import { library, validateLibrary } from '../src/world/library.ts';
 import { staticFiles } from '../src/world/server.ts';
-import { aliases, artOf, castKeys, characterFiles, dialogueArt, residents, sheetName, traveler } from '../web/world/characters/catalog.js';
+import { artOf, castKeys, characterFiles, dialogueArt, residents, sheetName, traveler } from '../web/world/characters/catalog.js';
 import { anchors, cell, clips, directionFor, faces, idleSlots, phaseFor, poseAt, poses, rectAt } from '../web/world/characters/motion.js';
 import { bytes, pixel } from './fixtures/visitors.ts';
 import files from './fixtures/character-assets.json' with {type:'json'};
@@ -62,10 +62,9 @@ function sheet(file:string,width:number,height:number) {
   };
 }
 
-test('造型目录同时约束正式资料、旧六键、两种原生与九种复育生物与静态资源',()=>{
+test('造型目录同时约束正式资料、两种原生与九种复育生物与静态资源',()=>{
   assert.equal(residentArtKeys.length,50);
   assert.equal(new Set(residentArtKeys).size,50);
-  assert.deepEqual(aliases,legacyArt);
   assert.deepEqual(residents.map(r=>[r.key,r.role]),residentCatalog.map(([key,role])=>[key,role]));
   assert.equal(traveler,travelerArt);
   assert.equal(avatarKeys.length,6);
@@ -84,7 +83,7 @@ test('造型目录同时约束正式资料、旧六键、两种原生与九种�
     assert.ok(staticFiles.includes('web/world/'+file),file);
     assert.ok(!file.includes('..') && file.startsWith('characters/'));
   }
-  for(const key of [...residentArtKeys,...Object.keys(legacyArt)]) {
+  for(const key of residentArtKeys) {
     assert.ok(isResidentArt(key));
     assert.ok(!isCreatureArt(key));
     assert.equal(artOf(key),baseArt(key));
@@ -96,7 +95,7 @@ test('造型目录同时约束正式资料、旧六键、两种原生与九种�
     assert.equal(isCreatureArt(unknown),false);
   }
   const kit=structuredClone(library);
-  for(const key of ['flax-pack','fisher','witch','captain']) {
+  for(const key of ['fisher','witch','captain']) {
     kit.campaign.residents[0]!.art=key;validateLibrary(kit);
   }
   kit.campaign.residents[0]!.art='uncatalogued';
@@ -105,10 +104,9 @@ test('造型目录同时约束正式资料、旧六键、两种原生与九种�
   assert.throws(()=>validateLibrary(kit));
 });
 
-test('造型只在入册时选择，指定和旧键有明确优先级，相邻同职能错开时不撞轮廓',()=>{
+test('造型只在入册时选择，指定的造型优先，相邻同职能错开时不撞轮廓',()=>{
   assert.equal(residentArt('person-0','面包师','flax-rope'),'baker');
   assert.equal(residentArt('person-1','巡路人','knight'),'knight');
-  assert.equal(residentArt('person-1','学徒','sentry'),'captain');
   const a=residentArt('same-0','领队'),b=residentArt('same-1','领队',undefined,[a]);
   assert.notEqual(a,b);
   assert.equal(residentArt('same-0','改为守夜',a,[a,b]),a);

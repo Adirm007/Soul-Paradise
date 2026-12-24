@@ -3,21 +3,8 @@ import {createHash,randomUUID} from './engine/portable.mjs';
 // 内网 HTTP 酒馆也能使用与 HTTPS 相同的存档键和一次性地图票据。
 const digest=text=>createHash('sha256').update(text).digest('hex');
 
-// 只有 EJS 兼容卡带精简账本。用同一批协议动词拦住直接操作、展开的 act 和二次确认。
-// 正式单卡走下方的完整引擎，不应受此限制。
-export function miniEngineBridge(script,verbs) {
-  const start='function settle(S,op,R) {';
-  if(!script.includes(start)) throw Error('找不到兼容卡的结算入口');
-  const checks=[
-    JSON.stringify(verbs)+'.includes(op.op)',
-    "(op.op==='appraise'&&op.uid)",
-    "(op.op==='use_item'&&(op.actor||op.skill||op.q!=null||op.item==='itm.molt'))",
-  ];
-  return script.replace(start,()=>start+"\n      if("+checks.join('||')+") return no('需连接本地服务');");
-}
-
 // 助手脚本常驻。地图可关闭，聊天收据和地图始终交同一份浏览器 SQLite 账本。
-export function startBridge({request,mountMap,checkUpdates,version,dispose,parseReply,hashOps,withMapPrompt,autoOpen=false,setStat=()=>{}}) {
+export function startBridge({request,mountMap,checkUpdates,version,dispose,parseReply,hashOps,opLabel=()=>'',withMapPrompt,autoOpen=false,setStat=()=>{}}) {
   if(typeof getChatMessages!=='function' || typeof eventOn!=='function' || typeof tavern_events==='undefined')
     throw Error('请启用酒馆助手和本卡脚本后重新打开聊天。');
   const SCHEMA = 'soul.stat/1';
@@ -63,44 +50,58 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
   bookNote.textContent='世界书暂时为空。若刚导入，请等设置保存，保留草稿，再刷新酒馆打开本卡。';
   const gate=doc.createElementNS('http://www.w3.org/2000/svg','svg');
   const glyph=doc.createElementNS(gate.namespaceURI,'path');
-  gate.setAttribute('viewBox','0 0 32 32');
+  gate.setAttribute('viewBox','0 0 24 24');
   gate.setAttribute('aria-hidden','true');
-  glyph.setAttribute('d','M16 1v4m0 22v4M1 16h5m20 0h5M5 21h22m-19 3h16M9 21V12l7-6 7 6v9m-10 0v-6q3-6 6 0v6M4 16a12 12 0 1 0 24 0 12 12 0 1 0-24 0');
   gate.append(glyph);
   toggle.append(gate,caption);
   const style=doc.createElement('style');
+  // 停靠时沿用酒馆当前主题的底色和字色，打开地图后换成地图自己的配色。
   style.textContent=`
-    #soul-paradise-world{width:100%;background:#101420}
-    #soul-paradise-world[data-overlay]{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;height:100dvh}
-    #soul-paradise-world[data-floating]{position:fixed;bottom:58px;left:12px;width:auto;max-width:calc(100vw - 24px);z-index:10002}
-    #soul-paradise-world [role=status]{padding:6px 12px;font:14px/1.5 sans-serif;color:#ffe0b4;white-space:normal}
+    #soul-paradise-world{box-sizing:border-box;width:100%;color:var(--SmartThemeBodyColor,#ece5da);font:14px/1.5 -apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+    #soul-paradise-world *{box-sizing:border-box}
     #soul-paradise-world [hidden]{display:none}
-    #soul-paradise-world .soul-toolbar{display:flex;flex:none;width:100%}
-    #soul-paradise-world button{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;flex:auto;
-      color:#e2ebff;background:linear-gradient(90deg,#101420,#1c263c,#101420);border:0;border-block:1px solid #485470;
-      font:600 15px/1.3 "Songti SC","SimSun",serif;letter-spacing:.12em;min-height:44px;padding:5px 12px;cursor:pointer}
-    #soul-paradise-world #soul-world-updates{border-left:1px solid #485470;flex:none;font:14px/1.25 sans-serif;color:#ecc58e;letter-spacing:normal}
-    #soul-paradise-world #soul-world-updates small{font:12px/1.2 monospace;color:#bccae4}
-    #soul-paradise-world button:disabled{cursor:wait;opacity:.8}
-    @media(max-width:480px){
-      #soul-paradise-world button{gap:4px;padding:4px 7px;letter-spacing:normal}
-      #soul-paradise-world #soul-world-updates{flex-direction:column;gap:1px;font-size:13px}
+    #soul-paradise-world[data-floating]{position:fixed;bottom:58px;left:12px;width:auto;max-width:calc(100vw - 24px);z-index:10002;border-radius:12px;background:#15120f;color:#ece5da;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+    #soul-paradise-world[data-overlay]{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;height:100dvh;background:#0e0c0a;color:#ece5da}
+    #soul-paradise-world [role=status]{padding:8px 12px;font-size:13px;line-height:1.6;white-space:normal}
+    #soul-paradise-world .soul-toolbar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
+    #soul-paradise-world[data-overlay] .soul-toolbar{padding:max(3px,env(safe-area-inset-top,0px)) 8px 3px;border-bottom:1px solid rgba(240,225,200,.1)}
+    #soul-paradise-world button{appearance:none;display:flex;align-items:center;gap:7px;width:auto;min-height:36px;margin:0;padding:5px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;letter-spacing:normal;text-shadow:none;cursor:pointer;transition:background-color .16s}
+    #soul-paradise-world:not([data-overlay]) #soul-world-open{padding-inline:13px 16px;background:#e2b877;color:#1c140a;font-weight:600}
+    #soul-paradise-world #soul-world-updates{font-size:13px;opacity:.76}
+    #soul-paradise-world #soul-world-updates small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+    #soul-paradise-world svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    #soul-paradise-world button:disabled{cursor:default;opacity:.6}
+    #soul-paradise-world button:focus-visible{outline:2px solid #e2b877;outline-offset:2px}
+    @media(hover:hover){
+      #soul-paradise-world button:enabled:hover{background:rgba(127,115,98,.22)}
+      #soul-paradise-world:not([data-overlay]) #soul-world-open:hover{background:#eecb93}
+      #soul-paradise-world #soul-world-updates:hover{opacity:1}
     }
-    #soul-paradise-world button:hover,#soul-paradise-world button:focus-visible{background:#263750;outline:1px solid #b5d3ff;outline-offset:-3px}
-    #soul-paradise-world svg{width:25px;height:25px;fill:none;stroke:#ecc58e;stroke-width:1.3}
-    #soul-paradise-world iframe{border:0;width:100%;flex:1;min-height:0;background:#101420}
-    .soul-status{margin:6px 0 2px;border:1px solid #485470;border-radius:6px;background:#141a28;color:#dfe7f7;font:13px/1.6 sans-serif}
-    .soul-status>summary{cursor:pointer;padding:4px 10px;color:#ecc58e;list-style:none}
-    .soul-status>div{padding:2px 10px 8px}
-    .soul-status .soul-row{display:flex;flex-wrap:wrap;gap:4px 14px}
-    .soul-status .soul-pending{margin-top:6px;padding-top:6px;border-top:1px dashed #485470}
-    .soul-status .soul-pending button{margin:2px 6px 2px 0;padding:2px 10px;border:1px solid #8aa0c8;border-radius:4px;background:#1f2a40;color:#e2ebff;cursor:pointer}
-    .soul-status .soul-verdict{opacity:.8;font-size:12px}
-    details.soul-ops{opacity:.7;font-size:12px}
+    @media(pointer:coarse){#soul-paradise-world button{min-height:44px}}
+    #soul-paradise-world iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:#0e0c0a}
+    /* 右侧与正文同宽，给酒馆的翻页箭头留位。 */
+    .soul-status{margin:10px var(--mes-right-spacing,30px) 2px 0;padding-top:4px;border-top:1px solid rgba(127,115,98,.3);font-size:13px;line-height:1.7}
+    .soul-status>summary{display:flex;align-items:center;gap:8px;min-height:32px;list-style:none;cursor:pointer;opacity:.76}
+    .soul-status>summary::-webkit-details-marker{display:none}
+    .soul-status>summary::after{content:"";flex:none;width:6px;height:6px;margin:-3px 4px 0 auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg;transition:rotate .2s}
+    .soul-status[open]>summary::after{margin-top:3px;rotate:225deg}
+    .soul-status .soul-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px 14px;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+    .soul-status .soul-row small{display:block;font-size:12px;line-height:1.5;opacity:.66}
+    .soul-status .soul-verdict{font-size:12px;opacity:.76}
+    .soul-status .soul-pending{display:grid;gap:10px;margin:8px 0}
+    .soul-status .soul-pending>div{padding:10px 12px;border-radius:8px;background:rgba(127,115,98,.16)}
+    .soul-status .soul-pending div div{display:flex}
+    .soul-status .soul-pending button{appearance:none;width:auto;min-height:34px;margin:8px 8px 0 0;padding:4px 16px;border:0;border-radius:8px;background:rgba(127,115,98,.24);color:inherit;font:inherit;cursor:pointer}
+    .soul-status .soul-pending button:first-of-type{background:#e2b877;color:#1c140a;font-weight:600}
+    @media(pointer:coarse){.soul-status>summary,.soul-status .soul-pending button{min-height:44px}}
+    /* 酒馆净化正文时会给类名加上 custom- 前缀。 */
+    details:is(.soul-ops,.custom-soul-ops){margin-top:8px;font-size:12px;opacity:.6}
+    details:is(.soul-ops,.custom-soul-ops)>summary{cursor:pointer}
   `;
   root.append(style,bookNote,note,toolbar);
   function dock() {
     caption.textContent='进入世界';
+    glyph.setAttribute('d','M12 2.5V6M8.8 6h6.4l1.6 3v8l-1.6 3H8.8l-1.6-3V9ZM7.2 9h9.6M7.2 17h9.6M12 11c1.1 1 1.6 1.7 1.6 2.5a1.6 1.6 0 0 1-3.2 0c0-.8.5-1.5 1.6-2.5Z');
     toggle.setAttribute('aria-expanded','false');
     root.removeAttribute('data-overlay');
     const bar=doc.getElementById('form_sheld');
@@ -167,7 +168,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
   const variables=()=>typeof getVariables==='function'?getVariables(chatScope)??{}:{};
   async function writeStat(stat) {
     requireChat();
-    if(stat?._schema!==SCHEMA || stat._mode!=='linked') throw Error('invalid_stat_data');
+    if(stat?._schema!==SCHEMA) throw Error('invalid_stat_data');
     current=stat;
     setStat(stat);
     try {
@@ -205,12 +206,12 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     return result;
   }
   const messages={
-    unknown_revision:'此浏览器中缺少这段聊天的完整存档。请使用原浏览器与原酒馆地址继续，或新建聊天。',
+    unknown_revision:'这个浏览器里没有这段聊天的存档。内容更新或更换浏览器后，请新建聊天。',
     invalid_ops:'本轮世界变动格式不正确。请编辑这条回复或重新生成。',
     storage_full:'浏览器存储空间不足，未能保存。请释放空间并重试，保留酒馆站点数据。',
     storage_error:'浏览器无法读写存档。请检查酒馆站点的存储权限，保留原有数据。',
     stale_version:'存档已改变，请关闭其他打开本卡的标签页，再重新打开聊天核对进度。',
-    changed_library:'当前内容和存档版本不匹配。请用原版本打开这段聊天。',
+    changed_library:'其他窗口已换到新版内容，请刷新酒馆后继续。',
     map_failed:'地图未能打开，请重试。如仍有问题，请检查内容更新。',
   };
   // 只按接收顺序处理同一段聊天的事件。换聊天后，旧请求不得写入新聊天。
@@ -291,7 +292,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
       found:parsed.found,issues:parsed.issues,prose:parsed.prose});
     // 如果等待入库时已经换页或编辑，随后的酒馆事件会选择正确的账本版本。
     if(messageAt(messageId)?.swipes[swipeId]!==text) return;
-    await setMark(messageId,swipeId,{rev,baseRev,opsHash,textHash,found:parsed.found,mode:'linked'},statData);
+    await setMark(messageId,swipeId,{rev,baseRev,opsHash,textHash,found:parsed.found},statData);
     await writeStat(statData);
   }
   async function onSwiped(messageId) {
@@ -324,7 +325,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     const item=at!==undefined?messageAt(at):undefined;
     const baseRev=current._rev;
     const {statData:stat}=await link('confirm',{id,accept,baseRev});
-    if(item) await setMark(at,item.swipe_id,{...(mark(item)||{}),rev:stat._rev,baseRev,source:'confirm',mode:'linked'},stat);
+    if(item) await setMark(at,item.swipe_id,{...(mark(item)||{}),rev:stat._rev,baseRev,source:'confirm'},stat);
     await writeStat(stat);
   }
   // ===== 状态条：在最新回复下方，可折叠 =====
@@ -341,31 +342,36 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     box.open=!!S.pending?.length;
     const summary=doc.createElement('summary');
     const season={spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[S.time.season]||S.time.season;
-    const place=[S.where.city,S.where.settlement,S.where.district,S.where.building].filter(Boolean).map(name).join(' › ')||S.where.tags?.[0]||'';
-    summary.textContent='〔旅人手记〕夜历'+S.time.year+' '+season+S.time.day+'日 '+S.time.clock+' · '+place;
+    const spot=[S.where.city,S.where.settlement,S.where.district,S.where.building].filter(Boolean);
+    const place=(spot.length?spot:[S.where.wild?.regionId,...S.where.tags??[]].filter(id=>S._names?.[id])).map(name).join(' › ')||
+      ({road:'旅途中',sea:'海上',underground:'地底',wild:'城外永夜'}[S.where.zone]??'');
+    summary.textContent=['夜历 '+S.time.year+' 年'+season+'季第 '+S.time.day+' 日 '+S.time.clock,place].filter(Boolean).join(' · ');
     const body=doc.createElement('div');
     const row=doc.createElement('div');row.className='soul-row';
     const band={steady:'镇定',shaken:'动摇',danger:'危险',breaking:'濒临崩溃',nightmare:'梦魇'}[S.pc.sanity.band]||S.pc.sanity.band;
-    for(const text of ['生命 '+S.pc.hp.cur+'/'+S.pc.hp.max,'体力 '+S.pc.stamina.cur+'/'+S.pc.stamina.max,'理智 '+band,
-      '封盏 '+(Math.round(S.pack.zhan)/100).toFixed(2).replace(/\.00$|(\.\d)0$/,'$1')+' 盏',
-      S.pack.lamp.kind?'灯油 '+Math.round(S.pack.lamp.oilTicks/2)+' 小时'+(S.pack.lamp.lit?'（亮）':''):'无提灯',
-      '光照 '+({bright:'明亮',dim:'昏暗',dark:'黑暗',pitch:'漆黑'}[S.where.lit]||S.where.lit)]) {
-      const span=doc.createElement('span');span.textContent=text;row.append(span);
+    for(const [label,text] of [['生命',S.pc.hp.cur+' / '+S.pc.hp.max],['体力',S.pc.stamina.cur+' / '+S.pc.stamina.max],['理智',band],
+      ['封盏',(Math.round(S.pack.zhan)/100).toFixed(2).replace(/\.00$|(\.\d)0$/,'$1')+' 盏'],
+      ['提灯',S.pack.lamp.kind?(S.pack.lamp.lit?'亮着，':'')+'余油 '+Math.round(S.pack.lamp.oilTicks/2)+' 小时':'未携带'],
+      ['光照',{bright:'明亮',dim:'昏暗',dark:'黑暗',pitch:'漆黑'}[S.where.lit]||S.where.lit]]) {
+      const cell=doc.createElement('span'),title=doc.createElement('small');
+      title.textContent=label;cell.append(title,text);row.append(cell);
     }
     body.append(row);
     for(const v of (S.verdict||[]).filter(v=>!v.ok).slice(-4)) {
-      const p=doc.createElement('div');p.className='soul-verdict';p.textContent='× '+v.op+(v.why?'：'+v.why:'');body.append(p);
+      const p=doc.createElement('div');p.className='soul-verdict';p.textContent=['未成立',opLabel(v.op),v.why].filter(Boolean).join(' · ');body.append(p);
     }
     if(S.pending?.length) {
       const box2=doc.createElement('div');box2.className='soul-pending';
       for(const p of S.pending) {
         const line=doc.createElement('div');
-        line.textContent=p.id+' · '+p.say+'（'+p.expires+' 轮内有效） ';
+        // 有几项同时待定时附编号，旅人也能直接回一句「确认 cf.2」。
+        line.textContent=p.say+'（'+(S.pending.length>1?p.id+'，':'')+p.expires+' 轮内有效）';
         const yes=doc.createElement('button');yes.type='button';yes.textContent='确认';
         const no=doc.createElement('button');no.type='button';no.textContent='取消';
         yes.onclick=()=>queue(()=>confirm(p.id,true));
         no.onclick=()=>queue(()=>confirm(p.id,false));
-        line.append(yes,no);box2.append(line);
+        const pair=doc.createElement('div');pair.append(yes,no);
+        line.append(pair);box2.append(line);
       }
       body.append(box2);
     }
@@ -388,13 +394,11 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
       const pageId=data?.soulWorld?.pageId;
       if (pageId) pages.set(pageId,{item,index});
     });
-    // 地图对页只核对它发布的页与旅人的话。原生回复与〔地图〕动作消息按修订锚点回溯，不参与对页。
-    // 规则只看楼层创建时就确定的字段，结算前后不会让对页序列抖动。
-    const visible=all.filter(item=>{const m=mark(item);return m?.pageId || item.role==='user' && m?.source!=='map';});
+    // 地图对页只核对它发布的页。原生聊天和〔地图〕动作消息按修订锚点回溯，改动它们不必再问旅人。
+    const visible=all.filter(item=>mark(item)?.pageId);
     const rows = visible.map(item => {
       const anchor = mark(item);
       const hash = fingerprint(item.role, item.swipes[item.swipe_id]);
-      if (!anchor?.pageId) return { hash };
       let broken=anchor.saveId!==saveId || anchor.hash!==hash;
       if (anchor.resume && !anchor.localOnly) {
         const source=pages.get(anchor.resume);
@@ -454,7 +458,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     const data = { soulWorld: {
       saveId, hash, question, branchId: page.branchId, pageId: page.pageId, actionId: page.actionId, version: page.version,
       ...(page.replyTo?{replyTo:page.replyTo}:{}),
-      ...(Number.isSafeInteger(page.rev)?{rev:page.rev,baseRev:page.baseRev??0,mode:'linked'}:{}),
+      ...(Number.isSafeInteger(page.rev)?{rev:page.rev,baseRev:page.baseRev??0}:{}),
       ...(page.opsHash?{opsHash:page.opsHash}:{}),
     } };
     const sameOrigin=previous?.branchId===page.branchId ||
@@ -501,7 +505,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     if(info?.silent===true || info?.text==='') {
       requireChat();
       if(!Number.isSafeInteger(info.rev) || info.statData?._rev!==info.rev ||
-         info.statData._schema!==SCHEMA || info.statData._mode!=='linked') throw Error('invalid_stat_data');
+         info.statData._schema!==SCHEMA) throw Error('invalid_stat_data');
       const last=anchorBefore(history(),Infinity);
       if(last) {
         if(last.mark.rev!==info.baseRev && last.mark.rev!==info.rev) throw Error('stale_version');
@@ -519,7 +523,7 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
       const swipes_data=tail.swipes_data.map((d,i)=>i!==tail.swipe_id?d:{...d,stat_data:info.statData,soulWorld:{...tailMark,rev:info.rev,actions:(tailMark.actions||1)+1}});
       await setChatMessages([{message_id:tail.message_id,swipe_id:tail.swipe_id,swipes,swipes_data,swipes_info:tail.swipes_info}]);
     } else {
-      await createChatMessages([{role:'user',message:'〔地图〕'+text,data:{stat_data:info.statData,soulWorld:{source:'map',rev:info.rev,baseRev:info.baseRev??0,mode:'linked'}}}]);
+      await createChatMessages([{role:'user',message:'〔地图〕'+text,data:{stat_data:info.statData,soulWorld:{source:'map',rev:info.rev,baseRev:info.baseRev??0}}}]);
     }
     if(info.statData) await writeStat(info.statData);
     else await refreshLinked();
@@ -616,12 +620,13 @@ export function startBridge({request,mountMap,checkUpdates,version,dispose,parse
     const created=doc.createElement('iframe');
     frame=created;
     created.id='soul-world';
-    created.title='天亮只到城门 · 夜历四百年';
+    created.title='Soul Paradise';
     root.removeAttribute('data-floating');
     root.setAttribute('data-overlay','');
     doc.body.append(root);
     toggle.setAttribute('aria-expanded','true');
     caption.textContent='返回酒馆';
+    glyph.setAttribute('d','M15 5.5 8.5 12l6.5 6.5');
     try {
       const cleanup=await mountMap(created,ticket,origin);
       if(!mounted || created!==frame) {cleanup?.();return;}

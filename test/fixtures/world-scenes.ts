@@ -9,6 +9,7 @@ import { mockModel } from './world-model.ts';
 import { filmPage } from './world-film.ts';
 import { clickReturnFlight, reader, studio, askStudio, waitForSceneRelease } from './world-talk.ts';
 import { lightPlay } from './world-light-play.ts';
+import { press } from './panel.ts';
 import {clearDoor,findLoft,findPassage,roomReply} from './world-annex-play.ts';
 import { sceneOrders,sceneKits,sceneUses } from '../../web/world/scene-catalog.js';
 
@@ -29,7 +30,7 @@ let completed=false;
 type Shot=(name:string)=>Promise<void>;
 
 async function switchTo(p:Page,mode:'three'|'flat') {
-  if (await p.locator('#stage').getAttribute('data-render')!==mode) await p.click('#mapMode');
+  if (await p.locator('#stage').getAttribute('data-render')!==mode) await press(p,'#mapMode');
   await p.waitForSelector('#stage[data-render='+mode+']');
   if (mode==='flat') {
     await waitForSceneRelease(p);
@@ -274,39 +275,40 @@ try {
     await p.waitForSelector('main[data-floor=path]');
     await p.reload();
     await p.waitForSelector('main[data-ready=yes][data-floor=path]');
-    await p.locator('#send').click();
-    await p.waitForSelector('#story [data-page]');
-    assert.match(await p.locator('#story').innerText(),/第 16 级/);
+    const v=reader(p);
+    await v.press('#send');
+    await p.waitForSelector('#story [data-page]',{state:'attached'});
+    assert.match(await v.story(),/第 16 级/);
     await pair(p,shot,'stairs');
   });
   await scene('翻身7',1366,async(p,shot)=>{
-    await p.click('#lamp');
-    await p.waitForSelector('main[data-version="1"]');
-    await p.click('[data-way=down]');
+    const v=reader(p);
+    await v.click('#lamp');await v.version(1);
+    await v.click('[data-way=down]');
     await p.waitForSelector('[data-floor="-1"]');
-    await p.click('[data-tab=objects]');
-    await p.click('[data-part=chest]');
-    await p.click('[data-op=lid]');
-    await p.click('[data-op=study]');
+    await v.click('[data-tab=objects]');
+    await v.click('[data-part=chest]');
+    await v.click('[data-op=lid]');
+    await v.click('[data-op=study]');
     await p.waitForSelector('[data-examined=yes]');
     await shot('store');
   });
   await scene('勘查6',1280,async(p,shot)=>{
-    await p.click('#lamp');
-    await p.waitForSelector('main[data-version="1"]');
-    await p.click('[data-tab=route]');
-    await p.locator('[data-go][data-boundary=wild]').first().click();
-    await p.click('#confirm');await p.waitForSelector('main[data-version="2"]');
-    await p.click('[data-move=enter]');
-    await p.click('#confirm');await p.waitForSelector('[data-cell="6"]');
+    const v=reader(p);
+    await v.click('#lamp');await v.version(1);
+    await v.click('[data-tab=route]');
+    await v.press(v.el('[data-go][data-boundary=wild]').first());
+    await v.click('#confirm');await v.version(2);
+    await v.turnTo('here');await v.click('[data-move=enter]');
+    await v.click('#confirm');await p.waitForSelector('[data-cell="6"]');
     await pair(p,shot,'wild');
   });
   await scene('低地的回声',390,async(p,shot)=>{
-    await p.locator('[data-op=shift]').tap();
-    await p.locator('#confirm').tap();
-    await p.waitForSelector('main[data-version="1"]');
-    await p.getByRole('button',{name:'休息到清晨'}).tap();
-    await p.locator('.periods summary').tap();
+    const v=reader(p);
+    await v.click('[data-op=shift]');
+    await v.click('#confirm');await v.version(1);
+    await v.turnTo('here');await v.press(p.getByRole('button',{name:'休息到清晨'}));
+    await v.click('.periods summary');
     await shot('morning');
   });
   const place={...studio,zones:studio.zones.map(z=>({...z,access:z.way==='up'?'ladder':'straight'}))};
@@ -319,7 +321,7 @@ try {
       await v.choose('model');await v.ask(askStudio);
       await v.click('#offer');await v.click('#confirm');await v.version(1);
       await v.click('#lamp');await v.version(2);
-      await v.el('[data-go]').filter({hasText:studio.name}).click();await v.click('#confirm');await v.version(3);
+      await v.click('[data-go]',studio.name);await v.click('#confirm');await v.version(3);
       for(let i=0;i<4;i++) {
         await shot('shaft-'+i);
         await v.click('#right');
@@ -329,12 +331,12 @@ try {
       await shot('errand-person');
       await p.emulateMedia({reducedMotion:'reduce'});
       await v.click('[data-op=accept]');await v.click('#confirm');await v.version(5);
-      await p.getByRole('button',{name:'查看路线'}).click();
+      await v.turnTo('here');await v.press(p.getByRole('button',{name:'查看路线'}));
       await v.click('[data-errand-step]');await v.version(6);
       await shot('errand-route');
       await v.click('[data-errand-step]');await v.version(7);
       await v.click('[data-seek=basket]');await v.click('[data-op=study]');await v.version(8);
-      assert.match(await v.el('#detail').innerText(),/回到晾布间/);
+      assert.match(await v.detail(),/回到晾布间/);
       await shot('errand-proof');
       await v.click('[data-errand-step]');await v.click('[data-errand-step]');await v.version(10);
       await v.click('[data-op=report]:not([data-give])');
@@ -352,28 +354,28 @@ try {
     await v.el('#zone').fill('贮藏间');await v.el('#withErrand').selectOption('auto');
     await v.click('#propose');await v.click('#confirm');
     await v.click('#lamp');await v.version(2);
-    await v.el('[data-go]').filter({hasText:'香料铺'}).tap();await v.click('#confirm');
+    await v.click('[data-go]','香料铺');await v.click('#confirm');
     await v.click('[data-op=accept]');await v.click('#confirm');await v.version(4);
     await v.click('[data-give=resin]');await v.el('#confirm').waitFor();
     await shot('errand-item');
   });
   for (const width of [1280,320]) await scene(width===1280?'针线篓':'针线篓1',width,async(p,shot)=>{
-    const {el,click,version}=reader(p);
+    const {el,click,version,turnTo,press:tap,detail}=reader(p);
     await click('[data-tab=route]');await click('#search');
     await el('#placeName').fill('修伞铺');await el('#template').selectOption('workshop');
     await el('#direction').selectOption('west');await el('#zone').fill('零件库');
     await el('#withErrand').selectOption('clue');await click('#propose');await click('#confirm');
-    await el('[data-go]').filter({hasText:'修伞铺'}).click();await click('#confirm');
+    await click('[data-go]','修伞铺');await click('#confirm');
     await click('#lamp');await click('[data-way=west]');await version(4);
     await click('[data-tab=objects]');await click('[data-part=chest]');await click('[data-op=lid]');
     await click('[data-store=amber]');await click('[data-op=study]');await click('[data-op=lid]');
     await click('[data-way=east]');await click('[data-tab=route]');await click('[data-go]');await click('#confirm');
     await version(10);await click('[data-tab=bag]');
-    assert.match(await el('#detail').innerText(),/修伞铺 · 零件库 · 木箱.*暖石 × 1/s);
+    assert.match(await detail(),/修伞铺 · 零件库 · 木箱.*暖石 × 1/s);
     await el('[data-stored]').scrollIntoViewIfNeeded();
     if (width===1280) await shot('revisit-bag');
     await click('[data-stored]');await click('#confirm');await version(11);
-    await p.reload();await version(11);
+    await p.reload();await version(11);await turnTo('here');
     assert.match(await el('[data-next-route]').innerText(),/向西到零件库/);
     if (width===320) await shot('revisit-return');
     await click('[data-next-route]');await click('#confirm');await version(12);
@@ -391,7 +393,7 @@ try {
     // 寄存的木箱和委托人要核对的物件可能不同。读实际的委托路线，不把开箱当作已查过其他物件。
     let n=17;
     if(!await el('[data-op=report]:not([data-give])').count()) {
-      await p.getByRole('button',{name:'查看路线'}).click();
+      await turnTo('here');await tap(p.getByRole('button',{name:'查看路线'}));
       await click('[data-errand-step]');await version(++n);
       assert.equal(await el('#site').innerText(),'零件库');
       const on=await el('[data-seek]').getAttribute('data-seek');
@@ -402,7 +404,7 @@ try {
       console.log(width,'按本次委托另查',on);
     } else console.log(width,'沿用先前查过的木箱记号');
     await click('[data-op=report]:not([data-give])');
-    await click('#confirm');await version(++n);assert.match(await el('#detail').innerText(),/结清/);
+    await click('#confirm');await version(++n);assert.match(await detail(),/结清/);
   });
   for(const mobile of [false,true]) await scene(mobile?'红围裙':'翻身7',mobile?320:1280,
     (p,shoot)=>lightPlay(p,mobile,shoot));

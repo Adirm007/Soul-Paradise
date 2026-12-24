@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import {create,here,observe,resolve,type State} from '../../src/world/simulation.ts';
-import {sceneOf} from '../../src/world/scene.ts';
-import {buildWilderness,type WildLayout} from '../../src/world/wild-layout.ts';
+import {create,here,observe,resolve} from '../../src/world/simulation.ts';
 import type {Space} from '../../src/world/space.ts';
 import type {Library} from '../../src/world/library.ts';
 
@@ -37,13 +35,4 @@ export function fieldLoop(space:Space){
   const path=returns.find(row=>bridges.some(b=>!main.includes(b.node)&&row.includes(b.node)))??returns[0];
   assert.ok(path,'野地未找到回环');
   return [...main,...path];
-}
-
-// 旧档仍有固定的双层溪桥和 10 格踏高，单独走版本分派，避免把它们当成新生态的模板。
-export function restoreCreek(s:State,kit:Library){
-  const site=here(s),scene=sceneOf(s.map,s.at),layout=scene.layout as WildLayout;
-  layout.generatorVersion=3;
-  delete layout.semantic;
-  assert.ok(buildWilderness({s,kit,scene,layout,sites:[site]}));
-  assert.equal(site.space.semantic,undefined);
 }

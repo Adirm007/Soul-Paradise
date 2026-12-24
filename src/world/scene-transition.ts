@@ -202,6 +202,9 @@ export function crossWorldBoundary(s:State,kit:Library,reg:WorldRegistry,prior:W
   }
   if (!alignRegion(s,kit,reg)) return false;
   if (!next.outside || prev?.outside) return true;
+  // 野外的归途通向出来的那条街，路牌写它在城里的名字。
+  const town=reg.cities.get(next.city),street=town?.districts.find(d=>d.id===next.district)?.name??town?.name;
+  if (street) for (const site of Object.values(s.map.sites)) if (site.settled) site.name=street;
   // 从发现的聚落折返时优先使用进入前的接驳点。已定路的场景沿用原布局。
   const saved=s.v2.wildEntry;
   const back=saved && saved.gate===next.gate && s.map.sites[saved.site]?
@@ -282,7 +285,6 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
     site.name=delveModule.read(v).sites[a.id]!.name+' · 第 '+a.floor+' 层';
     const anchor=a.plan.anchored?anchors[a.plan.seed]:undefined;
     scene.layout=anchor?.layout??nextLayout(a.plan.seed,scene,'');
-    if(anchor&&!anchor.layout)Object.assign(scene.layout,{generatorVersion:3});
     scene.layout.id=address(a.plan.seed,site.id);
     delete scene.anchor;
     const work=sceneWork(s,kit,scene);
@@ -299,9 +301,9 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
   if (op.op==='delve'&&op.action==='room') {
     const decks=site.space.decks.filter(d=>d.style==='wild'&&d.id!=='entry');
     const index=a.plan.rooms.findIndex(x=>x.id===a.room);
-    const dungeon=site.space.semantic?.dungeon;
-    const target=a.room===a.plan.stairs.up?'entry':a.room===a.plan.stairs.down?dungeon?.down??'summit':
-      a.plan.rooms[index]?.kind==='boss'?dungeon?.boss??'peak':decks[index%decks.length]?.id;
+    const {boss,down}=site.space.semantic!.dungeon;
+    const target=a.room===a.plan.stairs.up?'entry':a.room===a.plan.stairs.down?down:
+      a.plan.rooms[index]?.kind==='boss'?boss:decks[index%decks.length]?.id;
     const tile=[...navigation(site.space)?.values()??[]].find(x=>x.deck===target);
     if (tile) {
       site.space.foot=point(tile);

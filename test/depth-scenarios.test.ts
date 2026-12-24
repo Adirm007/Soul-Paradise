@@ -8,7 +8,7 @@ import type { DepthSignal } from '../src/world/depth-types.ts';
 import { narrativeOf, renderSegments } from '../src/world/narrative-sync.ts';
 import { settleDepth, advanceDepth, depthView } from '../src/world/depth-bus.ts';
 import { actorData, growthModule } from '../src/world/growth.ts';
-import { forgeModule, legacyGear } from '../src/world/forge.ts';
+import { forgeModule, stockGear } from '../src/world/forge.ts';
 import { delveModule, floorPlan, spawnDelves, bossLoot } from '../src/world/delve.ts';
 import { commissionsModule, type Commission } from '../src/world/commissions.ts';
 import { enterpriseModule, galleryValue } from '../src/world/enterprise.ts';
@@ -86,7 +86,7 @@ test('SC2 同一把刀经改材、刻铭、回火、鉴定和换手，分别计�
   const {s,act,ally}=start();
   ally();
   const uid='blade.1',base='wpn.sabre',ingot='itm.ingot.furnace_steel',fragment='frag.joint.3';
-  s.v2.forge={gear:{[uid]:{...legacyGear({id:base,uid}),insight:0}}};
+  s.v2.forge={gear:{[uid]:{...stockGear({id:base,uid}),insight:0}}};
   s.v2.pack.weapons.push({id:base,uid,loaded:0,ammo:{},damp:false});
   s.v2.pc.skills[r.weapons.get(base)!.cls]=12;
   s.v2.pack.items.push({id:ingot,n:10},{id:fragment,n:1});
@@ -134,7 +134,7 @@ test('SC3 同暗龄异地貌，夜潮与深化叠加，撤离后用首领残念�
   const active=()=>delveModule.read(s.v2).active!;
   assert.equal(active().floor,1);
   assert.equal(s.v2.where.room,active().room);
-  const text=renderSegments(exportStatData(s,library),{mode:'linked'}).find(x=>x.key==='protocol')!.text;
+  const text=renderSegments(exportStatData(s,library),{}).find(x=>x.key==='protocol')!.text;
   for(const op of ['delve','defuse','gather']) assert.ok(text.includes(op+'{'));
   assert.ok(!text.includes('shop{'));
   const confirm=()=>{

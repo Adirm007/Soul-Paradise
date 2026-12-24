@@ -224,9 +224,9 @@ export function moneyMenu(d:Desk):Menu[]{
   }
   if(k.includes('notary')){
     const cities=[...d.r.cities.values()].filter(c=>!c.retired&&c.id!==d.city&&c.buildings.some(b=>b.facilities.includes('notary'))).map(c=>c.id)
-    if(cities.length)m.push({label:'开异地汇票（手续费'+billTerms.issueRate*100+'%）',op:{op:'bill',action:'issue',to:cities[0],amount:billTerms.defaultAmount},fields:{to:cities,amount:'厘'}})
+    if(cities.length)m.push({label:'开异地汇票（手续费'+billTerms.issueRate*100+'%）',op:{op:'bill',action:'issue',to:cities[0],amount:billTerms.defaultAmount},fields:{to:cities,amount:'金额（厘）'}})
     for(const b of d.s.economy.bills)if(b.payableAt===d.city)m.push({label:'兑现 '+b.zhan+' 厘',op:{op:'bill',action:'cash',bill:b.id}})
-    for(const b of d.s.economy.debts)m.push({label:'偿还 '+b.id+' · '+b.zhan+'厘',op:{op:'repay',debt:b.id,amount:b.zhan},fields:{amount:'本期厘数'}})
+    for(const b of d.s.economy.debts)m.push({label:'偿还债务 · '+b.zhan+' 厘',op:{op:'repay',debt:b.id,amount:b.zhan},fields:{amount:'本期厘数'}})
     for(const kind of ['loan','throat'])m.push({label:kind==='loan'?'公证贷款（利息'+Math.round((credit.loan.multiplier-1)*100)+'%）':'喉契信贷（利息'+Math.round((credit.throat.multiplier-1)*100)+'%，逾期即死）',op:{op:'sign',kind,amount:credit.defaultAmount,days:credit.menuDays},fields:{amount:'本金（厘）',days:'天数'}})
     m.push({label:'远征免责与分账',op:{op:'sign',kind:'share',share:sharing.share,oil:sharing.oil,medical:sharing.medical,beneficiary:sharing.beneficiary,remains:sharing.menuRemains},fields:{share:'队友百分比',oil:'灯油厘',medical:'伤药厘',beneficiary:'分账受益人',remains:'残魂归属'}},
       {label:'订立遗嘱',op:{op:'sign',kind:'will'},fields:{beneficiary:'继承人'}})

@@ -1,5 +1,5 @@
 import { dialogueArt } from './characters/catalog.js';
-import { mapPortrait, personCode } from './visitors.js';
+import { known, mapPortrait, personCode } from './visitors.js';
 
 // 发言人由服务按写下这一页时的现场核准。旧页不查今日的同名者，也不由台词猜人。
 // 表情照账本保存的写法显示；立绘没有这一差分时回退中性稿（dialogueArt 内处理）。
@@ -14,8 +14,10 @@ export function speakerArt({node,api,get},parent,page,historical=false) {
   view.dataset.speaker=id;
   view.dataset.speakerPage=pageId;
   view.dataset.expression=expression;
-  const names=game.pages.flatMap(p=>p.speaker?.name===name?[p.speaker.id]:[]);
-  const title=node('figcaption',name+' · '+personCode(game.scene,id,names),'speaker-name');
+  // 只有遇到同名的人才带编号，其余只写名字。
+  const others=[...game.pages.map(p=>p.speaker),...game.statData?.present??[],...known(game.scene)]
+    .filter(p=>p?.name===name&&p.id!==id).map(p=>p.id);
+  const title=node('figcaption',others.length?name+' · '+personCode(game.scene,id,others):name,'speaker-name');
   view.append(title);
   parent.append(view);
   const alive=()=>view.isConnected && view.parentElement===parent && game===get() &&
@@ -65,28 +67,34 @@ export function speakerArt({node,api,get},parent,page,historical=false) {
 }
 
 const VERDICT_LIMIT=8;
-// 正文后的〔世界变动〕：本轮结算、上轮裁决与待确认。默认折叠，不打断阅读。
-export function worldChanges({node,line},page) {
+// 正文后的「世界变动」：本轮结算、未成立的缘由与待确认。默认折叠，不打断阅读。
+export function worldChanges({node,phrase},page) {
   const ops=Array.isArray(page.ops)?page.ops:[];
-  const verdicts=Array.isArray(page.verdicts)?page.verdicts:[];
+  const verdicts=(Array.isArray(page.verdicts)?page.verdicts:[]).filter(v=>v.why).slice(-VERDICT_LIMIT);
   const pending=Array.isArray(page.pending)?page.pending:[];
   if(!ops.length && !verdicts.length && !pending.length) return null;
+  const failed=verdicts.filter(v=>!v.ok).length;
   const box=node('details',null,'world-changes');
-  box.append(node('summary','〔世界变动〕'+(ops.length?ops.length+' 项':'')+(pending.length?' · 待确认 '+pending.length:'')));
-  const label=op=>op.op+Object.entries(op).filter(([k])=>k!=='op').map(([k,v])=>' '+k+'='+(typeof v==='object'?JSON.stringify(v):String(v))).join('').slice(0,120);
-  for(const op of ops) box.append(line('· '+label(op),'meta'));
-  for(const v of verdicts.slice(-VERDICT_LIMIT)) box.append(line((v.ok?'✓ ':'× ')+v.op+(v.why?'：'+v.why:''),v.ok?'meta':'meta warn'));
-  for(const p of pending) box.append(line('待确认 '+p.id+' · '+p.say,'meta'));
+  box.append(node('summary',['世界变动',ops.length?ops.length+' 项':'',failed?failed+' 项未成立':'',
+    pending.length?'待确认 '+pending.length:''].filter(Boolean).join(' · ')));
+  const list=node('dl');
+  const entry=(label,text,cls)=>{
+    const row=node('div',null,cls);row.append(node('dt',label),node('dd',text));list.append(row);
+  };
+  for(const op of ops) {const [verb,text]=phrase(op);entry(verb,text);}
+  for(const v of verdicts) entry(phrase({op:v.op})[0]||'本轮',(v.ok?'':'未成立。')+v.why,v.ok?'':'warn');
+  for(const p of pending) entry('待确认',p.say);
+  box.append(list);
   box.open=pending.length>0;
   return box;
 }
 
 // 提交行动时再向同一个版本试算，旧页不能把提案带到新现场。
-export function reading({$,node,line,heading,button,group,run,api,get,modal,preview,notice,storageKey,savedIndex,host}) {
+export function reading({$,node,line,heading,button,group,run,api,get,modal,preview,notice,phrase,storageKey,savedIndex,host,reveal,arrived}) {
   const story=$('story'),mode=$('mode'),words=$('words');
   const embedded=!!host;
   const pageKey=game=>storageKey+game.saveId+':'+game.branchId+':page';
-  let selected,request,composing=false;
+  let selected,request,known,composing=false;
   // 同一步分叉时，父支的页仍在阅读顺序中。只有本支写下的方案能在这里重新试算。
   const current=()=>{
     const {pages,saveId,state,readings=[]}=get();
@@ -98,15 +106,11 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
   const archived=()=>line('这份方案仅供回看。要在这里行动，请重新提议。','meta');
   const page=()=>current().find(p=>p.pageId===selected);
   const icon=()=>mode.value==='local'?'#eye':'#sendIcon';
-  function jump() {
-    const panel=$('scroll');
-    panel.scrollTop=story.offsetTop-panel.offsetTop-6;
-  }
   function select(id,scroll=false) {
     selected=id;
     if (id) savedIndex.setItem(pageKey(get()),id);
     paint();
-    if(scroll) jump();
+    if(scroll) reveal();
   }
   function render(id) {
     const game=get();
@@ -117,6 +121,9 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
     if (mode.selectedOptions[0]?.disabled) mode.value='local';
     const latest=game.pages.findLast(p=>p.version===game.state.version||p.rev!=null&&p.rev===game.rev);
     select(pages.find(p=>p.pageId===remembered)?.pageId??latest?.pageId??pages.at(-1)?.pageId);
+    // 聊天里写下的新页会随同步到达，此时不打断正在看的账页，只在「正文」上留个记号。
+    if(known?.branch===game.branchId && game.pages.some(p=>!known.pages.has(p.pageId))) arrived();
+    known={branch:game.branchId,pages:new Set(game.pages.map(p=>p.pageId))};
   }
   function paint() {
     if(host?.closed) return;
@@ -131,19 +138,23 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
     $('send').querySelector('use').setAttribute('href',icon());
     $('usage').textContent=request?(request.cancelled?'停止中…':'正在写…'):p?.requests?p.requests+' 次请求'+(p.tokens!=null?' · '+p.tokens+' tokens':''):'';
     story.replaceChildren();
-    if (!p) return;
+    if (!p) {
+      story.append(...(request?writing():[line(local?'这里还没有正文。点「看一看」，记下眼前的样子。':
+        '这里还没有正文。写下想说的话或想做的事，故事从这里接下去。','blank')]));
+      return;
+    }
     const el=line(p.text);el.dataset.page=p.pageId;
     const modeLabel={local:'本地见闻',model:'独立模型',tavern:'酒馆模型'}[p.mode];
     const index=pages.indexOf(p);
     const title=node('div',null,'pair');
-    title.append(heading(modeLabel),node('small','第 '+p.version+' 步  ·  '+(index+1)+' / '+pages.length));
+    title.append(heading(modeLabel),node('small','第 '+p.version+' 步 · '+(index+1)+' / '+pages.length));
     story.append(title);
     if (p.words) story.append(line(p.words,'words'));
     if (p.corrected) story.append(line('这次回应与现场对不上，先按实际见闻继续。','meta'));
     if (p.pending?.length && !usable(get(),p)) story.append(line('待确认的事项在酒馆消息下方或「眼前」里确认。','meta'));
     speakerArt({node,api,get},story,p);
     story.append(el);
-    const changes=worldChanges({node,line},p);
+    const changes=worldChanges({node,phrase},p);
     if(changes) story.append(changes);
     const snapshot=get();
     if (usable(snapshot,p)) {
@@ -165,7 +176,11 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
     prev.disabled=!!request||index===0;
     next.disabled=!!request||index===pages.length-1;
     retell.disabled=!!request || p.mode!==mode.value || local;
-    story.append(group(prev,next,...(p.mode==='local'?[]:[retell])));
+    story.append(...(request?writing():[]),group(prev,next,...(p.mode==='local'?[]:[retell])));
+  }
+  // 写作期间先放出本轮的原话，正文到齐后换成新的一页。
+  function writing() {
+    return [...(request.prompt?[line(request.prompt,'words')]:[]),line(request.cancelled?'正在停止…':'正在写…','writing')];
   }
   function readAll() {
     if(request) return;
@@ -195,7 +210,7 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
         if(p?.words) article.append(line(p.words,'words'));
         if(p) speakerArt({node,api,get},article,p,true);
         article.append(line(p?.text??text));
-        const changes=p && worldChanges({node,line},p);
+        const changes=p && worldChanges({node,phrase},p);
         if(changes) article.append(changes);
         if(p?.offer && !usable(game,p)) article.append(archived());
         if(p && version===game.state.version) {
@@ -222,6 +237,7 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
       const payload={mode:mode.value,prompt,replyTo,requestId:crypto.randomUUID(),expectedVersion:game.state.version};
       request={...payload,cancelled:false};
       paint();
+      if(!local) reveal(true);
       try {
         // 重述从发问前开始，追问从选中页结算后开始。原分支在取消、失败和成功后都保留。
         const source=original??(replyTo?parent:undefined);
@@ -265,7 +281,7 @@ export function reading({$,node,line,heading,button,group,run,api,get,modal,prev
         if (request.cancelled) throw Error('stopped');
         throw error;
       } finally {
-        request=null;paint();if(!host?.closed) jump();
+        request=null;paint();if(!host?.closed) reveal();
       }
     });
   }

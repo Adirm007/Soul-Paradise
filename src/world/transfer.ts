@@ -261,7 +261,7 @@ function replay(ledger:WorldLedger,db:DatabaseSync,data:RecordSet) {
 function rebuild(input:unknown,kit:Library,folder?:string) {
   const source=input as ReturnType<typeof pack>;
   if (!source || source.format!==format || source.version!==saveFormat || source.edition!==edition(kit))
-    throw new Error('存档版本或内容不匹配。请保留旧档，使用同版本与同一组扩展包，旧版请另开新档。');
+    throw new Error('存档版本或内容不匹配。请使用导出时的游戏版本与同一组扩展包。');
   if (!fields(source,['format','version','edition','sha256','data']) || !source.data ||
       !fields(source.data,['seed','files','branches','pages','requests']) ||
       !Array.isArray(source.data.branches) || !Array.isArray(source.data.pages) || !Array.isArray(source.data.requests) ||

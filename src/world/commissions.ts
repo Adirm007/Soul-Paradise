@@ -47,11 +47,10 @@ function residentLabel(v:Ledger,id:string){
   const number=/^npc\.r\..+\.(\d+)$/.exec(id)?.[1]
   return number?'居民簿第 '+Number(number)+' 号':'指定居民'
 }
-// 已接单的旧档会把收件人编号存入标题。
+// 收件人的名字要到见面后才知道，标题随之补全。
 export function commissionTitle(v:Ledger,c:Commission){
-  const recipient=v.present?.find(n=>n.id===c.recipient)
-  if(recipient?.name&&c.title.includes('，收件人 '))return c.title.split('，收件人 ')[0]+'，收件人 '+recipient.name
-  return c.title.replace(/npc\.r\.[\w.]+\.\d+/g,id=>residentLabel(v,id))
+  const name=v.present?.find(n=>n.id===c.recipient)?.name
+  return name&&c.title.includes('，收件人 ')?c.title.split('，收件人 ')[0]+'，收件人 '+name:c.title
 }
 function draft({v,r,city,org,tick,seed}:BoardContext,f:Family,id:string,d:number):Commission {
   const delve=v.delve as DelveState|undefined
@@ -405,7 +404,7 @@ function quote(v:Ledger,r:WorldRegistry,op:WorldOp,ctx:DepthCtx,known?:Commissio
     '封盏 '+pay+' 厘，本地币 '+(c.pay-pay)+'，'+f?.reward+'，声望 +'+(7+c.d)+'，名望 +'+10*c.d+'，信誉 +'+(c.org.startsWith('org.')&&ctx.city===c.city?2:1),
     '失败名望 -'+c.d+'，信誉 -'+(c.family==='fam.deliver'?5:1))
   if(c.ambush) p.gain.push('每段旅程伏击率 '+Number((100*c.ambush).toFixed(2))+'%')
-  if(c.family==='fam.perform') p.gain.push('观众系数 '+c.audience?.toFixed(2)+'，改舞耗时 2/3、得分 ×1.3、打赏减半，无物品报酬。雇托得分、熟练与打赏均 ×0.3')
+  if(c.family==='fam.perform') p.gain.push((c.audience==null?'':'观众系数 '+c.audience.toFixed(2)+'，')+'改舞耗时 2/3、得分 ×1.3、打赏减半，无物品报酬。雇托得分、熟练与打赏均 ×0.3')
   if(c.family==='fam.bounty') {
     const n=s.bounties[bountyKey(c,ctx.tick)]??0
     p.gain.push('本季第 '+(n+1)+' 次讨伐该物种，'+(n?'铭片报酬减半，封盏不变，':'')+'本次 '+fragments(c,n)+' 片，零头留至本季下单')

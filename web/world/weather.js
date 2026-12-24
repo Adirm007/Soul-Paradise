@@ -53,7 +53,6 @@ export function weatherLook(look,frame) {
       if(s.biome && s.rain<.12 && s.flakes<.05) {
         if(s.biome==='fen') look.particles.push('spore');
         if(s.biome==='slate') look.particles.push('ember');
-        if(s.biome==='reef' && scene.wilderness?.stream) look.particles.push('spray');
       }
     }
     if(!field.wild) {
@@ -212,7 +211,6 @@ function contactField(root,env,scene,compact) {
   // 柱脚压出的暗沿只落在这层真实的街面，棚布投影仍服从本地天光。
   for(const o of root.children) if(o.userData.posts) for(const p of o.userData.posts)
     mass(p,.29,.29,.94);
-  if(env.tower) mass(env.tower,2.97,2.97);
   if(['timber','stone'].includes(d.style)) {
     for(const s of [-1,1]) {
       mass({...d,x:d.x+s*(w/2+.08)},.27,h);

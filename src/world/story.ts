@@ -23,14 +23,16 @@ export type Speaker={id:string;name:string;art:string;guest:boolean;expression:E
 type Line={text:string;offer?:Offer;corrected?:true;speaker?:Speaker;
   ops?:WorldOp[];opsHash?:string;textHash?:string;settle?:Action[];pending?:PendingConfirm[];verdicts?:Verdict[];hooks?:Hook[]};
 export type Page=EntryPage & Line;
-/** J1 传入：注册表、领域投影、账本修订号与叙事子树。缺省时按旧引擎单独投影。 */
+/** J1 传入：注册表、领域投影、账本修订号与叙事子树。缺省时只投影当前场景。 */
 export type StoryLink={registry?:WorldRegistry;partials?:ProjectInput['partials'];rev?:number;base?:number;
-  mode?:'linked'|'tavern';anchor?:{messageId:number;swipeId:number};statData?:StatData;
-  /** 领域菜单（OpBus.acts，编号接在旧菜单之后）与总线已接入的 op，供本页解析展开 act.N 和收下衍生动作。 */
+  anchor?:{messageId:number;swipeId:number};statData?:StatData;
+  /** 领域菜单（OpBus.acts，编号接在场景菜单之后）与总线已接入的 op，供本页解析展开 act.N 和收下衍生动作。 */
   acts?:(offset:number)=>ActEntry[];known?:ReadonlySet<string>};
 type Scene=ReturnType<typeof observe>;
 
 // 先看信封，再按问题取一封的正文。寄存、信仰和调查专信各走自己的记录。
+// 英文标签是规则内部的分类，写给人看的只留中文。
+const kinds=(item:{tags:string[]})=>item.tags.filter(t=>!/^[a-z_]+$/.test(t)).join('、');
 const numbered=/第\s*([0-9]+|[一二两三四五六七八九十]+)\s*封/u;
 const personalPost=/私信|回邮|回信|来信|留守.{0,8}信|写信|写封|寄灯|信封|封信|寄信|投递|信里|信上|信中|收信|退件|退信|送信|读信|拆信|邮路|邮袋|底稿|给.{1,60}(?:的信|寄(?!存)|写了什么)|寄(?!存).{1,40}给/u;
 const parcel=/第\s*([0-9]+|[一二两三四五六七八九十]+)\s*件/u;
@@ -336,7 +338,7 @@ export function choices(s:State,scene:Scene,kit:Library,line='') {
   }
   for (const i of items) if (i.charges) {
     const label=scene.here.room && i.shine?'用随身的一份'+i.name+'照亮这间屋 '+i.shine+' 段':
-      '使用'+i.name+'（'+i.tags.join('、')+'）';
+      '使用'+i.name+(kinds(i)?'（'+kinds(i)+'）':'');
     offer(label,{type:'use',id:i.id});
   }
   if (job && !job.paid) {
@@ -505,8 +507,8 @@ function roomProposal(at:string,action:Annex,kit:Library,fallback=false):Line {
 }
 
 const PHASE_LIGHT:Record<string,string>={dawn:'dusk',morning:'day',noon:'day',afternoon:'day',dusk:'dusk',night:'night',eternal:'night'};
-/** 旧引擎 → stat_data 的投影（J1 的 project 也调用它，再叠加 S1–S4 的领域投影）。 */
-export function legacyProjection(s:State,scene:Scene,kit:Library,menu:Offer[]):NonNullable<ProjectInput['legacy']> {
+/** 当前场景 → stat_data 的投影（project 在它上面叠加各领域的投影）。 */
+export function sceneProjection(s:State,scene:Scene,kit:Library,menu:Offer[]):NonNullable<ProjectInput['scene']> {
   const view=status(s),h=scene.here,cal=scene.calendar,weather=scene.weather as {kind?:string;intensity?:number;text:string};
   const [hh,mm]=view.clock.split(':').map(Number);
   const bright=['sun','fixture','room','camp','beacon','vehicle'];
@@ -550,7 +552,7 @@ export function legacyProjection(s:State,scene:Scene,kit:Library,menu:Offer[]):N
     _ids:{places:[...new Set(places)],goods:items.map(i=>i.id),foes:foe?[foe.id]:[],jobs:shift?[shift.id]:[]},
     _acts:menu.map((o,i)=>({id:'act.'+(i+1),label:o.label})),
     _stage:foe?.phase==='active'?['combat']:[],
-  } as NonNullable<ProjectInput['legacy']>;
+  } as NonNullable<ProjectInput['scene']>;
 }
 
 export function story(s:State,kit:Library,last:Turn|undefined,line:string,link:StoryLink={}) {
@@ -613,11 +615,11 @@ export function story(s:State,kit:Library,last:Turn|undefined,line:string,link:S
   let actList:ActEntry[]|undefined;
   const acts=():ActEntry[]=>actList??=[...menu().map((o,i)=>({id:'act.'+(i+1),label:o.label})),...(link.acts?.(menu().length)??[])];
   const stat=():LinkedStat=>cached??=link.statData?{...(link.statData as LinkedStat),_acts:acts()}:project({
-    rev:link.rev??0,base:link.base??0,mode:link.mode??'linked',legacy:legacyProjection(s,scene,kit,menu()),
+    rev:link.rev??0,base:link.base??0,scene:sceneProjection(s,scene,kit,menu()),
     ...(link.registry?{registry:link.registry}:{}),...(link.partials?{partials:link.partials}:{}),
     ...(link.anchor?{anchor:link.anchor}:{}),...(v2?{v2}:{}),...(link.acts?{acts:acts()}:{}),
   });
-  /** 现场参考：旧引擎整理的事实与可执行动作。只作材料，正文全部由模型写（K2）。 */
+  /** 现场参考：场景里的事实与可执行动作。只作材料，正文全部由模型写（K2）。 */
   function spatialOptions() {
     const hints:string[]=[];
     if(scene.templates.length) {
@@ -649,10 +651,10 @@ export function story(s:State,kit:Library,last:Turn|undefined,line:string,link:S
     const previous=identities(scene,page.words??'');
     return !previous.specified || !!identity.single && previous.single===identity.single;
   }
-  // 一回合一次调用：共享分段（与酒馆 EJS 同源）＋现场参考＋所选前文＋本次意图。
+  // 一回合一次调用：共享分段＋现场参考＋所选前文＋本次意图。
   const prompt=(earlier:Page[])=>[
-    '你在主持原创角色扮演《天亮只到城门 · 夜历四百年》。',
-    renderPrompt(stat(),{mode:'linked',recent:[line,...earlier.map(p=>p.text)].join('\n')}),
+    '你在主持原创角色扮演《Soul Paradise》。',
+    renderPrompt(stat(),{recent:[line,...earlier.map(p=>p.text)].join('\n')}),
     reference(),
     '<前文>\n'+earlier.filter(include).slice(-4).map(p=>(p.words?'旅人：'+p.words+'\n':'')+p.text.replace(/<world_ops>[\s\S]*?<\/world_ops>/g,'')).join('\n\n')+'\n</前文>',
     '<旅人本轮>\n'+(line || '（旅人没有说话，按眼下情形承接一段所见）')+'\n</旅人本轮>',
@@ -676,7 +678,7 @@ export function story(s:State,kit:Library,last:Turn|undefined,line:string,link:S
     return {text:'请先选一处门址。'+doors.map(d=>d.label).join('、')+'。在「路线」的旧址里可逐一查看。'};
   }
   const lit=scene.here.lit && scene.here.source!=='stake';
-  /** 结构化空间提案与旧版存档迁移共用（explore/annex 沿用旧流程）。 */
+  /** 结构化空间提案：新店、附室、近路与羁绊。 */
   function proposal(value:unknown):Line|undefined {
     if (!value || typeof value!=='object') return;
     if (fields(value,['bond']) && 'bond' in value) {
@@ -816,15 +818,15 @@ export function story(s:State,kit:Library,last:Turn|undefined,line:string,link:S
     }
     return undefined;
   }
-  /** 旧引擎里同样不可逆的动作走确认。 */
+  /** 不可逆的动作走确认。 */
   const risky=(a:Action)=>a.type==='plant';
   function interpret(text:string):Line {
     const value=text.trim().startsWith('{')?parse(text):null;
-    // 旧存档迁移与地图端的结构化提案仍按原格式核对。
+    // 地图端的结构化提案按固定字段核对。
     if(value && typeof value==='object' && !('op' in value) &&
         ['place','annex','shortcut','choice','bond'].some(k=>Object.hasOwn(value,k))) {
-      const old=proposal(value);
-      if(old) return old;
+      const line=proposal(value);
+      if(line) return line;
       const directions=scene.roomWays.map(side=>wayName[side]).join('、');
       const hint='annex' in value
         ? !lit?'这里太暗，先点亮提灯，再辨认门牌。':directions?'可以试试'+directions+'。':''

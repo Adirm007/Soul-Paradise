@@ -171,8 +171,6 @@ function targets(scene:ReturnType<typeof observe>) {
     if(lot.node) add(lot.node.slice(0,-2).replace('_','-'));
   }
   if(env.gates.length) add('gate');
-  if(env.ridges.length) add('ridge');
-  if(env.tower) add('monument');
   if(env.windows.some((w:{tracery?:boolean})=>w.tracery)) add('vault');
   for(const p of space.parts) {
     add(catalog(furnitureOrders,p.id));

@@ -1,9 +1,9 @@
 import type { Link, Point, Side } from './space.ts';
 
-// 场景尺寸用格，逻辑 y 仍是一层十单位。所有梯型从较低的门槛构造一次，反向走只倒序。
+// 城镇与室内的场景尺寸用格，逻辑 y 仍是一层十单位，野地按米计。所有梯型从较低的门槛构造一次，反向走只倒序。
 export type Access='stairs'|'straight'|'ladder';
 export const lift=.36;
-export const scaleY=(space:{generatorVersion?:number})=>space.generatorVersion===4?1:lift;
+export const scaleY=(space:{metre?:boolean})=>space.metre?1:lift;
 export type Curve={width:number;clearance:number;back:Side;label:string;over?:'water'|'gap'|'track';
   sections:{nx:number;nz:number;width:number}[]};
 // 横断面由实走中线派生，前进与后退共用同一脚线。

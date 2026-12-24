@@ -3,7 +3,6 @@ import { test, type TestContext } from 'node:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { habitat, initial, observe } from '../src/region.ts';
 import { pressure } from '../src/ecology.ts';
 import { SoulLedger, type Branch } from '../src/ledger.ts';
@@ -378,42 +377,7 @@ test('已有站位下追踪别的足迹，脚下的提灯不跳回入口，原�
   assert.deepEqual(observe(state()).encounter,before.encounter);
 });
 
-test('没有生态字段的旧档从当前时刻交接。重开第 47 段的停表，原鹿带伤，次晨不补发八班魂',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'soul-pre-herd-'));
-  const file=join(dir,'old.sqlite');
-  const old=createWorld({seed:'midnight',balances:{jug:8},devices:['lamp'],lives:{player:{souls:2}}});
-  old.region={...initial(),at:'street',visited:['kitchen','bridge','street'],ticks:47,
-    darkTicks:{street:47,arch:47},fuel:1000,lampOn:true};
-  for(const move of ['engage','pulse'] as const) assert.equal(settle(old,{type:'encounter',move}),undefined);
-  assert.equal(old.encounters?.street?.health,3);
-  assert.equal(old.ecology,undefined);
-  const db=new DatabaseSync(file);
-  new SoulLedger(db);
-  db.prepare('INSERT INTO snapshots(save_id,branch_id,version,state) VALUES(?,?,?,?)')
-    .run(ref.saveId,ref.branchId,19,JSON.stringify(old));
-  db.close();
-  let ledger=new SoulLedger(file);
-  t.after(()=>{ledger.close();rmSync(dir,{recursive:true,force:true});});
-  const next=ledger.fork(ref,19,'next');
-  const before=ledger.snapshot(next);
-  assert.equal(observe(before).encounter?.phase,'active');
-  assert.deepEqual(observe(before).tracks,[]);
-  forecast(before);
-  assert.deepEqual(ledger.snapshot(next),before);
-  assert.ok(ledger.submit({...next,expectedVersion:19,actionId:'finish',action:{type:'encounter',move:'pulse'}}).ok);
-  ledger.close();
-  ledger=new SoulLedger(file);
-  const after=ledger.snapshot(next);
-  assert.equal(after.day,1);
-  assert.equal(after.ecology?.through,48);
-  assert.equal(after.ecology!.grounds.street.born,0);
-  assert.ok(after.ecology!.grounds.arch.born<=1);
-  for (const ground of Object.values(after.ecology!.grounds)) assert.equal(ground.shipped,0);
-  assert.equal(after.lives['east-deer']!.remains,1);
-  assert.deepEqual(ledger.snapshot(ref),{...old,version:19});
-});
-
-test('追踪切回初次接触的沿阴鹿，不能把旧档的同编号生命或物件当成它',t=>{
+test('追踪切回初次接触的沿阴鹿，不能把同编号的生命或物件当成它',t=>{
   const ledger=new SoulLedger(':memory:');
   t.after(()=>ledger.close());
   ledger.create(ref,{seed:'midnight',balances:{jug:3},devices:['lamp'],lives:{

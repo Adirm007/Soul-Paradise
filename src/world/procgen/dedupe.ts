@@ -8,7 +8,7 @@ export type StreetPrint={form:string;shape:string;job:string;front:string}
 export type Signature=SpaceFingerprint & {routeSentence:string;warn?:true;street?:StreetPrint;settlement?:SettlementPrint}
 export const stream=(seed:string,stage:string)=>randomFrom(seed+'/'+stage)
 
-// 沿用聚落已有的地区历史。三列分别淘汰最近用过的选项，旧档/野地没有街口指纹。
+// 沿用聚落已有的地区历史。三列分别淘汰最近用过的选项，野地没有街口指纹。
 // 表耗尽时轮换最久未出现的类别。不要把道具的差别算进路网相似度。
 export function streetChoice(seed:string,form:string,recent:StreetPrint[],shapes:string[],jobs:string[],fronts:string[]):StreetPrint{
   const past=recent.filter(p=>p.form===form)

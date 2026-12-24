@@ -6,6 +6,7 @@ import { startWorld } from '../../src/world/server.ts';
 import type { WorldGame } from '../../src/world/game.ts';
 import { library } from '../../src/world/library.ts';
 import type { WorldOp } from '../../src/world/contracts.ts';
+import { press, reveal, turnTo } from './panel.ts';
 
 export const evidence=process.env.SOUL_V2_EVIDENCE==='1';
 export function record(path:string,content:string | Buffer) {
@@ -26,6 +27,7 @@ export function inspectConsole(page:Page,errors:string[]) {
   });
 }
 export async function onScreen(control:Locator) {
+  await reveal(control.page(),control);
   // 逐个打开外层折页，交互全部走真实控件，避免跳过摘要或提交被隐藏的表单。
   for(let depth=0;depth<5;depth++) {
     const outer=control.locator('xpath=ancestor::details[not(@open)]').first();
@@ -127,11 +129,11 @@ export class Route {
   }
   async chapter(key:string) {
     const p=this.page,chapter=p.locator('#worldChapter');
+    await turnTo(p,await chapter.count()||!this.snap.nativeMap?undefined:'here');
     if(!await chapter.count()) {
       if(this.snap.nativeMap) {
-        await p.locator('[data-tab=here]').click();
         await p.getByRole('button',{name:'旅程总览',exact:true}).click();
-      } else await p.locator('#counters').click();
+      } else await press(p,'#counters');
       const panel=p.locator('dialog[open] .counter-links');
       assert.equal(await panel.locator('[data-section]').count(),24);
       await panel.locator('[data-section="'+key+'"]').click();
@@ -190,11 +192,12 @@ export class Route {
     return this.stat.verdict?.at(-1);
   }
   async wait(minutes:number) {
+    await turnTo(this.page);
     const ctl=this.page.locator('#ledgerFold .wait-time');
     await onScreen(ctl);
     await ctl.locator('input').fill(String(minutes));
     await this.commit(ctl.locator('button'));
     assert.ok(this.stat.verdict?.at(-1)?.ok);
-    await this.page.locator('#ledgerFold summary').click();
+    await press(this.page,'#ledgerFold summary');
   }
 }

@@ -2,6 +2,8 @@ import { ticksPerDay } from '../time.ts';
 import type { Library, WeatherKind } from './library.ts';
 import type { State } from './simulation.ts';
 import type { localTime } from './travel.ts';
+import { cityVisit } from './scene.ts';
+import { DAYS_PER_SEASON } from './narrative-sync.ts';
 
 export const seasons=['spring','summer','autumn','winter'] as const;
 export type Season=typeof seasons[number];
@@ -18,10 +20,11 @@ export function seasonAt(ticks:number,{seasonDays,startSeason}:Library['calendar
 // 以当地 06:00 为日照起点，首末一成留给晨昏。短日照地区也至少有一段黎明和一段黄昏。
 // 可见天色另由门窗、当前楼层与遮蔽决定。
 export function calendarAt(s:State,kit:Library,time:ReturnType<typeof localTime>,eternal:boolean):Calendar {
-  const entry=seasonAt(s.ticks,kit.calendar);
+  const linked=!!cityVisit(s.v2),{season,day}=s.v2.time;
+  const entry=linked?{season:season as Season,seasonDay:day,seasonProgress:(day-1+time.hour/24)/DAYS_PER_SEASON}:seasonAt(s.ticks,kit.calendar);
   if (eternal || !time.sunny) return {...entry,phase:eternal?'eternal':'night',sunProgress:null};
   const {offset,daylight}=s.travel.services[s.map.area.id]!;
-  const segment=(s.ticks+offset+ticksPerDay)%ticksPerDay;
+  const segment=linked?(time.hour-6)*2:(s.ticks+offset+ticksPerDay)%ticksPerDay;
   const sunProgress=segment/(2*daylight-1);
   const phase=sunProgress<.1?'dawn':sunProgress<.4?'morning':sunProgress<=.6?'noon':sunProgress<=.9?'afternoon':'dusk';
   return {...entry,phase,sunProgress};

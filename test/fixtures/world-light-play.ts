@@ -4,12 +4,7 @@ import {reader} from './world-talk.ts';
 
 // 直接从算法铺设的街面进入地下室。实拍和双渲染回归走同一条路。
 export async function lightPlay(p:Page,mobile:boolean,shoot?:(name:string)=>Promise<void>) {
-  const {el,version}=reader(p);
-  const press=async(selector:string)=>{
-    const b=el(selector);
-    if (mobile) await b.tap();else await b.click();
-    await el('main:not([aria-busy=true])').waitFor();
-  };
+  const {el,click:press,detail,version}=reader(p);
   const confirm=async(n:number)=>{await press('#confirm');await version(n);};
   const fit=async()=>assert.ok(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('#body,#scroll')]
     .every(e=>e.scrollWidth<=e.clientWidth+1)),'窄屏不应横向溢出');
@@ -25,7 +20,7 @@ export async function lightPlay(p:Page,mobile:boolean,shoot?:(name:string)=>Prom
   assert.match(await el('#body').innerText(),/随身的发光树脂放在脚下.*2 段.*2 → 1/s);
   await fit();await press('#close');await version(1);
   await press('[data-tab=bag]');
-  assert.match(await el('#detail').innerText(),/热量、闪光.*照亮周围 2 段/);
+  assert.match(await detail(),/热量、闪光.*照亮周围 2 段/);
   await press('[data-use=resin]');await confirm(2);
   const ground=await light();assert.equal(ground,await map().getAttribute('data-foot'));
   assert.ok(ground && await el('[data-use=prism]').isDisabled());
@@ -58,14 +53,15 @@ export async function lightPlay(p:Page,mobile:boolean,shoot?:(name:string)=>Prom
   await el('#floorPlan[data-angle="37"]').waitFor();
   const plan=await el('#floorPlan').boundingBox();
   assert.ok(plan && Math.abs(plan.width/9-plan.height/7)<.1,'斜摆图中的每格应当是正方形');
-  assert.match(await el('#body').innerText(),/菱形是碎光晶的位置/);
+  assert.match(await el('#body').innerText(),/光圈是碎光晶的位置/);
   if (!mobile) await shoot?.('light-arrange');
   await press('#place');await version(11);
   const moved=await light();assert.ok(moved && original!==moved);
   assert.match(await map().getAttribute('aria-label')??'',/木箱外侧的碎光晶.*5 段/);
   await press('#right');await press('#near');
   assert.equal(await light(),moved);
-  await press('#near');await press('#left');
+  await press('#near');
+  if (!mobile) await press('#left'); // 窄屏只留一个转向键
   if (!(await el('#mapMode').isDisabled())) {
     await press('#mapMode');await el('#stage[data-render=flat]').waitFor();
     assert.equal(await light(),moved);
@@ -79,7 +75,7 @@ export async function lightPlay(p:Page,mobile:boolean,shoot?:(name:string)=>Prom
   await p.reload();await version(14);
   assert.equal(await light(),moved);
   assert.match(await el('#light').innerText(),/室内光源余 4 段/);
-  assert.match(await el('#detail').innerText(),/木箱外侧的碎光晶.*4 段/);
+  assert.match(await detail(),/木箱外侧的碎光晶.*4 段/);
   if (!mobile) await shoot?.('light-return');
   if (mobile && shoot) {
     await press('#mapMode');await el('#stage[data-render=flat]').waitFor();

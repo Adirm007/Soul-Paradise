@@ -6,24 +6,8 @@ import {library} from '../src/world/library.ts';
 import {voyageBook} from '../src/world/voyage-book.ts';
 import {type WorldOp} from '../src/world/contracts.ts';
 import {start,run,view} from './fixtures/v2-world.ts';
-import {adoptNotes,emptyNarrative} from '../src/world/narrative-sync.ts';
 
-test('手记续传 · 折回同页、滑动八条窗口、分支新旧页及非法值',()=>{
-  const n=emptyNarrative(),origin='开局记忆';
-  const text=Array.from({length:12},(_,i)=>'浮标 '+i);
-  for(const [i,line] of text.entries()){
-    const visible=[origin,...text.slice(0,i+1)].slice(-8);
-    adoptNotes(n,visible,i+1,origin);
-    adoptNotes(n,visible,i+1,origin);
-    assert.equal(n.notes.length,i+1);
-    assert.equal(n.notes.at(-1)?.text,line);
-  }
-  const branch=structuredClone(n);
-  adoptNotes(branch,[...text.slice(-7),'换渡船'],14,origin);
-  assert.equal(branch.notes.at(-1)?.text,'换渡船');
-  assert.deepEqual(n.notes.map(r=>r.text),text);
-  assert.deepEqual(n.notes.map(r=>r.rev),text.map((_,i)=>i+1));
-  assert.equal(new Set(n.notes.map(r=>r.id)).size,text.length);
+test('手记只收文本，混入对象时整份拒绝',()=>{
   assert.equal(validateStatData({...blankStat(),_notes:[{text:'不能接收对象'}]}).ok,false);
 });
 
@@ -80,7 +64,7 @@ test('#166 多域投影空表不覆盖已有消息、门牌知识、夜王、案
   first.quests=[{id:'q.1',title:'灯油',stage:'寻访',next:'城门'}];
   first.hooks=[{id:'h.1',kind:'deed',text:'线索',must:true}];
   const other=blankStat();
-  const stat=project({mode:'linked',base:2,rev:3,partials:[first,{hooks:[],world:other.world,quests:[],
+  const stat=project({base:2,rev:3,partials:[first,{hooks:[],world:other.world,quests:[],
     assets:other.assets,where:{loreUids:[]},time:{tick:49},pack:{zhan:1000.3}}]});
   for(const key of ['assets','quests','hooks','world'] as const)assert.deepEqual(stat[key],first[key]);
   assert.deepEqual(stat.where.loreUids,[1,7]);
@@ -137,7 +121,7 @@ test('自由正文只消费末段指令。非法提案独立拒绝，未串改�
   assert.ok(after._notes?.includes('在灯匠家等雨停。'));
   assert.equal(after.pending.length,0);
   for(const op of ['give','invent','move'])assert.ok(after.verdict.some(x=>x.op===op&&!x.ok));
-  const prompt=renderPrompt(after,{mode:'linked'});
+  const prompt=renderPrompt(after);
   assert.match(prompt,/<world_ops>/);
   assert.match(prompt,/<\/world_ops>/);
 });

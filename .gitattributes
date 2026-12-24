@@ -2,4 +2,5 @@
 *.png binary
 *.wasm binary
 *.bin binary
+*.woff2 binary
 fixed/* -text linguist-generated=true

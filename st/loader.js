@@ -45,27 +45,58 @@ owner.addEventListener('soul-stop',stop,{once:true});
 const panel=doc.createElement('div');
 panel.id='soul-download';
 panel.setAttribute('role','status');
-panel.style.cssText='padding:10px 14px;background:#111827;color:#ffe3aa;font:14px/1.6 sans-serif;border-top:1px solid #796446;width:100%';
-function button(label,click){
+const words=doc.createElement('span'),meter=doc.createElement('progress'),choices=doc.createElement('div');
+choices.className='soul-choices';
+const look=doc.createElement('style');
+look.textContent=`
+  #soul-download,#soul-update-dialog{box-sizing:border-box;font:14px/1.7 -apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+  #soul-download{width:100%;padding:10px 14px 12px;color:var(--SmartThemeBodyColor,#ece5da);font-variant-numeric:tabular-nums}
+  #soul-download progress{appearance:none;display:block;width:100%;height:3px;margin-top:8px;border:0;border-radius:2px;background:rgba(127,115,98,.3);overflow:hidden}
+  #soul-download progress::-webkit-progress-bar{background:rgba(127,115,98,.3)}
+  #soul-download progress::-webkit-progress-value{background:#e2b877}
+  #soul-download progress::-moz-progress-bar{background:#e2b877}
+  #soul-download [hidden]{display:none}
+  .soul-choices{display:flex;flex-wrap:wrap;gap:8px}
+  .soul-choices:not(:empty){margin-top:10px}
+  .soul-choices button{appearance:none;width:auto;min-height:40px;margin:0;padding:6px 18px;border:0;border-radius:8px;background:rgba(127,115,98,.26);color:inherit;font:inherit;text-shadow:none;cursor:pointer}
+  .soul-choices button[data-main]{background:#e2b877;color:#1c140a;font-weight:600}
+  .soul-choices button:focus-visible{outline:2px solid #e2b877;outline-offset:2px}
+  @media(hover:hover){.soul-choices button:hover{background:rgba(127,115,98,.4)}.soul-choices button[data-main]:hover{background:#eecb93}}
+  @media(pointer:coarse){.soul-choices button{min-height:44px}}
+  #soul-update-dialog{width:min(420px,calc(100vw - 32px));max-width:none;padding:24px;border:1px solid rgba(240,225,200,.1);border-radius:16px;background:#1d1915;color:#ece5da;font-size:15px;white-space:pre-line;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  #soul-update-dialog::backdrop{background:rgba(8,6,5,.66)}
+  #soul-update-dialog strong{display:block;margin-bottom:6px;font-size:17px;font-weight:600;line-height:1.5}
+  #soul-update-dialog .soul-choices{justify-content:flex-end;margin-top:20px}
+`;
+owner.append(look);
+panel.append(words,meter,choices);
+function button(label,click,main=false){
   const el=doc.createElement('button');
   el.type='button';el.textContent=label;el.onclick=click;
-  el.style.cssText='border:1px solid #897758;border-radius:6px;padding:8px 14px;background:#233044;color:#fff0d2;cursor:pointer;font:inherit;margin:6px 10px 0 0';
+  if(main) el.dataset.main='';
   return el;
 }
-function show(text){
+function show(text,part){
   if(signal.aborted) return;
   if(!panel.isConnected) (doc.getElementById('form_sheld')??doc.body).prepend(panel);
-  panel.textContent=text;
+  words.textContent=text;choices.replaceChildren();
+  meter.hidden=part==null;meter.value=part??0;
 }
 function dialog(message,action){
   if(signal.aborted) return Promise.resolve(false);
   return new Promise(resolve=>{
     const el=doc.createElement('dialog');activeDialog=el;
     el.id='soul-update-dialog';
-    el.style.cssText='box-sizing:border-box;max-width:min(420px,92vw);padding:22px;background:#111827;color:#f7ebd5;border:1px solid #897758;border-radius:12px;white-space:pre-line;font:15px/1.7 sans-serif';
-    const body=doc.createElement('div');body.textContent=message;
-    el.append(body,button(action?'暂不更新':'知道了',()=>el.close()));
-    if(action) el.append(button(action,()=>el.close('ok')));
+    const body=doc.createElement('div'),row=doc.createElement('div'),[first,...rest]=message.split('\n');
+    // 有说明时首行作标题，单句直接写在正文里。
+    if(rest.length) {
+      const title=doc.createElement('strong');
+      title.textContent=first;body.append(title,rest.join('\n'));
+    } else body.textContent=first;
+    row.className='soul-choices';
+    row.append(button(action?'暂不更新':'知道了',()=>el.close(),!action));
+    if(action) row.append(button(action,()=>el.close('ok'),true));
+    el.append(body,row);
     el.onclose=()=>{resolve(el.returnValue==='ok');el.remove();};
     doc.body.append(el);el.showModal();
   });
@@ -101,8 +132,7 @@ async function getFiles(m,checkOnly=false){
   const total=queue.reduce((n,[,f])=>n+f.bytes,0);
   let done=0,failed;
   function progress(){
-    show('天亮只到城门 · v'+m.version+'　准备完整内容 '+Math.floor(100*done/total)+'%（'+
-      (done/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MiB）');
+    show('正在准备 Soul Paradise v'+m.version+' · '+(done/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB',done/total);
   }
   async function worker(){
     while(queue.length && !failed){
@@ -126,7 +156,11 @@ const decode=bytes=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(byte
 const selection='installed:'+bundled.version;
 async function checkUpdates(current){
   try {
-    const release=decode(await download('https://api.github.com/repos/'+repo+'/releases/latest',1048576,15000));
+    const release=decode(await download('https://api.github.com/repos/'+repo+'/releases/latest',1048576,15000).catch(error=>{
+      signal.throwIfAborted();
+      const status=/^HTTP (\d+)/.exec(error.message)?.[1];
+      throw Error(status?'GitHub 暂时没有应答（'+status+'），请稍后再试。':'连不上 GitHub，请检查网络后再试。',{cause:error});
+    }));
     const version=release.tag_name?.slice(1);
     const asset=release.assets?.find(a=>a.name==='manifest.json');
     if(release.immutable!==true||release.draft||release.prerelease||!validVersion(version)||
@@ -141,7 +175,7 @@ async function checkUpdates(current){
       return dialog(version===current.version?'当前已是最新完整版本 v'+version+'。':'已安装 v'+version+'，重新打开本卡生效。');
     }
     if(m.contentId!==bundled.contentId||m.cardId!==bundled.cardId){
-      if(await dialog('v'+version+' 的世界书、存档规则或卡片接口已变更。请另存旧进度并查看新版说明。当前版本继续保留。','查看新版'))
+      if(await dialog('v'+version+' 更换了世界内容\n需要下载新的角色卡并新建聊天。当前版本可以继续游玩。','查看新版'))
         window.parent.open('https://github.com/'+repo+'/releases/tag/v'+version,'_blank','noopener,noreferrer');
       return;
     }
@@ -153,7 +187,7 @@ async function checkUpdates(current){
     } finally {panel.remove();}
     await dialog('已安装 v'+version+'。本次游玩保持 v'+current.version+'，重新打开本卡生效。');
   } catch(error) {
-    await dialog('检查或安装失败。当前版本已保留。\n'+String(error.message).slice(0,160));
+    await dialog('检查或安装失败，当前版本已保留\n'+String(error.message).slice(0,160));
   }
 }
 async function moduleOf(bytes){
@@ -163,12 +197,12 @@ async function moduleOf(bytes){
 async function launch(){
   let installed;
   try {
-    show('天亮只到城门 · 正在读取本机资源…');
+    show('正在读取本机里的 Soul Paradise…');
     db??=await openCache();
     installed=await transaction(db,selection);
     const m=installed??bundled;
     if(!valid(m)||m.contentId!==bundled.contentId||m.cardId!==bundled.cardId||compare(m.version,bundled.version)<0)
-      throw Error('当前版本与这张卡不兼容。');
+      throw Error('本机资源与这张卡不匹配。');
     const files=await getFiles(m);
     signal.throwIfAborted();
     const [engineModule,runtime]=await Promise.all([moduleOf(files['engine.js']),moduleOf(files['runtime.js'])]);
@@ -179,10 +213,10 @@ async function launch(){
     panel.remove();
   } catch(error) {
     if(signal.aborted) return;
-    const why={changed_library:'存档与当前资料不兼容，原存档保留。',storage_error:'无法读取浏览器账本，请检查存储权限。',storage_full:'存储空间不足。'};
-    show('未能进入世界。'+(why[error.message]??String(error.message).slice(0,160))+' ');
-    panel.append(button('重试',launch));
-    if(installed) panel.append(button('恢复卡内版本',async()=>{
+    const why={changed_library:'其他窗口已换用另一份账本，请刷新页面。',storage_error:'无法读取浏览器账本，请检查存储权限。',storage_full:'存储空间不足。'};
+    show('未能进入世界。'+(why[error.message]??String(error.message).slice(0,160)));
+    choices.append(button('重试',launch,true));
+    if(installed) choices.append(button('恢复卡内版本',async()=>{
       await transaction(db,selection,null);await launch();
     }));
     console.error('[Soul Paradise]',error);

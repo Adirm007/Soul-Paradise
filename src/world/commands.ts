@@ -15,8 +15,7 @@ export type WorldAction=
   | {type:'world_confirm';id:string;accept:boolean}
   | {type:'world_ack';ids:string[]}
   | {type:'world_reply';ops:WorldOp[];found:boolean;issues:string[];prose:string;opsHash:string;textHash:string;
-      anchor?:LinkAnchor;hooks?:Hook[];menu?:Action[]}
-  | {type:'world_adopt';stat:import('./contracts.ts').StatData;anchor:LinkAnchor};
+      anchor?:LinkAnchor;hooks?:Hook[];menu?:Action[]};
 
 function safeJson(value:unknown):boolean {
   if (!value || typeof value!=='object') return typeof value!=='number'||Number.isFinite(value);
@@ -86,6 +85,6 @@ export function validAction(a:unknown,kit:Library):a is Action {
 }
 
 export function parseAction(v:unknown,kit:Library) {
-  if (!validAction(v,kit) || v.type==='world_reply' || v.type==='world_adopt') throw new GameError('invalid_action');
+  if (!validAction(v,kit) || v.type==='world_reply') throw new GameError('invalid_action');
   return v.type==='world_op'?{...v,op:cleanOp(v.op)}:v;
 }

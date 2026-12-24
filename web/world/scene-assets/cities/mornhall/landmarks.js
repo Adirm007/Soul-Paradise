@@ -361,7 +361,7 @@ export function build(k,ctx) {
   return true
 }
 
-// 警钟底缘处在环街上方 9m，绞链落在池外。旧档警报沿用敲钟摆锤事件。
+// 警钟底缘处在环街上方 9m，绞链落在池外。警报沿用敲钟摆锤事件。
 function suspendedBell(g,ctx,center){
   const {b,c,r,t}=g
   const rim=10.5

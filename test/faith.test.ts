@@ -417,11 +417,4 @@ test('指向的方式与回应能力分开保存，名号很响也可能听不�
   assert.equal(settle(waiting,{type:'respond',id,choice:'blight'}),'low_sanity');
   assert.equal(waiting.prayers!.history[0]!.outcome,'waiting');
   assert.equal(waiting.prayers!.gate,undefined);
-  go('arch');
-  const legacy=state();
-  delete legacy.prayers;
-  legacy.echo={receivedAt:0,words:'当年听见的另一句话。'};
-  assert.equal(settle(legacy,{type:'pray',rite:'echo'}),undefined);
-  assert.equal(legacy.echo.words,'当年听见的另一句话。');
-  assert.deepEqual(legacy.reports!.player!.sources,{prayer:-1});
 });

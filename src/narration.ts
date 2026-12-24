@@ -250,7 +250,7 @@ export function scenePrompt(state: World, action: Action | undefined, line: stri
   const place = scene.here;
   const sky = { eternal: '永夜', morning: '清晨', day: '白昼', night: '夜晚' }[place.sky];
   return [
-    '你在演绎《天亮只到城门》。用自然的现代中文写一小段现场反应。沿用已有名字，新人物用简短的异世界人名，职业和地名直白。',
+    '你在演绎《Soul Paradise》。用自然的现代中文写一小段现场反应。沿用已有名字，新人物用简短的异世界人名，职业和地名直白。',
     '从眼前的声音、动作和手边的东西写起。让在场者按各自的见闻、目的和处境回应。个人感受与信件内容仅供当事人回想。',
     `限于${role}自己的见闻。当前在${place.name}，当地 ${scene.clock}，${sky}。`,
     ...facts.filter(fact=>viewer!=='player' || !turn?.prayer?.includes(fact)),

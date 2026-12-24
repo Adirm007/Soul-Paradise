@@ -1640,7 +1640,7 @@ function regional(k,id,options={},fallback) {
 function townPaving(k,c) {
   const {town:t,width:w,depth:d,streetLayout:form,seed}=c;
   const hw=w/2,hd=d/2;
-  // Legacy towns only. Sink individual courses into the existing escarpment.
+  // 内容包可以只写街区而不附逐段规划，这类城镇在原有崖坡上逐条嵌铺石。
   for(let i=0,n=Math.ceil(w/5);i<n;i++) {
     const x=w*((i+.5)/n-.5),drop=1.2+((seed+i)%4)*.28;
     k.box(t.walk,x,-.025-drop/2,0,w/n,drop,d);
@@ -1746,7 +1746,7 @@ function townShore(k,c) {
       } else if(eastWest){
         regional(k,s<0?'arch.canalLock':'arch.waterwheel',{x:width*.29,y:y-.22,z:1.12,lod:1});
       }
-      // 旧档没有手绘水域，沿驳岸外侧把墙根压进水下。避开正中的引道和系泊带。
+      // 沿驳岸外侧把墙根压进水下，避开正中的引道和系泊带。
       const code=stableCode([c.seed,s,eastWest,'quay'].join('/'));
       for(let j=-width/2+.31;j<width/2-.24;) {
         const bit=stableCode(code+'/'+j),run=1.22+bit%18*.13;
@@ -2140,7 +2140,7 @@ function townHouse(k,c,lot) {
   const h=floors*3.25;
   k.withTransform({z:front},()=>{
     k.contact(0,0,-d/2,w+1.6,d+1.6);
-    // 旧档没有独立摊位碰撞。在原补位地块内退一跨开檐铺，不向旧脚点加障碍。
+    // 没有独立摊位时在补位地块内退一跨开檐铺，不向落脚点加障碍。
     if(lot&&!c.infill.some(p=>p.fixture)&&lot===c.infill.find(p=>p.at.z<0)){
       const model=t.id==='yoimi'?'arch.machiya':'arch.cornerHouse';
       if(k.hasModel(model)){
@@ -2637,7 +2637,7 @@ function buildLot(k,ctx) {
   lotRoof(k,lot,plan,frame,h);
 }
 
-// 旧资料中 service 也可能是普通服务摊，仍沿用原来的小摊渲染。
+// service 也可能是普通服务摊，按小摊渲染。
 function isWorkCourt(lot) {
   const goods=lot.facade?.bays?.[0];
   return lot.service&&!lot.door&&lot.footprint.length===4&&lot.facade.edge===2&&
@@ -5340,7 +5340,6 @@ function tradeEdges(k,bed,lod,j){
   }
 }
 
-// 兼容未存街口方案的旧布局。直接从工棚门槛投到所在的同高街面。
 // 临街房屋的一进退出作装卸场，低台作为屋基的一部分。高架、棚梢和车辆单件让视。
 // 只在有实地的位置砌石，湿岸由桩和斜撑把错开的前后两段接回水线下。
 function loadingCourt(k,bed,bay,j,lod){

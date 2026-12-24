@@ -34,7 +34,7 @@ async function run(args: string[]) {
   const settings = await prepare(args,process.cwd(),process.env);
   const game = await startGame(settings);
   const place=sampleFor(args)?.label ?? '灰港食堂';
-  console.log('天亮只到城门 · ' + place + '  ' + game.url);
+  console.log('Soul Paradise · ' + place + '  ' + game.url);
   console.log(settings.model ? '可按需请求独立模型。' : '本地叙述已就绪。');
   const windowed = args.includes('--window');
   console.log(windowed ? '操作后自动存档。回到此窗口按回车退出。' : '操作后自动存档，按 Ctrl+C 退出。');

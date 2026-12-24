@@ -551,7 +551,7 @@ const city:CityLayoutV4={
   cityId:'mornhall',layoutVersion:4,topology:'cavern-hub-radial+vertical-shafts+lower-chasm',districts,roads,
   civilization:ring([[-117,41],[-83,25],[-81,-67],[-25,-95],[-25,-166],[26,-166],[86,-125],[133,-125],
     [136,-6],[128,34],[84,91],[-91,89],[-117,78]]),
-  overview:{outline:{},labels:{},roads:[]},legacy:{anchors:{},doors:{}}
+  overview:{outline:{},labels:{},roads:[]}
 }
 city.overview=cityOverview(city)
 export default city

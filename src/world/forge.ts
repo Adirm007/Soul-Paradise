@@ -25,9 +25,9 @@ function fits(r:WorldRegistry,g:Gear,a:Affix){
   const w=r.weapons.get(g.base)
   return a.slots.includes(g.slot)||!!w&&a.slots.includes(w.firearm?'firearm':w.cls==='bow'?'bow':'melee')
 }
-export function legacyGear(e:{id:string,uid?:string,wear?:number,slot?:Gear['slot']},wear=e.wear??0):Gear{
+export function stockGear(e:{id:string,uid?:string,wear?:number,slot?:Gear['slot']},wear=e.wear??0):Gear{
   return {uid:e.uid??e.id,base:e.id,slot:e.slot??'weapon',material:'mat.grey_iron',quality:'common',temper:0,
-    seal:'plain',affixes:[],insight:100,wear,holder:null,known:{material:true,quality:true},origin:{kind:'legacy'}}
+    seal:'plain',affixes:[],insight:100,wear,holder:null,known:{material:true,quality:true},origin:{kind:'stock'}}
 }
 export function identify(g:Gear,skills:Numbers={},feats:readonly string[]=[]){
   const score=feats.includes('feat.connoisseur')?15:skills.appraisal??0
@@ -50,7 +50,7 @@ export function rollGear(r:WorldRegistry,seed:string,spec:Drop,skills:Numbers={}
   const q=qs.find(x=>spec.shop?(weight-=x.weight)<0:score<(x.below??Infinity))??qs.at(-1)!
   const m=pick([...r.depth.materials.values()] as Material[],'material')
   const taint=draw('seal')<(d.taintChance??0)||draw('carapace')<(m.taint??0)
-  const gear:Gear={...legacyGear({id,slot}),uid:'g.'+Math.floor(draw('id')*Number.MAX_SAFE_INTEGER).toString(36),
+  const gear:Gear={...stockGear({id,slot}),uid:'g.'+Math.floor(draw('id')*Number.MAX_SAFE_INTEGER).toString(36),
     material:m.id,quality:q.id,insight:0,known:{material:false,quality:false},
     seal:spec.blessed?'blessed':taint?'tainted':'plain',origin:{kind:spec.shop?'shop':'loot',darkAge:d.darkAge}}
   if(q.named)gear.name=pick(['空钟','雨井','苍轨','白昼','断灯','无潮'],'title')+'·'+base(r,gear)?.name
@@ -110,7 +110,7 @@ function display(r:WorldRegistry,g:Gear){
   return {uid:g.uid,name,quality:g.known.quality?g.quality:'？',seal:g.sealKnown||g.holder||g.insight===100?g.seal:'？',
     affixes,insight:g.insight,holder:g.holder,slot:g.slot,wear:g.wear,base:g.base}
 }
-// 同名旧武器只有在第一次操作时才写 uid。保留首件的目录 ID 兼容旧指令。
+// 行囊里的同名武器第一次操作时才写 uid，首件沿用目录 ID。
 function weaponRefs(v:V2State){
   const entries=ledger(v).pack?.weapons??[]
   const used=new Set([...Object.keys((v.forge as Forge)?.gear??{}),...entries.flatMap(x=>x.uid?[x.uid]:[])])
@@ -118,7 +118,7 @@ function weaponRefs(v:V2State){
     let uid=entry.uid??entry.id
     if(!entry.uid){
       let i=1
-      while(used.has(uid))uid=entry.id+'.legacy.'+i++
+      while(used.has(uid))uid=entry.id+'.'+i++
       used.add(uid)
     }
     return {entry,uid}
@@ -128,7 +128,7 @@ function load(v:V2State,f:Forge,uid:string){
   if(Object.hasOwn(f.gear,uid))return f.gear[uid]
   const entry=weaponRefs(v).find(x=>x.uid===uid)?.entry
   if(entry){
-    const old=legacyGear({...entry,uid},(v.arms?.wear as Numbers)?.[entry.id]??0)
+    const old=stockGear({...entry,uid},(v.arms?.wear as Numbers)?.[entry.id]??0)
     if(v.arms?.weapon===entry.id&&uid===entry.id&&!Object.values(f.gear).some(x=>x.slot==='weapon'&&x.holder==='pc'))old.holder='pc'
     f.gear[uid]=old
     return old

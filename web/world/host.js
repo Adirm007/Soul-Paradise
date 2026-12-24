@@ -17,17 +17,6 @@ export function preferences(name) {
   };
 }
 
-// 酒馆脚本在地图打开时经本页向同源的本地服务转发联动请求（ingest/checkout/confirm/adopt/link.stat）。
-const LINK_OPS=new Set(['link.stat','ingest','checkout','confirm','adopt']);
-async function relay(request) {
-  if(!request || typeof request!=='object' || !LINK_OPS.has(request.op)) throw Error('invalid_link');
-  if(globalThis.__soulMap) return globalThis.__soulMap.request(request);
-  const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
-  const result=await response.json().catch(()=>({error:'invalid_reply'}));
-  if(!response.ok) throw Error(result.error||'link_failed');
-  return result;
-}
-
 // 每个聊天只接一条专用消息通道。握手前没有可用存档，不回落到独立档。
 // statChanged：酒馆一侧的 stat_data 变化（原生聊天结算、改页回溯）后通知地图刷新。
 export function connectHost({storageKey,changed,disconnected,get,statChanged}) {
@@ -85,11 +74,6 @@ export function connectHost({storageKey,changed,disconnected,get,statChanged}) {
   }
   function receive({data}) {
     if (!data || closed) return;
-    if (data.op==='link' && typeof data.tag==='string') {
-      relay(data.request).then(value=>{if(!closed) port.postMessage({op:'link-reply',tag:data.tag,value});},
-        error=>{if(!closed) port.postMessage({op:'link-reply',tag:data.tag,error:error.message});});
-      return;
-    }
     if (data.op==='stat') {
       if (data.statData && data.statData._schema==='soul.stat/1') {latestStat=data.statData;statChanged?.(data.statData);}
       return;
@@ -116,32 +100,20 @@ export function connectHost({storageKey,changed,disconnected,get,statChanged}) {
     saveId=data.saveId;
     resolveReady(saveId);
   }
-  const sender=window!==parent?parent:window.opener;
-  function connect(event) {
-    if (port || event.data?.type!=='soul-world-port' || !event.ports[0] || !sender) return;
-    // 卡内地图从同源 srcdoc 取得一次性票据。独立调试页保留原有本机来源限制。
+  // 卡内地图从同源的外层页取得一次性票据，其他窗口发来的端口一概不接。
+  function connect({data,ports,origin,source}) {
     const card=globalThis.__soulMap;
-    const expected=new URLSearchParams(location.hash.slice('#tavern?'.length));
-    if(card) {
-      if(window===parent || event.origin!==globalThis.origin || event.origin!==card.origin) return;
-    } else if(!/^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(event.origin) ||
-      !location.hash.startsWith('#tavern?') || event.origin!==expected.get('origin')) return;
-    if (typeof event.data.ticket!=='string' || !/^[0-9a-f-]{36}$/.test(event.data.ticket) ||
-        event.data.ticket!==(card?card.ticket:expected.get('ticket')) || (event.source!==sender && event.source?.parent!==sender)) return;
+    if (port || !card || window===parent || data?.type!=='soul-world-port' || !ports[0]) return;
+    if (origin!==globalThis.origin || origin!==card.origin || (source!==parent && source?.parent!==parent)) return;
+    if (typeof data.ticket!=='string' || !/^[0-9a-f-]{36}$/.test(data.ticket) || data.ticket!==card.ticket) return;
     removeEventListener('message',connect);
-    port=event.ports[0];
+    port=ports[0];
     port.onmessage=receive;
     port.onmessageerror=close;
     port.postMessage({op:'ready'});
   }
   addEventListener('message',connect);
   if(globalThis.__soulMap) window.frameElement?.dispatchEvent(new Event('soul-map-listening'));
-  if(window===parent && sender && location.hash.startsWith('#tavern?')) {
-    const args=new URLSearchParams(location.hash.slice('#tavern?'.length));
-    const origin=args.get('origin');
-    if(/^http:\/\/\[::1\](?::\d+)?$/.test(origin))
-      sender.postMessage({type:'soul-world-window',ticket:args.get('ticket')},origin);
-  }
   function load() {
     try {
       const v=JSON.parse(localStorage.getItem(key()));
@@ -150,26 +122,26 @@ export function connectHost({storageKey,changed,disconnected,get,statChanged}) {
     } catch { /* 本地索引缺失时仍逐页对照本地记录。 */ }
     return {rows:[],start:0};
   }
-  // 明确切换进度时，已有楼层只作背景。之后仍检查前缀被删改的情况。
-  function remember(branchId,start=rows.length) {
+  const alike=(a,b)=>a?.hash===b?.hash && a?.pageId===b?.pageId && !!a?.broken===!!b?.broken && a?.resume===b?.resume;
+  // 明确切换进度时，已有楼层只作背景。之后仍检查这些楼层是否被改动。
+  function remember(start=rows.length) {
     // 屏蔽持久存储的宿主仍可用本次会话里的楼层指纹。
-    const value={branchId,start,rows};
+    const value={start,rows};
     cache=value;
     try {localStorage.setItem(key(),JSON.stringify(value));} catch { /* 仅保留当前会话 */ }
   }
   function compare(game) {
-    const before=cache??load(),start=before.start;
-    if ((before.branchId && game.branchId!==before.branchId && !/^(r-|v2_)/.test(game.branchId) &&
-        !/^(r-|v2_)/.test(before.branchId)) ||
-        before.rows.slice(0,start).some((r,i)=>r.hash!==rows[i]?.hash || r.pageId!==rows[i]?.pageId ||
-          !!r.broken!==!!rows[i]?.broken || r.resume!==rows[i]?.resume))
-      return {ok:false,version:0,selected:[]};
-    const prev=before.rows.slice(start);
+    const before=cache??load();
+    // 从末尾删楼时，桥已按剩下的最后一处记录退回，这里只把索引收短。
+    const kept=rows.length<before.rows.length && rows.every((r,i)=>alike(r,before.rows[i]))?rows:before.rows;
+    const start=Math.min(before.start,kept.length);
+    if (kept.slice(0,start).some((r,i)=>!alike(r,rows[i]))) return {ok:false,version:0,selected:[]};
+    const prev=kept.slice(start);
     const pages=[...(game.tavernIndex??[]).map(p=>({...p,replyTo:p.replyTo??undefined})),
       ...game.pages.filter(p=>p.mode==='tavern')];
     const agreement=align(prev,rows.slice(start),pages);
     if (!agreement.ok) return agreement;
-    remember(game.branchId,start);
+    remember(start);
     const latest=agreement.selected.at(-1);
     const previous=prev.findLast(r=>r.pageId)?.pageId;
     // 同一轮会有即时回执和延迟事件。只有酒馆真的换页才跟随，保留玩家刚在地图里翻到的页。

@@ -9,7 +9,7 @@ function state(skills:Record<string,number>={}):V2State{
     pack:{items:[],weapons:[],coins:{'coin.alden':5000},zhan:10000,jug:{stored:2000}}}
 }
 
-import {gainXp,almanac,restRecover,migrateGrowth,trainPreview,useMolt,useRemnant} from '../src/world/growth.ts'
+import {gainXp,almanac,restRecover,trainPreview,useMolt,useRemnant} from '../src/world/growth.ts'
 const r=growthModule.register(createEmptyRegistry())
 const c={...ctx,seed:['a','b','c','d','e','f'].find(seed=>almanac(seed,'alden',1,r)!=='combat')!}
 const a=(v:V2State)=>actorData(v,r)
@@ -114,14 +114,4 @@ test('G9 蜕壳确认后结算，低阶遗忘无点',()=>{
     assert.equal(a(next).featPoints,L===3?0:1)
     assert.equal(ledger(next).pack.items.length,0)
   }
-})
-test('G10 旧档不改原技能，训练进度与力量只折算一次',()=>{
-  const v=state({sword:4,hammer:80,'training.agility':7,strength:2})
-  const m=migrateGrowth(v,r)
-  assert.equal(a(m).temper.sword,Math.round(100*.93**4))
-  assert.equal(a(m).temper.hammer,10)
-  assert.equal(a(m).attrProg.finesse,70)
-  assert.equal(a(m).attrs.might,10)
-  assert.deepEqual(migrateGrowth(m,r),m)
-  assert.equal(v.growth,undefined)
 })

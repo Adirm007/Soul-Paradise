@@ -5,10 +5,10 @@ import { GameError } from '../../src/session.ts';
 import { GuestFileError } from '../../src/guest-png.ts';
 import { openStore, load, save } from './storage.mjs';
 
-export { renderSegments, loadLoreBook, parseReply, hashOps } from '../../src/world/narrative-sync.ts';
+export { renderSegments, loadLoreBook, parseReply, hashOps, opLabel } from '../../src/world/narrative-sync.ts';
 export const contentId=edition(library);
 
-const links=new Set(['link.stat','ingest','checkout','confirm','adopt']);
+const links=new Set(['link.stat','ingest','checkout','confirm']);
 function inputOf(request) {
   // 与原 HTTP 接口保持一致。入参和回包都不允许共享引用，避免 UI 改到规则表。
   const text=JSON.stringify(request);
@@ -30,20 +30,22 @@ function problem(error) {
 export async function openEngine(wasmBytes) {
   const SQL=await initSqlJs({wasmBinary:wasmBytes});
   const store=await openStore().catch(error=>{throw problem(error);});
-  let head,image,db,game;
+  let head,image,stale,db,game;
   function release() {
     game?.close();
     game=db=undefined;
   }
   async function flush() {
     const next=db.export();
-    head=await save(store,head,image,next,game.libraryId,contentId);
+    head=await save(store,head,image,next,game.libraryId,contentId,stale);
     image=next;
+    stale=undefined;
   }
   async function refresh() {
     const snapshot=await load(store,head,contentId);
     if (game&&head===snapshot.head) return;
     release();
+    stale=snapshot.stale;
     if (snapshot.image) image=snapshot.image;
     head=snapshot.head;
     db=new SQL.Database(image);

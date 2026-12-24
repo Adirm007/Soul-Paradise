@@ -22,7 +22,7 @@ assert.ok(output && Number.isSafeInteger(count) && count>=100,'输出文件、�
 for(const w of [townWidth,fieldWidth]) if(w) assert.ok(Number.isFinite(Number(w)) && Number(w)>0);
 function trace(s:State,kit:Library) {
   const view=()=>observe(s,kit),start=view().frame;
-  const steps:Point[]=[start.foot],vertical=here(s).space.generatorVersion===4?1:lift;
+  const steps:Point[]=[start.foot],vertical=here(s).space.metre?1:lift;
   const receipts:unknown[]=[];
   function take(action:Action) {
     const tick=s.ticks,ref=sceneRef(s),result=resolve(s,action,kit);

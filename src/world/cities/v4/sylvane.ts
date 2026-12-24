@@ -1,5 +1,5 @@
 // 栖枝 · 三杉。每个坐标对都是区内的 [东, 南]，海拔只在跨树时加一次。
-// 这里仅组装静态米制数据，导航、存档迁移与全城轮廓由 registry 统一编译。
+// 这里仅组装静态米制数据，导航与全城轮廓由 registry 统一编译。
 import type { CityLayoutV4, Connection, DistrictLayout, EdgeTreatment, Ring, Surface, V3 } from '../../space3d/types.ts'
 import { hookIdForBuilding, hookIdForProperty, primaryRoomId } from '../../contracts.ts'
 import { cityOverview } from '../../space3d/projection.ts'
@@ -16,7 +16,7 @@ function oval(x:number,z:number,w:number,h:number,n=16):Ring {
 
 const city:CityLayoutV4 = {
   cityId:'sylvane', layoutVersion:4, topology:'three-trunk-tree-graph+canopy-loop',
-  districts:{}, roads:[], overview:{outline:{},labels:{},roads:[]}, legacy:{doors:{},anchors:{}},
+  districts:{}, roads:[], overview:{outline:{},labels:{},roads:[]},
   // 西岸界灯所在的最后一根系船桩切开渡口。北面沿冠层外缘，南面包入倒木档案。
   civilization:ring([[-146,79],[-146,53],[-123,-35],[-83,-91],[-77,-121],[-2,-119],
     [75,-125],[87,-53],[91,68],[39,87],[-50,125],[-94,124],[-108,86]])

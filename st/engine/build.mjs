@@ -17,7 +17,7 @@ async function worldFiles(root) {
     if (!/^[a-z][a-z0-9_.]*$/.test(id)||file!==id+'.json') throw Error('无效城市蓝图路径');
     return file;
   })];
-  const files=[...names.map(file=>cities+file),'tavern/world/夜历四百年-世界书.json',
+  const files=[...names.map(file=>cities+file),'tavern/world/Soul-Paradise-世界书.json',
     ...extras.filter(file=>file.isFile()&&/\.json$/i.test(file.name)).map(file=>extensions+file.name)];
   const records=await Promise.all(files.map(async file=>['/'+file,await read(file)]));
   return {contents:'export default new Map('+JSON.stringify(records)+')',watchFiles:files.map(file=>join(root,file))};

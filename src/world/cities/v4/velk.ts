@@ -554,7 +554,7 @@ const layout: CityLayoutV4 = {
   civilization:ring([[-112,-96],[-35,-121],[13,-128],[37,-122],[53,-125],[63,-124],[66,-132],
     [82,-134],[125,-125],[132,-108],[126,-70],[105,-26],[80,3],[108,47],[106,67],[111,87],
     [79,92],[31,70],[-26,40],[-79,21],[-92,-43]]),
-  overview:{outline:{},roads:[],labels:{}},legacy:{doors:{},anchors:{}}
+  overview:{outline:{},roads:[],labels:{}}
 }
 layout.overview=cityOverview(layout)
 export default layout

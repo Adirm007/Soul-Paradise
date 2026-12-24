@@ -18,7 +18,7 @@ try {
     const errors:string[]=[];
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(13000);
-    const {el,click,choose,ask,version}=reader(p);
+    const {el,turnTo,press,click,choose,ask,version}=reader(p);
     async function shot(label:string) {
       await el('main:not([aria-busy=true])').waitFor();
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -36,7 +36,7 @@ try {
       await choose('model');await ask('去染布坊。直爬梯上晾布间，直跑楼梯下染料库。');
       await click('#offer');await click('#confirm');await version(1);
       await click('#lamp');await version(2);
-      await el('[data-go]').filter({hasText:studio.name}).click();await click('#confirm');await version(3);
+      await turnTo('route');await press(el('[data-go]').filter({hasText:studio.name}));await click('#confirm');await version(3);
       await click('[data-tab=route]');
       await click('[data-hatch]');await click('#confirm');await version(4);
       assert.equal(await el('[data-way=up]').count(),0);
