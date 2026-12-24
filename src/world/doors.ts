@@ -118,7 +118,12 @@ import { foot, invariant } from './cities/types.ts'
 import { hookIdForBuilding, hookIdForDistrict, hookIdForProperty, primaryRoomId } from './contracts.ts'
 import { interiorEntrance } from './interior.ts'
 
+import { bounds2, lerp2 } from './space3d/polygon.ts'
+import type { Lot } from './space3d/types.ts'
+
 export function cityThreshold(d:Block,g:Gate) {
+  const gate=d.layoutV4?.gates.find(v=>v.gateId===g.id)
+  if(gate)return gate.at
   const [dx,dz]=axis[g.side==='line'||g.side==='sea'||!g.side?'south':g.side]
   return foot(dx*d.width/2,0,dz*d.depth/2)
 }
@@ -132,6 +137,7 @@ export interface CityInfillLot {
   stories: number;
   overlook?: boolean;
   lowFront?: boolean;
+  lot?: Lot;
 }
 
 // 彩排与正式装配同用一份门牌。街面的门槛与独立内景的南门双向绑定。
@@ -140,6 +146,33 @@ export function cityFronts(city:Atlas,d:Block) {
   const meta={cityId:city.id,district:d.id,architectureStyle:city.architectureStyle}
   const owners:Owner[]=[...city.buildings,...city.properties].filter(b=>b.district===d.id&&!b.retired)
     .sort((a,b)=>Number('addition' in a)-Number('addition' in b))
+  const layout=city.compiledV4?.districts[d.id]?.layout
+  if(layout){
+    const solid=(l:Lot)=>{
+      const {x0,x1,z0,z1}=bounds2(l.footprint)
+      return {x:(x0+x1)/2,z:(z0+z1)/2,width:x1-x0,depth:z1-z0}
+    }
+    const facade=(l:Lot)=>{
+      const a=l.footprint[l.facade.edge]!,b=l.footprint[(l.facade.edge+1)%l.footprint.length]!
+      return {...lerp2(a,b,.5),y:l.base.y}
+    }
+    const doors=owners.map(place=>{
+      const lot=layout.lots.find(l=>l.owner===place.id)
+      invariant(lot,'缺少门牌地块 '+place.id)
+      const home='tier' in place,portal=lot.door
+      const at=portal?.threshold??lot.workface?.[0]?.front??layout.gates.find(g=>
+        city.gates.some(v=>v.id===g.gateId&&v.building===place.id))?.at??layout.spawn.at
+      const door=portal?{...portal,id:place.id+'.door',inside:interiorEntrance(place)}:null
+      return {...meta,lot,id:place.id,name:place.name,landmarkModel:lot.hookId,at,yaw:lot.yaw,door,
+        interiorTheme:home?place.name:place.interiorTheme??place.name,facilities:home?[]:place.facilities,
+        solid:solid(lot),subHooks:home?[]:place.subHooks??[],shellKit:home?'shellResidence':place.shellKit}
+    })
+    const infill:CityInfillLot[]=layout.lots.filter(l=>l.owner.includes('.infill.')).map((lot,i)=>({
+      lot,id:lot.owner,at:facade(lot),yaw:lot.yaw,stories:lot.stories,solid:solid(lot),variant:i%6}))
+    const children=layout.lots.flatMap(l=>(l.subHooks??[]).map(h=>({...meta,at:h.at,yaw:h.yaw,landmarkModel:h.hookId})))
+    const {cultureCityId,coreLandmark,townScale,squareModel}=city as import('./town-layout.ts').TownAtlas
+    return {...meta,cultureCityId,coreLandmark,townScale,squareModel,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
+  }
   const frontZ=d.span?7:d.depth>=52?9:8
   const xSlots=d.neck?[-26,-26,26,26,-42,-42,42,42]:[-14,14,14,-14,-34,34,34,-34]
   const solidWidth=d.neck?15:18
@@ -203,4 +236,3 @@ export function cityFronts(city:Atlas,d:Block) {
   const result={...meta,landmarkModel:hookIdForDistrict(d.id),doors,infill,children}
   return city.generated ? settlementFronts(city,d,result) : result
 }
-

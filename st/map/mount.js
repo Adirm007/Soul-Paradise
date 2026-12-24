@@ -35,12 +35,12 @@ export function mountMap(frame,files,request,ticket,origin) {
     const file=new URL(url,origin);
     if(kitPath(file) && file.pathname.endsWith('.glb')) return objectUrl('map'+file.pathname,'model/gltf-binary');
     if(/^\/scene-assets\/(?:textures|models)\//.test(file.pathname) && !kitPath(file)) throw Error('地图套件路径不符');
-    if(file.origin!==origin || !file.pathname.endsWith('.png')) throw Error('地图贴图路径不符');
+    if(file.origin!==origin || file.search || file.hash || !file.pathname.endsWith('.png')) throw Error('地图贴图路径不符');
     return objectUrl('map'+file.pathname,'image/png');
   }
   function hooks(url) {
     const file=new URL(url,origin);
-    if(file.origin!==origin || !/^\/scene-assets\/cities\/[a-z][a-z0-9_.]*\/hooks\.json$/.test(file.pathname))
+    if(file.origin!==origin || file.search || file.hash || !/^\/scene-assets\/cities\/[a-z][a-z0-9_.]*\/hooks\.json$/.test(file.pathname))
       throw Error('城市挂点路径不符');
     return JSON.parse(decode.decode(bytes('map'+file.pathname)));
   }

@@ -35,6 +35,20 @@ parchment obsidian cinder ash darkWood weatheredStone copperPatina snowRoof wetC
 """.split())
 EXTRA_MATERIALS = frozenset("""
 cobble terracotta herringbone checkerMarble wainscot wallpaper carpet shoji grass
+ochreCliff rootLoam driftSnow tidalSand fenMud lavaGlass glacier pilgrimSlab
+retainAshlar copingStone stairNosing mossJoint wetLine saltCrust sootStreak snowSlush
+strataRock lichenRock riverPebble tidalWet iceCrack sandRipple rootBark
+slateRoof clayRoofTile cedarShingle zincRoof plasterLime timberFrame boardwalk
+washiPanel lacquerRed verdigrisCopper castIron rivetSteel copperPipe frostedGlass stainedAmber
+parquet terrazzo ceramicTile glazedTile tatami felt leather brocade linen bookSpines canvas ropeHemp rattan
+aldenLoessWall aldenPlinth aldenRoofOchre aldenFloorSun
+ashportTarGranite ashportBarnacle ashportRoofZinc ashportFloorDeck
+velkIceBrick velkRedLacquer velkRoofSnow velkFloorGrate
+kalmorBasaltCol kalmorSlagFoot kalmorRoofIron kalmorFloorPlate
+sylvaneCarvedCedar sylvaneMossFoot sylvaneRoofBark sylvaneFloorRing
+blackwellShale blackwellDampFoot blackwellRoofSlate blackwellFloorCheck
+mornhallCutRock mornhallOreVein mornhallRoofCage mornhallFloorShale
+yoimiIshigaki yoimiBlackTile yoimiRedBrick yoimiFloorTatamiEdge
 """.split())
 ALL_MATERIALS = MATERIALS | EXTRA_MATERIALS
 UP = Vector((0, 1, 0))

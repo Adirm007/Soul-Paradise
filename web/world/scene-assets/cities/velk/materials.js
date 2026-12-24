@@ -2,22 +2,26 @@
 import {getLightingPreset} from '../../city-kit-base.js'
 
 export const materials = Object.freeze({
-  oxblood:{base:'lacquer',tint:0xffb69f},     // 松脂红漆
+  oxblood:{base:'velkRedLacquer',tint:0xffb69f},     // 松脂红漆
   barkSeal:{base:'cedarWood',tint:0xc4bfbf},
   underIce:{base:'granite',tint:0x839bbb},
-  blueRoof:{base:'snowRoof',tint:0xc5e3ff},
+  blueRoof:{base:'velkRoofSnow',tint:0xc5e3ff},
   rime:{base:'frost',tint:0xd3edff},
-  floe:{base:'ice',tint:0x8fc9ff},
+  floe:{base:'velkIceBrick',tint:0x8fc9ff},
   panel:{base:'wainscot',tint:0xe9ae89},
-  feed:{base:'copper',tint:0xffdfaf},
-  returnPipe:{base:'copperPatina',tint:0x98dada},
-  hoist:{base:'iron',tint:0x899fce},
+  feed:{base:'copperPipe',tint:0xffdfaf},
+  returnPipe:{base:'verdigrisCopper',tint:0x98dada},
+  hoist:{base:'castIron',tint:0x899fce},
   enamel:{base:'marble',tint:0xecffff},
   lampwick:{base:'light',tint:0xffb364},
   mirror:{base:'crystal',tint:0xb5eaff},
   felt:{base:'velvet',tint:0x3a647c},
   notice:{base:'parchment',tint:0xfff1c5},
-  bank:{base:'snow',tint:0xe3f5ff}
+  grate:{base:'velkFloorGrate',tint:0xb0c0da},
+  blueGlass:{base:'frostedGlass',tint:0xaedaff},
+  deepIce:{base:'glacier',tint:0x96bade},
+  amber:{base:'stainedAmber',tint:0xffd6a0},
+  bank:{base:'driftSnow',tint:0xe3f5ff}
 })
 
 const paints = {box:10, rod:4, cylinder:8, ball:7, ring:9}
@@ -89,7 +93,7 @@ const climates={
   noon:  {sky:0xb8d3e7,fog:0x94b4ce,key:0xe8f3ff,keyIntensity:1.13,dir:[-.38,.91,.27],ambient:0xa0c1e9},
   velkNoonBeam:{sky:0xc1dfee,fog:0xa8c9e0,key:0xfff2d4,keyIntensity:1.84,dir:[.01,1,-.12],ambient:0x93b6e0,fogNear:22},
   dusk:  {sky:0xa28eab,fog:0x766b8e,key:0xffb684,keyIntensity:.78,dir:[.82,.41,.36],ambient:0x999fda},
-  cityNight:{sky:0x101c38,fog:0x1b3456,key:0x90bdf7,keyIntensity:.59,dir:[-.54,.76,.36],ambient:0x5c85bf}
+  cityNight:{sky:0x101c38,fog:0x1b3456,key:0x90bdf7,keyIntensity:.59,dir:[-.54,.76,.36],ambient:0x789acc}
 }
 
 export function lightingPreset(timeOfDay,ctx={}) {
@@ -99,15 +103,15 @@ export function lightingPreset(timeOfDay,ctx={}) {
   const id=eternal?'eternalNight':h<8 || h>=16?'cityNight':beam?'velkNoonBeam':h<9?'dawn':h>=15?'dusk':'noon'
   const night=eternal || id==='cityNight',dusk=id==='dusk',dawn=id==='dawn'
   const room=!!ctx.room,dark=room && ['pitch','dark'].includes(ctx.lit??ctx.light)
-  const ambient=room?(dark?.12:.29):eternal?.2:night?.41:beam?.79:dawn?.64:dusk?.54:.74
+  const ambient=room?(dark?.12:.29):eternal?.2:night?.54:beam?.79:dawn?.64:dusk?.54:.74
   const lampGain=room?(dark?.64:.87):night?1.1:dusk?.78:dawn?.54:beam?.28:.37
   const hd2d={
     ambient,lampGain,exposure:room?(dark?1.12:.99):night?1.21:beam?.92:dusk?1.06:dawn?1.02:.97,
     bloom:{threshold:room?1.06:1.12,knee:.55,intensity:room?.45:night?.57:beam?.31:dusk?.46:.35,
       tint:room||night?[1,.79,.54]:[.93,.96,1],mix:.49,haze:night?.29:.2},
-    grade:{shadows:room?[.89,.95,1.09]:night?[.76,.93,1.22]:[.82,.95,1.16],
+    grade:{shadows:room?[.89,.95,1.09]:night?[.87,.99,1.17]:[.82,.95,1.16],
       highlights:room||dusk||night?[1.12,1,.84]:[1.05,1,.95],balance:room?.16:.08,
-      contrast:night?1.11:1.06,saturation:room?1.05:1.11,vignette:room?.32:night?.31:.22,grain:.009},
+      contrast:night?1.025:1.06,saturation:room?1.05:1.11,vignette:room?.32:night?.31:.22,grain:.009},
     fog:{density:room?.004:night?.018:beam?.007:dusk?.014:.01,falloff:room?0:night?.24:.13,inscatter:room?.14:.29},
     ao:{radius:room?.55:.73,intensity:room?.94:1.03,power:1.55},
     particles:room?['dust']:['snow'],shafts:room?(dark?.04:.13):beam?.18:night?.043:dusk?.055:.032,

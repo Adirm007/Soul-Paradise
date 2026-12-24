@@ -261,4 +261,106 @@ function pier(k,ctx) {
 
 const builders={great_lighthouse:lighthouse,east_bridge:bridge,drydock_one:dock,pier_ironship:pier}
 export const landmarks=Object.keys(builders)
-export function build(k,ctx) {return builders[slug(ctx)](k,ctx)}
+// 门牌只负责本地占地；桥跨、船肋和龙门吊属于街区，切屋顶时不会随值房消失。
+function quayOffice(k,ctx,id,w,d) {
+  const {b,c,r,o,add,model}=studio(k,ctx)
+  const shed=id==='drydock_one',ticket=id==='pier_ironship'
+  const h=shed?6.44:3.1,ink=ticket?'indigo':'rusted',stone=shed?'granitePier':'caulk'
+  b(stone,0,h*.5,-d*.5,w,h,d)
+  b('pitch',0,.25,-d*.5,w+.16,.5,d+.17)
+  const n=shed?6:3
+  for(let j=0;j<n;j++){
+    const x=((j+.5)/n-.5)*w
+    b('pulley',x,h-1,-.03,w/n-.09,1.52,.29)
+    b(j%2?'amber':'pane',x,h-1,.12,w/n-.23,1.34,.13)
+    b('pitch',x,h-.94,.22,w/n,.09,.12)
+  }
+  for(const u of sides) {
+    b('pulley',u*(w/2-.12),h*.5,.05,.26,h,.31)
+    b(ink,u*w*.36,h-.04,-d/2,.14,.45,d+.3)
+    o('brasswork',u*(w/2+.04),h*.46,-d*.5,Math.min(.61,d*.3),.068,0,flat)
+    if(shed) {
+      b('pitch',u*2.6,1.5,.12,2.48,3,.33)
+      for(const v of sides)r('pulley',[u*2.6+v,0,.37],[u*2.6-v,3,.37],.091)
+      c('tar',u*2.6,h,-d+.8,.47,.67,4.61,10)
+    }
+  }
+  model(ctx.lot.roof,{y:h,z:-d*.5,w:w+.48,d:d+.57,h:shed?2:.9,remap:{slateRoof:'ashportRoofZinc'}},
+    ()=>b('zinc',0,h,-d*.5,w+.56,.29,d+.64))
+  if(shed)add('doorFrame',{z:.19,w:2.12,h:3})
+  else {
+    b(ink,0,2.95,.49,w+.17,.18,1.23,.18)
+    b('caulk',0,1.08,.27,w-.15,.14,.62)
+    c('pulley',0,h+1.38,-d*.5,.068,.083,3.92)
+    b(ticket?'signal':'sail',.49,h+2.92,-d*.5,1,.64,.08)
+  }
+}
+
+// 跨河钢肋从两桥台向上抛起，中心折线和界灯与 +1.2 m 的可走驼峰对齐。
+export function tideArch(k,ctx) {
+  const {b,c,r,s,light,lod}=studio(k,ctx)
+  const crown=ctx.districtLayout.surfaces.find(s=>s.id.endsWith('.meridian'))
+  const y=crown.elevation.y,half=crown.outline[1].x
+  for(const side of sides) {
+    const z=side*3.14
+    const rib=x=>[x,y-.94+8.15*(1-(x/14)**2),z]
+    for(let j=-14;j<14;j++) {
+      const a=rib(j),end=rib(j+1)
+      r('pulley',a,end,.218)
+      r('rusted',[j,a[1]-.46,z],[j+1,end[1]-.46,z],.113)
+      if(j%2===0) {
+        const deckY=y*Math.max(0,Math.min(1,(11-Math.abs(j))/(11-half)))
+        if(Math.abs(j)>2||side<0) {
+          r('pulley',[j,deckY-.24,z],a,.087)
+          b('granitePier',j,deckY-.34,z,.41,.86,.53)
+        }
+        b('rusted',j,a[1],z,.47,.63,.48)
+        if(lod)for(const v of sides)s('brasswork',j+v*.14,a[1]+v*.16,z+side*.25,.062)
+      }
+    }
+    for(const u of sides) {
+      const x=u*12.2
+      c('granitePier',x,-4.67,z,.72,1,9.56,8)
+      c('spume',x,-3-ctx.districtLayout.origin.y+.09,z,1.01,1.04,.54,8)
+      c('granitePier',x,.05,z,1.11,.92,.58,8)
+      for(let j=0;j<6;j++) {
+        const dx=u*(3+j*1.3)
+        r('pulley',[dx,y-.34,z],[dx+u*1.3,y-1.26,z],.083)
+        r('pulley',[dx,y-1.26,z],[dx+u*1.3,y-.34,z],.083)
+      }
+      r('pulley',[u*12.2,y-1.25,z],[0,y-1.25,z],.14)
+    }
+    light('meridian'+side,[0,y+3.1,z],side>0?0xffaf64:0x85dfef,1.7,7,.024)
+  }
+  for(let i=-9;i<=9;i+=3) {
+    const y0=y-.94+8.15*(1-(i/14)**2)
+    r('pulley',[i,y0,-3.14],[i,y0,3.14],.108)
+    if(lod)for(const sign of sides)r('rusted',[i,y0-.9,sign*3.14],[i,y0,sign*1.9],.074)
+  }
+  b('brasswork',0,y+.014,0,.116,.028,5.41)
+}
+
+export function build(k,ctx) {
+  const id=slug(ctx)
+  if(!ctx.lot)return builders[id](k,ctx)
+  const {footprint:[a,b,,c]}=ctx.lot
+  const w=Math.hypot(a.x-b.x,a.z-b.z),d=Math.hypot(a.x-c.x,a.z-c.z)
+  if(id==='great_lighthouse') {
+    // 保留 70 米塔高及菲涅尔镜运动，仅按本地塔身基座收紧径向尺寸。
+    const sx=w/16,sz=d/16
+    const local=([x,y,z])=>[x*sx,y,z*sz]
+    const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
+    const scaled={...ctx,light:spec=>register?.({...spec,position:local(spec.position)})}
+    if(ctx.motion)scaled.motion=spec=>ctx.motion({...spec,pivot:local(spec.pivot),
+      draw:q=>q.withTransform({scale:[sx,1,sz]},()=>spec.draw(q))})
+    k.withTransform({scale:[sx,1,sz]},()=>lighthouse(k,scaled))
+    k.add('doorFrame',{w:2.45,h:3.4,d:.38,z:.17,lights:false})
+  }else if(id==='drydock_one')quayOffice(k,ctx,id,w,d)
+  else {
+    // 无房间的界灯房和船票窗以工作面为外部交互点，回退到门槛建模。
+    const [{at,front}]=ctx.lot.workface
+    const run=Math.hypot(front.x-at.x,front.z-at.z)
+    k.withTransform({z:-run},()=>quayOffice(k,ctx,id,w,d))
+  }
+  return true
+}

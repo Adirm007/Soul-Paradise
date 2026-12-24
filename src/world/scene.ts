@@ -134,5 +134,6 @@ export function worldSceneRef(v:WorldState) {
   const visit=cityVisit(v);
   if (!visit || visit.outside) return null;
   return {area:visit.city,scene:visit.owner??visit.city,section:visit.district,
-    layout:v.where.room??visit.district,at:visit.at,floor:visit.at.y/3,via:visit.via};
+    layout:v.where.room??visit.district,at:visit.at,floor:visit.floor??visit.at.y/3,via:visit.via,
+    layoutVersion:visit.layoutVersion??v.cities?.layout?.[visit.city]??3};
 }

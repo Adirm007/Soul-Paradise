@@ -1,5 +1,77 @@
+import { MeshBasicMaterial } from '../../../three.module.js'
 import { repeat, sides, tau } from './materials.js'
 const {PI,sin,cos}=Math
+
+// 雾桥的工位人物。每种工作单独画手势和手中物，横向同色像素连成一段，
+// 与可交谈的居民分开。转镜时只转像面，脚影和落脚点不跟着移动。
+const hats={
+  cap:['    #####','  ##cccccc#',' #ccwccccCC#',' #CCggggyyy##','  ##HHHhhhhhh#'],
+  feather:['         yy','    ####yw','   #ccccyC#','  #cccccCCC#',' #yyyyyyyygg#','##CCCCCCCCCCC#'],
+  silk:['   #######','   #HHhhhc#','   #Hhhhhh#','   #hhhhhH#','   #cyyycc#','  #hhhhhhhhh#'],
+  curls:['   ### ####','  #HHH#hhHH#',' #HwwHHHhhHh#',' #HHHHhhHHhh#',' #hHHhHHhhH#']
+}
+const gestures={
+  parcel:['  #cCycccc#',' #ccCggggggg#',' #Cc#yygwwgg#',' #cc#ggggggg#',' #cpsssgyyyss#','  #ppssggggp#','  #Cg#######','  #ccCCggC#',' #ccCCcyCc#',' #CCCCCcCCC#'],
+  fruit:['  #cCwwwcC#  y',' #ccCygcCc# ryr',' #CccygccC# rrr',' #ccCygccCssss#',' #CcCygCssppp#','  #CCgppwC#','  #ggggggg#','  #cCwwwwC#',' #ccCwwwwC#',' #CCCwwwwC#'],
+  writ:['  #cCwwgCC#',' #ccCwwycC#  ##',' #ccCcycC# #ww#',' #CcCcyC##www#',' #cCgCsswwwr#','  #ppsswgwg#','  #CcCgggc#','  #ccCcyCc#',' #ccCCcyCc#',' #CCCCCcCCC#'],
+  punch:['  #CcwywcC#',' #ccCcyCCcc#',' #yccCcyCcC#',' #CccCcyCcs###',' #CCggccCsswww#','  #CCgppss####','  #CCCCCgc#',' #ccCCCcyC#',' #cCCCccCC#'],
+  mallet:['  #ccgcccC#   aa',' #ccgygwww#  aaaa',' #Ccwggwwww# ahag',' #CcccgywwC#g  a',' #CCcccgsspg#','  #CCCgppsg#','  #gggggggw#','  #ChHywwww#',' #ChhhHwww#'],
+  dial:['  #ccgwwgC#  yyy',' #ccgcwwgc# ywawy',' #cccgwggC# ywawy',' #CCCcgycss# yyy',' #ccCcgssppgg g','  #cccsspgg#','  #gygggggg#','  #cCgggggC#','  #CCgCggCC#']
+}
+export function streetFigure(p,x,z,hat,pose,cloth,flip=1,unit=.055,base=0){
+  if(!p.lod||!p.ctx.motion)return
+  const colors={'#':0x201627,h:0x452837,H:hat==='curls'?0xb7a8a5:0x945641,y:0xffca58,g:0xb76e37,
+    p:0xb56148,s:0xf1b177,a:0x96adbf,w:0xffefce,r:0xbb3045,c:cloth,C:(cloth&0xfefefe)>>>1,
+    t:0xeb8c68,o:0x62372a,l:0xffd29a,f:0xffdec2}
+  const face=[
+    '   ##hhHHHHhhHHhhHHhhhh##',
+    '  #hHHhHhHHHhhHppppppppp#',
+    '  #hhhHhhhhhHhpttssssttt#',
+    '   #hhhHhhhhhpsslloosslo#',
+    '   #hhhhhHpHhpsllfffflls#',
+    '   #hhhhppshHsl##wlls##w#',
+    '    #hhhpsphhsl###lls####',
+    '    #hhhhpphpsl#o#lls#o#s#',
+    '     #hhhgphpsstttlslsttp#',
+    '     #hH#yhhHpsssssopllp#',
+    '      ##hhh#hppssllllsp#',
+    '       ####g#oppttppp##',
+    '         #ggg#ppppp##']
+  const coat=[...gestures[pose],'  #Chh##hh#','   #hh##hh#','   #gg##gg#','  #hhH##hHH#','  ####  ####']
+  unit=Math.min(unit,.97/(coat.length+face.length/2+hats[hat].length))
+  p.ctx.motion({id:p.ctx.id+'.figure.'+x+'.'+z,pivot:[x,base,z],draw(k){
+    k.contact(0,0,0,.72,.37)
+    function strip(rows,base,pitch){
+      rows.forEach((line,i)=>{
+        for(const segment of line.matchAll(/(\S)\1*/g)){
+          const n=segment[0].length
+          k.box('plaster',flip*((segment.index+n/2)*pitch-7*unit),base+(rows.length-i-.5)*pitch,0,
+            n*pitch,pitch,.005,0,0,0,colors[segment[1]])
+        }
+      })
+    }
+    strip(coat,0,unit)
+    strip(face,coat.length*unit,unit/2)
+    strip(hats[hat],(coat.length+face.length/2)*unit,unit)
+  },update(group){
+    if(group.userData.cutKind)return
+    group.userData.cutKind='fixture'
+    group.traverse(mesh=>{
+      if(!mesh.isMesh||mesh.userData.contact)return
+      mesh.castShadow=mesh.receiveShadow=false
+      mesh.userData.noPick=true
+      const ink=new MeshBasicMaterial({color:p.phase.lit?0x776977:0x91848e,vertexColors:!mesh.isInstancedMesh})
+      mesh.material=ink
+      mesh.geometry.addEventListener('dispose',()=>ink.dispose())
+      mesh.onBeforeRender=(_r,_s,camera)=>{
+        const m=camera.matrixWorld.elements
+        mesh.rotation.y=Math.atan2(m[8],m[10])
+        mesh.updateMatrixWorld(true)
+      }
+    })
+  }})
+}
+
 export function prop(p,name,x=0,y=0,z=0,scale=1,yaw=0) {
   const model=fittings[name]
   const draw=props[name]
@@ -521,4 +593,52 @@ export const props={
     p.cyl('penny',0,.98,0,.31,.28,.13,8)
     p.ring('shaft',0,.61,.32,.21,.056)
   }
+}
+// 窄面凸窗上的小书库。层板深度同时限定书脊和桌面物品，避免伸到门外通道。
+export function bookBay(p,w,h,edition=0) {
+  const rows=Math.max(2,Math.floor(h/.4)),cols=Math.ceil(w/.135)
+  p.box('panel',0,h/2,-.17,w,h,.09)
+  for(const side of sides)p.box('walnut',side*w*.5,h/2,-.05,.066,h,.29)
+  repeat(rows,(r)=>{
+    const y=r*h/rows
+    p.box('calf',0,y+.02,-.05,w,.045,.31)
+    const n=p.fine?cols:Math.max(3,Math.ceil(cols/2))
+    repeat(n,j=>{
+      const ix=(r*13+j*7+edition)%11,x=(j+.5-n/2)*w/n
+      const height=(h/rows-.044)*(.68+.029*ix)
+      p.box(['claret','ink','woad','plush','calf','damask'][ix%6],x,y+.04+height/2,-.028,
+        w/n-.012,height,.204)
+      if(p.lod&&ix%3)p.box(ix<5?'vellum':'penny',x,y+.093,.082,w/n-.025,.021,.01)
+    })
+  })
+  p.box('walnut',0,h,-.048,w+.08,.064,.33)
+}
+
+// 按实际沿街道具占地装配。层层外挑的铁托从勒脚朝岩壁回收。
+export function corbels(p,w,d,depth,iron=false){
+  const n=Math.max(2,Math.ceil(w/2.4)),material=iron?'shaft':'shale'
+  for(let i=0;i<n;i++){
+    const x=w*((i+.5)/n-.5),z=-d+.21
+    p.box(material,x,-.32,-d*.5,.32,.21,d+.18)
+    p.rod(material,[x,-.38,z],[x,-depth,-.32],iron?.115:.22)
+    if(p.lod)p.rod('penny',[x,-.38,z+.23],[x,-depth+.13,-.33],.042)
+  }
+  p.box('damp',0,-.22,-d+.12,w+.15,.42,.47)
+}
+
+export function ticketBooth(p,name){
+  const river=name==='river_steps',w=river?2.85:3.43
+  // 服务点的 Front.at 为工作面前方，柜台前沿反向移至实际台口。
+  const pose=p.ctx.lot.workface[0],back=Math.hypot(pose.at.x-pose.front.x,pose.at.z-pose.front.z)
+  p.place(0,0,-back,()=>{
+    p.box('panel',0,1.23,-1.88,w,2.46,.16)
+    for(const side of sides)p.box('shaft',side*(w/2-.12),1.28,-.15,.16,2.56,.18)
+    p.box('walnut',0,.45,-.32,w,.89,.56)
+    p.box('penny',0,.92,-.32,w+.15,.09,.72)
+    p.box('tileRoof',0,2.61,-.9,w+.42,.25,2.63,.17)
+    p.ring('penny',0,2.25,-.13,.27,.041)
+    prop(p,river?'gauge':'tideClock',.49,1,-1.32,.53)
+    prop(p,river?'ticketPunch':'contract',-.69,.97,-.29,.61)
+    p.k.addModel('street.signage.blackwellBracket',{x:w*.4,y:1.91,z:.07,scale:.68})
+  })
 }

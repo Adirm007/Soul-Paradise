@@ -1,5 +1,5 @@
 import { half, sides, kit } from './materials.js'
-import { prop } from './props.js'
+import { prop, mineFinish, foundry, seam } from './props.js'
 import { rails } from './landmarks.js'
 
 // 所有窗以楼层底为零、外墙皮为 z=0。弧券与铆钉尽量沿用钢梁、砌块的实例批次。
@@ -233,6 +233,8 @@ function hoistParapet(g,w,d,h) {
   if(g.fine)g.k.add('winch',{y:h+.56,z:-d*.47,scale:.74})
   else b('bell',0,h+.94,-d*.47,1.6,.84,.94)
   for(const [ax,ay,az] of [[tx-.98,3.39,tz+.98],[x,2.94,z]]){
+    b('lip',ax,h+ay,az,.38,.41,.34)
+    g.t('steel',ax,h+ay,az,.224,.052,0,half)
     const cable=u=>[ax*u,h+1.08+(ay-1.08)*u-.37*Math.sin(Math.PI*u),-d*.47+(az+d*.47)*u]
     for(let i=0;i<5;i++)g.r('steel',cable(i/5),cable((i+1)/5),.06)
     if(g.fine)for(let i=1;i<16;i++)g.t('steel',...cable(i/16),.128,.031,i%2*half,0,.33)
@@ -780,5 +782,123 @@ export function build(k,ctx) {
   const key=ctx.key??(ctx.hookId??ctx.id).replace(/^mdl\.mornhall\./,'')
   const g=kit(k,ctx)
   g.buildingKey=key
+  if(ctx.lot)return carvedFront(g,ctx.lot,key)
   return models[key](g,ctx)
+}
+
+// 门外站位与屋基已在地形层装配。这里所有尺寸都相对门槛，不重复偏航。
+const badges={
+  surface_blockhouse:'signal',miners_guildhall:'axisMark',toll_house:'assayScales',
+  guard_armory:'watchRack',nightwatch_post:'brokenToken',axis_shrine:'axisMark',
+  toplight_niche:'chimeLantern',deep_school:'faultModel',ore_exchange:'assayScales',
+  cart_derby:'raceDial',steam_grotto:'pressureBath',stonewindow_inn:'chimeLantern',
+  bell_press:'shiftBoard',shaft_post:'punchClock',long_table:'lunchPail',
+  doll_repair:'prosthesis',lamp_tavern:'pitLamp',notary_desk:'sealPress',
+  'p.bunk_niche':'bunkChest','p.window_flat':'pitLamp','p.gallery_house':'wireSpools','p.dome_suite':'chimeLantern',
+  fort_quartermaster:'blastBox',surface_wayfarer_inn:'minersPick',bell_tea_counter:'stewPot',
+  vein_survey_hall:'surveyTripod',quartz_lamp_shop:'chimeLantern',dome_canteen:'tankard',
+  rail_armory_booth:'repairVice',patrol_infirmary:'gauge',ore_weigh_station:'assayScales',
+  pickaxe_smithy:'minersPick',cable_grease_shop:'cableReel',catwalk_noodle_bar:'stewPot',
+  upper_drygoods:'wireSpools',station_ticket_inn:'brassTickets',steam_bento_stall:'lunchPail',
+  bridge_signal_box:'signal',bridge_lamp_post:'pitLamp',bridge_tea_hut:'kegTap',
+  tunnel_scout_hall:'surveyTripod',blackroad_oil_store:'pipeValve',river_ferry_shed:'railSwitch'
+}
+
+function carvedFront(g,lot,key){
+  const {b,r,k}=g,[a,u,v]=lot.footprint
+  const w=Math.hypot(a.x-u.x,a.z-u.z),d=Math.hypot(u.x-v.x,u.z-v.z)
+  const h=lot.stories*3.15,span=w/2
+  const [bay]=mineStyle(key)
+  const housing=key.startsWith('p.')||key==='stonewindow_inn'
+  const timber=/inn|tea|canteen|noodle|tavern|long_table|bento/.test(key)
+  const guard=/blockhouse|armory|nightwatch|scout/.test(key)
+  const shrine=/shrine|toplight/.test(key)
+  const wall=housing?'oreSeam':timber?'pitwood':'stratum'
+  b(wall,0,h/2,-d*.5-.16,w,h,d-.32)
+  b('footstone',0,.24,-d/2,w+.11,.48,d+.06)
+  for(const s of sides){
+    b('oreSeam',s*(span-.14),h/2,-.18,.38,h,.56)
+    b('web',s*1.03,1.22,-.12,.2,2.44,.41)
+    b('lip',s*1.02,1.81,.103,.246,.07,.11)
+    b('pitwood',s*.48,1.24,-.075,.94,2.43,.13)
+    if(g.lod){
+      b('rivet',s*.16,1.11,.04,.079,.47,.1)
+      r('oxide',[s*span,0,-d+.28],[s*span,h,-d+.28],.095)
+      for(let f=0;f<lot.stories;f++)mineBay(g,(bay+f)%4,s*span,3.15*f,-d*.52,s*half,
+        f%2?'quartz':'flame',false,Math.min(.85,d/5))
+    }
+    const pane=(span-1.25)*.5
+    const x=s*(1.15+pane)
+    const id=s<0?lot.facade.bays[0]:lot.facade.bays.at(-1)
+    if(k.hasModel(id)){
+      k.addModel(id,{x,z:.29,w:pane*2,h:3,d:.68,lights:false,remap:mineFinish})
+      b(timber?'flame':'quartz',x,1.65,-.315,pane*1.32,1.16,.055)
+    }else mineBay(g,bay,x,0,-.21,0,timber?'flame':'quartz',true,Math.min(1,pane*.8))
+  }
+  k.add('doorFrame',{z:.075})
+  b(timber?'bell':'cageSkin',0,2.8,.1,2.7,.23,.47)
+  for(let i=1;i<lot.stories;i++){
+    const y=3.15*i
+    b('cageSkin',0,y,-d/2,w+.21,.22,d+.42)
+    if(housing){
+      foundry(g,key.includes('flat')?'arch.cliffDwelling.balconyNiche.w8':'arch.cliffDwelling.stoneWindowRow.w8',
+        0,y,-.55,w,3.1,1.12)
+    }else{
+      const n=Math.max(2,lot.facade.bays.length)
+      for(let j=0;j<n;j++)mineBay(g,(bay+i-1)%4,w*((j+.5)/n-.5),y,-.19,0,
+        i===1||shrine?'flame':'quartz',true,Math.min(.93,w/n/3))
+    }
+  }
+  b('cageSkin',0,h,-d/2,w+.34,.24,d+.55)
+  if(k.hasModel(lot.roof))k.addModel(lot.roof,{y:h+.09,z:-d/2,w:w+.5,d:d+.6,h:shrine?3.2:guard?1.06:1.85,
+    remap:{...mineFinish,slateRoof:'mornhallRoofCage',clayRoofTile:'copperPatina'}})
+  else dripRoof(g,w,d,h+.09)
+  k.addModel('street.signage.mornhallBracket',{x:1.25,y:2.16,z:.27,lights:false})
+  b('steel',span-.83,1.09,.21,1.23,.12,.76)
+  prop(g,badges[key],span-.83,1.15,.28,.48)
+  if(guard){
+    for(const s of sides){
+      g.at(s*(span-.43),0,-.87,()=>bastion(g,0,h+1.67,0),0,[.48,1,.51])
+      b('warning',s*(span-1.44),h-.45,.48,.52,2.24,.1)
+    }
+    if(key==='surface_blockhouse'){
+      b('snow',0,h+1.22,-d/2,w+.68,.18,d+.55)
+      k.addModel('arch.liftShaft.winchTimber.h12',{x:-1,y:h+1.27,z:-d/2,w:3,h:5.6,d:3,remap:mineFinish})
+    }
+  }else if(shrine){
+    k.add('stoneArchway',{y:0,z:.32,w:4.45,h:4.57,d:.95,remap:{stone:'mornhallOreVein'}})
+    prop(g,'axisMark',0,3.51,.97,1.35)
+    for(const s of sides)prop(g,'chainLamp',s*2.06,3.2,.66,.84)
+    g.light([0,3,.85],0x8fd6ff,1,6.4,{kind:'crystal'})
+  }else if(key==='ore_exchange'||key==='miners_guildhall'||key==='deep_school'){
+    gallery(g,w-.68,3.11)
+    for(const s of sides){
+      g.c('bell',s*(span-.25),h*.5,.3,.17,.29,h,10)
+      prop(g,key==='miners_guildhall'?'minersPick':'axisMark',s*2.4,h,.24,.86)
+    }
+    if(key==='ore_exchange')k.add('clockFace',{y:5.14,z:.4,r:1.06})
+  }else if(key==='cart_derby'){
+    // 顶部露天环轨，两道直线由双半圆连接。
+    for(const radius of [1.22,1.83]){
+      for(const s of sides){
+        b('steel',0,h+2.06,-d*.5+s*radius,w-5,.16,.12)
+        for(let j=0;j<10;j++){
+          const p=i=>[s*(span-2.5+radius*Math.sin(i*Math.PI/10)),h+2.06,-d*.5+radius*Math.cos(i*Math.PI/10)]
+          r('bell',p(j),p(j+1),.083)
+        }
+      }
+    }
+    prop(g,'oreTruck',1,h+2.19,-d*.5+1.54,.78)
+  }else if(key==='steam_grotto'||key==='pickaxe_smithy'){
+    heat(g,-span*.52,h+1.1,d*.5)
+    seam(g,.45,2.94,.25,2.6,.65)
+    g.light([1.4,2.23,.68],key==='steam_grotto'?0x96eaff:0xff812d,.94,6,{kind:key==='steam_grotto'?'crystal':'fire'})
+  }else if(timber){
+    canopy(g,w*.74,2.84,key.includes('tea')?'felt':'warning')
+    if(lot.stories>1)gallery(g,w*.62,3.26)
+    prop(g,'chainLamp',1.83,2.84,.65,.7)
+  }else if(key==='bridge_signal_box'||key==='vein_survey_hall'){
+    prop(g,key==='bridge_signal_box'?'signal':'surveyTripod',0,h+1.8,-d*.48,1.21)
+  }
+  return true
 }

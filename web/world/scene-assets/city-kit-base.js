@@ -1,7 +1,7 @@
 import * as T from '../three.module.js';
 import {stableCode} from './layout.js';
 import {applySurface} from '../hd2d/surface.js';
-import {acquireSurface,extras,kitRevision,instantiate,disposeModel,modelFor,modelSpec} from './models.js';
+import {acquireSurface,baseMaterial as fallback,kitRevision,instantiate,disposeModel,modelFor,modelSpec} from './models.js';
 
 /**
  * 主城环境件。局部 Y 向上，正面 +Z，角度一律弧度，单位与现有渲染网格相同。
@@ -150,10 +150,17 @@ function surfaceMaps(kind,size,seed) {
   return [map,texture(relief)];
 }
 
-const translucent=kind=>kind==='glass' || kind==='stainedGlass' || kind==='ice';
+const glassOpacity={glass:.4,stainedGlass:.68,ice:.76,frostedGlass:.65,stainedAmber:.68};
+const translucent=(kind,spec)=>!!spec?.transparent || Object.hasOwn(glassOpacity,kind);
+// 整条贴图链不可用时仍按原材质响应天气。这里只列 finish 与基础材质不同的项。
+const finishOverrides={
+  wallpaper:'cloth',shoji:'glass',mossJoint:'stone',sandRipple:'earth',cedarShingle:'tile',
+  washiPanel:'glass',terrazzo:'stone',ropeHemp:'cloth',sylvaneRoofBark:'tile',
+  blackwellShale:'stone',mornhallOreVein:'stone',mornhallFloorShale:'stone'
+};
 
 /**
- * @param {string} kind cityMaterials 中的材料名。
+ * @param {string} kind cityMaterials 或 extras 中的材料名。
  * @param {{size?:number,seed?:string|number}} options 32–256 像素方形周期图。独立创建，归调用者。
  * @returns {T.MeshStandardMaterial} 可用实例色染色，释放调用 disposeCityMaterial。
  */
@@ -162,13 +169,12 @@ export function cityMaterial(kind,options={}) {
 }
 
 const surfaceLeases=new WeakMap(),disposed=new WeakSet();
-const fallback=kind=>Object.hasOwn(extras,kind)?extras[kind]:kind;
 export function hd2dMaterial(kind,options={}) {
   const original=fallback(kind);
   if(!Object.hasOwn(materials,original)) throw new RangeError('未知城市材质 '+kind);
   const lease=acquireSurface(kind);
   if(!lease) {
-    const mat=proceduralMaterial(original,options);
+    const mat=proceduralMaterial(original,options,kind);
     if(options.glb) {
       // 即便该材质包损坏，GLB 的 COLOR_0 依然是间接光遮蔽，不是漫反射颜色。
       mat.vertexColors=true;
@@ -184,7 +190,7 @@ export function hd2dMaterial(kind,options={}) {
     return mat;
   }
   const {spec,maps,shared}=lease;
-  const glass=translucent(kind),emit=!!maps.emissive;
+  const glass=translucent(kind,spec),emit=!!maps.emissive;
   const mat=new T.MeshStandardMaterial({
     name:kind==='leaf'?'spruce':'city/'+kind,
     map:maps.albedo,normalMap:maps.normal,normalScale:new T.Vector2().setScalar(spec.normalScale??1),
@@ -200,21 +206,21 @@ export function hd2dMaterial(kind,options={}) {
     glb:options.glb,bands:options.bands,tint:options.tint},shared);
 }
 
-function proceduralMaterial(kind,{size=64,seed=1}={}) {
+function proceduralMaterial(kind,{size=64,seed=1}={},requested=kind) {
   if(!Object.hasOwn(materials,kind)) throw new RangeError('未知城市材质 '+kind);
   const [,finish,,metalness,bumpScale]=materials[kind];
   const [map,relief]=surfaceMaps(kind,Math.min(256,Math.max(32,Math.round(size)||64)),seed);
-  const glass=translucent(kind);
+  const glass=translucent(requested);
   const mat=new T.MeshStandardMaterial({
     // 现场依据材质名识别常绿枝叶，依据金属度区分漆器、瓦和金属。
     name:kind==='leaf'?'spruce':'city/'+kind,map,bumpMap:relief,bumpScale,roughnessMap:relief,metalnessMap:relief,
     roughness:1,metalness,
-    transparent:glass,opacity:kind==='glass'?.4:kind==='stainedGlass'?.68:kind==='ice'?.76:1,depthWrite:!glass,
+    transparent:glass,opacity:glassOpacity[requested]??1,depthWrite:!glass,
     side:glass || kind==='daylight'?T.DoubleSide:T.FrontSide,
     emissive:({light:0xffaf4c,paper:0xe57838,water:0x275858,daylight:0xc2e7ff,crystal:0x8bbde0,stainedGlass:0x7e426c,cinder:0x882c12})[kind]??0,
     emissiveIntensity:kind==='light'?.83:kind==='daylight'?.57:kind==='cinder'?.32:.23
   });
-  mat.userData.finish=finish;
+  mat.userData.finish=finishOverrides[requested]??finish;
   return mat;
 }
 
@@ -243,10 +249,14 @@ function shadowMaterial() {
   return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false});
 }
 
-const shared=new Map(),owners=new WeakMap();
+const shared=new Map(),owners=new WeakMap(),borrowed=new WeakMap();
 function take(key,make) {
   if(!shared.has(key)) shared.set(key,{value:make(),refs:0});
   const item=shared.get(key);item.refs++;return item.value;
+}
+function giveBack(key) {
+  const entry=shared.get(key);
+  if(!--entry.refs) {disposeCityMaterial(entry.value);shared.delete(key);}
 }
 
 // 同一材质的环饰、锥度不同的柱件经常共用索引和纹理坐标。实例各选一套原始
@@ -287,6 +297,107 @@ export function disposeCityKit(root) {
     const release=owners.get(node);
     if(release) {owners.delete(node);release();}
   });
+}
+
+/**
+ * 像素人等动态件装配后会永久改挂自己的材质。在首次挂载前退还已无网格使用的共享材质，
+ * 免得上一街区的贴图被这份空引用留到整城退出。仍在使用的材质和其他持有者不受影响。
+ * @param {T.Group} root finish() 返回的根。
+ */
+export function settleCityKit(root) {
+  const refs=borrowed.get(root);
+  if(!refs) return;
+  const used=new Set();
+  root.traverse(node=>{for(const mat of [node.material].flat()) if(mat) used.add(mat);});
+  const idle=refs.filter(key=>!used.has(shared.get(key).value));
+  if(!idle.length) return;
+  const kept=refs.filter(key=>!idle.includes(key));
+  refs.splice(0,refs.length,...kept);
+  for(const key of idle) giveBack(key);
+}
+
+// 两级日照和灯的六个面只读实体轮廓。按空间格与剔面方式合并深度网格，
+// 街区投影保留每个剖切组的连续索引段。引用随深度网格释放，不进入 userData 或存档。
+const shadowRanges=new WeakMap();
+export const cityShadowRanges=batch=>shadowRanges.get(batch);
+
+// 不跨运动节点。透明、镂空、变形和自定义深度件继续使用各自的投影路径。
+// 第三参仍接受旧版独立投影根。已定位的场景用 {localToRoot:true,parent:root}。
+export function batchCityShadows(root,shadowLayer,options={}) {
+  const parent=options.isObject3D?options:options.parent??root;
+  const localToRoot=!options.isObject3D && options.localToRoot;
+  const cellSize=options.cellSize??16;
+  let inverse;
+  if(localToRoot) {
+    root.updateWorldMatrix(true,true,true);
+    if(!root.matrixWorld.determinant()) return;
+    inverse=root.matrixWorld.clone().invert();
+  } else root.updateMatrixWorld(true);
+  const cells=new Map(),materials=new Map(),group=new T.Group(),sources=[];
+  const pos=new T.Vector3(),instance=new T.Matrix4();
+  const street=parent===root&&!localToRoot;
+  const collect=(node,owner=root)=>{
+    if(node.userData.moving||!node.visible) return;
+    if(street&&(node.userData.cutKind||node.name.startsWith('far-bank/'))) owner=node;
+    for(const child of node.children) collect(child,owner);
+    if(!node.isMesh||!node.castShadow) return;
+    const m=node.material,g=node.geometry;
+    if(node.layers.mask===8 && !localToRoot) {node.castShadow=false;return;}
+    if(node.layers.mask!==1||!m.isMeshStandardMaterial||m.transparent||m.alphaTest||m.alphaMap||
+       m.displacementMap||node.customDepthMaterial||node.customDistanceMaterial||
+       g.morphAttributes.position||node.isSkinnedMesh||g.drawRange.count!==Infinity) return;
+    if(!g.boundingSphere) g.computeBoundingSphere();
+    const side=m.shadowSide??m.side;
+    const base=node.matrixWorld.clone();
+    if(inverse) base.premultiply(inverse);
+    for(let i=0;i<(node.isInstancedMesh?node.count:1);i++) {
+      let matrix=base;
+      if(node.isInstancedMesh) {node.getMatrixAt(i,instance);matrix=base.clone().multiply(instance);}
+      pos.copy(g.boundingSphere.center).applyMatrix4(matrix);
+      const key=[side,Math.floor(pos.x/cellSize),Math.floor(pos.z/cellSize)].join('/');
+      if(!cells.has(key)) cells.set(key,{side,parts:[],vertices:0,indices:0});
+      const cell=cells.get(key);
+      cell.parts.push({g,matrix,owner});
+      cell.vertices+=g.attributes.position.count;
+      cell.indices+=(g.index??g.attributes.position).count;
+    }
+    sources.push(node);
+  };
+  collect(root);
+  if(!cells.size) return;
+  group.name='静态投影';
+  owners.set(group,()=>{
+    for(const source of sources) source.castShadow=true;
+    for(const mesh of group.children) mesh.geometry.dispose();
+    for(const material of materials.values()) material.dispose();
+  });
+  for(const {side,parts,vertices,indices} of cells.values()) {
+    const points=new Float32Array(vertices*3),faces=vertices>=65535?new Uint32Array(indices):new Uint16Array(indices);
+    let base=0,offset=0;
+    const ranges=[];
+    for(const {g,matrix,owner} of parts) {
+      if(street&&ranges.at(-1)?.node!==owner) ranges.push({node:owner,start:offset});
+      const p=g.attributes.position;
+      for(let i=0;i<p.count;i++) pos.fromBufferAttribute(p,i).applyMatrix4(matrix).toArray(points,(base+i)*3);
+      for(let i=0;i<(g.index??p).count;i++) faces[offset++]=base+(g.index?g.index.getX(i):i);
+      base+=p.count;
+    }
+    const shape=new T.BufferGeometry();
+    shape.setAttribute('position',new T.BufferAttribute(points,3));
+    shape.setIndex(new T.BufferAttribute(faces,1));
+    shape.computeBoundingSphere();
+    if(!materials.has(side)) materials.set(side,new T.MeshBasicMaterial({side}));
+    const mesh=new T.Mesh(shape,materials.get(side));
+    if(ranges.some(r=>r.node!==root)) shadowRanges.set(mesh,ranges);
+    mesh.layers.set(shadowLayer);
+    mesh.castShadow=true;
+    mesh.raycast=()=>{};
+    mesh.userData.noPick=true;
+    group.add(mesh);
+  }
+  parent.add(group);
+  for(const source of sources) source.castShadow=false;
+  return group;
 }
 
 function bake(entries) {
@@ -334,14 +445,14 @@ function spatialBatches(shape,list) {
   const unit=(shape.index??shape.attributes.position).count/3;
   const batches=[];
   function split(items) {
-    if(items.length>1 && items.length*unit>4096) {
+    if(items.length>1 && items.length*unit>16384) {
       let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
       for(const {matrix} of items) {
         const x=matrix.elements[12],z=matrix.elements[14];
         x0=Math.min(x0,x);x1=Math.max(x1,x);
         z0=Math.min(z0,z);z1=Math.max(z1,z);
       }
-      if(Math.max(x1-x0,z1-z0)>11) {
+      if(Math.max(x1-x0,z1-z0)>18) {
         const alongX=x1-x0>z1-z0,axis=alongX?12:14;
         const mid=alongX?(x0+x1)/2:(z0+z1)/2,left=[],right=[];
         for(const item of items) (item.matrix.elements[axis]<mid?left:right).push(item);
@@ -357,42 +468,75 @@ function spatialBatches(shape,list) {
   return batches;
 }
 
+// 一次放置对应一件灯具。只合并光源，灯罩和每个发光芯的几何均保留。
+function placeLights(lights,specs,{matrix,groupLights,slab,drop}) {
+  const position=s=>s.point??s.position??s.at;
+  function emit(spec,point) {
+    const light={...spec,point:point.applyMatrix4(matrix)};
+    if(slab!==undefined) light.slab=slab;
+    if(drop!==undefined) light.drop=drop;
+    lights.push(light);
+  }
+  if(groupLights) {
+    const center=new T.Vector3(),p=new T.Vector3();
+    for(const spec of specs) center.add(p.fromArray(position(spec)));
+    center.divideScalar(specs.length);
+    const fixture={...specs[0],...groupLights};
+    if(fixture.at) fixture.at=center.toArray();
+    if(fixture.position) fixture.position=center.toArray();
+    emit(fixture,center);
+  } else for(const spec of specs) emit(spec,new T.Vector3().fromArray(position(spec)));
+}
+
 // 各挂点保留独立变换和光源。空间分批只分实例缓冲，仍共享同一套材质和几何。
 function placeModels(root,models,instances) {
-  const lights=[],pivots=[];
+  const lights=[],pivots=[],slots=new Map();
   for(const {group,placements} of models.values()) {
     const {model,noPick,layer}=group.userData;
-    for(const {matrix,lit} of placements) {
-      if(lit) for(const spec of group.userData.lights) {
-        const point=new T.Vector3().fromArray(spec.point??spec.position).applyMatrix4(matrix);
-        lights.push({...spec,point});
-      }
+    for(const placement of placements) {
+      const {matrix,lit}=placement;
+      if(lit && group.userData.lights.length) placeLights(lights,group.userData.lights,placement);
       for(const pivot of group.userData.pivots) pivots.push({model,pivot,matrix});
-    }
-    if(placements.length===1) {
-      group.matrixAutoUpdate=false;
-      group.matrix.copy(placements[0].matrix);
-      root.add(group);
-      continue;
     }
     const batch=new T.Group();
     batch.name=model;
+    batch.layers.mask=group.layers.mask;
     batch.userData={model,noPick,layer};
-    root.add(batch);
+    // 同一 GLB 的多种换色方案常共用其余材质槽。只在这个静态 kit 内按实际槽合批，
+    // 保留透明排序和框景边界。动态件、各户剖切都在独立的 kit 内。
     for(const src of group.children) {
       src.updateMatrix();
-      const m=new T.Matrix4();
-      for(const list of spatialBatches(src.geometry,placements)) {
-        const mesh=new T.InstancedMesh(src.geometry,src.material,list.length);
-        mesh.name=src.name;
-        mesh.userData={...src.userData};
-        mesh.castShadow=src.castShadow;mesh.receiveShadow=src.receiveShadow;
-        if(noPick) mesh.raycast=()=>{};
-        list.forEach(({matrix},i)=>mesh.setMatrixAt(i,m.multiplyMatrices(matrix,src.matrix)));
+      const key=[src.geometry.id,src.material.id,src.layers.mask,noPick,src.castShadow,
+        src.material.transparent||layer===2?group.id:0].join('/');
+      let slot=slots.get(key);
+      if(!slot) {
+        slot={src,batch,list:[]};
+        slots.set(key,slot);
+        if(!batch.parent) root.add(batch);
+      }
+      for(const {matrix} of placements)
+        slot.list.push({matrix:new T.Matrix4().multiplyMatrices(matrix,src.matrix)});
+    }
+  }
+  for(const {src,batch,list} of slots.values()) {
+    for(const items of spatialBatches(src.geometry,list)) {
+      let mesh;
+      if(items.length===1) {
+        mesh=new T.Mesh(src.geometry,src.material);
+        mesh.matrixAutoUpdate=false;
+        mesh.matrix.copy(items[0].matrix);
+      } else {
+        mesh=new T.InstancedMesh(src.geometry,src.material,items.length);
+        items.forEach(({matrix},i)=>mesh.setMatrixAt(i,matrix));
         mesh.computeBoundingSphere();
         instances.push(mesh);
-        batch.add(mesh);
       }
+      mesh.layers.mask=src.layers.mask;
+      mesh.name=src.name;
+      mesh.userData={...src.userData};
+      mesh.castShadow=src.castShadow;mesh.receiveShadow=src.receiveShadow;
+      if(src.userData.noPick) mesh.raycast=()=>{};
+      batch.add(mesh);
     }
   }
   root.userData.lights=lights;
@@ -408,10 +552,12 @@ function placeModels(root,models,instances) {
  * ring(mat,x,y,z,r,tube,rx=0,ry=0,rz=0,tint) 默认 XY 面。contact(x,y,z,w,d) 接触影。
  * ball(mat,x,y,z,rx,ry,rz,tint) 椭球，vault(mat,x,y,z,riseRadius,height) 上半球壳，原点在起拱面。
  * add(kind,{x,y,z,yaw,scale,seed,tier}) 参见 cityParts，scale 可为正数或三轴数组。
- * addModel(id,{x,y,z,yaw,scale,w,h,d,lod,tint,lights,remap}) 按清单键调用扩展件。
+ * hasModel(id) 查询完整清单键。addModel(id,{x,y,z,yaw,scale,w,h,d,lod,tint,lights,remap,fallback})
+ * groupLights 为 true 或灯光参数对象时取灯芯中心，slab、drop 按放置透传。lights:false 始终禁灯。
+ * 缺件时可提供 fallback(k) 在当前父坐标系自行搭建，或在调用前用 hasModel 分支。
  * withTransform({x,y,z,yaw,scale},k=>...) 在局部坐标装配一组图元。所有颜色为 sRGB。
  */
-export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=city}={}) {
+export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=city,scope}={}) {
   const effectiveDetail=detail && lod>0;
   const shapes=new Map(),bins=new Map(),models=new Map();
   let basis=new T.Matrix4(),closed=false;
@@ -495,15 +641,18 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=cit
     const key=JSON.stringify([id,level,opt.tint,remap,low]);
     let row=models.get(key);
     if(!row) {
-      const group=instantiate(id,level,{tint:opt.tint,remap,low});
+      const group=instantiate(id,level,{tint:opt.tint,remap,low,scope});
       if(!group) return false;
       row={group,placements:[]};
       models.set(key,row);
     }
-    row.placements.push({matrix,lit:opt.lights!==false});
+    row.placements.push({matrix,lit:opt.lights!==false,groupLights:opt.groupLights,slab:opt.slab,drop:opt.drop});
     return true;
   }
-  const addModel=(id,opt={})=>{queueModel(id,opt);return kit;};
+  const addModel=(id,opt={})=>{
+    if(!queueModel(id,opt) && typeof opt.fallback==='function') opt.fallback(kit);
+    return kit;
+  };
   const add=(kind,opt={})=>{
     if(!Object.hasOwn(parts,kind)) throw new RangeError('未知城市构件 '+kind);
     const tier=Math.max(1,Math.min(3,Math.round(opt.tier??2)));
@@ -520,13 +669,14 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=cit
     const root=new T.Group(),geometry=new Set(),refs=[],instances=[];
     root.name='城市环境件';
     const append=(kind,shape,list,cast)=>{
-      const shadow=kind==='shadow',key=kitRevision()+'/'+kind+(list?'/instance':'/mesh');
+      const shadow=kind==='shadow',key=[scope,kitRevision(),kind].join('/')+(list?'/instance':'/mesh');
+      geometry.add(shape);
       const material=take(key,()=>{
         const m=shadow?shadowMaterial():cityMaterial(kind,{bands:!list});
         m.vertexColors=!list;
         return m;
       });
-      refs.push(key);geometry.add(shape);
+      refs.push(key);
       const mesh=list?new T.InstancedMesh(shape,material,list.length):new T.Mesh(shape,material);
       if(list) {
         list.forEach((item,i)=>{
@@ -543,13 +693,13 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=cit
       if(shadow) {mesh.userData.contact=true;mesh.raycast=()=>{};}
       root.add(mesh);
     };
-    for(const {mat,cast,groups} of bins.values()) {
+    function buildBin({mat,cast,groups}) {
       const singles=[],profiles=new Map(),small=[];
       // 同材质的短实例队列会各占一次绘制和投影。限制展开的顶点量，
       // 保留透明件的排序、接触影及带多套轮廓的实例纹理。
       const submit=(kind,shape,list)=>{
         if(kind!=='shadow' && !translucent(kind) && !list[0].morphTargetInfluences &&
-           list.length*shape.attributes.position.count<=2048) small.push(list);
+           list.length*shape.attributes.position.count<=4096) small.push(list);
         else for(const batch of spatialBatches(shape,list)) append(kind,shape,batch,cast);
       };
       for(const [id,items] of groups) {
@@ -578,19 +728,26 @@ export function createCityKit({seed=1,detail=true,lod=detail?2:0,city,cityId=cit
       }
       if(singles.length) append(mat,bake(singles),null,cast);
     }
-    for(const g of shapes.values()) if(!geometry.has(g)) g.dispose();
-    shapes.clear();bins.clear();
-    placeModels(root,models,instances);
-    owners.set(root,()=>{
+    function release() {
       for(const mesh of instances) mesh.dispose();
       for(const {group} of models.values()) disposeModel(group);
       models.clear();
       for(const g of geometry) g.dispose();
-      for(const key of refs) {
-        const entry=shared.get(key);
-        if(!--entry.refs) {disposeCityMaterial(entry.value);shared.delete(key);}
-      }
-    });
+      for(const key of refs) giveBack(key);
+    }
+    try {
+      for(const bin of bins.values()) buildBin(bin);
+      placeModels(root,models,instances);
+    } catch(error) {
+      // 取图失败时根尚未交给街区，已借到的模型、材质和几何在这里退还。
+      release();
+      throw error;
+    } finally {
+      for(const g of shapes.values()) if(!geometry.has(g)) g.dispose();
+      shapes.clear();bins.clear();
+    }
+    owners.set(root,release);
+    borrowed.set(root,refs);
     return root;
   }
   const kit={box,cylinder,rod,ring,ball,vault,contact,add,addModel,hasModel,withTransform,finish,detail:effectiveDetail,lod};

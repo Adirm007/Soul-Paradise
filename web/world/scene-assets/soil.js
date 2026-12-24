@@ -1,5 +1,5 @@
 import * as T from '../three.module.js';
-import {grain,rise,gridFor,contains} from './layout.js';
+import {grain,gridFor,contains} from './layout.js';
 
 // 一幅底纹跨十二米。斑块、裂缝、苔毯和风化砾石均环绕采样，所在区段只决定世界坐标。
 // 底纹保存为像素，纹理和网格由当前装配件持有，回收时不依赖另一个舞台。
@@ -105,7 +105,7 @@ function mapFor(kind) {
   map.name='坡土/'+kind;
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.colorSpace=T.SRGBColorSpace;
-  map.generateMipmaps=true;
+  map.generateMipmaps=true;map.anisotropy=4;
   map.magFilter=T.NearestFilter;
   map.minFilter=T.LinearMipmapLinearFilter;
   map.needsUpdate=true;
@@ -114,7 +114,10 @@ function mapFor(kind) {
 
 // 路端连到本层中央的行迹只取公开的通路。上层跨谷桥与下方的岸地分别采样。
 export function wearing(env) {
-  if(env.track) return env.track;
+  const rise=env.rise??.36;
+  const revision=[env.layoutVersion,env.fingerprint].join('/');
+  if(env.track&&env.trackRevision===revision) return env.track;
+  env.trackRevision=revision;
   const tracks=[],grid=gridFor(env);
   for(const q of env.decks) {
     if(q.style!=='wild') continue;
@@ -163,6 +166,7 @@ export function wearing(env) {
 
 // 所有地表都从同一世界点求光色，格边两侧的颜色相等。大范围深浅另由真实岸线与高差决定。
 export function soil(env,ground,offset={x:0,y:0,z:0}) {
+  const rise=env.rise??.36;
   const kind=env.kind==='town'?'lane':Object.hasOwn(tones,ground)?ground:'slate';
   const color=new T.Color();
   const positions=[],uv=[],colors=[],indices=[];
@@ -225,7 +229,7 @@ export function soil(env,ground,offset={x:0,y:0,z:0}) {
     g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
     const map=mapFor(kind);
     const mat=new T.MeshStandardMaterial({name:'earth/'+kind,map,bumpMap:map,bumpScale:.064,
-      roughness:.94,vertexColors:true,side:T.DoubleSide});
+      roughness:.86,vertexColors:true,side:T.DoubleSide});
     const mesh=new T.Mesh(g,mat);
     mesh.castShadow=mesh.receiveShadow=true;
     Object.assign(mesh.userData,{finish:'earth',ownedSurface:true});

@@ -2,16 +2,17 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import example from '../../examples/潮尺工坊/content-pack.json' with {type:'json'};
+import { fieldLoop } from './wild-route.ts';
 import { routeTo } from '../../src/roads.ts';
 import { extendContent } from '../../src/world/content-pack.ts';
 import { doorsFit } from '../../src/world/doors.ts';
 import { worldVersion } from '../../src/world/edition.ts';
 import { library,type Library } from '../../src/world/library.ts';
-import { bodyHeight,lift,machinery,slabDepth } from '../../src/world/passage.ts';
+import { bodyHeight,lift,slabDepth } from '../../src/world/passage.ts';
 import { sceneOf,sceneRef } from '../../src/world/scene.ts';
-import { sectionFits,sharedEdge,spaceInteractions,supportAt,validSpace } from '../../src/world/scene-space.ts';
-import { openingsFor,roomHeight,streamFor,surfaceAt } from '../../src/world/scene-surfaces.ts';
-import { navigation,position,sideLanes,type Point } from '../../src/world/space.ts';
+import { sectionFits,sharedEdge,spaceInteractions,validSpace } from '../../src/world/scene-space.ts';
+import { openingsFor,roomHeight,streamFor } from '../../src/world/scene-surfaces.ts';
+import { navigation,position,type Point } from '../../src/world/space.ts';
 import { create,here,observe,resolve,type Action,type State } from '../../src/world/simulation.ts';
 import { bridgeArches,bridgePlan,edgeLots,environmentFor,roofPlan,contains,moved } from '../../web/world/scene-assets/layout.js';
 
@@ -21,7 +22,7 @@ assert.ok(output && Number.isSafeInteger(count) && count>=100,'输出文件、�
 for(const w of [townWidth,fieldWidth]) if(w) assert.ok(Number.isFinite(Number(w)) && Number(w)>0);
 function trace(s:State,kit:Library) {
   const view=()=>observe(s,kit),start=view().frame;
-  const steps:Point[]=[start.foot];
+  const steps:Point[]=[start.foot],vertical=here(s).space.generatorVersion===4?1:lift;
   const receipts:unknown[]=[];
   function take(action:Action) {
     const tick=s.ticks,ref=sceneRef(s),result=resolve(s,action,kit);
@@ -37,7 +38,7 @@ function trace(s:State,kit:Library) {
     let distance=0,mainDistance=0;
     for(let i=1;i<steps.length;i++) {
       const a=steps[i-1]!,b=steps[i]!;
-      distance+=Math.hypot(a.x-b.x,(a.y-b.y)*lift,a.z-b.z);
+      distance+=Math.hypot(a.x-b.x,(a.y-b.y)*vertical,a.z-b.z);
       if(i<main) mainDistance=distance;
     }
     const span=(axis:'x'|'z')=>{
@@ -138,10 +139,10 @@ function sample(seed:string,kit:Library) {
     }
     assert.equal(here(state).district,district);
   }
-  const main=new Set([state.at]);
+  const streetsMain=new Set([state.at]);
   reach('quay');
   const end=town.length();
-  for(const id of routeTo(map.sites,map.start,id=>id===state.at,id=>map.sites[id]!.kind==='town')!) main.add(id);
+  for(const id of routeTo(map.sites,map.start,id=>id===state.at,id=>map.sites[id]!.kind==='town')!) streetsMain.add(id);
   reach('arcade');
   reach('gate');
   assert.equal(state.at,map.start);
@@ -153,123 +154,60 @@ function sample(seed:string,kit:Library) {
   const fieldFallback=validate(field,field.at);
   const retries=sceneOf(field.map,field.at).layout!.placementRetries?.[field.at]??0;
   const landmarks=new Map<string,Set<number>>();
-  const loop=['entry','fork','creek','bank','ridge','peak','ridge','slope','fork','entry'];
+  const semantic=space.semantic!,{main,bridges,views}=semantic;
+  const hut=space.decks.find(d=>d.id==='hut')!;
+  // v4 的正式山屋以 refuge 标识，只有箱子的 hut-short 仍计作简化。
+  const simpleHut=!hut.purpose && (semantic.roles.hut!=='refuge' || hut.layout.items.length<=1);
   const branch=space.links.find(l=>l.to==='hut')!.from;
-  const mountain=space.barriers?.filter(b=>b.kind==='cliff')??[];
-  const tower=space.barriers?.find(b=>b.kind==='monument');
-  assert.ok(tower && tower.height>bodyHeight*4 && mountain.length>0);
-  const stairs=space.links.filter(l=>l.broad && l.access).map(l=>{
-    const faces=machinery(l)!.surfaces.filter(s=>s.part==='tread');
-    const first=faces[0]!;
-    const width=Math.max(first.width,first.depth),pitch=Math.min(first.width,first.depth);
-    const step=(first.y-l.path[0]!.y)*lift;
-    assert.ok(width>=3.79 && Math.abs(step-.18)<.0001 && Math.abs(pitch-.28)<.0001);
-    return {from:l.from,to:l.to,width,pitch,step,levels:(l.path.at(-1)!.y-l.path[0]!.y)*lift};
-  });
-  assert.ok(stairs.some(l=>l.to==='summit'));
-  const crossing=space.links.find(l=>l.from==='slope' && l.to==='ridge')!;
-  const bridge=space.covers!.find(c=>c.kind==='bridge')!;
-  const paths=sideLanes(crossing);
-  assert.equal(paths.length,2);
-  const valley=space.decks.find(d=>d.id==='creek')!;
-  const clearance=surfaceAt(space,valley).clearance;
-  assert.ok(clearance && clearance>=bodyHeight && Math.abs(clearance-10*lift+slabDepth)<.001);
-  let posts=0,arches=0;
-  const views:{deck:string;tower:boolean;cliffs:number[]}[]=[];
-  const exposed=new Set<number>();
-  // 安全让开溪床、附屋和梯道时，峭壁可以只落在入口与坡顶。逐段核对公开的宿主，
-  // 并确认走完全程能逐个看到所有已留地的岩床。不能把远处未公开的墙塞进溪谷。
-  function checkOutcrop() {
-    const scene=terrain.view(),env=environmentFor(scene),deck=scene.space.deck!.id;
-    const hosts=new Set(scene.frame.sections[0]!.surfaces.map(p=>p.deck));
-    hosts.add(deck);
-    const cliffs=mountain.map((b,i)=>({b,i})).filter(({b})=>deck!=='hut' && b.deck && hosts.has(b.deck));
-    assert.equal(env.ridges.length,cliffs.length,deck+' 的岩床投影');
-    for(const [j,{b,i}] of cliffs.entries()) {
-      const ridge=env.ridges[j],{x,y,z,width,depth,height,side}=b;
-      assert.deepEqual(ridge.box,{x,y,z,width,depth,height,side});
-      assert.ok(ridge.tiers.length>0 && ridge.tiers.every((t:{height:number})=>t.height>0));
-      exposed.add(i);
-    }
-    if(['creek','ridge','slope','peak','summit'].includes(deck)) assert.deepEqual(env.tower,tower);
-    else assert.ok(!env.tower);
-    views.push({deck,tower:!!env.tower,cliffs:cliffs.map(c=>c.i)});
-  }
-  checkOutcrop();
+  const loop=fieldLoop(space);
+  const visited=new Set<string>();
   function walk(id:string) {
     const edge=terrain.view().space.connections.find(c=>c.toDeck===id);
     assert.ok(edge,id);
     terrain.take({type:'walk',at:ref,to:edge.to});
     const scene=terrain.view(),landmark=scene.wilderness?.landmark;
     assert.equal(scene.space.deck?.id,id);
-    checkOutcrop();
-    if (landmark) {
+    assert.equal(scene.frame.foot.y,space.decks.find(d=>d.id===id)!.y);
+    assert.equal(!!landmark,views.includes(id),id);
+    if(landmark){
+      visited.add(id);
       const heights=landmarks.get(landmark.id)??new Set<number>();
       heights.add(scene.frame.foot.y);
       landmarks.set(landmark.id,heights);
     }
   }
-  for(const id of loop.slice(1,6)) {
-    walk(id!);
-    if(id==='creek') {
-      const env=environmentFor(terrain.view());
-      assert.deepEqual(env.tower,tower);
-      const plan=bridgePlan(env,bridge);
-      const ribs=bridgeArches(env,bridge,plan);
-      arches=ribs.length;
-      assert.ok(arches && ribs.every((q:{drop:number})=>q.drop>0));
-      posts=plan.posts.length;
-      assert.equal(plan.width,3);
-      for(const p of plan.posts) assert.ok(!env.layer.some((q:Point & {width:number;depth:number})=>
-        q.y<bridge.y && Math.abs(q.x-p.foot.x)<q.width/2+p.size/2 && Math.abs(q.z-p.foot.z)<q.depth/2+p.size/2));
-    }
-  }
+  for(const id of main.slice(1,-1))walk(id);
   const peak=terrain.length();
-  walk('summit');
-  assert.equal(terrain.view().frame.foot.y,20);
-  walk('peak');
-  for(const id of loop.slice(6)) {
-    if(id==='slope') {
-      const i=Math.floor(paths[0]!.length/2);
-      for(const row of paths) {
-        const stop=row[i]!;
-        terrain.take({type:'walk',at:ref,to:position(stop)});
-        assert.equal(supportAt(space)?.step,i+1);
-        assert.equal(terrain.view().space.transit?.progress,i+1);
-        assert.deepEqual(observe(JSON.parse(JSON.stringify(field)) as State,kit),terrain.view());
-      }
-    }
-    walk(id!);
-  }
-  // 支路另走，避免把探屋和往返长度计入主路跨度。
-  const index=loop.indexOf(branch);
-  assert.ok(index>=0);
-  for(const id of loop.slice(1,index+1)) walk(id!);
+  for(const id of loop.slice(main.length-1))walk(id);
+  const index=main.indexOf(branch);
+  assert.ok(index>0);
+  for(const id of main.slice(1,index+1))walk(id);
   walk('hut');walk(branch);
-  for(const id of loop.slice(0,index).reverse()) walk(id!);
-  assert.ok([...landmarks.values()].some(h=>h.size>=2));
-  assert.equal(exposed.size,mountain.length,'未在真实路线采齐所有岩床');
+  for(const id of main.slice(0,index).reverse())walk(id);
+  assert.equal(visited.size,3);
   const wild=terrain.measure(fieldWidth,4,peak);
-  const ratios={
-    unit:'bodyHeight',gate:gates.map((g:{height:number})=>g.height/bodyHeight),
-    hall:halls.map(h=>h.height/bodyHeight),tower:tower.height/bodyHeight,
-    cliffs:mountain.map(m=>m.height/bodyHeight),clearance:clearance/bodyHeight,
-    crossing:Math.max(bridge.width,bridge.depth)/bodyHeight,
-    quay:Math.max(citySpan.width,citySpan.depth)/bodyHeight,
-    tiers:stairs.map(t=>t.levels/bodyHeight),
-  };
+  const a=space.decks.find(d=>d.id===main[0])!,b=space.decks.find(d=>d.id===main.at(-2))!;
+  const net=Math.max(Math.abs(a.x-b.x)-a.halfWidth!-b.halfWidth!,Math.abs(a.z-b.z)-a.halfDepth!-b.halfDepth!);
+  assert.ok(net>=4*(Number(fieldWidth)||27.2),seed);
+  const spans=bridges.map(b=>space.links.find(l=>l.to===b.node&&l.curve?.over===b.over)!.curve!);
+  assert.ok(spans.length&&spans.every(s=>s.clearance>=bodyHeight));
+  const ratios={unit:'bodyHeight',gate:gates.map((g:{height:number})=>g.height/bodyHeight),
+    hall:halls.map(h=>h.height/bodyHeight),quay:Math.max(citySpan.width,citySpan.depth)/bodyHeight,
+    crossing:spans.map(s=>s.width/bodyHeight),clearance:spans.map(s=>s.clearance/bodyHeight),
+    tiers:main.map(id=>space.decks.find(d=>d.id===id)!.y/bodyHeight)};
   const back=terrain.view().exits.find(e=>e.exit===gate.exit)!;
   assert.equal(resolve(field,back.action,kit).turn?.crossing?.kind,'boundary');
   assert.equal(field.at,map.start);
   assert.equal(sceneOf(field.map,ref.section).layout,undefined);
   return {seed,area:map.area.id,pack:kit.extension?.id??null,ratios,
-    town:{...town.measure(townWidth,5,end),loops,branches:city.sections.filter(id=>!main.has(id)),sections:city.sections.length,
+    town:{...town.measure(townWidth,5,end),loops,branches:city.sections.filter(id=>!streetsMain.has(id)),sections:city.sections.length,
       fallback:townFallback,through:'arcade',houses,gates,halls,citySpan,bridgeTiles:lanes.length,
       streetSamples,portals,shallow,facades:Object.fromEntries(facades),
       sharedProfiles:[...facades.values()].filter(v=>v.near && v.far).length},
-    wild:{...wild,branch,loop:[...loop.slice(0,6),'summit','peak',...loop.slice(6)],boundaries:2,
-      stairs,tower,mountain,viewsByDeck:views,bridge,posts,arches,clearance,edgeStops:paths.length,
-      fallback:fieldFallback,retries,simpleHut:!space.decks.find(d=>d.id==='hut')!.purpose,
+    wild:{...wild,branch,loop,main,net,centers:[a,b].map(({x,z,halfWidth,halfDepth})=>({x,z,halfWidth,halfDepth})),
+      views:fieldWidth?net/Number(fieldWidth):null,short:fieldWidth?net<4*Number(fieldWidth):null,
+      boundaries:2,bridges,viewsByDeck:views,edgeStops:0,
+      fallback:fieldFallback,retries,simpleHut,
       landmarks:[...landmarks].map(([id,heights])=>({id,heights:[...heights]}))}};
 }
 const rows:ReturnType<typeof sample>[]=[],failures:{seed:string;error:string}[]=[];

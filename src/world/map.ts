@@ -16,6 +16,7 @@ export type Site={
   added?:true;sunrise?:number;district?:District;
 };
 export type Region=SceneIndex & {
+  wildHistory?:import('./wild-layout.ts').WildHistory;
   start:string; area:Library['regions'][number]; sites:Record<string,Site>;
 };
 
@@ -214,7 +215,19 @@ export function buildS4Wilderness(work:SceneWork) {
   const plan=(work.s.v2?.delve as import('./delve.ts').DelveState|undefined)?.active?.plan
   if(!buildWilderness(work,plan,(site,seats)=>{site.nodeSeats=seats}))return false
   for(const site of work.sites){
-    const space=site.space,peak=space.decks.find(d=>d.id==='peak')
+    const space=site.space
+    const {entry='entry',fork='fork',peak:top='peak'}=space.semantic?.legacy??{}
+    const peak=space.decks.find(d=>d.id===top)
+    if(space.semantic){
+      const route=space.semantic.main
+      const start=space.decks.find(d=>d.id===entry)
+      if(!peak||!start||route[0]!==entry||!route.includes(fork)||!route.includes(top)||
+        route.slice(1).some((to,i)=>!space.links.some(l=>l.from===route[i]&&l.to===to)))return false
+      const dx=Math.abs(peak.x-start.x)-(peak.halfWidth??4)-(start.halfWidth??4)
+      const dz=Math.abs(peak.z-start.z)-(peak.halfDepth??3)-(start.halfDepth??3)
+      if(Math.max(dx,dz)<4*27.2)return false
+      continue
+    }
     const first=space.links.find(l=>l.from==='entry'&&l.to==='fork')
     if(!peak||!first)return false
     const [dx,dz]=axis[first.side]

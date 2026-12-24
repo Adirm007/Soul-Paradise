@@ -1,4 +1,4 @@
-import {studio, sides, tau, motion, slug} from './materials.js'
+import {studio, sides, tau, motion, slug, lotSize, goldenStone} from './materials.js'
 
 const {cos,sin,PI}=Math
 const upright=PI/2
@@ -253,4 +253,82 @@ const builders={
 }
 for(const [i,dir] of ['north','east','south','west'].entries()) builders['iron_gates.'+dir]=(k,ctx)=>gate(k,ctx,i+1)
 export const landmarks=Object.keys(builders)
-export function build(k,ctx) {return builders[slug(ctx)](k,ctx)}
+// 四座门的子锚已经由门道所属区投影。不在西门的父钩子里重复建造。
+export function build(k,ctx) {
+  const name=slug(ctx)
+  if(ctx.districtLayout&&name.startsWith('iron_gates.')){
+    const dir=name.split('.')[1]
+    const spec={
+      north:{style:'triumphArch',w:7.2,h:7.7,fh:7.4,d:2.4},
+      east:{style:'tunnelPortal',w:6.4,h:5,fh:5.4,d:3.2},
+      south:{style:'drawbridgeGate',w:6.8,h:7.2,fh:6.5,d:2.5},
+      west:{style:'bastionGate',w:8,h:7.8,fh:7.8,d:2.8}
+    }[dir]
+    const {b,c,r,o,model}=studio(k,ctx)
+    const width=spec.w
+    model('arch.shrineGate.'+spec.style+'.w8',{w:width,h:spec.h,d:spec.d,remap:goldenStone},
+      ()=>k.add('stoneArchway',{city:'alden',w:width,h:spec.fh,d:spec.d}))
+    for(const u of sides){
+      b('sunFoot',u*width*.394,-.75,0,1.8,1.55,spec.d+.18)
+      for(let i=0;i<4;i++)c('ironwork',u*(.32+i*.48),3.62,0,.093,.02,.62,5)
+    }
+    if(dir==='north'){
+      corona(k,ctx,0,spec.fh-.75,spec.d*.52,.78)
+      for(const u of sides)c('gilt',u*width*.36,spec.fh+.55,0,.18,.28,1.1,8)
+    }else if(dir==='east'){
+      for(const u of sides){
+        b('ashlar',u*(width*.46),spec.fh*.48,0,.95,spec.fh*.96,spec.d+.45)
+        k.add('lantern',{x:u*width*.35,y:3.4,z:spec.d*.55,lights:false})
+      }
+    }else if(dir==='south'){
+      b('bronze',0,4.25,0,width*.72,.18,.34)
+      for(const u of sides){
+        o('bronze',u*width*.28,5.15,spec.d*.52,.28,.075)
+        r('ironwork',[u*width*.28,5.15,spec.d*.52],[u*width*.28,1.65,spec.d*.52],.065)
+      }
+    }else{
+      for(let i=-3;i<=3;i++)b('chalk',i*1.12,spec.fh+.45,spec.d*.42,.62,.9,.52)
+    }
+    return true
+  }
+  if(!ctx.lot)return builders[name](k,ctx)
+  const {w,h,d}=lotSize(ctx.lot)
+  if(name==='grand_sundial'){
+    // 服务钩子以操作点为原点，中心回退门前净距和半座深。
+    k.withTransform({z:-1.18-d/2},()=>{
+      const {model}=studio(k,ctx)
+      model('street.civicMonument.sundialDais',{w,d,h:2.22,remap:goldenStone},
+        ()=>k.withTransform({z:7*w/13.6,scale:w/13.6},()=>sundial(k,ctx)))
+    })
+    return true
+  }
+  if(name==='iron_gates'){
+    k.withTransform({z:-1.18-d/2},()=>{
+      const {b,c}=studio(k,ctx)
+      c('sunFoot',0,.39,0,.63,.76,.78,8)
+      b('oak',0,1.43,0,.14,1.4,.16)
+      for(const [i,dir] of [1,-1,1].entries())b(i===1?'wine':'sunWall',dir*.18,1.09+i*.36,0,1.29,.25,.12)
+      k.add('lantern',{y:2.49,lights:false})
+    })
+    return true
+  }
+  // 保留逐块砌出的钟楼与转动翼帆，按地籍宽深和真实檐高缩放几何、动态件和配光。
+  const [sx,sy,sz]=name==='cathedral'?[w/17.84,h/11.64,d/20]:
+    name==='great_windmill'?[w/10,h/11.7,d/10]:[w/18.4,h/8.23,d/12.25]
+  const scale=[sx,sy,sz]
+  const lift=p=>p.map((v,i)=>v*scale[i])
+  const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
+  const local={...ctx,light:spec=>register?.({...spec,position:lift(spec.position)})}
+  if(ctx.motion)local.motion=spec=>ctx.motion({...spec,pivot:lift(spec.pivot),draw:q=>
+    q.withTransform({scale:[sx,sx,sx]},()=>spec.draw(q))})
+  k.withTransform({scale},()=>builders[name](k,local))
+  const {model}=studio(k,ctx)
+  if(name==='cathedral')for(const u of sides)
+    model('arch.facadeBayRegional.aldenRoseDoor.w45',{x:u*w*.288,y:.12,z:.52,w:2.18,h:3.7,d:.53,remap:goldenStone},()=>{})
+  if(name==='steam_flourmill'){
+    model('arch.chimneyStack.ironTriple.h12',{x:-w*.19,y:h*.79,z:-d*.63,w:1.65,h:8.4,d:1.8},()=>{})
+    for(const u of sides)model('arch.facadeBayRegional.aldenMillLoft.w45',
+      {x:u*w*.215,y:h*.45,z:.38,w:w*.22,h:3.08,d:.58,remap:goldenStone},()=>{})
+  }
+  return true
+}

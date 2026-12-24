@@ -399,3 +399,50 @@ export const props={
   }
 }
 function leafFanAt(p,y,r,m){p.place(0,y,0,()=>leafFan(p,r,m))}
+
+// 市集招幌的两种系法。沿局部 +Z 伸出，始终留出门前 1.15 m 站位。
+export function shingle(p,x,y,token,seed) {
+  const s=Math.sign(x)||1
+  p.model('street.signage.sylvaneBracket',{x,y,z:.11,w:.92,h:.65,d:.27,yaw:s*1.57})
+  p.rod('wire',[x,y+.4,-.24],[x,y+.4,.91],.047)
+  for(const z of [.34,.79])p.rod('chain',[x,y+.4,z],[x,y-.16,z],.024)
+  p.place(x,y-.49,.57,()=>{
+    if(seed%3===0) p.cyl('heart',0,0,0,.39,.45,.69,8)
+    else p.box('heart',0,0,0,.78,.69,.13,0,0,seed%3===1?.13:-.08)
+    for(const a of sides) {
+      const z=a*(seed%3===0?.45:.083)
+      p.ring('wire',0,0,z,.26,.024)
+      p.box(token,0,0,z,.18,.34,.045,0,0,.61)
+    }
+  },s*1.57)
+}
+
+// 一截架空廊板下的斜撑、卸力箍和枝端回钩。
+export function fork(p,start,end,r) {
+  const [x,y,z]=start,[u,v,w]=end
+  const elbow=[x*.35+u*.65,y*.42+v*.58-1.1,z*.35+w*.65]
+  p.rod('peel',start,elbow,r)
+  p.rod('peel',elbow,end,r*.74)
+  p.rod('heart',[u,v-.53,w],[u,v+.07,w],r*.92)
+  if(!p.lod)return
+  p.ring('rope',u,v-.46,w,r*.94,.066,Math.PI/2)
+  p.ring('wire',u,v-.23,w,r*.94,.035,Math.PI/2)
+  p.ball('joint',elbow[0],elbow[1]+r*.63,elbow[2],r*1.6,r*.52,r)
+}
+
+// 杉枝末端的短苔帘与枝杈共用剖切组，挂点在枝芯，叶尖向林外倾斜。
+export function curtain(p,arm,angle,seed) {
+  const [x,y,z]=arm
+  p.place(x,y,z,()=>{
+    const length=1.15+.23*sin(seed*3)
+    p.rod('peel',[0,0,0],[length,-.16,.18],.078)
+    repeat(3,i=>{
+      const u=(i+1)/3,h=.47+.26*sin(i*2+seed)
+      const stem=[length*u,-.16*u,.18*u]
+      const tip=[stem[0]+.14,-h-.15,stem[2]]
+      p.rod('joint',stem,tip,.022)
+      p.ball(i%2?'shade':'crown',...stem,.36,.21,.29)
+      p.ball('crown',...tip,.16,.095,.12)
+    })
+  },-angle)
+}

@@ -1,0 +1,5197 @@
+{
+  "version": 1,
+  "kit": "street",
+  "unit": "m",
+  "front": "+Z",
+  "up": "+Y",
+  "assets": {
+    "street.tradeSet.fishLine": {
+      "file": "v4/tradeSet.fishLine.glb",
+      "bytes": 100680,
+      "materials": [
+        "ashportFloorDeck",
+        "bamboo",
+        "cedarWood",
+        "darkWood",
+        "frostedGlass",
+        "iron",
+        "obsidian",
+        "paper",
+        "ropeHemp",
+        "saltCrust",
+        "slate"
+      ],
+      "dimensions": [
+        2.88,
+        2.17,
+        1.347
+      ],
+      "bounds": [
+        [
+          -1.44,
+          0.0,
+          -0.6735
+        ],
+        [
+          1.44,
+          2.17,
+          0.6735
+        ]
+      ],
+      "sha256": "312fb8e25a1779816838f759f8ceac56256a51037cf5ef1f2923ac5f262312e4",
+      "part": null,
+      "tier": 2,
+      "variant": "fishLine",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1204
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.fishLine.m": {
+      "file": "v4/tradeSet.fishLine.m.glb",
+      "bytes": 75092,
+      "materials": [
+        "boardwalk",
+        "castIron",
+        "darkWood",
+        "frostedGlass",
+        "ice",
+        "iron",
+        "obsidian",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.88,
+        2.17,
+        1.415602
+      ],
+      "bounds": [
+        [
+          -1.44,
+          0.0,
+          -0.707801
+        ],
+        [
+          1.44,
+          2.17,
+          0.707801
+        ]
+      ],
+      "sha256": "1620ecb7fda00d02ec678d9ed03d28f7112f71468355871b0f24fdae6d0e0eb1",
+      "part": null,
+      "tier": 2,
+      "variant": "fishLine",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 896
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.unloading": {
+      "file": "v4/tradeSet.unloading.glb",
+      "bytes": 60520,
+      "materials": [
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "rattan",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.82595,
+        2.2,
+        1.8057
+      ],
+      "bounds": [
+        [
+          -1.412975,
+          0.0,
+          -0.90285
+        ],
+        [
+          1.412975,
+          2.2,
+          0.90285
+        ]
+      ],
+      "sha256": "441b7ac1390eb56a127a0ad9cb539788b9427d08e58c1c95258fabb8eb7168d4",
+      "part": null,
+      "tier": 2,
+      "variant": "unloading",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 732
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.unloading.m": {
+      "file": "v4/tradeSet.unloading.m.glb",
+      "bytes": 52972,
+      "materials": [
+        "boardwalk",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.9,
+        2.065,
+        1.9371
+      ],
+      "bounds": [
+        [
+          -1.45,
+          0.0,
+          -0.96855
+        ],
+        [
+          1.45,
+          2.065,
+          0.96855
+        ]
+      ],
+      "sha256": "7372c4f0502b93c6c2948a799ddbc1dc5c1626955f45e79eb100edc345d9b54c",
+      "part": null,
+      "tier": 2,
+      "variant": "unloading",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 616
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.drying": {
+      "file": "v4/tradeSet.drying.glb",
+      "bytes": 51688,
+      "materials": [
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "leather",
+        "rattan",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.94,
+        2.145,
+        1.5994
+      ],
+      "bounds": [
+        [
+          -1.47,
+          0.0,
+          -0.7997
+        ],
+        [
+          1.47,
+          2.145,
+          0.7997
+        ]
+      ],
+      "sha256": "ef210206b2fd7410e1fca60d883da0cacf373bd656a472aebaa8ea014d2d5829",
+      "part": null,
+      "tier": 2,
+      "variant": "drying",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 660
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.drying.m": {
+      "file": "v4/tradeSet.drying.m.glb",
+      "bytes": 53116,
+      "materials": [
+        "brocade",
+        "canvas",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "linen",
+        "rattan",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        2.94,
+        2.145,
+        1.485
+      ],
+      "bounds": [
+        [
+          -1.47,
+          0.0,
+          -0.7425
+        ],
+        [
+          1.47,
+          2.145,
+          0.7425
+        ]
+      ],
+      "sha256": "37068700ea7433ad1b252c6dde499030f90474fa9f224605df9ff976befe9bc5",
+      "part": null,
+      "tier": 2,
+      "variant": "drying",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 844
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.cartRepair": {
+      "file": "v4/tradeSet.cartRepair.glb",
+      "bytes": 62656,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "darkWood",
+        "iron",
+        "rivetSteel",
+        "wood"
+      ],
+      "dimensions": [
+        2.85,
+        2.13,
+        1.61
+      ],
+      "bounds": [
+        [
+          -1.425,
+          0.0,
+          -0.805
+        ],
+        [
+          1.425,
+          2.13,
+          0.805
+        ]
+      ],
+      "sha256": "9ed3fbc1edbfc2fa5361293dcf598d2e33bc42b6ebb849b51e96c0f1a1d739fb",
+      "part": null,
+      "tier": 2,
+      "variant": "cartRepair",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 728
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.cartRepair.m": {
+      "file": "v4/tradeSet.cartRepair.m.glb",
+      "bytes": 75724,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "castIron",
+        "darkWood",
+        "iron",
+        "lacquerRed",
+        "linen",
+        "rivetSteel",
+        "wood"
+      ],
+      "dimensions": [
+        2.8882,
+        2.130899,
+        1.834996
+      ],
+      "bounds": [
+        [
+          -1.4441,
+          0.0,
+          -0.917498
+        ],
+        [
+          1.4441,
+          2.130899,
+          0.917498
+        ]
+      ],
+      "sha256": "5c68f7f73214a8fc2628e1fe6fa0bca66b4423ee12ad4cec45e51142e4354a0e",
+      "part": null,
+      "tier": 2,
+      "variant": "cartRepair",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 876
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.slagPile": {
+      "file": "v4/tradeSet.slagPile.glb",
+      "bytes": 78796,
+      "materials": [
+        "basalt",
+        "cedarWood",
+        "cinder",
+        "darkWood",
+        "iron",
+        "kalmorFloorPlate",
+        "lavaGlass",
+        "ropeHemp",
+        "rust"
+      ],
+      "dimensions": [
+        2.602386,
+        1.928753,
+        1.815398
+      ],
+      "bounds": [
+        [
+          -1.301193,
+          0.0,
+          -0.907699
+        ],
+        [
+          1.301193,
+          1.928753,
+          0.907699
+        ]
+      ],
+      "sha256": "b636284825ad39387654b1e61422125360bfb0e2e61964d4765e16a9925f0953",
+      "part": null,
+      "tier": 2,
+      "variant": "slagPile",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 928
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.slagPile.m": {
+      "file": "v4/tradeSet.slagPile.m.glb",
+      "bytes": 64896,
+      "materials": [
+        "basalt",
+        "brick",
+        "castIron",
+        "cinder",
+        "iron",
+        "kalmorBasaltCol",
+        "lavaGlass",
+        "light",
+        "rivetSteel",
+        "rust"
+      ],
+      "dimensions": [
+        2.87,
+        2.17,
+        1.918384
+      ],
+      "bounds": [
+        [
+          -1.435,
+          0.0,
+          -0.959192
+        ],
+        [
+          1.435,
+          2.17,
+          0.959192
+        ]
+      ],
+      "sha256": "685ef014c42f39028c64e1d4e77680a25af1dd94d902674a8cb0780290d3b3b0",
+      "part": null,
+      "tier": 2,
+      "variant": "slagPile",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            -0.785,
+            0.45,
+            0.398995
+          ],
+          "kind": "furnace",
+          "color": "#ff8a3a",
+          "distance": 6.4,
+          "intensity": 2.2,
+          "decay": 2,
+          "pool": 2.56,
+          "at": [
+            -0.785,
+            0.45,
+            0.398995
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 740
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.stallCanopy": {
+      "file": "v4/tradeSet.stallCanopy.glb",
+      "bytes": 108768,
+      "materials": [
+        "bamboo",
+        "boardwalk",
+        "cedarWood",
+        "darkWood",
+        "gold",
+        "iron",
+        "lacquerRed",
+        "linen",
+        "paper",
+        "rattan",
+        "ropeHemp",
+        "terracotta",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        3.0,
+        2.19,
+        1.96
+      ],
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.98
+        ],
+        [
+          1.5,
+          2.19,
+          0.98
+        ]
+      ],
+      "sha256": "12f5d206bfc213268fa5f2d3ff82737938ce1a3a6e021a06e7c544318c4cf46b",
+      "part": null,
+      "tier": 2,
+      "variant": "stallCanopy",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1250
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.stallCanopy.m": {
+      "file": "v4/tradeSet.stallCanopy.m.glb",
+      "bytes": 114388,
+      "materials": [
+        "bamboo",
+        "boardwalk",
+        "cedarWood",
+        "darkWood",
+        "felt",
+        "iron",
+        "leaf",
+        "linen",
+        "moss",
+        "paper",
+        "rattan",
+        "ropeHemp",
+        "thatch",
+        "wood"
+      ],
+      "dimensions": [
+        3.0,
+        2.19,
+        1.96
+      ],
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.98
+        ],
+        [
+          1.5,
+          2.19,
+          0.98
+        ]
+      ],
+      "sha256": "85901cc5094500c206b384c0f7227dfa530acb03f6138380a5faaea2e0e88ce0",
+      "part": null,
+      "tier": 2,
+      "variant": "stallCanopy",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1322
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.ropeCoil": {
+      "file": "v4/tradeSet.ropeCoil.glb",
+      "bytes": 80824,
+      "materials": [
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.606999,
+        1.172,
+        1.894936
+      ],
+      "bounds": [
+        [
+          -1.303499,
+          0.0,
+          -0.947468
+        ],
+        [
+          1.303499,
+          1.172,
+          0.947468
+        ]
+      ],
+      "sha256": "6fbc67ee08aeb28e04aed9e581db9a839ce942f3b235ce7665c7a06c6c88b6d5",
+      "part": null,
+      "tier": 2,
+      "variant": "ropeCoil",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 996
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.ropeCoil.m": {
+      "file": "v4/tradeSet.ropeCoil.m.glb",
+      "bytes": 101720,
+      "materials": [
+        "castIron",
+        "darkWood",
+        "iron",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.94,
+        1.86,
+        1.766136
+      ],
+      "bounds": [
+        [
+          -1.47,
+          0.0,
+          -0.883068
+        ],
+        [
+          1.47,
+          1.86,
+          0.883068
+        ]
+      ],
+      "sha256": "c532ab5c05b0ccc125cf61e0cdd5f5a2e29adfdd25bba068d97e9c4ee8d256a3",
+      "part": null,
+      "tier": 2,
+      "variant": "ropeCoil",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1264
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.cornerClutter": {
+      "file": "v4/tradeSet.cornerClutter.glb",
+      "bytes": 54136,
+      "materials": [
+        "boardwalk",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "rattan",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.286904,
+        2.079981,
+        1.578421
+      ],
+      "bounds": [
+        [
+          -1.143452,
+          0.0,
+          -0.78921
+        ],
+        [
+          1.143452,
+          2.079981,
+          0.78921
+        ]
+      ],
+      "sha256": "1bf3f83bd99b8ff3aa03be8ab63e8ad81bad7edf876e62fa21df6390dd8d406e",
+      "part": null,
+      "tier": 2,
+      "variant": "cornerClutter",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 576
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.cornerClutter.m": {
+      "file": "v4/tradeSet.cornerClutter.m.glb",
+      "bytes": 47024,
+      "materials": [
+        "boardwalk",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.69925,
+        2.079981,
+        1.556287
+      ],
+      "bounds": [
+        [
+          -1.349625,
+          0.0,
+          -0.778144
+        ],
+        [
+          1.349625,
+          2.079981,
+          0.778144
+        ]
+      ],
+      "sha256": "18a4bdc7c054d99fd1c1ec47ed0c83ac2b3cd77d4c05877a29447ad1717a84fc",
+      "part": null,
+      "tier": 2,
+      "variant": "cornerClutter",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 588
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.grainScale": {
+      "file": "v4/tradeSet.grainScale.glb",
+      "bytes": 59048,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "bronze",
+        "canvas",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "ropeHemp",
+        "thatch",
+        "wood"
+      ],
+      "dimensions": [
+        2.767,
+        2.17,
+        1.6204
+      ],
+      "bounds": [
+        [
+          -1.3835,
+          0.0,
+          -0.8102
+        ],
+        [
+          1.3835,
+          2.17,
+          0.8102
+        ]
+      ],
+      "sha256": "09ae3236e8ac56c3ffe48a98f20925955b1a7ca89ce09ae6dc674eedf362ba7b",
+      "part": null,
+      "tier": 2,
+      "variant": "grainScale",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 664
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.grainScale.m": {
+      "file": "v4/tradeSet.grainScale.m.glb",
+      "bytes": 65104,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "bronze",
+        "canvas",
+        "darkWood",
+        "iron",
+        "ropeHemp",
+        "thatch",
+        "wood"
+      ],
+      "dimensions": [
+        2.82,
+        2.17,
+        1.185
+      ],
+      "bounds": [
+        [
+          -1.41,
+          0.0,
+          -0.5925
+        ],
+        [
+          1.41,
+          2.17,
+          0.5925
+        ]
+      ],
+      "sha256": "7ebada6758c27d1af6ac75e5e5ddda191418c9981897010a829961a17416f97e",
+      "part": null,
+      "tier": 2,
+      "variant": "grainScale",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 768
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.oreCart": {
+      "file": "v4/tradeSet.oreCart.glb",
+      "bytes": 82516,
+      "materials": [
+        "brass",
+        "castIron",
+        "cedarWood",
+        "cinder",
+        "darkWood",
+        "iron",
+        "kalmorFloorPlate",
+        "leather",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        3.0,
+        1.783017,
+        1.601524
+      ],
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.800762
+        ],
+        [
+          1.5,
+          1.783017,
+          0.800762
+        ]
+      ],
+      "sha256": "18ceda0c50051351b92fda42d1522fd0a383615b36784efc9cbb3a5639c8fa75",
+      "part": null,
+      "tier": 2,
+      "variant": "oreCart",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 986
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.oreCart.m": {
+      "file": "v4/tradeSet.oreCart.m.glb",
+      "bytes": 72260,
+      "materials": [
+        "brass",
+        "castIron",
+        "iron",
+        "kalmorFloorPlate",
+        "mornhallOreVein",
+        "rivetSteel",
+        "wood"
+      ],
+      "dimensions": [
+        3.0,
+        2.2,
+        1.274488
+      ],
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.637244
+        ],
+        [
+          1.5,
+          2.2,
+          0.637244
+        ]
+      ],
+      "sha256": "224672404a60dbf9d90bdb96f01e1d475e45181cf6da58ac674a516580d149e6",
+      "part": null,
+      "tier": 2,
+      "variant": "oreCart",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 890
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.lanternRack": {
+      "file": "v4/tradeSet.lanternRack.glb",
+      "bytes": 89488,
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "darkWood",
+        "gold",
+        "iron",
+        "lacquerRed",
+        "paper",
+        "rattan",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.89,
+        2.19,
+        1.2838
+      ],
+      "bounds": [
+        [
+          -1.445,
+          0.0,
+          -0.6419
+        ],
+        [
+          1.445,
+          2.19,
+          0.6419
+        ]
+      ],
+      "sha256": "ec3a7e517d8be9b16b69808333d7304af37664c5eb43e138e44464d5021d439a",
+      "part": null,
+      "tier": 2,
+      "variant": "lanternRack",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1108
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.lanternRack.m": {
+      "file": "v4/tradeSet.lanternRack.m.glb",
+      "bytes": 91476,
+      "materials": [
+        "boardwalk",
+        "darkWood",
+        "gold",
+        "iron",
+        "lacquerRed",
+        "paper",
+        "ropeHemp",
+        "washiPanel",
+        "wood"
+      ],
+      "dimensions": [
+        2.89,
+        2.19,
+        1.155
+      ],
+      "bounds": [
+        [
+          -1.445,
+          0.0,
+          -0.5775
+        ],
+        [
+          1.445,
+          2.19,
+          0.5775
+        ]
+      ],
+      "sha256": "d80f66ff84b5982fd31171a512a08b714b0eae903e8d17688ec96b73b71cb756",
+      "part": null,
+      "tier": 2,
+      "variant": "lanternRack",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1152
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.bookStall": {
+      "file": "v4/tradeSet.bookStall.glb",
+      "bytes": 84468,
+      "materials": [
+        "boardwalk",
+        "bookSpines",
+        "brocade",
+        "darkWood",
+        "felt",
+        "iron",
+        "leather",
+        "parchment",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        2.69,
+        2.2,
+        1.665
+      ],
+      "bounds": [
+        [
+          -1.345,
+          0.0,
+          -0.8325
+        ],
+        [
+          1.345,
+          2.2,
+          0.8325
+        ]
+      ],
+      "sha256": "c654a220d624a0791595bbcf9a0eb3137fd2cc0e1c74289e90d152ec8fcebda9",
+      "part": null,
+      "tier": 2,
+      "variant": "bookStall",
+      "family": "tradeSet",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 956
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.tradeSet.bookStall.m": {
+      "file": "v4/tradeSet.bookStall.m.glb",
+      "bytes": 89448,
+      "materials": [
+        "bamboo",
+        "boardwalk",
+        "bookSpines",
+        "brocade",
+        "darkWood",
+        "felt",
+        "iron",
+        "leather",
+        "linen",
+        "parchment",
+        "ropeHemp",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        2.86,
+        2.2,
+        1.96
+      ],
+      "bounds": [
+        [
+          -1.43,
+          0.0,
+          -0.98
+        ],
+        [
+          1.43,
+          2.2,
+          0.98
+        ]
+      ],
+      "sha256": "b19e518e2c056a79020859a9ec55a00d1d703d8cb6fd2eaf031190a3fc82de90",
+      "part": null,
+      "tier": 2,
+      "variant": "bookStall",
+      "family": "tradeSet",
+      "size": "m",
+      "nominalDimensions": [
+        3,
+        2.2,
+        2
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 988
+      },
+      "fallback": "street.marketStall.t2",
+      "usedBy": []
+    },
+    "street.streetLight.post": {
+      "file": "v4/streetLight.post.glb",
+      "bytes": 49988,
+      "materials": [
+        "brass",
+        "castIron",
+        "iron",
+        "light",
+        "slate"
+      ],
+      "dimensions": [
+        0.6,
+        3.567,
+        0.6
+      ],
+      "bounds": [
+        [
+          -0.3,
+          0.0,
+          -0.3
+        ],
+        [
+          0.3,
+          3.567,
+          0.3
+        ]
+      ],
+      "sha256": "44265a2799042d6ab561f2b7ba767a3991dede45939adfcaec2462894ea497a4",
+      "part": null,
+      "tier": 2,
+      "variant": "post",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            2.953,
+            -0.0
+          ],
+          "kind": "cone",
+          "color": "#ffbc59",
+          "distance": 4.8,
+          "intensity": 1.6,
+          "decay": 1,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            2.953,
+            -0.0
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 640
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.wallBracket": {
+      "file": "v4/streetLight.wallBracket.glb",
+      "bytes": 40448,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "gold",
+        "iron",
+        "light",
+        "verdigrisCopper"
+      ],
+      "dimensions": [
+        0.46,
+        0.803,
+        0.597
+      ],
+      "bounds": [
+        [
+          -0.23,
+          0.0,
+          -0.2985
+        ],
+        [
+          0.23,
+          0.803,
+          0.2985
+        ]
+      ],
+      "sha256": "1da3f586a317ef86c74fee17090f90a9f663f1e38b49286d1f260b0e991f5adb",
+      "part": null,
+      "tier": 2,
+      "variant": "wallBracket",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            0.342,
+            0.0685
+          ],
+          "kind": "wall",
+          "color": "#ffdfa0",
+          "distance": 4.8,
+          "intensity": 1.4,
+          "decay": 2,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            0.342,
+            0.0685
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 440
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.doorLamp": {
+      "file": "v4/streetLight.doorLamp.glb",
+      "bytes": 36160,
+      "materials": [
+        "brass",
+        "darkWood",
+        "gold",
+        "lacquer",
+        "lacquerRed",
+        "light",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        0.396,
+        0.803,
+        0.583
+      ],
+      "bounds": [
+        [
+          -0.198,
+          0.0,
+          -0.2915
+        ],
+        [
+          0.198,
+          0.803,
+          0.2915
+        ]
+      ],
+      "sha256": "6f0dbfecbf39e78e604c6874935fb42c0464289e6af775704971284ca3814ad6",
+      "part": null,
+      "tier": 2,
+      "variant": "doorLamp",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            0.392,
+            0.0935
+          ],
+          "kind": "wall",
+          "color": "#ffdfa0",
+          "distance": 4.8,
+          "intensity": 1.4,
+          "decay": 2,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            0.392,
+            0.0935
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 388
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.lanternPole": {
+      "file": "v4/streetLight.lanternPole.glb",
+      "bytes": 40672,
+      "materials": [
+        "darkWood",
+        "gold",
+        "lacquerRed",
+        "light",
+        "ropeHemp",
+        "stone",
+        "timberFrame",
+        "velkRedLacquer"
+      ],
+      "dimensions": [
+        0.427196,
+        3.556,
+        0.6
+      ],
+      "bounds": [
+        [
+          -0.213598,
+          0.0,
+          -0.3
+        ],
+        [
+          0.213598,
+          3.556,
+          0.3
+        ]
+      ],
+      "sha256": "18b00c6914a6aefc93ce493243d9bb17dac7b1d4690179b7088b012d8a452c6c",
+      "part": null,
+      "tier": 2,
+      "variant": "lanternPole",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            2.93,
+            0.078199
+          ],
+          "kind": "cone",
+          "color": "#ffbc59",
+          "distance": 4.8,
+          "intensity": 1.6,
+          "decay": 1,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            2.93,
+            0.078199
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 468
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.gasLamp": {
+      "file": "v4/streetLight.gasLamp.glb",
+      "bytes": 65780,
+      "materials": [
+        "brass",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "light",
+        "verdigrisCopper"
+      ],
+      "dimensions": [
+        0.58,
+        3.567,
+        0.58
+      ],
+      "bounds": [
+        [
+          -0.29,
+          0.0,
+          -0.29
+        ],
+        [
+          0.29,
+          3.567,
+          0.29
+        ]
+      ],
+      "sha256": "5052bed555da4db049a3269829ebf61fb17da9411659bedd594961f62192151b",
+      "part": null,
+      "tier": 2,
+      "variant": "gasLamp",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            2.953,
+            -0.0
+          ],
+          "kind": "cone",
+          "color": "#ffbc59",
+          "distance": 4.8,
+          "intensity": 1.6,
+          "decay": 1,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            2.953,
+            -0.0
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 832
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.minerLamp": {
+      "file": "v4/streetLight.minerLamp.glb",
+      "bytes": 35120,
+      "materials": [
+        "castIron",
+        "crystal",
+        "kalmorBasaltCol",
+        "rivetSteel",
+        "rust"
+      ],
+      "dimensions": [
+        0.58,
+        2.89,
+        0.54
+      ],
+      "bounds": [
+        [
+          -0.29,
+          0.0,
+          -0.27
+        ],
+        [
+          0.29,
+          2.89,
+          0.27
+        ]
+      ],
+      "sha256": "b7d9617660ac779219d58133c99974e02a41a6e86026db9effd10a771b17561e",
+      "part": null,
+      "tier": 2,
+      "variant": "minerLamp",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            2.24,
+            -0.0
+          ],
+          "kind": "cold",
+          "color": "#8fd6ff",
+          "distance": 6.4,
+          "intensity": 1.2,
+          "decay": 2,
+          "pool": 2.56,
+          "at": [
+            0.0,
+            2.24,
+            -0.0
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 416
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.streetLight.boundaryPost": {
+      "file": "v4/streetLight.boundaryPost.glb",
+      "bytes": 25972,
+      "materials": [
+        "bronze",
+        "granite",
+        "light",
+        "slate",
+        "snow",
+        "weatheredStone"
+      ],
+      "dimensions": [
+        0.6,
+        1.85,
+        0.6
+      ],
+      "bounds": [
+        [
+          -0.3,
+          0.0,
+          -0.3
+        ],
+        [
+          0.3,
+          1.85,
+          0.3
+        ]
+      ],
+      "sha256": "d4d4a2049884268861c8ab2a7bba2f260f98f528cf720682351b21877066d095",
+      "part": null,
+      "tier": 2,
+      "variant": "boundaryPost",
+      "family": "streetLight",
+      "size": "s",
+      "nominalDimensions": [
+        0.6,
+        3.6,
+        0.6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [
+        {
+          "point": [
+            0.0,
+            1.361,
+            -0.0
+          ],
+          "kind": "wall",
+          "color": "#ffdfa0",
+          "distance": 4.8,
+          "intensity": 1.4,
+          "decay": 2,
+          "pool": 1.92,
+          "at": [
+            0.0,
+            1.361,
+            -0.0
+          ]
+        }
+      ],
+      "pivots": [],
+      "triangles": {
+        "lod0": 276
+      },
+      "fallback": "street.gasLamp.t2",
+      "usedBy": []
+    },
+    "street.signage.hangingSign": {
+      "file": "v4/signage.hangingSign.glb",
+      "bytes": 25864,
+      "materials": [
+        "brass",
+        "felt",
+        "gold",
+        "iron",
+        "paper"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.2645
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.2645
+        ]
+      ],
+      "sha256": "57699a1d3b9488cd5691f84a95924be0c5d0cba10ba3d781a68edee72889e84a",
+      "part": null,
+      "tier": 2,
+      "variant": "hangingSign",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 288
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.lintelBoard": {
+      "file": "v4/signage.lintelBoard.glb",
+      "bytes": 21796,
+      "materials": [
+        "brass",
+        "lacquer",
+        "wood"
+      ],
+      "dimensions": [
+        1.2,
+        0.494,
+        0.215
+      ],
+      "bounds": [
+        [
+          -0.6,
+          0.0,
+          -0.0
+        ],
+        [
+          0.6,
+          0.494,
+          0.215
+        ]
+      ],
+      "sha256": "203bf6af2bd2bbe04edf162d5daffc9e868871f9fbd876205e66af2ca30c4c7f",
+      "part": null,
+      "tier": 2,
+      "variant": "lintelBoard",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 240
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.noren": {
+      "file": "v4/signage.noren.glb",
+      "bytes": 26836,
+      "materials": [
+        "brocade",
+        "iron",
+        "lacquerRed",
+        "paper",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        1.2,
+        0.918595,
+        0.2335
+      ],
+      "bounds": [
+        [
+          -0.6,
+          0.0,
+          -0.0
+        ],
+        [
+          0.6,
+          0.918595,
+          0.2335
+        ]
+      ],
+      "sha256": "13e61d9912c37a33dfdbc71047a5602395e68724f6f123b2fdf67e6aefd84d1e",
+      "part": null,
+      "tier": 2,
+      "variant": "noren",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 460
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.flag": {
+      "file": "v4/signage.flag.glb",
+      "bytes": 16636,
+      "materials": [
+        "brass",
+        "felt",
+        "gold",
+        "iron",
+        "wood"
+      ],
+      "dimensions": [
+        1.2,
+        0.95308,
+        0.270098
+      ],
+      "bounds": [
+        [
+          -0.6,
+          0.0,
+          -0.0
+        ],
+        [
+          0.6,
+          0.95308,
+          0.270098
+        ]
+      ],
+      "sha256": "05cfe8ec0d1c3b080af6b6f01cf0a9be61514f865d9d7b448f60a37ac771af49",
+      "part": null,
+      "tier": 2,
+      "variant": "flag",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 268
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.posterColumn": {
+      "file": "v4/signage.posterColumn.glb",
+      "bytes": 40732,
+      "materials": [
+        "cedarShingle",
+        "darkWood",
+        "lacquerRed",
+        "leather",
+        "linen",
+        "paper",
+        "parchment",
+        "rust",
+        "wood"
+      ],
+      "dimensions": [
+        1.2,
+        0.974787,
+        0.3
+      ],
+      "bounds": [
+        [
+          -0.6,
+          0.0,
+          -0.0
+        ],
+        [
+          0.6,
+          0.974787,
+          0.3
+        ]
+      ],
+      "sha256": "812eefbf31d2300fba20077f45379e2f1fce4ba78fd510a5aae2d18351f2fee8",
+      "part": null,
+      "tier": 2,
+      "variant": "posterColumn",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 416
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.ironPlaque": {
+      "file": "v4/signage.ironPlaque.glb",
+      "bytes": 21356,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "gold"
+      ],
+      "dimensions": [
+        1.2,
+        0.494,
+        0.1995
+      ],
+      "bounds": [
+        [
+          -0.6,
+          0.0,
+          -0.0
+        ],
+        [
+          0.6,
+          0.494,
+          0.1995
+        ]
+      ],
+      "sha256": "a4ce3048c8925ba00867a10359be07a70486c8c6dab5ac6ad20ba4b57ab1b433",
+      "part": null,
+      "tier": 2,
+      "variant": "ironPlaque",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 228
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.aldenBracket": {
+      "file": "v4/signage.aldenBracket.glb",
+      "bytes": 25432,
+      "materials": [
+        "aldenRoofOchre",
+        "gold",
+        "iron"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.276689
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.276689
+        ]
+      ],
+      "sha256": "98fc02bbd6afd3836496a54ef5eb328bad3c0d85e35e7e4b9fa47799ef052a4b",
+      "part": null,
+      "tier": 2,
+      "variant": "aldenBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 308
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.ashportBracket": {
+      "file": "v4/signage.ashportBracket.glb",
+      "bytes": 30760,
+      "materials": [
+        "ashportTarGranite",
+        "copper",
+        "iron",
+        "paper"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.2665
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.2665
+        ]
+      ],
+      "sha256": "2ae001529b3a9b72aadc4430d771236956120fc1124f87cdbf3019c5f9ed4393",
+      "part": null,
+      "tier": 2,
+      "variant": "ashportBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 356
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.velkBracket": {
+      "file": "v4/signage.velkBracket.glb",
+      "bytes": 37364,
+      "materials": [
+        "frost",
+        "ice",
+        "iron",
+        "paper",
+        "velkRedLacquer"
+      ],
+      "dimensions": [
+        1.114,
+        0.957635,
+        0.264325
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          0.957635,
+          0.264325
+        ]
+      ],
+      "sha256": "55bdd12ba1f58ea4e6ab240467e3ed40be54e5834f81cb27a0872fb97d7b5c1d",
+      "part": null,
+      "tier": 2,
+      "variant": "velkBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 436
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.kalmorBracket": {
+      "file": "v4/signage.kalmorBracket.glb",
+      "bytes": 17060,
+      "materials": [
+        "basalt",
+        "copperPipe",
+        "gold",
+        "iron",
+        "wood"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.2845
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.2845
+        ]
+      ],
+      "sha256": "4806241db4fe6666f3dd1fd2deea1cad8a6bc7e320439d49d9af74ddd73f581c",
+      "part": null,
+      "tier": 2,
+      "variant": "kalmorBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 156
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.sylvaneBracket": {
+      "file": "v4/signage.sylvaneBracket.glb",
+      "bytes": 19776,
+      "materials": [
+        "gold",
+        "iron",
+        "leaf",
+        "sylvaneCarvedCedar"
+      ],
+      "dimensions": [
+        1.114,
+        0.988331,
+        0.264325
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          0.988331,
+          0.264325
+        ]
+      ],
+      "sha256": "780c43b98d562888b6844fc74ee5bb3b5087adff306ac4d253d24521868aa3a6",
+      "part": null,
+      "tier": 2,
+      "variant": "sylvaneBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 216
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.blackwellBracket": {
+      "file": "v4/signage.blackwellBracket.glb",
+      "bytes": 38168,
+      "materials": [
+        "blackwellShale",
+        "brass",
+        "frost",
+        "iron"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.2675
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.2675
+        ]
+      ],
+      "sha256": "2f0ba7afc4b56d66053a29545de111ee1aca802f680d208025885634e1217bc7",
+      "part": null,
+      "tier": 2,
+      "variant": "blackwellBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 472
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.mornhallBracket": {
+      "file": "v4/signage.mornhallBracket.glb",
+      "bytes": 17808,
+      "materials": [
+        "crystal",
+        "iron",
+        "obsidian",
+        "paper",
+        "rivetSteel"
+      ],
+      "dimensions": [
+        1.114,
+        0.988331,
+        0.257
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          0.988331,
+          0.257
+        ]
+      ],
+      "sha256": "98df3de1c0f0df9600e64add536e345ce9ecf50ee86063c8d4a05bb3f5a42beb",
+      "part": null,
+      "tier": 2,
+      "variant": "mornhallBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 168
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.signage.yoimiBracket": {
+      "file": "v4/signage.yoimiBracket.glb",
+      "bytes": 25908,
+      "materials": [
+        "gold",
+        "iron",
+        "lacquerRed",
+        "paper"
+      ],
+      "dimensions": [
+        1.114,
+        1.0,
+        0.2715
+      ],
+      "bounds": [
+        [
+          -0.557,
+          0.0,
+          -0.0
+        ],
+        [
+          0.557,
+          1.0,
+          0.2715
+        ]
+      ],
+      "sha256": "419d7b04e4a3be18f1bae1769ede772424b15a8f9b940c4064a83df3f5d97fcc",
+      "part": null,
+      "tier": 2,
+      "variant": "yoimiBracket",
+      "family": "signage",
+      "size": "s",
+      "nominalDimensions": [
+        1.2,
+        1,
+        0.3
+      ],
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 304
+      },
+      "fallback": "street.signboard.t2",
+      "usedBy": []
+    },
+    "street.mooring.bollard": {
+      "file": "v4/mooring.bollard.glb",
+      "bytes": 48592,
+      "materials": [
+        "ashportTarGranite",
+        "castIron",
+        "rivetSteel",
+        "ropeHemp"
+      ],
+      "dimensions": [
+        0.913,
+        0.95,
+        0.94145
+      ],
+      "bounds": [
+        [
+          -0.4565,
+          0.0,
+          -0.470725
+        ],
+        [
+          0.4565,
+          0.95,
+          0.470725
+        ]
+      ],
+      "sha256": "921c6b541b08dd45f9ab1c24114eabe4fedb45031d4fc06447f33d19872cd0dd",
+      "part": null,
+      "tier": 2,
+      "variant": "bollard",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 584
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.mooring.ring": {
+      "file": "v4/mooring.ring.glb",
+      "bytes": 38932,
+      "materials": [
+        "granite",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "rust"
+      ],
+      "dimensions": [
+        0.966,
+        1.0,
+        0.966
+      ],
+      "bounds": [
+        [
+          -0.483,
+          0.0,
+          -0.483
+        ],
+        [
+          0.483,
+          1.0,
+          0.483
+        ]
+      ],
+      "sha256": "3afdd81e9e93ba9c511800ff73ba349f05b21bc80243f0a348e07dda0f6e2b03",
+      "part": null,
+      "tier": 2,
+      "variant": "ring",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 436
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.mooring.buoy": {
+      "file": "v4/mooring.buoy.glb",
+      "bytes": 52792,
+      "materials": [
+        "lacquerRed",
+        "linen",
+        "ropeHemp",
+        "rust"
+      ],
+      "dimensions": [
+        0.748,
+        0.990176,
+        0.748
+      ],
+      "bounds": [
+        [
+          -0.374,
+          0.0,
+          -0.374
+        ],
+        [
+          0.374,
+          0.990176,
+          0.374
+        ]
+      ],
+      "sha256": "4e72e861d94dcb2668cf684957a4d12d733b08340b1b02c5c1c8b6b50d5974bf",
+      "part": null,
+      "tier": 2,
+      "variant": "buoy",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 640
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.mooring.ferry": {
+      "file": "v4/mooring.ferry.glb",
+      "bytes": 79084,
+      "materials": [
+        "boardwalk",
+        "cedarShingle",
+        "darkWood",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.49,
+        2.765,
+        5.138
+      ],
+      "bounds": [
+        [
+          -1.245,
+          0.0,
+          -2.569
+        ],
+        [
+          1.245,
+          2.765,
+          2.569
+        ]
+      ],
+      "sha256": "7dd558f2210cc40122b3fdd2f2f43f774055769720a720dd922e96b1ae87f7b5",
+      "part": null,
+      "tier": 2,
+      "variant": "ferry",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1016
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.mooring.skiff": {
+      "file": "v4/mooring.skiff.glb",
+      "bytes": 50756,
+      "materials": [
+        "boardwalk",
+        "cedarWood",
+        "darkWood",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        1.632602,
+        0.980479,
+        3.729892
+      ],
+      "bounds": [
+        [
+          -0.816301,
+          0.0,
+          -1.864946
+        ],
+        [
+          0.816301,
+          0.980479,
+          1.864946
+        ]
+      ],
+      "sha256": "b0d1b998c2c4b90e3dc484f6f4877706c8fa12fe79b6fc7669910821318d7c07",
+      "part": null,
+      "tier": 2,
+      "variant": "skiff",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 616
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.mooring.barge": {
+      "file": "v4/mooring.barge.glb",
+      "bytes": 103356,
+      "materials": [
+        "ashportFloorDeck",
+        "boardwalk",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.732199,
+        1.702,
+        6.018
+      ],
+      "bounds": [
+        [
+          -1.3661,
+          0.0,
+          -3.009
+        ],
+        [
+          1.3661,
+          1.702,
+          3.009
+        ]
+      ],
+      "sha256": "6648a61bb7f570d636e14687e8f1a3ba09e46508a196d165f5d163b80f4d544e",
+      "part": null,
+      "tier": 2,
+      "variant": "barge",
+      "family": "mooring",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        1,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1344
+      },
+      "fallback": "street.mooringPost",
+      "usedBy": []
+    },
+    "street.drainage.gutterCover": {
+      "file": "v4/drainage.gutterCover.glb",
+      "bytes": 25360,
+      "materials": [
+        "castIron",
+        "iron",
+        "soot",
+        "wetCobble",
+        "wetLine"
+      ],
+      "dimensions": [
+        1.0,
+        0.248,
+        1.0
+      ],
+      "bounds": [
+        [
+          -0.5,
+          0.0,
+          -0.5
+        ],
+        [
+          0.5,
+          0.248,
+          0.5
+        ]
+      ],
+      "sha256": "f258190b25d0372201287530f754ba46d274631a65c6df3b6f95db26cd20860d",
+      "part": null,
+      "tier": 2,
+      "variant": "gutterCover",
+      "family": "drainage",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        0.4,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 256
+      },
+      "fallback": "street.pipes.t2",
+      "usedBy": []
+    },
+    "street.drainage.outlet": {
+      "file": "v4/drainage.outlet.glb",
+      "bytes": 29308,
+      "materials": [
+        "copperPipe",
+        "iron",
+        "mossJoint",
+        "rust",
+        "soot",
+        "wetCobble"
+      ],
+      "dimensions": [
+        1.0,
+        0.391,
+        0.995
+      ],
+      "bounds": [
+        [
+          -0.5,
+          0.0,
+          -0.4975
+        ],
+        [
+          0.5,
+          0.391,
+          0.4975
+        ]
+      ],
+      "sha256": "83a2e9f6d1c77f467e6be2e474ad140a6e9a4868a6c23d20aae39cf0815c6195",
+      "part": null,
+      "tier": 2,
+      "variant": "outlet",
+      "family": "drainage",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        0.4,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 312
+      },
+      "fallback": "street.pipes.t2",
+      "usedBy": []
+    },
+    "street.drainage.rainWell": {
+      "file": "v4/drainage.rainWell.glb",
+      "bytes": 34380,
+      "materials": [
+        "brass",
+        "copperPipe",
+        "iron",
+        "water",
+        "wood"
+      ],
+      "dimensions": [
+        0.977138,
+        0.396,
+        1.0
+      ],
+      "bounds": [
+        [
+          -0.488569,
+          0.0,
+          -0.5
+        ],
+        [
+          0.488569,
+          0.396,
+          0.5
+        ]
+      ],
+      "sha256": "cefa6ccd789b05a75cce480ed103d7304b300f60393c1c0a1cdc6fe4bf86a909",
+      "part": null,
+      "tier": 2,
+      "variant": "rainWell",
+      "family": "drainage",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        0.4,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 400
+      },
+      "fallback": "street.pipes.t2",
+      "usedBy": []
+    },
+    "street.drainage.downpipe": {
+      "file": "v4/drainage.downpipe.glb",
+      "bytes": 30484,
+      "materials": [
+        "copperPipe",
+        "granite",
+        "iron",
+        "soot",
+        "verdigrisCopper",
+        "water",
+        "wetLine"
+      ],
+      "dimensions": [
+        0.72,
+        0.4,
+        0.956
+      ],
+      "bounds": [
+        [
+          -0.36,
+          0.0,
+          -0.478
+        ],
+        [
+          0.36,
+          0.4,
+          0.478
+        ]
+      ],
+      "sha256": "8fc6abbc9bd70a30c2c7595e87ef1cde5f0a4a83a6f9975e8e202fc073d55ab2",
+      "part": null,
+      "tier": 2,
+      "variant": "downpipe",
+      "family": "drainage",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        0.4,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 344
+      },
+      "fallback": "street.pipes.t2",
+      "usedBy": []
+    },
+    "street.drainage.heatGrate": {
+      "file": "v4/drainage.heatGrate.glb",
+      "bytes": 26348,
+      "materials": [
+        "basalt",
+        "copperPipe",
+        "iron",
+        "rivetSteel",
+        "soot"
+      ],
+      "dimensions": [
+        1.0,
+        0.248,
+        1.0
+      ],
+      "bounds": [
+        [
+          -0.5,
+          0.0,
+          -0.5
+        ],
+        [
+          0.5,
+          0.248,
+          0.5
+        ]
+      ],
+      "sha256": "e569acbfc4bfdffffa2876fb89cc7b7b709111609472b3f19b5beecbcf5a9bc2",
+      "part": null,
+      "tier": 2,
+      "variant": "heatGrate",
+      "family": "drainage",
+      "size": "s",
+      "nominalDimensions": [
+        1,
+        0.4,
+        1
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "none",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 272
+      },
+      "fallback": "street.pipes.t2",
+      "usedBy": []
+    },
+    "street.transitProp.tram": {
+      "file": "v4/transitProp.tram.glb",
+      "bytes": 269220,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "darkWood",
+        "frostedGlass",
+        "iron",
+        "lacquerRed",
+        "stainedAmber",
+        "timberFrame",
+        "verdigrisCopper",
+        "zincRoof"
+      ],
+      "dimensions": [
+        2.598,
+        2.5,
+        5.635
+      ],
+      "bounds": [
+        [
+          -1.299,
+          0.0,
+          -2.8175
+        ],
+        [
+          1.299,
+          2.5,
+          2.8175
+        ]
+      ],
+      "sha256": "a9392e7db9bc78fd994f07a244e66d63af69af6d38fce11fd6a9683a79a4e679",
+      "part": null,
+      "tier": 2,
+      "variant": "tram",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3304,
+        "lod1": 792
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.tram.lod1.glb",
+        "bytes": 70500,
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "frostedGlass",
+          "iron",
+          "lacquerRed",
+          "stainedAmber",
+          "timberFrame",
+          "verdigrisCopper",
+          "zincRoof"
+        ],
+        "dimensions": [
+          2.598,
+          2.5,
+          5.635
+        ],
+        "bounds": [
+          [
+            -1.299,
+            0.0,
+            -2.8175
+          ],
+          [
+            1.299,
+            2.5,
+            2.8175
+          ]
+        ],
+        "sha256": "a56adb906633cfee3f53418ee98b0a5f3f769ea765d431d2eaa4be55ca09a36c"
+      }
+    },
+    "street.transitProp.railSegment": {
+      "file": "v4/transitProp.railSegment.glb",
+      "bytes": 143664,
+      "materials": [
+        "boardwalk",
+        "darkWood",
+        "iron",
+        "rivetSteel",
+        "rust"
+      ],
+      "dimensions": [
+        2.71,
+        0.31,
+        6.0
+      ],
+      "bounds": [
+        [
+          -1.355,
+          0.0,
+          -3.0
+        ],
+        [
+          1.355,
+          0.31,
+          3.0
+        ]
+      ],
+      "sha256": "651e0946e2f3fbd5c9a4bd47520bd0e7cf2ca5130f58429049d4e053daaf6610",
+      "part": null,
+      "tier": 2,
+      "variant": "railSegment",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1812,
+        "lod1": 444
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.railSegment.lod1.glb",
+        "bytes": 39508,
+        "materials": [
+          "boardwalk",
+          "darkWood",
+          "iron",
+          "rivetSteel",
+          "rust"
+        ],
+        "dimensions": [
+          2.71,
+          0.31,
+          6.0
+        ],
+        "bounds": [
+          [
+            -1.355,
+            0.0,
+            -3.0
+          ],
+          [
+            1.355,
+            0.31,
+            3.0
+          ]
+        ],
+        "sha256": "c1bd1443b3f9a96b6e6b821800bd51c7b5cd3ff6d94fad0cdc8784d4fdb0b18c"
+      }
+    },
+    "street.transitProp.locomotive": {
+      "file": "v4/transitProp.locomotive.glb",
+      "bytes": 260008,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "copperPipe",
+        "felt",
+        "glass",
+        "iron",
+        "lacquerRed",
+        "rivetSteel",
+        "soot",
+        "stainedAmber",
+        "wood",
+        "zincRoof"
+      ],
+      "dimensions": [
+        2.622,
+        2.497,
+        5.83585
+      ],
+      "bounds": [
+        [
+          -1.311,
+          0.0,
+          -2.917925
+        ],
+        [
+          1.311,
+          2.497,
+          2.917925
+        ]
+      ],
+      "sha256": "5355d84d06f7e8f0a938092d26df4b3d8c0ce68449bc7f1a2c92d3dfb082e4fc",
+      "part": null,
+      "tier": 2,
+      "variant": "locomotive",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3280,
+        "lod1": 844
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.locomotive.lod1.glb",
+        "bytes": 74200,
+        "materials": [
+          "bronze",
+          "castIron",
+          "felt",
+          "glass",
+          "iron",
+          "lacquerRed",
+          "soot",
+          "wood",
+          "zincRoof"
+        ],
+        "dimensions": [
+          2.622,
+          2.497,
+          5.83585
+        ],
+        "bounds": [
+          [
+            -1.311,
+            0.0,
+            -2.917925
+          ],
+          [
+            1.311,
+            2.497,
+            2.917925
+          ]
+        ],
+        "sha256": "872b27435b63e3c387de1a9d35ace7e93eec081c4268e2ada9dab114c814a750"
+      }
+    },
+    "street.transitProp.rickshaw": {
+      "file": "v4/transitProp.rickshaw.glb",
+      "bytes": 208288,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "brocade",
+        "bronze",
+        "castIron",
+        "darkWood",
+        "gold",
+        "iron",
+        "lacquer",
+        "leather",
+        "velvet",
+        "wood"
+      ],
+      "dimensions": [
+        2.064,
+        2.445883,
+        4.042369
+      ],
+      "bounds": [
+        [
+          -1.032,
+          0.0,
+          -2.021184
+        ],
+        [
+          1.032,
+          2.445883,
+          2.021184
+        ]
+      ],
+      "sha256": "f5c2687a673250c29c78b0a07df1967793eadb887dde69d1806e1e7a1e120687",
+      "part": null,
+      "tier": 2,
+      "variant": "rickshaw",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2764,
+        "lod1": 384
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.rickshaw.lod1.glb",
+        "bytes": 38600,
+        "materials": [
+          "boardwalk",
+          "brocade",
+          "bronze",
+          "castIron",
+          "darkWood",
+          "lacquer",
+          "leather",
+          "velvet",
+          "wood"
+        ],
+        "dimensions": [
+          2.064,
+          2.445883,
+          4.042369
+        ],
+        "bounds": [
+          [
+            -1.032,
+            0.0,
+            -2.021184
+          ],
+          [
+            1.032,
+            2.445883,
+            2.021184
+          ]
+        ],
+        "sha256": "f26a0eb51645cd4d5ac1b4d909474e79e12b88384149dd58c6631c8be74230ed"
+      }
+    },
+    "street.transitProp.wagon": {
+      "file": "v4/transitProp.wagon.glb",
+      "bytes": 269692,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "bronze",
+        "canvas",
+        "castIron",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "leather",
+        "rattan",
+        "ropeHemp",
+        "wood"
+      ],
+      "dimensions": [
+        2.476,
+        2.444694,
+        5.622304
+      ],
+      "bounds": [
+        [
+          -1.238,
+          0.0,
+          -2.811152
+        ],
+        [
+          1.238,
+          2.444694,
+          2.811152
+        ]
+      ],
+      "sha256": "7466019658048a48e66365e1a70895d1f265d53db74673cb8ee1d1a2c7382cc8",
+      "part": null,
+      "tier": 2,
+      "variant": "wagon",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3520,
+        "lod1": 660
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.wagon.lod1.glb",
+        "bytes": 61056,
+        "materials": [
+          "boardwalk",
+          "bronze",
+          "canvas",
+          "castIron",
+          "cedarWood",
+          "darkWood",
+          "iron",
+          "leather",
+          "rattan",
+          "wood"
+        ],
+        "dimensions": [
+          2.476,
+          2.444694,
+          5.622304
+        ],
+        "bounds": [
+          [
+            -1.238,
+            0.0,
+            -2.811152
+          ],
+          [
+            1.238,
+            2.444694,
+            2.811152
+          ]
+        ],
+        "sha256": "8e843f9c8f4ce46a237db379ec37e7b85b56098fe7bb579293483f1bb807e772"
+      }
+    },
+    "street.transitProp.cableCar": {
+      "file": "v4/transitProp.cableCar.glb",
+      "bytes": 136296,
+      "materials": [
+        "brass",
+        "brocade",
+        "bronze",
+        "castIron",
+        "darkWood",
+        "frostedGlass",
+        "iron",
+        "rivetSteel",
+        "stainedAmber",
+        "zincRoof"
+      ],
+      "dimensions": [
+        2.33,
+        2.499,
+        2.984
+      ],
+      "bounds": [
+        [
+          -1.165,
+          0.0,
+          -1.492
+        ],
+        [
+          1.165,
+          2.499,
+          1.492
+        ]
+      ],
+      "sha256": "8576c57800604b78731f6bf0607f0494c443c41ea19c247f01a7b988beb65ac1",
+      "part": null,
+      "tier": 2,
+      "variant": "cableCar",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1664,
+        "lod1": 336
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.cableCar.lod1.glb",
+        "bytes": 33064,
+        "materials": [
+          "brass",
+          "brocade",
+          "castIron",
+          "frostedGlass",
+          "iron",
+          "rivetSteel",
+          "stainedAmber",
+          "zincRoof"
+        ],
+        "dimensions": [
+          2.33,
+          2.499,
+          2.984
+        ],
+        "bounds": [
+          [
+            -1.165,
+            0.0,
+            -1.492
+          ],
+          [
+            1.165,
+            2.499,
+            1.492
+          ]
+        ],
+        "sha256": "7af75a421039c988e6d0f938315af58ec742034a0e2c8051bb4c68357779a4ab"
+      }
+    },
+    "street.transitProp.zipHook": {
+      "file": "v4/transitProp.zipHook.glb",
+      "bytes": 144860,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "iron",
+        "rivetSteel",
+        "rust"
+      ],
+      "dimensions": [
+        1.052611,
+        2.488822,
+        1.864
+      ],
+      "bounds": [
+        [
+          -0.526305,
+          0.0,
+          -0.932
+        ],
+        [
+          0.526305,
+          2.488822,
+          0.932
+        ]
+      ],
+      "sha256": "8ac485b2c1a8492cf619a6a6378864d188d25ffba29a41b8d5dc2a37033b62ab",
+      "part": null,
+      "tier": 2,
+      "variant": "zipHook",
+      "family": "transitProp",
+      "size": "s",
+      "nominalDimensions": [
+        3,
+        2.5,
+        6
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1916,
+        "lod1": 536
+      },
+      "fallback": "street.cart",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/transitProp.zipHook.lod1.glb",
+        "bytes": 47536,
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "iron",
+          "rivetSteel",
+          "rust"
+        ],
+        "dimensions": [
+          1.052611,
+          2.488822,
+          1.864
+        ],
+        "bounds": [
+          [
+            -0.526305,
+            0.0,
+            -0.932
+          ],
+          [
+            0.526305,
+            2.488822,
+            0.932
+          ]
+        ],
+        "sha256": "5205bcd0b6c35655fc20f219194854ffe613582363e56a927df18fb7c5370bca"
+      }
+    },
+    "street.civicMonument.sundialDais": {
+      "file": "v4/civicMonument.sundialDais.glb",
+      "bytes": 180696,
+      "materials": [
+        "bronze",
+        "gold",
+        "marble",
+        "sandstone",
+        "stainedAmber",
+        "stone"
+      ],
+      "dimensions": [
+        4.0,
+        3.49,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.49,
+          2.0
+        ]
+      ],
+      "sha256": "4076a3580cd54d0a6b926450ce96c24be77c291cf243de5577ef6c3ad9b29ebb",
+      "part": null,
+      "tier": 2,
+      "variant": "sundialDais",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2396,
+        "lod1": 524
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.sundialDais.lod1.glb",
+        "bytes": 43192,
+        "materials": [
+          "bronze",
+          "gold",
+          "marble",
+          "sandstone",
+          "stainedAmber"
+        ],
+        "dimensions": [
+          4.0,
+          3.49,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.49,
+            2.0
+          ]
+        ],
+        "sha256": "2ec0d22f68b8337439a7ecdda31b8241a262357db500fe2b1e424b1ce65adbbd"
+      }
+    },
+    "street.civicMonument.sundialDais.m": {
+      "file": "v4/civicMonument.sundialDais.m.glb",
+      "bytes": 203452,
+      "materials": [
+        "aldenFloorSun",
+        "aldenRoofOchre",
+        "brass",
+        "bronze",
+        "gold",
+        "marble",
+        "retainAshlar",
+        "stone"
+      ],
+      "dimensions": [
+        4.0,
+        3.834,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.834,
+          2.0
+        ]
+      ],
+      "sha256": "a82241639c69be90502b9896349052a08a5fb08ca0caad72d5eb2cd49b7b803b",
+      "part": null,
+      "tier": 2,
+      "variant": "sundialDais",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2636,
+        "lod1": 640
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.sundialDais.m.lod1.glb",
+        "bytes": 54256,
+        "materials": [
+          "aldenFloorSun",
+          "aldenRoofOchre",
+          "brass",
+          "bronze",
+          "gold",
+          "marble",
+          "retainAshlar"
+        ],
+        "dimensions": [
+          4.0,
+          3.834,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.834,
+            2.0
+          ]
+        ],
+        "sha256": "0318dc0a7f8bc421444427e77e294498ad8b0830d1a82c61c4f495aaa6b05e0e"
+      }
+    },
+    "street.civicMonument.fountainTiered": {
+      "file": "v4/civicMonument.fountainTiered.glb",
+      "bytes": 212124,
+      "materials": [
+        "bronze",
+        "gold",
+        "marble",
+        "stone",
+        "water"
+      ],
+      "dimensions": [
+        4.0,
+        3.868,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.868,
+          2.0
+        ]
+      ],
+      "sha256": "05a67421a0a96961ae2df786425e217d068841af951c69c879bd8e8b4997a7c0",
+      "part": null,
+      "tier": 2,
+      "variant": "fountainTiered",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2824,
+        "lod1": 720
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.fountainTiered.lod1.glb",
+        "bytes": 55032,
+        "materials": [
+          "bronze",
+          "marble",
+          "water"
+        ],
+        "dimensions": [
+          4.0,
+          3.868,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.868,
+            2.0
+          ]
+        ],
+        "sha256": "4ec54ee4fdd5840125d244b59762df1c1144afb689e2bfed973c503acabfff6b"
+      }
+    },
+    "street.civicMonument.fountainTiered.m": {
+      "file": "v4/civicMonument.fountainTiered.m.glb",
+      "bytes": 216328,
+      "materials": [
+        "bronze",
+        "copper",
+        "gold",
+        "retainAshlar",
+        "stainedAmber",
+        "stone",
+        "verdigrisCopper",
+        "water"
+      ],
+      "dimensions": [
+        4.0,
+        3.816,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.816,
+          2.0
+        ]
+      ],
+      "sha256": "0f888dd4745e6eda8e788031bd22733e000a2753bcfea874027e510ccb9e9a55",
+      "part": null,
+      "tier": 2,
+      "variant": "fountainTiered",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2816,
+        "lod1": 732
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.fountainTiered.m.lod1.glb",
+        "bytes": 59368,
+        "materials": [
+          "bronze",
+          "copper",
+          "retainAshlar",
+          "stainedAmber",
+          "verdigrisCopper",
+          "water"
+        ],
+        "dimensions": [
+          4.0,
+          3.816,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.816,
+            2.0
+          ]
+        ],
+        "sha256": "47673b07f2072e07de41e961a48a79a4440ac2961d81efe94bd419f8543a63ac"
+      }
+    },
+    "street.civicMonument.clockPillar": {
+      "file": "v4/civicMonument.clockPillar.glb",
+      "bytes": 183992,
+      "materials": [
+        "aldenLoessWall",
+        "aldenPlinth",
+        "brass",
+        "bronze",
+        "copingStone",
+        "darkWood",
+        "gold",
+        "iron",
+        "marble",
+        "verdigrisCopper"
+      ],
+      "dimensions": [
+        4.0,
+        3.987,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.987,
+          2.0
+        ]
+      ],
+      "sha256": "5a910f9497a88be29bd9e4bb2d22def11475abf4314a63acd2585f43dcad83f6",
+      "part": null,
+      "tier": 2,
+      "variant": "clockPillar",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2300,
+        "lod1": 302
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.clockPillar.lod1.glb",
+        "bytes": 32068,
+        "materials": [
+          "aldenLoessWall",
+          "aldenPlinth",
+          "brass",
+          "copingStone",
+          "darkWood",
+          "gold",
+          "iron",
+          "marble",
+          "verdigrisCopper"
+        ],
+        "dimensions": [
+          4.0,
+          3.987,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.987,
+            2.0
+          ]
+        ],
+        "sha256": "a7db16b714cff4a336f172f90c704ce9903bc834cf079742234f8b8198220849"
+      }
+    },
+    "street.civicMonument.clockPillar.m": {
+      "file": "v4/civicMonument.clockPillar.m.glb",
+      "bytes": 162008,
+      "materials": [
+        "blackwellRoofSlate",
+        "blackwellShale",
+        "brass",
+        "bronze",
+        "copingStone",
+        "darkWood",
+        "gold",
+        "iron",
+        "weatheredStone"
+      ],
+      "dimensions": [
+        4.0,
+        3.996,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.996,
+          2.0
+        ]
+      ],
+      "sha256": "b5fa30d1495b927c6cc316fab96dda01cce7776123c4f1e708716ac449ce7c8d",
+      "part": null,
+      "tier": 2,
+      "variant": "clockPillar",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1984,
+        "lod1": 408
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.clockPillar.m.lod1.glb",
+        "bytes": 39724,
+        "materials": [
+          "blackwellRoofSlate",
+          "blackwellShale",
+          "brass",
+          "bronze",
+          "copingStone",
+          "darkWood",
+          "gold",
+          "iron",
+          "weatheredStone"
+        ],
+        "dimensions": [
+          4.0,
+          3.996,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.996,
+            2.0
+          ]
+        ],
+        "sha256": "596d52ded3a743d2f88ddded11f88aac6c0bb88395a5460e89dcb3ed4109ca24"
+      }
+    },
+    "street.civicMonument.obelisk": {
+      "file": "v4/civicMonument.obelisk.glb",
+      "bytes": 157476,
+      "materials": [
+        "bronze",
+        "copingStone",
+        "crystal",
+        "gold",
+        "granite",
+        "mornhallCutRock",
+        "stairNosing"
+      ],
+      "dimensions": [
+        4.0,
+        3.913,
+        3.28
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -1.64
+        ],
+        [
+          2.0,
+          3.913,
+          1.64
+        ]
+      ],
+      "sha256": "a489374ecfd631c4d1480657b8a608163d610c1a0f56bb5e3fa55d96b75bdb30",
+      "part": null,
+      "tier": 2,
+      "variant": "obelisk",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1872,
+        "lod1": 456
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.obelisk.lod1.glb",
+        "bytes": 41436,
+        "materials": [
+          "bronze",
+          "copingStone",
+          "crystal",
+          "gold",
+          "granite",
+          "mornhallCutRock"
+        ],
+        "dimensions": [
+          4.0,
+          3.913,
+          3.28
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -1.64
+          ],
+          [
+            2.0,
+            3.913,
+            1.64
+          ]
+        ],
+        "sha256": "5c9b4df956538c1dcc000ff9dbf2faf7dbf0c50293d6b7d54d53439666bbd70d"
+      }
+    },
+    "street.civicMonument.obelisk.m": {
+      "file": "v4/civicMonument.obelisk.m.glb",
+      "bytes": 162508,
+      "materials": [
+        "bronze",
+        "gold",
+        "granite",
+        "obsidian",
+        "paper",
+        "stairNosing",
+        "weatheredStone"
+      ],
+      "dimensions": [
+        4.0,
+        3.422,
+        3.28
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -1.64
+        ],
+        [
+          2.0,
+          3.422,
+          1.64
+        ]
+      ],
+      "sha256": "6a7e49ae34e3badb4e6f8b5e44cad0e928f59567ba4bb1a1241f1f7101959ae5",
+      "part": null,
+      "tier": 2,
+      "variant": "obelisk",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1932,
+        "lod1": 408
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.obelisk.m.lod1.glb",
+        "bytes": 37316,
+        "materials": [
+          "bronze",
+          "gold",
+          "granite",
+          "obsidian",
+          "paper",
+          "weatheredStone"
+        ],
+        "dimensions": [
+          4.0,
+          3.422,
+          3.28
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -1.64
+          ],
+          [
+            2.0,
+            3.422,
+            1.64
+          ]
+        ],
+        "sha256": "82fc04e079a0b81aa536f80913adb7453649e9adf0bdd6237d5e893a95d5b3c1"
+      }
+    },
+    "street.civicMonument.wellHouse": {
+      "file": "v4/civicMonument.wellHouse.glb",
+      "bytes": 288056,
+      "materials": [
+        "boardwalk",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "riverPebble",
+        "ropeHemp",
+        "stone",
+        "terracotta",
+        "water",
+        "wetCobble",
+        "wood"
+      ],
+      "dimensions": [
+        4.0,
+        3.759,
+        3.532
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -1.766
+        ],
+        [
+          2.0,
+          3.759,
+          1.766
+        ]
+      ],
+      "sha256": "2aac84109524b026b70a36397712c16fd1607e70f13c6930c275e3516ca11a40",
+      "part": null,
+      "tier": 2,
+      "variant": "wellHouse",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3600,
+        "lod1": 424
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.wellHouse.lod1.glb",
+        "bytes": 41696,
+        "materials": [
+          "cedarWood",
+          "clayRoofTile",
+          "copingStone",
+          "darkWood",
+          "iron",
+          "ropeHemp",
+          "stone",
+          "water",
+          "wetCobble",
+          "wood"
+        ],
+        "dimensions": [
+          4.0,
+          3.759,
+          3.532
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -1.766
+          ],
+          [
+            2.0,
+            3.759,
+            1.766
+          ]
+        ],
+        "sha256": "ef0e4213cd52858e8127c82c9e532b47baff6ff81958223496fffdf8b405a10b"
+      }
+    },
+    "street.civicMonument.wellHouse.m": {
+      "file": "v4/civicMonument.wellHouse.m.glb",
+      "bytes": 192616,
+      "materials": [
+        "boardwalk",
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "darkWood",
+        "gold",
+        "iron",
+        "mossJoint",
+        "riverPebble",
+        "ropeHemp",
+        "stone",
+        "verdigrisCopper",
+        "water",
+        "weatheredStone",
+        "wood"
+      ],
+      "dimensions": [
+        4.0,
+        3.946,
+        3.751354
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -1.875677
+        ],
+        [
+          2.0,
+          3.946,
+          1.875677
+        ]
+      ],
+      "sha256": "f612efd178ec7c251f0b1876e851e1793395b468202944ae3565248a398b78ae",
+      "part": null,
+      "tier": 2,
+      "variant": "wellHouse",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2288,
+        "lod1": 452
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.wellHouse.m.lod1.glb",
+        "bytes": 45532,
+        "materials": [
+          "cedarWood",
+          "copingStone",
+          "darkWood",
+          "gold",
+          "iron",
+          "mossJoint",
+          "ropeHemp",
+          "stone",
+          "verdigrisCopper",
+          "water",
+          "weatheredStone",
+          "wood"
+        ],
+        "dimensions": [
+          4.0,
+          3.946,
+          3.751354
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -1.875677
+          ],
+          [
+            2.0,
+            3.946,
+            1.875677
+          ]
+        ],
+        "sha256": "83203266f2ec088a53e9f9cfec61ea0bfff0cb7136b42d6473878793c393d77e"
+      }
+    },
+    "street.civicMonument.scaleStatue": {
+      "file": "v4/civicMonument.scaleStatue.glb",
+      "bytes": 212568,
+      "materials": [
+        "brass",
+        "bronze",
+        "gold",
+        "granite",
+        "marble",
+        "weatheredStone"
+      ],
+      "dimensions": [
+        4.0,
+        3.985,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.985,
+          2.0
+        ]
+      ],
+      "sha256": "80b3fb0f334756bcb08b5ad42e9dbd53d8774315dd9bd02808a1f2708116c698",
+      "part": null,
+      "tier": 2,
+      "variant": "scaleStatue",
+      "family": "civicMonument",
+      "size": "s",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2740,
+        "lod1": 648
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.scaleStatue.lod1.glb",
+        "bytes": 53944,
+        "materials": [
+          "brass",
+          "bronze",
+          "gold",
+          "granite",
+          "marble",
+          "weatheredStone"
+        ],
+        "dimensions": [
+          4.0,
+          3.985,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.985,
+            2.0
+          ]
+        ],
+        "sha256": "fc080cde484cf4e7e2512bdd0df1d643c78e71fb9247b062f4ef223d9e73198e"
+      }
+    },
+    "street.civicMonument.scaleStatue.m": {
+      "file": "v4/civicMonument.scaleStatue.m.glb",
+      "bytes": 213152,
+      "materials": [
+        "brass",
+        "bronze",
+        "crystal",
+        "gold",
+        "granite",
+        "marble",
+        "weatheredStone"
+      ],
+      "dimensions": [
+        4.0,
+        3.854,
+        4.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -2.0
+        ],
+        [
+          2.0,
+          3.854,
+          2.0
+        ]
+      ],
+      "sha256": "538808fa5e5ea39924aaa0a01c810d9f0778bcdff24d0e5e96de75029e8a00e6",
+      "part": null,
+      "tier": 2,
+      "variant": "scaleStatue",
+      "family": "civicMonument",
+      "size": "m",
+      "nominalDimensions": [
+        4,
+        4,
+        4
+      ],
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2728,
+        "lod1": 608
+      },
+      "fallback": "street.drawWell",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4/civicMonument.scaleStatue.m.lod1.glb",
+        "bytes": 51256,
+        "materials": [
+          "brass",
+          "bronze",
+          "gold",
+          "granite",
+          "marble",
+          "weatheredStone"
+        ],
+        "dimensions": [
+          4.0,
+          3.854,
+          4.0
+        ],
+        "bounds": [
+          [
+            -2.0,
+            0.0,
+            -2.0
+          ],
+          [
+            2.0,
+            3.854,
+            2.0
+          ]
+        ],
+        "sha256": "1578e69c4d1c828d70ed14f5c5fb3869cbd80d1b8197f74a5c0806566979b91f"
+      }
+    },
+    "street.fenceRail.ironRail.l2": {
+      "file": "v4/fenceRail.ironRail.l2.glb",
+      "bytes": 45676,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "iron"
+      ],
+      "dimensions": [
+        2.0,
+        1.049,
+        0.178
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.089
+        ],
+        [
+          2.0,
+          1.049,
+          0.089
+        ]
+      ],
+      "sha256": "836efa9e3f9604871d2bceefa0b2eebae65d22c3010d8c82bfbe2e141140c1d4",
+      "part": null,
+      "tier": 2,
+      "variant": "ironRail",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 560
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.ironRail.l4": {
+      "file": "v4/fenceRail.ironRail.l4.glb",
+      "bytes": 77436,
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "iron"
+      ],
+      "dimensions": [
+        4.0,
+        1.049,
+        0.178
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.089
+        ],
+        [
+          4.0,
+          1.049,
+          0.089
+        ]
+      ],
+      "sha256": "63b2f78745d91ff2562c049c20dcf0db1b6c5da1acf63397960e126b83020e70",
+      "part": null,
+      "tier": 2,
+      "variant": "ironRail",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 980
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.woodFence.l2": {
+      "file": "v4/fenceRail.woodFence.l2.glb",
+      "bytes": 16896,
+      "materials": [
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "dimensions": [
+        2.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          2.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "ce7f870bd933f23cbc0a507e5099e012143f6041dc0e9ba885fd375e5244cb24",
+      "part": null,
+      "tier": 2,
+      "variant": "woodFence",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 184
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.woodFence.l4": {
+      "file": "v4/fenceRail.woodFence.l4.glb",
+      "bytes": 27004,
+      "materials": [
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "dimensions": [
+        4.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          4.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "6dc2b7b1cd7f5068ee21a8b014de59f720faf0cd80e4c155c5dcb544df098111",
+      "part": null,
+      "tier": 2,
+      "variant": "woodFence",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 320
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.bambooFence.l2": {
+      "file": "v4/fenceRail.bambooFence.l2.glb",
+      "bytes": 32832,
+      "materials": [
+        "bamboo",
+        "ropeHemp"
+      ],
+      "dimensions": [
+        2.0,
+        1.002,
+        0.187739
+      ],
+      "bounds": [
+        [
+          -0.0,
+          0.0,
+          -0.09387
+        ],
+        [
+          2.0,
+          1.002,
+          0.09387
+        ]
+      ],
+      "sha256": "b678fd3309cf598b6f2b8ec37342c446516f8b8df7c79a9b312b29195a017881",
+      "part": null,
+      "tier": 2,
+      "variant": "bambooFence",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 428
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.bambooFence.l4": {
+      "file": "v4/fenceRail.bambooFence.l4.glb",
+      "bytes": 54960,
+      "materials": [
+        "bamboo",
+        "ropeHemp"
+      ],
+      "dimensions": [
+        4.000001,
+        1.002,
+        0.187739
+      ],
+      "bounds": [
+        [
+          -0.0,
+          0.0,
+          -0.09387
+        ],
+        [
+          4.0,
+          1.002,
+          0.09387
+        ]
+      ],
+      "sha256": "2ded90fe63ff7c5d1eb0ea8df18c32855be9dbbd9e041bfbdfc88124629af155",
+      "part": null,
+      "tier": 2,
+      "variant": "bambooFence",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 732
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.stoneBalustrade.l2": {
+      "file": "v4/fenceRail.stoneBalustrade.l2.glb",
+      "bytes": 35384,
+      "materials": [
+        "copingStone",
+        "marble",
+        "stone"
+      ],
+      "dimensions": [
+        2.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          2.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "5661ba23436f0e0922e1d3daa883b402fa622410dea7e30ab023d203a0ac021c",
+      "part": null,
+      "tier": 2,
+      "variant": "stoneBalustrade",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 416
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.stoneBalustrade.l4": {
+      "file": "v4/fenceRail.stoneBalustrade.l4.glb",
+      "bytes": 58388,
+      "materials": [
+        "copingStone",
+        "marble",
+        "stone"
+      ],
+      "dimensions": [
+        4.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          4.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "dd679dbbc9f31adc8da18f1c3a84ff9cffad94255e75ca563fbf7f740629cf3d",
+      "part": null,
+      "tier": 2,
+      "variant": "stoneBalustrade",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 720
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.ropeRail.l2": {
+      "file": "v4/fenceRail.ropeRail.l2.glb",
+      "bytes": 28492,
+      "materials": [
+        "darkWood",
+        "iron",
+        "ropeHemp"
+      ],
+      "dimensions": [
+        2.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          2.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "84b2bc9050ab8c4fbc5cfc2877f9439dd1b82a5d582dc0b85bf600f327c47b00",
+      "part": null,
+      "tier": 2,
+      "variant": "ropeRail",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 352
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.ropeRail.l4": {
+      "file": "v4/fenceRail.ropeRail.l4.glb",
+      "bytes": 48276,
+      "materials": [
+        "darkWood",
+        "iron",
+        "ropeHemp"
+      ],
+      "dimensions": [
+        4.0,
+        1.05,
+        0.198
+      ],
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.099
+        ],
+        [
+          4.0,
+          1.05,
+          0.099
+        ]
+      ],
+      "sha256": "550182040bc56625352cb746e1f4e8d751ab2cb8e75bfbb9bf7ec91fd90feecd",
+      "part": null,
+      "tier": 2,
+      "variant": "ropeRail",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 624
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.pipeRail.l2": {
+      "file": "v4/fenceRail.pipeRail.l2.glb",
+      "bytes": 23928,
+      "materials": [
+        "castIron",
+        "copperPipe",
+        "iron"
+      ],
+      "dimensions": [
+        2.0,
+        1.002,
+        0.178
+      ],
+      "bounds": [
+        [
+          -0.0,
+          0.0,
+          -0.089
+        ],
+        [
+          2.0,
+          1.002,
+          0.089
+        ]
+      ],
+      "sha256": "85f0ed8f0962fb7628c12e92e3c323f7b2b41c1b29d91964a4683d6f05f16c5c",
+      "part": null,
+      "tier": 2,
+      "variant": "pipeRail",
+      "family": "fenceRail",
+      "size": "l2",
+      "nominalDimensions": [
+        2,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 304
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    },
+    "street.fenceRail.pipeRail.l4": {
+      "file": "v4/fenceRail.pipeRail.l4.glb",
+      "bytes": 32452,
+      "materials": [
+        "castIron",
+        "copperPipe",
+        "iron"
+      ],
+      "dimensions": [
+        4.000001,
+        1.002,
+        0.178
+      ],
+      "bounds": [
+        [
+          -0.0,
+          0.0,
+          -0.089
+        ],
+        [
+          4.0,
+          1.002,
+          0.089
+        ]
+      ],
+      "sha256": "e961ebe8ed7f3793ed14108ed749c77ca77a1f40ac30fe5e0195a72eac75d05e",
+      "part": null,
+      "tier": 2,
+      "variant": "pipeRail",
+      "family": "fenceRail",
+      "size": "l4",
+      "nominalDimensions": [
+        4,
+        1.05,
+        0.2
+      ],
+      "anchor": "span-start",
+      "walk": "none",
+      "collider": "box",
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 428
+      },
+      "fallback": "street.rope",
+      "usedBy": []
+    }
+  }
+}

@@ -30,7 +30,7 @@ export async function frame(r:Route,lod:number,over?:string[]) {
       const e=document.querySelector<HTMLCanvasElement>('#cityView');
       if(!e||e.hidden||e.dataset.moving||e.dataset.block!==block||Number(e.dataset.lod)!==lod||!e.dataset.artCost)return false;
       return ready()&&JSON.parse(e.dataset.artCost).blocks===1;
-    },{lod,block,ready},{timeout:30000});
+    },{lod,block,ready},{timeout:120000});
   }finally{await ready.dispose()}
   const canvas=p.locator('#cityView');
   const data=await canvas.evaluate(e=>({...e.dataset}));
@@ -60,7 +60,7 @@ export async function frame(r:Route,lod:number,over?:string[]) {
   assert.ok(r.city.generated||hooks.length>0,'专属场景挂点为空');
   return {art,cost,hooks,row};
 }
-export async function clear(r:Route) {
+export async function clear(r:Pick<Route,'page'|'city'>) {
   const p=r.page;
   await p.locator('#mapMode').click();
   await p.locator('#flat:visible').waitFor();

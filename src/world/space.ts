@@ -1,10 +1,10 @@
-import { axis, buildPassage, certified, clearStep, climbing, finitePoint, fitsLinks, headroom, machinery, spanName, vertical, type Access, type Barrier, type Cover } from './passage.ts';
+import { axis, scaleY, type Curve, buildPassage, certified, clearStep, climbing, finitePoint, fitsLinks, headroom, machinery, spanName, vertical, type Access, type Barrier, type Cover } from './passage.ts';
 import { furnish } from './interior.ts';
 import { routeTo } from '../roads.ts';
 import { catalog, footprint, inspectLayout, occupied, pose, randomFrom, roomSize, validProposal, type Layout, type Proposal } from '../furniture.ts';
 import type { RoomLight } from './illumination.ts';
 
-// x 向东，z 向南，y 以 0.36 格为单位，允许小数。同高的转身平台不抬升。
+// x 向东，z 向南，v4 野地 y 为米，其余场景 y 以 0.36 格为单位，允许小数。同高的转身平台不抬升。
 export type Point={x:number;y:number;z:number};
 export type Clue={on:string;sign:string;leads:string};
 export type Mark=Point & {role:'landmark'|'person'|'device'|'foe';art:string;name:string;front:Point;jobId?:string};
@@ -16,9 +16,11 @@ export type Deck=Point & {beds?:Bunk[];id:string;name:string;style:string;layout
 export type Side='north'|'south'|'east'|'west';
 export type Way=Side|'up'|'down';
 export type Zone={id:string;name:string;from:string;way:Way;style:string;access?:Access;layout?:Proposal;clues?:Clue[]};
-export type Link={from:string;to:string;way:Way;side:Side;path:Point[];access?:Access;closed?:true;broad?:true};
+export type Link={kind?:'curve'|'straight'|'vertical';curve?:Curve;from:string;to:string;way:Way;side:Side;path:Point[];access?:Access;closed?:true;broad?:true};
 export type Portal={deck:string;foot:Point;facing?:Side};
-export type Space={decks:Deck[];links:Link[];foot:Point;seen:string[];facing?:Side;barriers?:Barrier[];
+export type Space={
+  generatorVersion?:3|4;semantic?:import('./procgen/wild-v4.ts').Semantic;
+  decks:Deck[];links:Link[];foot:Point;seen:string[];facing?:Side;barriers?:Barrier[];
   portals?:Record<string,Portal>;covers?:Cover[]};
 export const same=(a:Point,b:Point)=>a.x===b.x && a.y===b.y && a.z===b.z;
 export const position=(p:Point)=>[p.x,p.y,p.z].join(',');
@@ -41,12 +43,20 @@ export function firstSpace(id:string,name:string,kind:string,furniture?:string[]
 
 const sides:Side[]=['north','east','south','west'];
 const reverse:Record<Way,Way>={north:'south',south:'north',east:'west',west:'east',up:'down',down:'up'};
-const returnSide=(link:Link)=>vertical(link.way)?link.side:reverse[link.side] as Side;
+const returnSide=(link:Link)=>link.curve?.back??(vertical(link.way)?link.side:reverse[link.side] as Side);
 const room=(space:Space,id:string)=>space.decks.find(d=>d.id===id)!;
 // 路程和两端入口仍取原中线。三格宽的平桥另留两条能停步、横移和回身的边道，
 // 梯段则严格沿已验算的逐级足点。侧道与同一横断面的中线共用步序。
 export function sideLanes(link:Link) {
   if (!link.broad || link.access) return [];
+  if(link.curve){
+    const {sections}=link.curve;
+    const round=(n:number)=>Math.round(n*100000)/100000;
+    return [-1,1].map(sign=>link.path.slice(1,-1).map((p,i)=>{
+      const {nx,nz,width}=sections[i+1]!,d=sign*(width/2-.38);
+      return {x:round(p.x+nx*d),z:round(p.z+nz*d),y:p.y};
+    }));
+  }
   const [dx,dz]=axis[link.side];
   return [-1,1].map(s=>link.path.slice(1,-1).map(p=>({x:p.x-dz*s,y:p.y,z:p.z+dx*s})));
 }
@@ -299,7 +309,7 @@ export function shortcut(space:Space,to:string,site:string,access?:Access) {
 // 家具提案使用内容库的局部画布，居中嵌入楼面。大街的可走边界由楼面本身决定。
 export const cell=(deck:Deck,x:number,z:number)=>add(deck,x-baseX,0,z-baseZ);
 const furnitureCells=(deck:Deck)=>new Set(deck.layout.items.flatMap(item=>occupied(item).map(([x,z])=>position(cell(deck,x,z)))));
-function freeTiles(deck:Deck,barriers?:Barrier[],solids=furnitureCells(deck)) {
+function freeTiles(deck:Deck,barriers?:Barrier[],solids=furnitureCells(deck),unit?:number) {
   for (const m of deck.marks??[]) solids.add(position(m));
   for (const bed of deck.beds??[]) {solids.add(position(bed));solids.add(position(bed.end));}
   const tiles=new Map<string,Point>();
@@ -309,14 +319,14 @@ function freeTiles(deck:Deck,barriers?:Barrier[],solids=furnitureCells(deck)) {
   // 优先从原来的南侧门槛起算。局部封板可以封住一侧，不能把起点强行设在墙内。
   const seed=(p:Point)=>{
     const key=position(p);
-    if (!solids.has(key) && clearStep(p,p,barriers)) tiles.set(key,p);
+    if (!solids.has(key) && clearStep(p,p,barriers,unit)) tiles.set(key,p);
   };
   seed(door(deck,'south'));
   for (let z=-depth;!tiles.size && z<=depth;z++) for (let x=-width;!tiles.size && x<=width;x++) seed(add(deck,x,0,z));
   for (const p of tiles.values()) for (const [dx,dz] of Object.values(axis)) {
     const q=add(p,dx,0,dz),id=position(q);
     if (!tiles.has(id) && !solids.has(id) && (onFloor(deck,q) || extra.has(id)) &&
-        clearStep(p,q,barriers)) tiles.set(id,q);
+        clearStep(p,q,barriers,unit)) tiles.set(id,q);
   }
   return tiles;
 }
@@ -327,19 +337,19 @@ export function validDeck(space:Space,deck:Deck) {
   const stationary=[...(deck.marks??[]),...(deck.beds??[]).flatMap(b=>[b,b.end])];
   const marks=stationary.map(position);
   if (new Set(marks).size!==marks.length || marks.some(key=>solids.has(key))) return false;
-  if (stationary.some(p=>!supports(deck,p) || !clearStep(p,p,space.barriers))) return false;
-  const free=freeTiles(deck,space.barriers,solids);
+  if (stationary.some(p=>!supports(deck,p) || !clearStep(p,p,space.barriers,scaleY(space)))) return false;
+  const free=freeTiles(deck,space.barriers,solids,scaleY(space));
   if (!free.size || extensionTiles(deck).some(p=>!free.has(position(p)))) return false;
   // 地上的残魂不占路，但要留得出可走到的落点。同一格上可能有几次不同的掉落。
   if(deck.claims && !Object.values(deck.claims).every(key=>free.has(key))) return false;
   const light=deck.light?.anchor;
   if (light && 'at' in light && !free.has(position(light.at))) return false;
-  const required=ports(space,deck.id).map(side=>door(deck,side));
+  const required=space.links.flatMap(l=>l.from===deck.id?[l.path[0]!]:l.to===deck.id?[l.path.at(-1)!]:[]);
   if (deck.entrance) required.push(gate(space,deck.entrance));
   // 街面及野地还可能增加新出口，四面都预留一个落脚点。
   if (deck.id==='entry' && (deck.style==='town'||deck.style==='wild')) required.push(...sides.map(side=>gate(space,side)));
   for (const portal of Object.values(space.portals??{})) if (portal.deck===deck.id) required.push(portal.foot);
-  const front=(p:Point,q:Point)=>free.has(position(q)) && clearStep(p,q,space.barriers);
+  const front=(p:Point,q:Point)=>free.has(position(q)) && clearStep(p,q,space.barriers,scaleY(space));
   return required.every(p=>free.has(position(p))) &&
     (deck.marks??[]).every(m=>front(m,m.front) && !free.has(position(m))) &&
     (deck.beds??[]).every(b=>front(b,b.front) && !free.has(position(b)) && !free.has(position(b.end))) &&
@@ -360,7 +370,7 @@ function floorsFit(space:Space) {
     if (extra.some(p=>p.y!==a.y || !finitePoint(p) || onFloor(a,p)) ||
         new Set(extra.map(position)).size!==extra.length) return false;
     for (const b of space.decks.slice(0,i)) {
-      if (headroom(Math.min(a.y,b.y),Math.max(a.y,b.y))) continue;
+      if (headroom(Math.min(a.y,b.y),Math.max(a.y,b.y),scaleY(space))) continue;
       if (Math.abs(a.x-b.x)<halfWidth(a)+halfWidth(b)+1 &&
           Math.abs(a.z-b.z)<halfDepth(a)+halfDepth(b)+1 ||
           extra.some(p=>supports(b,{...p,y:b.y})) ||
@@ -376,10 +386,10 @@ export function navigation(space:Space) {
       space.barriers?.length && !fitsLinks(space.links,space.barriers)) return;
   const tiles=new Map<string,Tile>();
   for (const d of space.decks) {
-    const free=freeTiles(d,space.barriers);
+    const free=freeTiles(d,space.barriers,undefined,scaleY(space));
     for (const [key,p] of free) {
       const exits=Object.values(axis).map(([x,z])=>position(add(p,x,0,z)))
-        .filter(k=>free.has(k) && clearStep(p,free.get(k)!,space.barriers));
+        .filter(k=>free.has(k) && clearStep(p,free.get(k)!,space.barriers,scaleY(space)));
       if (tiles.has(key)) return;
       tiles.set(key,{...p,key,deck:d.id,exits});
     }
@@ -387,7 +397,13 @@ export function navigation(space:Space) {
   for (const link of space.links) {
     const {path}=link;
     const start=room(space,link.from),end=room(space,link.to);
-    if (!start || !end || !same(door(start,link.side),path[0]!) || !same(door(end,returnSide(link)),path.at(-1)!)) return;
+    if(!start||!end)return;
+    const port=(d:Deck,s:Side,p:Point)=>{
+      if(link.kind!=='curve')return same(door(d,s),p);
+      const [dx,dz]=axis[s];
+      return onFloor(d,p)&&(p.x-d.x)*dx+(p.z-d.z)*dz===(dx?halfWidth(d):halfDepth(d));
+    };
+    if(!port(start,link.side,path[0]!)||!port(end,returnSide(link),path.at(-1)!))return;
     if (link.closed) continue;
     for (const p of path.slice(1,-1)) {
       const key=position(p);
@@ -404,8 +420,8 @@ export function navigation(space:Space) {
       let previous:Tile|undefined;
       for(const [i,p] of lane.entries()) {
         const key=position(p),center=tiles.get(position(path[i+1]!))!;
-        if(tiles.has(key) || !clearStep(center,p,space.barriers) ||
-            previous && !clearStep(previous,p,space.barriers)) return;
+        if(tiles.has(key) || !clearStep(center,p,space.barriers,scaleY(space)) ||
+            previous && !clearStep(previous,p,space.barriers,scaleY(space))) return;
         const tile:Tile={...p,key,exits:[center.key]};
         tiles.set(key,tile);
         center.exits.push(key);
@@ -426,7 +442,7 @@ function nearby(space:Space,lit:boolean) {
   });
   const connections=links.flatMap(link=>{
     if (link.closed) return [];
-    const kind=link.access?spanName[link.access]:'通廊';
+    const kind=link.access?spanName[link.access]:link.curve?.label??'通廊';
     const verb=(w:Way)=>link.access==='ladder'?climbing(w):wayName[w];
     const forward={kind,verb:verb(link.way),from:link.from,toDeck:link.to,way:link.way,side:link.side,name:room(space,link.to).name,to:position(link.path.at(-1)!)};
     const back={kind,verb:verb(reverse[link.way]),from:link.to,toDeck:link.from,way:reverse[link.way],side:returnSide(link),name:room(space,link.from).name,to:position(link.path[0]!)};
@@ -541,9 +557,9 @@ export function spatial(space:Space,lit:boolean) {
   const at=crossing?crossingIndex(crossing,foot.key):-1;
   const rig=crossing && machinery(crossing);
   const motion=rig?.steps[at];
-  const transit=crossing?{part:motion?.section??'hall',progress:at,total:crossing.path.length-1,
+  const transit=crossing&&(!crossing.curve||lit)?{part:motion?.section??'hall',progress:at,total:crossing.path.length-1,
     kind:crossing.access??'hall',climbing:motion?.section==='climb'||motion?.section==='grasp'}:null;
-  const floor=d?d.y/10:null;
+  const floor=d&&space.generatorVersion!==4?d.y/10:null;
   const track=new Set(links.flatMap(trackKeys));
   // 失去光源时，只留下脚边能摸到的一步和记住的通路终点。空格的形状也会泄露远处的实体。
   const accessible=Array.from(tiles.values()).filter(t=>((d && t.deck===d.id)||track.has(t.key)) &&
@@ -560,7 +576,7 @@ export function spatial(space:Space,lit:boolean) {
       clue:closed?null:d.examined?.[item.id]??null,contents:closed?{}:d.storage?.[item.id]??{},
       container:containers.has(item.id)};
   }):[];
-  const level=levelName(floor);
+  const level=space.generatorVersion===4?'标高 '+Math.round(foot.y*10)/10+' 米':levelName(floor);
   const marks=lit && d?(d.marks??[]).map(m=>({...m,key:position(m),front:keyPoint(m.front),
       location:((m.x<d.x?'西':m.x>d.x?'东':'')+(m.z<d.z?'北':m.z>d.z?'南':''))||'中央'})):[];
   const location=footnote(foot,d,links[0]);
@@ -574,11 +590,11 @@ export function spatial(space:Space,lit:boolean) {
     ...hatches.filter(h=>!h.open).map(h=>wayName[h.side]+'通往'+h.name+'的地门关着'),
     ...connections.map(c=>(d && vertical(c.way)?wayName[c.side]+'走到'+c.kind+'，':'')+c.verb+'通往'+c.name)].join('。');
   const known=(id:string)=>lit || space.seen.includes(id);
-  const landings=space.decks.filter(r=>r!==d && known(r.id) && links.some(l=>l.from===r.id || l.to===r.id))
+  const landings=space.decks.filter(r=>(!space.semantic||lit) && r!==d && known(r.id) && links.some(l=>l.from===r.id || l.to===r.id))
     // 过阶时只能看到接驳面的实体栏沿。既不把上层陈设提前交给前端，也不在黑暗中补出外廓。
     .map(r=>({...point(r),id:r.id,halfWidth:halfWidth(r),halfDepth:halfDepth(r),
       ...(lit && crossing && r.style==='terrace'?{terrace:true}:{})}));
-  const visible=links.map(l=>({...l,...(l.access?{structure:l===crossing?rig:machinery(l)}:{}),from:known(l.from)?l.from:'',to:known(l.to)?l.to:''}));
+  const visible=links.filter(l=>lit||!l.curve).map(l=>({...l,...(l.access?{structure:l===crossing?rig:machinery(l)}:{}),from:known(l.from)?l.from:'',to:known(l.to)?l.to:''}));
   return {name,level,floor,facts,foot,location,transit,hatches,facing:space.facing,connections,parts,marks,links:visible,landings,deck:d?{id:d.id,...point(d),style:d.style,
     halfWidth:halfWidth(d),halfDepth:halfDepth(d),ports:links.map(l=>l.from===d.id?l.side:returnSide(l))}:null,
     tiles:accessible.map(keyPoint),adjacent:active.exits.filter(k=>accessible.some(t=>t.key===k)).map(k=>{
@@ -661,7 +677,7 @@ function placeRoles(space:Space,deck:Deck,seed:string,roles:Role[],foeCell?:numb
   for (const r of roles) {
     if (r.role==='foe' && terrain.length) continue;
     const edge=r.role==='landmark';
-    const cells=Array.from(freeTiles(deck,space.barriers).values())
+    const cells=Array.from(freeTiles(deck,space.barriers,undefined,scaleY(space)).values())
       .filter(p=>onFloor(deck,p) && Math.abs(p.x-deck.x)>=(edge?2:1) && Math.abs(p.z-deck.z)<=(edge?2:1))
       .map(p=>({p,score:random(100)+(edge&&p.z<0?80:0)})).sort((a,b)=>b.score-a.score);
     let placed=false;

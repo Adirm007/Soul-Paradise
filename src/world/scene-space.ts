@@ -2,7 +2,7 @@ import { footprint } from '../furniture.ts';
 import { componentFrame, doorMounts, projectStreetStream } from './components.ts';
 import { streamFor } from './scene-surfaces.ts';
 import { streetProfiles } from '../../web/world/scene-assets/layout.js';
-import { axis, bodyHeight, clearStep, fitsLinks, lift, machinery, sectionBounds, separate, slabDepth, type Barrier, type Cover } from './passage.ts';
+import { axis, bodyHeight, clearStep, fitsLinks, scaleY, machinery, sectionBounds, separate, slabDepth, type Barrier, type Cover } from './passage.ts';
 import { atDeck, cell, crossingIndex, extensionTiles, gate, halfDepth, halfWidth, navigation, onFloor, position, sideLanes,
   same, validDeck, type Deck, type Point, type Side, type Space, type spatial } from './space.ts';
 import { hasLayout, opposite, routesFrom, sceneOf, sceneRef, type Endpoint, type PassageEnd, type SceneRoute } from './scene.ts';
@@ -10,7 +10,7 @@ import type { Region, Site } from './map.ts';
 import type { State } from './simulation.ts';
 
 const point=({x,y,z}:Point):Point=>({x,y,z});
-const round=(n:number)=>Math.round(n*100000)/100000;
+const round=(n:number)=>Math.round(n*100000)/100000+0;
 const shift=(p:Point,d:Point,sign=1):Point=>({
   x:round(p.x+sign*d.x),y:round(p.y+sign*d.y),z:round(p.z+sign*d.z),
 });
@@ -39,7 +39,7 @@ export function supportAt(space:Space,foot=space.foot):Bearing|undefined {
     if (l.closed) continue;
     const step=crossingIndex(l,position(foot));
     if (step<1 || step>=l.path.length-1) continue;
-    const phase=machinery(l)?.steps[step]?.section??'hall';
+    const phase=l.kind==='curve'?'curve':machinery(l)?.steps[step]?.section??'hall';
     return {...point(foot),deck:null,kind:l.access??'hall',link,step,phase,
       climbing:phase==='climb' || phase==='grasp'};
   }
@@ -47,7 +47,7 @@ export function supportAt(space:Space,foot=space.foot):Bearing|undefined {
 
 export type SupportSurface=Point & {
   deck:string|null;link:number|null;kind:'floor'|'street'|'hall'|'landing'|'tread'|'rung'|'base'|'hatch';
-  width:number;depth:number;thickness:number;
+  width:number;depth:number;thickness:number; yaw?:number; run?:number;
 };
 // 这些面与导航使用同一原点，y 是承载面的顶面。D/E 可在这份列表上附加组件和实际遮雨面。
 export function spaceSurfaces(space:Space):SupportSurface[] {
@@ -57,6 +57,14 @@ export function spaceSurfaces(space:Space):SupportSurface[] {
     for (const p of extensionTiles(d)) surfaces.push({...point(p),deck:d.id,link:null,kind:'street',width:1,depth:1,thickness:slabDepth});
   }
   for (const [link,l] of space.links.entries()) {
+    if(l.curve){
+      for(const [i,p] of l.path.slice(1,-1).entries()){
+        const a=l.path[i]!,b=l.path[i+2]!,{nx,nz,width}=l.curve.sections[i+1]!;
+        const run=Math.hypot(b.x-a.x,b.z-a.z)/2;
+        surfaces.push({...point(p),deck:null,link,kind:'hall',width,depth:run,yaw:Math.atan2(-nz,nx),run,thickness:slabDepth});
+      }
+      continue;
+    }
     const rig=machinery(l);
     if (!rig) {
       for (const p of l.path.slice(1,-1)) surfaces.push({...point(p),deck:null,link,kind:'hall',width:l.broad && !axis[l.side][0]?3:1,depth:l.broad && !axis[l.side][1]?3:1,thickness:slabDepth});
@@ -91,10 +99,10 @@ export function validSpace(space:Space) {
   if (!tiles?.has(position(space.foot)) || !fitsLinks(space.links,space.barriers)) return false;
   if (spaceInteractions(space).some(f=>tiles.get(position(f.front))?.deck!==f.deck)) return false;
   const slabs:Barrier[]=spaceSurfaces(space).filter(s=>!!s.deck).map(s=>({
-    x:s.x,y:s.y-s.thickness/lift,z:s.z,kind:'slab',width:s.width,depth:s.depth,height:s.thickness,
+    x:s.x,y:s.y-s.thickness/scaleY(space),z:s.z,kind:'slab',width:s.width,depth:s.depth,height:s.thickness,
   }));
   if (space.links.some(l=>[l.path,...sideLanes(l)].some(path=>path.some((p,i)=>
-    !clearStep(path[i-1]??p,p,slabs) || path!==l.path && !clearStep(l.path[i+1]!,p,slabs))))) return false;
+    !clearStep(path[i-1]??p,p,slabs,scaleY(space)) || path!==l.path && !clearStep(l.path[i+1]!,p,slabs,scaleY(space)))))) return false;
   // 已关的地门可以再次打开。验收建造时要查整条原路，通行时仍用上面的现状图。
   const open=space.links.some(l=>l.closed)?navigation({...space,links:space.links.map(({closed,...l})=>l)}):tiles;
   if (!open) return false;
@@ -143,7 +151,7 @@ export function fitsNeighbors(map:Region,id:string,trial:Space) {
   const envelope=(section:string)=>{
     const space=section===id?trial:map.sites[section]!.space;
     const clearances:Barrier[]=spaceSurfaces(space).filter(s=>!!s.deck).map(s=>({
-      x:s.x,y:s.y-s.thickness/lift,z:s.z,kind:'slab',width:s.width,depth:s.depth,height:s.thickness+bodyHeight,
+      x:s.x,y:s.y-s.thickness/scaleY(space),z:s.z,kind:'slab',width:s.width,depth:s.depth,height:s.thickness+bodyHeight,
     }));
     return sectionBounds(siteOrigin(map,section),[...clearances,...(space.barriers??[])],space.links);
   };
@@ -326,7 +334,7 @@ export function sceneFrame(s:State,view:View,lit:boolean,ends:PassageEnd[]) {
   const fronts=lit && scene?.kind==='town'?sections.flatMap(part=>frontage(map,part.id===ref.section?
     {...part,surfaces:components.surfaces}:part)):[];
   const floor=(s.v2?.delve as import('./delve.ts').DelveState|undefined)?.active;
-  return {...ref,...(floor?{delve:{id:floor.id,floor:floor.floor,room:floor.room,biome:floor.plan.biome}}:{}),kind:scene?.kind??'transit',visit:scene?.layout?.visit??1,retained:!!scene && (scene.kind!=='wild'||!!scene.anchor),
+  return {...ref,...(space.generatorVersion===4?{metre:true}:{}),...(floor?{delve:{id:floor.id,floor:floor.floor,room:floor.room,biome:floor.plan.biome}}:{}),kind:scene?.kind??'transit',visit:scene?.layout?.visit??1,retained:!!scene && (scene.kind!=='wild'||!!scene.anchor),
     origin,foot,support:supportAt(space)??null,sections,edges,chunks:renderChunks(ref.layout,foot,view.facing),
     components,fronts,...(abutments.length?{abutments}:{}),interactions:components.interactions};
 }
@@ -341,7 +349,9 @@ export function citySpace(s:State,reg:WorldRegistry) {
   const scene=projectCityScene(s.v2,reg);
   if (!scene) return null;
   const facts=cityFacts(s.v2);
-  return {...scene,ref:worldSceneRef(s.v2),details:facts.details,
+  const ref=worldSceneRef(s.v2);
+  return {...scene,ref:ref&&'layoutVersion' in scene&&scene.layoutVersion===4?
+    {...ref,at:scene.at,floor:scene.floor,layoutVersion:4}:ref,details:facts.details,
     residents:scene.residents.map(p=>({...p,expression:facts.faces[p.id]??p.expression,
       attitude:p.attitude+(s.v2.attitudes?.[p.id]??0)})),
     furniture:scene.furniture.map(item=>({...item,description:facts.details[item.mod]??facts.details[item.name]}))};

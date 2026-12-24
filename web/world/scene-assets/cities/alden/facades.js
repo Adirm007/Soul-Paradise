@@ -1,4 +1,4 @@
-import {studio,sides,slug,lamplit,materials} from './materials.js'
+import {studio,sides,slug,lamplit,materials,lotSize,goldenStone} from './materials.js'
 import {corona} from './landmarks.js'
 import {prop} from './props.js'
 
@@ -180,6 +180,7 @@ export function arch(k,ctx,x,y,z,radius,mat='honey',depth=.45) {
 }
 
 export function build(k,ctx) {
+  if(ctx.lot)return streetFront(k,ctx)
   const id=slug(ctx), [bays,levels,d,wall,roof,rise,sign,cloth,streetBay,upperBay,roofForm]=profiles[id]
   const {b,c,r,at,light,lod,model}=studio(k,ctx)
   const h=levels*3.48,w=bays*2.25,trim=wall==='chalk'?'honey':'ashlar'
@@ -354,4 +355,183 @@ export function buildInfill(k,lot,ctx={}) {
         ()=>b('oak',cx,th,.12,uw,.17,.65))
     }
   }
+}
+
+// 内环商店、坡上公署和站房的招牌贴门轴右侧。外墙由同一地块的开间序列定义。
+function streetFront(k,ctx){
+  const lot=ctx.lot,{w,h,d}=lotSize(lot),name=slug(ctx)
+  const {b,c,r,o,model,light,lod}=studio(k,ctx)
+  const [,,,wall,,rise,sign,cloth]=profiles[name]
+  const install=(id,opt)=>model(id,{remap:goldenStone,...opt},()=>{})
+  const item=(n,x,y,z,q=1)=>prop(k,ctx,n,x,y,z,q)
+  const iron=['rail_station','old_station','freight_office','post_office','drain_watchhouse','old_oil_kiosk'].includes(name)
+  const trim=iron?'oldRail':'sunFoot',x=Math.min(2.05,w*.32)
+  if(lod){
+    install('street.signage.aldenBracket',{x,y:2.58,z:.46,scale:.77})
+    b(iron?'oldRail':'oak',x,2.13,.68,.8,.1,.68)
+    item(sign,x,2.19,.67,.36)
+    if(cloth&&name!=='harvest_stage'){
+      b(cloth,0,3.02,.72,w*.87,.11,1.62,.29)
+      const n=Math.floor(w*.9)
+      for(let j=0;j<n;j++)b(j%2?cloth:'twill',w*.87*((j+.5)/n-.5),2.66,1.49,w*.87/n,.27,.08)
+      for(const u of sides)r('ironwork',[u*w*.39,2.28,.14],[u*w*.39,2.79,1.51],.046)
+    }
+    if(name==='sheaf_tavern')item('bounty',-w*.337,0,.58,.86)
+    if(name==='goldleaf_cafe'||name==='scholar_teahouse')item('herbs',w*.34,.06,.94,.95)
+    if(name==='grain_weighhouse'){
+      b('oak',-w*.28,h+.28,.75,.26,.31,3)
+      r('oldRail',[-w*.28,h,.15],[-w*.28,h+.22,2.23],.082)
+      r('ironwork',[-w*.28,h,2.19],[-w*.28,h-2.25,2.19],.049)
+      o('brasswork',-w*.28,h-2.36,2.19,.13,.041)
+    }
+    if(name==='public_bath'||name==='plow_smithy'||name==='copper_bakery')
+      install(name==='public_bath'?'arch.chimneyStack.pipeBundle.h12':'arch.chimneyStack.brickTall.h12',
+        {x:-w*.28,y:h-.54,z:-d*.7,w:1.42,d:1.36,h:name==='public_bath'?6.7:4.4})
+    if(name==='notary_house'||name==='counting_house'){
+      b('sunFoot',0,3.36,.51,3.12,.17,1.32)
+      item(name==='notary_house'?'scale':'crown',0,3.45,.76,1.12)
+    }
+    if(name==='drain_watchhouse') {
+      b('sunFoot',0,h+.84,-d*.48,2.04,1.74,2.04)
+      k.add('clockFace',{z:-d*.48+1.04,y:h+1,scale:.75})
+      k.add('spire',{z:-d*.48,y:h+1.7,scale:[1.18,.51,1.18]})
+    }
+  }
+  // 按地籍宽深、开间序列与金穗地域材质完成全量街屋装配。
+  const theatre=name==='harvest_stage',old=name==='old_station'
+  const body=wall==='russet'?'russet':iron?'shadowStone':wall==='ashlar'?'sunFoot':'sunWall'
+  const roof=lot.roof
+  if(!theatre){
+    b(body,0,h/2,-d/2,w,h,d)
+    b(trim,0,.2,-d/2,w+.17,.4,d+.17)
+    k.add('doorFrame',{z:.08,w:2.14,h:2.77,d:.31,tier:3,mat:'aldenPlinth'})
+    b(old?'ink':'oak',0,1.21,.046,1.62,2.42,.094)
+    for(const u of sides) {
+      b('gilt',.14*u,1.08,.12,.05,.28,.08)
+      b(trim,u*(w/2-.12),h*.5,0,.28,h,.35)
+      for(let i=0;i<lot.stories;i++)for(let j=0;j<Math.floor(d/2.4);j++)
+        glazing(k,ctx,u*(w/2+.06),i*3.35+.97,-1.3-j*2.39,1.06,1.59,!old&&lamplit(ctx)&&j%2===0,u*PI/2)
+    }
+    for(let f=0;f<lot.stories;f++){
+      const y=f*3.35
+      b(trim,0,y+3.24,-d/2,w+.19,.23,d+.29)
+      const parts=lot.facade.bays
+      const front=f?parts:[parts[0],parts.at(-1)]
+      const wide=f?w/parts.length:(w-2.3)/2
+      for(const [i,id] of front.entries()){
+        const x=f?wide*(i+.5)-w/2:(i?1:-1)*(1.15+wide/2)
+        model(id,{x,y,z:.36,w:wide-.04,h:3.16,d:.58,remap:{...goldenStone,plaster:materials[body][0]}},
+          ()=>glazing(k,ctx,x,y+.88,.11,wide*.62,1.68,!old&&lamplit(ctx)))
+      }
+      for(let j=0;j<parts.length;j++)glazing(k,ctx,w*((j+.5)/parts.length-.5),y+.89,-d-.09,1.15,1.5,false,PI)
+    }
+  }else{
+    b('oak',0,1.6,-d+.15,w,3.2,.3)
+    for(const u of sides){
+      b('cask',u*w*.42,h/2,0,.27,h,.36)
+      for(let j=0;j<4;j++)c('wine',u*(w*.43-j*.23),h/2,.04,.21,.18,h,9)
+    }
+    item('gramophone',w*.3,0,-1.34,.84)
+  }
+  model(roof,{y:h,z:-d/2,w:w+.68,d:d+.88,h:Math.max(1.25,rise*.79),remap:goldenStone},
+    ()=>k.add('pitchedRoof',{z:-d/2,y:h,w:w+.52,d:d+.78,h:2.25,mat:'aldenRoofOchre'}))
+  // 二次轮廓从檐口、开间、退深放样，不占门口，也不会穿入隔壁房。
+  switch(name){
+    case 'solar_academy':
+      corona(k,ctx,0,h+.6,.32,1.28)
+      for(const u of sides) {
+        b('sunWall',u*w*.391,h*.57,-d*.26,2.08,h*1.14,2.4)
+        k.add('spire',{x:u*w*.391,y:h*1.14,z:-d*.26,scale:[1.36,.82,1.36]})
+        item('starGlobe',u*w*.32,6.68,.52,.77)
+      }
+      break
+    case 'manor_council':
+    case 'p.manor_house':
+      for(const u of sides) {
+        c('sunWall',u*w*.412,h*.54,-1.48,1.3,1.52,h*1.08,10)
+        k.add('spire',{x:u*w*.412,y:h*1.08,z:-1.48,scale:[1.52,.58,1.52]})
+      }
+      k.add('balcony',{w:w*.56,y:3.29,z:.74,d:1.42,mat:'marble'})
+      item('crown',0,h,.42,1.6)
+      break
+    case 'wheatlamp_inn':
+      k.add('balcony',{y:6.59,z:.72,w:w*.78,d:1.44})
+      for(let j=-2;j<=2;j++)item('lantern',j*w*.164,5.88,1.39,.57)
+      light('gallery',[0,6.08,1.55],0xffbc70,.58,5.6,.04,1.9,{kind:'paper',pool:2.9})
+      break
+    case 'church_canteen':
+      install('arch.chimneyStack.brickTall.h12',{x:w*.27,y:h-.51,z:-d*.58,h:6.65,w:1.45,d:1.45})
+      item('cauldron',-w*.37,0,.93,1.27)
+      break
+    case 'mercy_hospital':
+      b('chalk',0,h+.38,-.13,2.15,2.05,.5)
+      for(const [a,e] of [[.4,1.53],[1.53,.4]])b('berry',0,h+.38,.22,a,e,.17)
+      light('mercy',[0,h+.43,.45],0xff6c50,.41,4.2)
+      break
+    case 'hunters_guild':
+      item('hunterRack',w*.34,0,.66,1.11)
+      item('bounty',-w*.32,0,.57,1.02)
+      break
+    case 'wheat_granary':
+      item('flourBag',w*.31,0,.89,1.03)
+      b('cask',0,h,.6,.32,.34,3.28)
+      r('ropeHemp',[0,h,2],[0,4.22,2],.05)
+      o('ironwork',0,4.22,2,.2,.062)
+      break
+    case 'rail_station':
+      b('russet',0,h+1.33,-1.73,3,3.6,3)
+      k.add('clockFace',{y:h+1.4,z:-.14,scale:1.19})
+      k.add('hipRoof',{w:3.6,d:3.8,h:2.36,y:h+3.08,z:-1.73,mat:'copperPatina'})
+      for(const u of sides)item('signal',u*w*.39,3.31,.74,1.28)
+      break
+    case 'old_station':
+      for(const u of sides){
+        for(const j of [-1,1])b('oak',u*w*.292,1.42+j*.21,.5,2.42,.24,.14,0,0,j*.64)
+        b('oldRail',u*w*.32,2.97,.74,.16,.15,1.97,.12)
+      }
+      item('switchLever',3.43,0,.73,1.16)
+      item('railWheel',-3.24,0,.66,1.02)
+      break
+  }
+  k.contact(0,0,-d/2,w+.26,d+.36)
+  return true
+}
+
+// 侧院、邮局小窗和工棚的短进深立面。背面同样包边，供沿街转角观看。
+export function yardWindow({b,at},x,y,z,w,h,trim,lit,yaw=0){
+  at(x,y,z,()=>{
+    b('ink',0,0,0,w+.16,h+.16,.19)
+    b(lit?'stainedAmber':'sky',0,0,.104,w,h,.07)
+    for(const i of [-1,0,1]){
+      b(trim,i*w*.48,0,.16,.07,h+.17,.09)
+      b(trim,0,i*h*.48,.161,w+.14,.08,.095)
+    }
+    b('copings',0,-h/2-.09,.14,w+.41,.15,.45)
+    b('oak',0,h/2+.13,.12,w+.25,.17,.32)
+  },yaw)
+}
+
+// 连廊由街段自己定跨度。实柱避开走道，钢骨檐与木梁檐各用自己的撑脚。
+export function arcadeRoof({b,r},w,d,h,bays,metal=false){
+  const post=metal?'ironwork':'oak',frieze=metal?'jadeTile':'cask'
+  for(const u of sides){
+    const z=u*(d/2-.22)
+    b(frieze,0,h,z,w,.28,.28)
+    b('brasswork',0,h-.14,z+u*.1,w+.04,.05,.09)
+    for(let i=0;i<=bays;i++){
+      const x=(w-.56)*(i/bays-.5)
+      b(post,x,h/2,z,.17,h,.17)
+      b('sunFoot',x,.25,z,.4,.5,.4)
+      b('copings',x,.56,z,.48,.16,.48)
+      b(frieze,x,h-.19,z,.37,.29,.37)
+      if(i<bays)r(post,[x,h-.78,z],[x+.68,h-.11,z],.066)
+      if(i>0)r(post,[x,h-.78,z],[x-.68,h-.11,z],.066)
+    }
+    b(metal?'plum':'sunRoof',0,h+.37,u*d*.25,w+.51,.17,Math.hypot(d*.5+.41,.63),u*Math.atan(1.26/d))
+  }
+  for(let i=0;i<=bays*2;i++){
+    const x=w*(i/(bays*2)-.5)
+    for(const u of sides)r(frieze,[x,h+.82,0],[x,h+.15,u*(d/2+.19)],.068)
+  }
+  b(post,0,h+.772,0,w+.68,.2,.21)
 }

@@ -1,3 +1,4 @@
+import type { WildLayout } from './wild-layout.ts';
 import type { Region, Site } from './map.ts';
 import { hasLayout, nextLayout, sceneOf, sceneRef, type Motion, type PassageEnd,
   type SceneLayout, type SceneRecord, type SceneRef, type SceneRoute } from './scene.ts';
@@ -53,7 +54,17 @@ const hooks:SceneHooks={
 
 export function prepareDestination(s:State,kit:Library,seed:string,id:string,via:string,ops=hooks) {
   const scene=sceneOf(s.map,id);
-  if (scene.layout) return hasLayout(s.map,id);
+  if (scene.layout) {
+    if(hasLayout(s.map,id))return true;
+    if(!scene.anchor||scene.kind!=='wild')return false;
+    // 完整现场直接复用。只有压缩存档缺几何时才用原种子和原版本重新铺设。
+    const work=sceneWork(s,kit,scene);
+    if(!ops.build(work))return false;
+    const a=scene.anchor,site=s.map.sites[a.section];
+    if(!site)return false;
+    (site.space.barriers??=[]).push({...a.foot,kind:'lantern',deck:a.deck,width:.48,depth:.48,height:1.2});
+    return work.sites.every(x=>validSpace(x.space)&&sectionFits(s.map,x.id));
+  }
   if (scene.kind!=='wild' || scene.anchor) return false;
   scene.layout=nextLayout(seed,scene,via);
   const work=sceneWork(s,kit,scene);
@@ -230,7 +241,8 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
   const visit=cityVisit(v);
   if (!visit) return;
   let back=v.floorReturn as FloorReturn|undefined;
-  const anchors=(v.floorAnchors??={}) as Record<string,SceneRecord['anchor']>;
+  type FloorLamp=NonNullable<SceneRecord['anchor']>&{layout?:WildLayout};
+  const anchors=(v.floorAnchors??={}) as Record<string,FloorLamp>;
   if (!back&&a) {
     const site=visit.outside?s.map.sites[s.at]:Object.values(s.map.sites).find(x=>x.kind==='wild');
     if (!site) return;
@@ -241,7 +253,7 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
   if (!back) return;
   const site=s.map.sites[back.site.id]!,scene=s.map.scenes[site.scene]!;
   if (prev) {
-    if (scene.anchor) anchors[prev.plan.seed]=scene.anchor;
+    if (scene.anchor) anchors[prev.plan.seed]={...scene.anchor,...(scene.layout?{layout:scene.layout}:{})};
     else delete anchors[prev.plan.seed];
   }
   if (!a) {
@@ -268,14 +280,16 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
     v.present=[];
     v.where.tags=['wild','eternal',...a.plan.rooms[0]?.tags??[]];
     site.name=delveModule.read(v).sites[a.id]!.name+' · 第 '+a.floor+' 层';
-    scene.layout=nextLayout(a.plan.seed,scene,'');
+    const anchor=a.plan.anchored?anchors[a.plan.seed]:undefined;
+    scene.layout=anchor?.layout??nextLayout(a.plan.seed,scene,'');
+    if(anchor&&!anchor.layout)Object.assign(scene.layout,{generatorVersion:3});
     scene.layout.id=address(a.plan.seed,site.id);
     delete scene.anchor;
     const work=sceneWork(s,kit,scene);
     if (!buildWilderness(work)) throw new Error('楼层没有可用入口。');
-    const anchor=anchors[a.plan.seed];
-    if (a.plan.anchored&&anchor) {
-      scene.anchor=anchor;
+    if (anchor) {
+      const {layout:_,...lamp}=anchor;
+      scene.anchor=lamp;
       (site.space.barriers??=[]).push({...anchor.foot,kind:'lantern',deck:anchor.deck,width:.48,depth:.48,height:1.2});
     }
     delete v.delveDeck;
@@ -285,8 +299,9 @@ export function syncDelveFloor(s:State,kit:Library,r:WorldRegistry,old:WorldStat
   if (op.op==='delve'&&op.action==='room') {
     const decks=site.space.decks.filter(d=>d.style==='wild'&&d.id!=='entry');
     const index=a.plan.rooms.findIndex(x=>x.id===a.room);
-    const target=a.room===a.plan.stairs.up?'entry':a.room===a.plan.stairs.down?'summit':
-      a.plan.rooms[index]?.kind==='boss'?'peak':decks[index%decks.length]?.id;
+    const dungeon=site.space.semantic?.dungeon;
+    const target=a.room===a.plan.stairs.up?'entry':a.room===a.plan.stairs.down?dungeon?.down??'summit':
+      a.plan.rooms[index]?.kind==='boss'?dungeon?.boss??'peak':decks[index%decks.length]?.id;
     const tile=[...navigation(site.space)?.values()??[]].find(x=>x.deck===target);
     if (tile) {
       site.space.foot=point(tile);

@@ -191,7 +191,7 @@ function hostCode(batch:string,file:string,src:string) {
 }
 
 const files=new Set<string>(sceneFiles);
-const adapterImports=new Set([...files,...hd2dFiles
+const adapterImports=new Set([...files,'landscape.js',...hd2dFiles
   .filter(p=>p==='web/world/scene-assets/models.js'||(p.startsWith('web/world/hd2d/')&&p.endsWith('.js')))
   .map(p=>p.slice('web/world/'.length))]);
 function checkImports(path:string,text:string,allowed=files) {
@@ -291,6 +291,7 @@ export function againstDraft12(batches:Register[]) {
 }
 
 export function artManifest() {
+  for(const file of ['terrain-skin','city-kit-base']) assert.ok(files.has('scene-assets/'+file+'.js'),file);
   assert.equal(files.size,sceneFiles.length,'运行白名单有重复路径');
   assert.deepEqual(Object.keys(orders).sort(),Object.keys(kits).sort());
   const passed=receipts();

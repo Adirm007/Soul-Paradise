@@ -310,7 +310,177 @@ function placard(p,x,y,z) {
   })
 }
 
+// 新街屋的墙线由地块给出。装配器已经把坐标系移到门槛、转到朝街角度。
+function portHouse(k,ctx,id) {
+  const {lot}=ctx,{footprint:f,stories,facade}=lot
+  const side=(i,j)=>hypot(f[i].x-f[j].x,f[i].z-f[j].z)
+  const w=side(2,3),d=side(1,2),h=stories*3.22,edge=w/2
+  const p=studio(k,ctx),{at,b,r,c,o,s,lod,add}=p
+  const [,,,skin,,sign]=profiles[id]
+  const masonry=['customs_tower','tide_press','gear_shipworks','rivet_smithy','parish_church','anchor_tavern']
+  const wall=masonry.includes(id)?'kiln':skin
+  const ship=['p.houseboat','blind_tide_hold','beach_lamp_hut'].includes(id)
+  const arch=['voyage_exchange','customs_tower','notary_quay','parish_church','merchant_council'].includes(id)
+  const timber=['anchor_tavern','tidewatch_inn','shanty_hall','p.net_loft','quayside_chandler','rope_mender','p.cliff_cottage'].includes(id)
+  const feature=(name,x,y,z,scale=1,yaw=0)=>prop(k,ctx,name,x,y,z,scale,yaw)
+  const model=(key,opts)=>{
+    if(!k.hasModel(key))return false
+    k.addModel(key,{...opts,lights:false})
+    return true
+  }
+  const brass='brasswork',rail=arch?'jade':'pitch',glass=arch?'stainedAmber':'frostedGlass'
+  const signX=(id.length%2?1:-1)*(edge-.62)
+  const canopy=['fish_hall','bridge_canteen','east_bridge_shelter','stair_tea_stall','keel_canteen','brine_bath',
+    'bilge_dice','harbor_arms','bell_bookshop','tar_apothecary','east_bridge_oil','quay_appraiser'].includes(id)
+  if(id!=='watch_house'||!ctx.motion)k.contact(0,0,-d*.5,w+.54,d+.57)
+  const tower=(x,z,u,width,height,lantern)=>{
+    c('granitePier',x,u+height*.5,z,width*.48,width*.5,height,8)
+    for(let j=0;j<8;j++) {
+      const a=j*PI/4
+      b(arch?'amber':'pane',x+sin(a)*width*.469,u+height-.98,z+cos(a)*width*.469,width*.29,1.3,.09,0,a)
+    }
+    c('jade',x,u+height+.7,z,.1,width*.64,1.4,8)
+    if(lantern)feature('lamp',x,u+height+1.31,z,.67)
+    else feature('flag',x,u+height+1.3,z,.95)
+  }
+  // 粗石下槛、分段木骨和两面舷窗。小楼与山墙挑楼使用不同的上层出挑深度。
+  b(wall,0,h*.5,-d*.5-.082,w,h,d-.164)
+  b(ship?'pitch':'granitePier',0,.24,-d*.5,w+.16,.48,d+.12)
+  if(ship) {
+    for(const u of sides) {
+      s('pitch',u*(edge-.32),.68,-d*.48,.74,.82,d*.49)
+      for(let n=0;n<4;n++)b(n%2?'caulk':'rusted',0,.23+n*.21,-.01,w+n*.16,.188,.15)
+      feature('buoy',u*(edge-.24),.39,.36,.52)
+    }
+  }
+  for(let level=0;level<stories;level++){
+    const y=level*3.22,over=level&&timber?.48:.02
+    b(rail,0,y+3.115,over-.1,w+.31,.21,.41)
+    for(const u of sides){
+      b(rail,u*(edge-.08),y+1.6,over-.14,.24,3.25,.48)
+      b(rail,u*edge,y+3.07,-d*.5,.2,.24,d+.19)
+      const count=Math.max(1,Math.floor(d/2))
+      for(let j=0;j<count;j++){
+        const z=-(j+.5)*d/count
+        if(ship||!arch&&level===0) {
+          o(brass,u*(edge+.034),y+1.73,z,.48,.066,0,PI/2)
+          s((j+level)%2?'pane':'amber',u*(edge+.023),y+1.73,z,.054,.439,.439)
+        } else {
+          b('pitch',u*edge,y+1.78,z,.135,1.77,1.15)
+          b(glass,u*(edge+.061),y+1.8,z,.07,1.49,.98)
+          if(lod) b('caulk',u*(edge+.114),y+1.78,z,.058,1.6,.08)
+        }
+      }
+      b('pitch',u*w*.25,y+1.68,-d,1.12,1.6,.19)
+      b('pane',u*w*.25,y+1.68,-d-.11,.9,1.35,.12)
+      if(lod)b('zinc',u*w*.25,y+2.51,-d-.11,1.39,.12,.5,-.21)
+    }
+    if(over>.1)b('caulk',0,y+.04,.16,w+.28,.27,.91)
+    const n=level?facade.bays.length:2
+    const span=level?w/n:edge-1.05
+    for(let i=0;i<n;i++) {
+      const x=level?(i+.5)*span-edge:(i?1:-1)*(edge-span/2)
+      const key=facade.bays[level?(level-1+i)%n:i?facade.bays.length-1:0]
+      if(span>1.54&&model(key,{x,y,z:over+.22,w:span-.055,h:3.08,d:over+.52,
+        remap:{plaster:arch?'plasterLime':'weatheredStone',iron:'rivetSteel',wood:'ashportFloorDeck'}}))continue
+      b('pitch',x,y+1.61,over,span*.72,1.73,.27)
+      b(glass,x,y+1.6,over+.15,span*.59,1.47,.09)
+      b('caulk',x,y+1.61,over+.21,span*.67,.074,.067)
+    }
+  }
+  b('pitch',0,1.24,-.03,1.85,2.48,.31)
+  add('doorFrame',{z:.07,w:1.93,h:2.56,d:.42,tier:arch?3:2})
+  b('amber',0,2.49,.21,1.54,.17,.07)
+  if(!model(lot.roof,{z:-d/2,y:h,w:w+.47,d:d+.61,h:arch?2.63:1.92,
+    remap:{slateRoof:'ashportRoofZinc',clayRoofTile:'ashportRoofZinc',cedarShingle:'ashportRoofZinc',zincRoof:'ashportRoofZinc'}}))
+    add(arch?'hipRoof':'pitchedRoof',{z:-d/2,y:h,w:w+.44,d:d+.66,mat:'ashportRoofZinc'})
+  if(canopy) {
+    const canvas=id==='brine_bath'?'jade':id==='fish_hall'||id==='east_bridge_shelter'?'indigo':'signal'
+    stripes(p,w,3.07,id==='fish_hall'?2.04:1.2,canvas)
+    for(const u of sides)r('pulley',[u*(edge-.15),2,.09],[u*(edge-.15),2.73,1.12],.061)
+  }
+  if(timber||id==='p.merchant_villa'||id==='navigation_school') {
+    const ledge=id==='tidewatch_inn'||id==='anchor_tavern'?3:3.22
+    const depth=id==='p.net_loft'?1.6:.95
+    b('caulk',0,ledge-.09,depth*.5,w+.29,.2,depth)
+    for(const u of sides)r(rail,[u*w*.36,ledge-1.04,0],[u*w*.36,ledge-.14,depth],.12)
+    if(!['tidewatch_inn','anchor_tavern'].includes(id)) {
+      for(let j=0;j<4;j++)model('street.fenceRail.ironRail.l2',{x:(j-1.5)*w/4,y:ledge,z:depth,w:w/4})
+    }
+  }
+  if(arch)for(const u of sides){
+    b('salt',u*(edge-.26),h/2,.39,.49,h,.44)
+    b('granitePier',u*(edge-.26),h-.32,.4,.76,.49,.76)
+  }
+  if(id==='customs_tower') {
+    tower(0,-d*.55,h-1.75,4.45,7.1,false)
+    feature('tideClock',0,h+.6,.62,1.24)
+    for(const u of sides) {
+      b('indigo',u*3.12,h*.58,.57,1.34,5.85,.14)
+      feature('anchor',u*3.12,h*.58-.84,.73,.83)
+    }
+  } else if(id==='fish_hall') {
+    for(const u of sides){
+      const x=u*(edge-1.24)
+      b('caulk',x,.4,.97,2.04,.8,1.1)
+      feature(u>0?'rockCrab':'silverCatch',x,.82,.97,.86)
+      c('pulley',u*(edge-.17),1.4,1.93,.089,.11,2.81)
+    }
+    feature('floatLine',0,3.17,.42,1.13)
+  } else if(id==='parish_church') {
+    tower(-3.3,-2,h-3,3,7.6,false)
+    feature('bell',-3.3,h+2.21,.23,1.17)
+    o(brass,0,h-1.29,.5,1.25,.076)
+    for(let n=0;n<8;n++)r(brass,[0,h-1.29,.5],[cos(n*PI/4)*1.25,h-1.29+sin(n*PI/4)*1.25,.5],.054)
+  } else if(id==='navigation_school'||id==='lens_workshop'||id==='p.merchant_villa') {
+    k.vault('glass',0,h+.94,-d*.54,w*.34,d*.29)
+    feature(id==='lens_workshop'?'lens':'sextant',0,3.38,.65,.8)
+  } else if(['lighthouse_furnace','gear_shipworks','rivet_smithy','brine_bath','bridge_canteen'].includes(id)) {
+    for(const u of id==='bridge_canteen'?[1]:sides){
+      c('rusted',w*.31*u,h+.92,-d*.56,.39,.48,5.6,9)
+      for(let j=0;j<4;j++)o('pulley',w*.31*u,h+1+j*.83,-d*.56,.48,.065,PI/2)
+    }
+    feature(sign,0,3.3,.52,.84)
+  } else if(id==='anchor_tavern') {
+    feature('anchor',0,4.43,.71,1.36)
+    for(const u of sides)feature('chain',u*(edge-.61),.28,.37,.88)
+  } else if(id==='jetty_watch'||id==='watch_house'||id==='tidewatch_inn') {
+    tower(.12*w,-d*.5,h-.71,w*.54,4.25,true)
+    feature(id==='jetty_watch'?'scope':'bell',0,h-.24,.64,.87)
+  } else if(id==='rope_mender'||id==='p.net_loft') {
+    feature('net',-w*.27,3.5,.94,.85)
+    feature('coil',edge-.74,0,.79,.6)
+  } else if(id==='shanty_hall') {
+    for(const u of sides)feature(u>0?'drum':'concertina',u*w*.29,.05,.63,.93)
+    for(let i=-3;i<=3;i++)feature('lamp',i,2.89,.66,.36)
+  } else if(id==='voyage_exchange'||id==='merchant_council'||id==='p.cliff_cottage') {
+    feature(id==='p.cliff_cottage'?'scope':'modelBoat',0,3.37,.71,1.06)
+    feature('flag',w*.29,h+1,-d*.52,1.18)
+  } else if(lod) {
+    b('caulk',-signX,.55,.4,1.01,.15,.92)
+    for(const u of sides)b('pitch',-signX+u*.33,.27,.42,.13,.54,.42)
+    feature(sign,-signX,.64,.61,.49)
+  }
+  if(lod) {
+    model('street.signage.ashportBracket',{x:signX,y:2.44,z:.25,yaw:signX>0?-1.4:1.4,scale:.83})
+    b('pulley',signX,2.87,.58,.16,.096,1.17)
+    feature(sign,signX,2.93,.93,.34)
+  }
+  return true
+}
+
 export function build(k,ctx) {
+  // 岗楼背窗和挑出的窗檐不能留在全区静态投影里。独立子批在原地块让视时一并退出。
+  if(ctx.lot&&ctx.motion&&slug(ctx)==='watch_house') {
+    const [a,b,,e]=ctx.lot.footprint
+    const width=hypot(a.x-b.x,a.z-b.z),depth=hypot(a.x-e.x,a.z-e.z)
+    k.contact(0,0,-depth*.5,width+.54,depth+.57)
+    ctx.motion({id:ctx.lot.owner+'/windows',pivot:[0,0,0],
+      draw:q=>portHouse(q,ctx,'watch_house'),
+      update(group){group.userData.cutKind='lot'}})
+    return true
+  }
+  if(ctx.lot)return portHouse(k,ctx,slug(ctx))
   const id=slug(ctx),[w,d,h,wall,n,sign,streetBay,upperBay,roofForm]=profiles[id]
   const p=studio(k,ctx),{b,c,o,r,s,at,lod,light}=p
   const place=(m,x,y,z,q=1,yaw=0)=>prop(k,ctx,m,x,y,z,q,yaw)

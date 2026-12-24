@@ -3,9 +3,9 @@ import { settlementData, type Prototype, type Culture } from './templates.ts'
 import { randomFrom } from '../../furniture.ts'
 import { isValidId, mergeContentPack, primaryRoomId, type WorldRegistry, type V2State,
   type Building, type Property, type ContentExtensionPack } from '../contracts.ts'
-import { compass, connectGrid, settlementGrid, townForms, type TownAtlas } from '../town-layout.ts'
-import { axis } from '../passage.ts'
-import { cityFronts } from '../doors.ts'
+import { townForms,type TownAtlas } from '../town-layout.ts'
+import { generateSettlementV4, type Template } from '../procgen/settlement-v4.ts'
+import type { Signature } from '../procgen/dedupe.ts'
 import { foot, invariant, type Atlas, type Block, type Locality, type Ledger } from './types.ts'
 
 export { settlementData } from './templates.ts'
@@ -65,27 +65,6 @@ function districtIdentity(town:TownAtlas,d:Block){
   } as Record<string,string>)[town.terrainProfile!]??town.terrainProfile!
 }
 
-// 分批更新时旧版门牌器仍可能返回固定铺位。按它实际预留的包围盒扩地，
-// 同时保持街口净跨、整数落点和原有门牌顺序。新版地块没有越界时无需调整。
-function fitFrontages(town:TownAtlas,pitch:{x:number;z:number}){
-  let widen=0,deepen=0
-  for(const d of town.districts){
-    const front=cityFronts(town,d)
-    if('townScale' in front)return
-    for(const {solid:b} of [...front.doors,...front.infill]){
-      if(!b)continue
-      widen=Math.max(widen,2*Math.abs(b.x)+b.width+2-d.width)
-      deepen=Math.max(deepen,2*Math.abs(b.z)+b.depth+2-d.depth)
-    }
-  }
-  delete town.lotVersion
-  for(const d of town.districts){
-    d.width+=widen;d.depth+=deepen
-    d.center.x=d.center.x/pitch.x*(pitch.x+widen)
-    d.center.z=d.center.z/pitch.z*(pitch.z+deepen)
-  }
-}
-
 function restoreIdentity(town:TownAtlas,record:Locality,reg:WorldRegistry){
   if(town.streetLayout&&town.cultureCityId&&town.squareModel&&town.coreLandmark&&
     town.districts.every(d=>d.streetLayout&&d.terrainProfile&&d.pavingStyle))return
@@ -100,7 +79,7 @@ function restoreIdentity(town:TownAtlas,record:Locality,reg:WorldRegistry){
   townIdentity(town,record.scale,old[record.layout]??record.layout,parent)
 }
 
-export type Survey={seed:string;origin:string;city?:string;regionId?:string;scale?:string;layout?:string;ruined?:boolean;tick?:number}
+export type Survey={seed:string;origin:string;city?:string;regionId?:string;scale?:string;layout?:string;ruined?:boolean;tick?:number;landform?:string;serial?:number}
 export function generateSettlement(reg:WorldRegistry,options:Survey):Locality{
   const {seed,origin}=options,id='gen.s.'+digest(JSON.stringify([seed,origin])),roll=randomFrom(id)
   const pick=<T>(pool:T[]):T=>{invariant(pool.length,'地缘模板缺少必要内容。');return pool[roll(pool.length)]!}
@@ -119,18 +98,20 @@ export function generateSettlement(reg:WorldRegistry,options:Survey):Locality{
   const prefixes=scale.name.startsWith('小')?['东','下','新','北','上','南']:['东','下','小','新','北','上']
   const name=stem+pick(prefixes)+scale.name
   const compact=scale.id==='outpost',camp=scale.id==='camp',smallCity=scale.id==='small_city'
-  const baseWidth=compact?56:camp?64:smallCity?84:76,baseDepth=compact?36:camp?38:smallCity?46:42
-  const pitch={x:baseWidth+24,z:baseDepth+28}
-  const grid=settlementGrid(form,count,roll,pitch)
+  const ground=reg.regions.get(options.regionId??parent.regionId??'')?.ground??parent.terrainProfile??'forest'
+  const existing=[...reg.cities.values()].filter(c=>(c as Atlas).generated&&c.id!==id&&
+    (c as TownAtlas).cultureCityId===parent.id&&(reg.regions.get(c.regionId??'')?.ground??parent.terrainProfile??'forest')===ground)
+  const previous=(existing.at(-1) as Atlas & {layoutSerial?:number}|undefined)?.layoutSerial
+  const history=existing.flatMap(c=>(c as Atlas&{signature?:Signature}).signature??[]).slice(-64)
   const pool=settlementData.prototypes.filter(p=>culture.buildingPrototypes.includes(p.id))
   const crisis=pick(settlementData.crises.filter(c=>pool.some(p=>p.facilities.includes(c.solution))))
-  const districts:Block[]=grid.map(({x,z,level},i)=>({
+  const districts:Block[]=Array.from({length:count},(_,i)=>({
     id:id+'.d.quarter_'+i,name:stem+(['门楼','行商街','工坊巷','旧栈台','教区','仓街','学舍','菜市','新居','钟坡','哨所','猎棚','北院','外埠'][i]??String(i)),
-    level,role:i===0?formNames[form]+' · 领路、问价和夜宿':pick(pool).name+'旁的长街',
-    center:foot(x,level*5,z),width:baseWidth+4*roll(3),depth:baseDepth+2*roll(4),
+    level:0,role:i===0?formNames[form]+' · 领路、问价和夜宿':pick(pool).name+'旁的长街',
+    center:foot(0,0,0),width:0,depth:0,
     civic:true,adj:[],model:true
   }))
-  const roads=connectGrid(districts,form,pitch),buildings:Building[]=[],properties:Property[]=[]
+  const buildings:Building[]=[],properties:Property[]=[]
   const first=districts[0]!,capacity=compact?(count===3?5:6):camp?6:8
   const occupied=(d:Block)=>buildings.filter(b=>b.district===d.id).length+properties.filter(p=>p.district===d.id).length
   const lots=()=>districts.filter(d=>occupied(d)<capacity)
@@ -175,25 +156,22 @@ export function generateSettlement(reg:WorldRegistry,options:Survey):Locality{
     build(signature.splice(roll(Math.max(1,signature.length)),1)[0]??pick(fresh.length?fresh:pool))
   }
   const [lo,hi]=culture.priceIndexRange
-  // 十字市集四向均有人行通路时，把城门放在最近的支臂尽头。
-  const gate=districts.find(d=>d.adj.length<4)!
-  const side=compass.find(s=>{
-    const [dx,dz]=axis[s]
-    return !grid.some(p=>p.x===gate.center.x+pitch.x*dx&&p.z===gate.center.z+pitch.z*dz)
-  })!
-  const blueprint:TownAtlas={id,name,alias:name,generated:true,lotVersion:1,architectureStyle:parent.architectureStyle,
+  const blueprint:TownAtlas={id,name,alias:name,generated:true,lotVersion:2,architectureStyle:parent.architectureStyle,
     entry:first.id,clockOffsetMin:parent.clockOffsetMin,sky:{dawn:parent.sky.dawn,dusk:parent.sky.dusk},
-    lore:[{uid:6}],climate:parent.climate,levels:new Set(grid.map(p=>p.level)).size,
-    districts,roads,buildings,properties,priceIndex:Math.round((lo+roll(101)/100*(hi-lo))*100)/100,
+    lore:[{uid:6}],climate:parent.climate,levels:1,
+    districts,roads:[],buildings,properties,priceIndex:Math.round((lo+roll(101)/100*(hi-lo))*100)/100,
     ...(culture.nationId?{nationId:culture.nationId}:{}),
     ...((parent.regionId||options.regionId)?{regionId:options.regionId??parent.regionId!}:{}),
     ...(parent.localCurrency?{localCurrency:{...parent.localCurrency,validIn:[...parent.localCurrency.validIn,id]}}:{}),
     ...(parent.narrativeStyle?{narrativeStyle:parent.narrativeStyle}:{}),
-    gates:[{id:id+'.gate.road',to:'wild',district:gate.id,side}],
+    gates:[{id:id+'.gate.road',to:'wild',district:first.id,side:'south'}],
     population:{...parent.population,named:Math.max(12,8*count),races:culture.raceWeights,deities:culture.deityPool}}
   townIdentity(blueprint,scale.id,form,parent)
-  fitFrontages(blueprint,pitch)
-  return {blueprint,scale:scale.id,layout,origin,crisis,solved:false,ruined:options.ruined??false,born:options.tick??0}
+  const template:Template={blueprint,culture:parent.id,ground,form:layout,recent:history,
+    ...(options.landform?{landform:options.landform}:{}),...(options.serial!==undefined?{serial:options.serial}:
+      previous===undefined?{}:{serial:previous+1})}
+  const built=generateSettlementV4(seed,origin,template)
+  return {blueprint:built.blueprint,lotVersion:2,layoutV4:built.layout,fingerprint:JSON.stringify(built.fingerprint),scale:scale.id,layout,origin,crisis,solved:false,ruined:options.ruined??false,born:options.tick??0}
 }
 
 // 只派生本档变化过的城市。不同世界、swipe 或读档不会污染全局资料表。
@@ -207,6 +185,12 @@ export function withSettlements(source:V2State,reg:WorldRegistry):WorldRegistry{
     mergeContentPack(result,pack)
     if(currency&&prior)result.currencies.set(currency.id,{...prior,validIn:[...new Set([...prior.validIn,id])]})
     const town=result.cities.get(id)! as TownAtlas
+    if(record.lotVersion===2&&record.layoutV4){
+      town.lotVersion=2;town.layoutVersion=4
+      town.layoutV4??=structuredClone(record.layoutV4)
+    }else if(record.lotVersion!==2){
+      delete town.layoutVersion;delete town.layoutV4
+    }
     restoreIdentity(town,record,reg)
     if(record.ruined){
       town.population.named=0

@@ -1,0 +1,5390 @@
+{
+  "version": 1,
+  "kit": "nature",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "nature.cliffFace.straight.h6": {
+      "file": "v4_landform/cliffFace.straight.h6.glb",
+      "sha256": "133ee70e992d5fc8f5191bfa6b37f02dae1de68c46149fa712fbe5e90557ee32",
+      "bytes": 295208,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "straight",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1563776811,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.straight.h6.lod1.glb",
+        "sha256": "c7bc29715c6a6d6b755d08c4801855eca1950b6302e861a15ce068efc6738f6f",
+        "bytes": 64580,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.straight.h12": {
+      "file": "v4_landform/cliffFace.straight.h12.glb",
+      "sha256": "2dbe4a02ac9f2d98c16c9becc2ac3beba26fee2a6cae5f375e7febd9aaa43f3e",
+      "bytes": 344140,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "straight",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2596814042,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.straight.h12.lod1.glb",
+        "sha256": "c5178dabb774c9750567b56769605adf1123ae3d0bba9d9df90c6e9d4a0c3274",
+        "bytes": 74360,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.straight.h24": {
+      "file": "v4_landform/cliffFace.straight.h24.glb",
+      "sha256": "17c57dc0584581bea40be6e8831414d1dde3905f26cd1d657921eb6cc4c75644",
+      "bytes": 387124,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "straight",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1592840337,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.straight.h24.lod1.glb",
+        "sha256": "3e9ece8f191b7fa70445baf09772c9ac569d1e1ab9947a30c72e7767c6aa2824",
+        "bytes": 84992,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.concave.h6": {
+      "file": "v4_landform/cliffFace.concave.h6.glb",
+      "sha256": "ae6e3d943c4452d98e796806ed520971751452f7f68049998c4883aa9bb2ac2b",
+      "bytes": 294704,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "concave",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3515515045,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.concave.h6.lod1.glb",
+        "sha256": "eb5ed14def207f447c8f3e8d7e7b1f03e40bba3a1552928600a020d90ffad27b",
+        "bytes": 64688,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.concave.h12": {
+      "file": "v4_landform/cliffFace.concave.h12.glb",
+      "sha256": "d5f9cb8373ff05f962a1c0ad585f42f9649ff5e0d0f056d6e98067be8ed1fd78",
+      "bytes": 344104,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "concave",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 573648349,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.concave.h12.lod1.glb",
+        "sha256": "d17aee4cc50b97f71ae81eeac4cb1c32951895a14a6ef64298ea221cd0c61dde",
+        "bytes": 75256,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.concave.h24": {
+      "file": "v4_landform/cliffFace.concave.h24.glb",
+      "sha256": "cd398a908d44187dc0fc71c88d5a2063a6bb883bdad61c11343efd5b5d4a9293",
+      "bytes": 387404,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "concave",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2271520405,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.concave.h24.lod1.glb",
+        "sha256": "50beaa3dcb0dfcac85a10210fbffa556db2be76420cb317cce765eb39aa5d4a1",
+        "bytes": 85064,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.convex.h6": {
+      "file": "v4_landform/cliffFace.convex.h6.glb",
+      "sha256": "7598bbed2a37e96ed78a6f2867ad9e811fbb38fce75a7babe5a33271a51c498e",
+      "bytes": 295168,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "convex",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 288888325,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.convex.h6.lod1.glb",
+        "sha256": "e6896c871c52f2d227e82f1dfb500757c88001d524cf1e20ee51bde69735c6bb",
+        "bytes": 64724,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.convex.h12": {
+      "file": "v4_landform/cliffFace.convex.h12.glb",
+      "sha256": "3e6ed3a81060836f3b6d6425d6559a99bd3c336940d66c2331916a5ebda60a14",
+      "bytes": 344640,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "convex",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1454047327,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.convex.h12.lod1.glb",
+        "sha256": "dd9d00d871133133d736e84bf41a4b9ba681e2b9fd5c060b2dc5f6d063fc7c79",
+        "bytes": 74784,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.convex.h24": {
+      "file": "v4_landform/cliffFace.convex.h24.glb",
+      "sha256": "4c5d298efed391b8d862df512074789c8fba33d3a5b514df81ad6f486bcb7470",
+      "bytes": 386940,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "convex",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 526840005,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.convex.h24.lod1.glb",
+        "sha256": "d180bcae0c7e39cfab0b0a839f5f925b4a81c538a06e721610b72f539f22d39f",
+        "bytes": 85024,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.cave.h6": {
+      "file": "v4_landform/cliffFace.cave.h6.glb",
+      "sha256": "54216a2ccc8c369b4c9c9d49622ff905f9865f6acca818a1a33e0fd9c6cce9f4",
+      "bytes": 296284,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "cave",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 574686535,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.cave.h6.lod1.glb",
+        "sha256": "cbcedfa8ab4298b5418cb7af963d3b4377d5ec2030320440d7ab0fc1ecc02cb9",
+        "bytes": 65116,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.cave.h12": {
+      "file": "v4_landform/cliffFace.cave.h12.glb",
+      "sha256": "40f14c00a8366480e547fec99312fa94cc509055d928d3c9eed766fd97f53071",
+      "bytes": 343452,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "cave",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2020579406,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.cave.h12.lod1.glb",
+        "sha256": "6200f219539df687cdf61acee7988915302b0a537a95090aa2c3323e9750d7cb",
+        "bytes": 74496,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.cave.h24": {
+      "file": "v4_landform/cliffFace.cave.h24.glb",
+      "sha256": "1c8766145ea2d80301a67c7b3a8397c021f6d9d9014b08f25efcff0ac6ea487a",
+      "bytes": 387084,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "cave",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1462991322,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.cave.h24.lod1.glb",
+        "sha256": "bf15681e6eecba559c5ea024ed8abf4e1b146fbdf7b5e4d8cd0dd43a854ccea9",
+        "bytes": 85056,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.ledge.h6": {
+      "file": "v4_landform/cliffFace.ledge.h6.glb",
+      "sha256": "317b12672cf72c46fbc7fdd2babe9a457114e5013a39681828477e264e7abca9",
+      "bytes": 295672,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "ledge",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 4266445349,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.ledge.h6.lod1.glb",
+        "sha256": "feaabbe6d262f0376274e1c87bfca82887aaef1aa7d58e56b10cf5ce45341d7f",
+        "bytes": 64756,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.ledge.h12": {
+      "file": "v4_landform/cliffFace.ledge.h12.glb",
+      "sha256": "f56871c7444f8d04a61ed393980a12b6c8451a2c72e8a223ceefe2272d8c49c3",
+      "bytes": 343844,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "ledge",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1930660425,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.ledge.h12.lod1.glb",
+        "sha256": "e773e88029cdf6e6cfe2c135b8beece5ee464a13ce7973f33b146b7cd0c0ede2",
+        "bytes": 75144,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.ledge.h24": {
+      "file": "v4_landform/cliffFace.ledge.h24.glb",
+      "sha256": "3807b06c1399ce4da14618de5c94f56afa9542f195783e3eca39bf8a1ff7d7db",
+      "bytes": 387948,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "ledge",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 691028396,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.ledge.h24.lod1.glb",
+        "sha256": "b83c618603fdfa6257d8ab16b9e04196f7d2ec2fe1f8fe1ad4f7030308346a4d",
+        "bytes": 84336,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.overhang.h6": {
+      "file": "v4_landform/cliffFace.overhang.h6.glb",
+      "sha256": "54e5b39992ec8d03e71a96c8031f5930df19e153a1b027697160336c330725b5",
+      "bytes": 295388,
+      "bounds": [
+        [
+          -4.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        6.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "overhang",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        6,
+        4
+      ],
+      "triangles": {
+        "lod0": 2776,
+        "lod1": 626
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 920619961,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.overhang.h6.lod1.glb",
+        "sha256": "0576bc082bb5ba556c4e6a5a4a07444ab9cc24a1d3869f34ad12622f03c44ee8",
+        "bytes": 65192,
+        "bounds": [
+          [
+            -4.0,
+            -6.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          6.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.overhang.h12": {
+      "file": "v4_landform/cliffFace.overhang.h12.glb",
+      "sha256": "25c6bd1dd26b4c1933cfe2ad14be3ec2539c80c4778db6585b7064271b8d6a63",
+      "bytes": 344144,
+      "bounds": [
+        [
+          -4.0,
+          -12.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        12.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "overhang",
+      "size": "h12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        12,
+        4
+      ],
+      "triangles": {
+        "lod0": 3208,
+        "lod1": 730
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 12,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1379378508,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.overhang.h12.lod1.glb",
+        "sha256": "07458bff9a78e0a5cc3b3eac086dbad293f082ee701f92e66ddebc81ccd0a841",
+        "bytes": 74396,
+        "bounds": [
+          [
+            -4.0,
+            -12.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          12.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.cliffFace.overhang.h24": {
+      "file": "v4_landform/cliffFace.overhang.h24.glb",
+      "sha256": "a6db649632a0c0673b7a3fe6e5a8633172f7646d69c152f564b3f8245d644245",
+      "bytes": 387520,
+      "bounds": [
+        [
+          -4.0,
+          -24.3,
+          -0.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "dimensions": [
+        8.0,
+        24.3,
+        4.0
+      ],
+      "materials": [
+        "lichenRock",
+        "moss",
+        "ochreCliff",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "cliffFace",
+      "tier": 2,
+      "variant": "overhang",
+      "size": "h24",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        8,
+        24,
+        4
+      ],
+      "triangles": {
+        "lod0": 3640,
+        "lod1": 834
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 24,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1687259706,
+      "fallback": "nature.cliff.1",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_landform/cliffFace.overhang.h24.lod1.glb",
+        "sha256": "6b0a08f17eedf88c81f27aba500095b76d2ba1273644814f4f8097cca0b45cb7",
+        "bytes": 84380,
+        "bounds": [
+          [
+            -4.0,
+            -24.3,
+            -0.0
+          ],
+          [
+            4.0,
+            0.0,
+            4.0
+          ]
+        ],
+        "dimensions": [
+          8.0,
+          24.3,
+          4.0
+        ],
+        "materials": [
+          "lichenRock",
+          "moss",
+          "ochreCliff",
+          "strataRock"
+        ]
+      }
+    },
+    "nature.slopeSkirt.earth.h15": {
+      "file": "v4_landform/slopeSkirt.earth.h15.glb",
+      "sha256": "7c7ba2fd3eb51aef9f799cce580ea4e0a068c6ce2745471e2751c5b68a86f132",
+      "bytes": 106268,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "earth",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3019104742,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.earth.h3": {
+      "file": "v4_landform/slopeSkirt.earth.h3.glb",
+      "sha256": "e08b3bb4ba0a81e1c2f678608561638c40b4628194c254ac8df09af30e354093",
+      "bytes": 106372,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "earth",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2870391276,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.earth.h6": {
+      "file": "v4_landform/slopeSkirt.earth.h6.glb",
+      "sha256": "06bd7947ee6d7523d1c0f5594833b604fdd826bd0ac9bbfebd18b9df07a96ecd",
+      "bytes": 105860,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "earth",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2821353366,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.scree.h15": {
+      "file": "v4_landform/slopeSkirt.scree.h15.glb",
+      "sha256": "51fbf4d50720a7953888e1b0e7ca9dfdddf0e00163fa0fc1fa29f25313556e65",
+      "bytes": 141732,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "scree",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1342
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2475363218,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.scree.h3": {
+      "file": "v4_landform/slopeSkirt.scree.h3.glb",
+      "sha256": "04816ab7c596caad8f4c57d0ba85a1d89f83a65c272fd2a2dffdf2d3ce172210",
+      "bytes": 141360,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "scree",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1342
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2055040853,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.scree.h6": {
+      "file": "v4_landform/slopeSkirt.scree.h6.glb",
+      "sha256": "57e55d8d1c62960523e712d236dfc4fc7f59ab025a4021fa73494ed2a3b783f9",
+      "bytes": 141464,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "scree",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1342
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1499929639,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.rootMat.h15": {
+      "file": "v4_landform/slopeSkirt.rootMat.h15.glb",
+      "sha256": "bdc26fc4bfc6c054bdbedce352b0061627cc06813d0cfce80938257e33ea27e1",
+      "bytes": 127472,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "rootMat",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1212
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2166935961,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.rootMat.h3": {
+      "file": "v4_landform/slopeSkirt.rootMat.h3.glb",
+      "sha256": "50735e49dcd3f5cb85dbd3de5fbff49799142e0f2ef0ded2f8b73cadeead7409",
+      "bytes": 127972,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "rootMat",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1212
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3250676409,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.rootMat.h6": {
+      "file": "v4_landform/slopeSkirt.rootMat.h6.glb",
+      "sha256": "178c76515d3bb3b842fabb3472c1ec31816c00e0d322baaf030494a6f05f6c91",
+      "bytes": 127900,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "rootMat",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1212
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1348302581,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.snowDrift.h15": {
+      "file": "v4_landform/slopeSkirt.snowDrift.h15.glb",
+      "sha256": "237970412a24d4d43909d15cf0de8faacfea437dd7c31c55477715e238f5e7f8",
+      "bytes": 147156,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "ash",
+        "driftSnow"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "snowDrift",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1392
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 4185806595,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.snowDrift.h3": {
+      "file": "v4_landform/slopeSkirt.snowDrift.h3.glb",
+      "sha256": "2a0c61b0e92480d83106cd5318292f3bdc12bc25a95233575af4badbab6b178e",
+      "bytes": 147476,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "ash",
+        "driftSnow"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "snowDrift",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1392
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2639764869,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.snowDrift.h6": {
+      "file": "v4_landform/slopeSkirt.snowDrift.h6.glb",
+      "sha256": "f8d775867bb7c3aa4cee0b61d568bbc53e663f6a724073896f506aeb3c4077de",
+      "bytes": 147724,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "ash",
+        "driftSnow"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "snowDrift",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1392
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2210190017,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.sand.h15": {
+      "file": "v4_landform/slopeSkirt.sand.h15.glb",
+      "sha256": "d0fbf5b0380903a4c7d1c2326b65a2cc09896ba7331f24c8a5363826dd75291b",
+      "bytes": 108248,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "mud",
+        "tidalSand"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "sand",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1042
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3437580579,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.sand.h3": {
+      "file": "v4_landform/slopeSkirt.sand.h3.glb",
+      "sha256": "b7f5e875947f7456fd4c4891141dafc56f765340d204753be56813c10857a590",
+      "bytes": 108140,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "mud",
+        "tidalSand"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "sand",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1042
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3990145486,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.sand.h6": {
+      "file": "v4_landform/slopeSkirt.sand.h6.glb",
+      "sha256": "4c04090e398a89fdf9f3545ca69cd7c6b87f008d0da72652a5f5c1ae9277cce5",
+      "bytes": 107560,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "mud",
+        "tidalSand"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "sand",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1042
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 2515385275,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.ash.h15": {
+      "file": "v4_landform/slopeSkirt.ash.h15.glb",
+      "sha256": "0c24f92477b78d8995995851a3b420ec0aba2c3f1bfbda7a4424b0cb53ff7a78",
+      "bytes": 107408,
+      "bounds": [
+        [
+          -3.0,
+          -1.8,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          1.8
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.8,
+        1.8
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "ash",
+      "size": "h15",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.5,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.5,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 4051911615,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.ash.h3": {
+      "file": "v4_landform/slopeSkirt.ash.h3.glb",
+      "sha256": "0ac850d9192aa25910f1c39dba8e8915c16789c7019b2304588f6a30d0d2446e",
+      "bytes": 107508,
+      "bounds": [
+        [
+          -3.0,
+          -3.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.6
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        3.3,
+        3.6
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "ash",
+      "size": "h3",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        3,
+        3.6
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 3,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 319480604,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.slopeSkirt.ash.h6": {
+      "file": "v4_landform/slopeSkirt.ash.h6.glb",
+      "sha256": "da1ffbaab8d47aedd01ee3bf0f85a986acc3fa0e008a832fe8ed82e3ce996f19",
+      "bytes": 107040,
+      "bounds": [
+        [
+          -3.0,
+          -6.3,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          7.2
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        6.3,
+        7.2
+      ],
+      "materials": [
+        "ash",
+        "mud",
+        "rootLoam"
+      ],
+      "part": null,
+      "family": "slopeSkirt",
+      "tier": 2,
+      "variant": "ash",
+      "size": "h6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        6,
+        7.2
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 6,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1840667503,
+      "fallback": "nature.scree",
+      "usedBy": []
+    },
+    "nature.shoreline.bank.l6": {
+      "file": "v4_landform/shoreline.bank.l6.glb",
+      "sha256": "b321b0fda1620decf8a0a65913a09d45cb034804741d857acdc79fb8b705a148",
+      "bytes": 107656,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "bank",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1032
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 4017714205,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.bank.l12": {
+      "file": "v4_landform/shoreline.bank.l12.glb",
+      "sha256": "f386802f753ff04de720de75fc7605da0d550cfda049ef6f34fbb97b94f58637",
+      "bytes": 125480,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "bank",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1212
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 76492284,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.pebble.l6": {
+      "file": "v4_landform/shoreline.pebble.l6.glb",
+      "sha256": "8d9c8785f9d51857e17f9e12b2159e2dab3799eccd804dfc7b1241eedca27b66",
+      "bytes": 135092,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "pebble",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1292
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1800560267,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.pebble.l12": {
+      "file": "v4_landform/shoreline.pebble.l12.glb",
+      "sha256": "42b930d7fb737e042dcb8253627b43b9a524635ede5c9c2460b1f4a3aff02d7e",
+      "bytes": 152088,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "pebble",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1472
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3429192635,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.tidePool.l6": {
+      "file": "v4_landform/shoreline.tidePool.l6.glb",
+      "sha256": "bb880469953f6131a7fa330a233db10ab6b2bf51abc8c916e4c3b055f12242c6",
+      "bytes": 116644,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "tidePool",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1120
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3708363291,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.tidePool.l12": {
+      "file": "v4_landform/shoreline.tidePool.l12.glb",
+      "sha256": "17c149638866363fdc03f4b3c232444571e6919e9580250ebd0d8dbfbeacd8bc",
+      "bytes": 155868,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "tidePool",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1494
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1854442026,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.reedBank.l6": {
+      "file": "v4_landform/shoreline.reedBank.l6.glb",
+      "sha256": "c981fc11afea8be7261391c697faeeca09b8c3afc9303c0222cad5a44d5c178f",
+      "bytes": 135416,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "reedBank",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1272
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 208024133,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.reedBank.l12": {
+      "file": "v4_landform/shoreline.reedBank.l12.glb",
+      "sha256": "cc0a962c86a5f3c2431b19cf208c490d45b343b41f47173ca8c3430b02cbac7d",
+      "bytes": 148992,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "fenMud",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "reedBank",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1416
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 552603544,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.iceEdge.l6": {
+      "file": "v4_landform/shoreline.iceEdge.l6.glb",
+      "sha256": "ffb20518cddcaa9e7700e3846c056e3051295da804f58cc341ad6b777b8427f7",
+      "bytes": 137932,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "iceCrack",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "iceEdge",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1302
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 3383599470,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.iceEdge.l12": {
+      "file": "v4_landform/shoreline.iceEdge.l12.glb",
+      "sha256": "c13ec62b41fd2e78d020e75cd6ac11d65db4000a132f86a5c9d377729ccd64e5",
+      "bytes": 155980,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "iceCrack",
+        "riverPebble",
+        "tidalWet"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "iceEdge",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1482
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 495450285,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.lavaRim.l6": {
+      "file": "v4_landform/shoreline.lavaRim.l6.glb",
+      "sha256": "cfcb5b21227bf33dab00856a92ad026c81817867cc046ae4b52c698ac5217e42",
+      "bytes": 137412,
+      "bounds": [
+        [
+          -3.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        6.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "lavaGlass",
+        "riverPebble"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "lavaRim",
+      "size": "l6",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        6,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1302
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1335587900,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.shoreline.lavaRim.l12": {
+      "file": "v4_landform/shoreline.lavaRim.l12.glb",
+      "sha256": "c299f99afde33c9cdc42a397dfd7ac9bbcf81e4f539657bb537fb12e737b3b5b",
+      "bytes": 155128,
+      "bounds": [
+        [
+          -6.0,
+          -1.5,
+          -0.0
+        ],
+        [
+          6.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "dimensions": [
+        12.0,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "lavaGlass",
+        "riverPebble"
+      ],
+      "part": null,
+      "family": "shoreline",
+      "tier": 2,
+      "variant": "lavaRim",
+      "size": "l12",
+      "anchor": "top-front-edge",
+      "nominalDimensions": [
+        12,
+        1.2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1482
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {
+        "drop": 1.2,
+        "buried": 0.3
+      },
+      "pivots": [],
+      "lights": [],
+      "seed": 1960235766,
+      "fallback": "nature.bankRoots",
+      "usedBy": []
+    },
+    "nature.rockSet.boulder": {
+      "file": "v4_landform/rockSet.boulder.glb",
+      "sha256": "291ba80e05b549155ba19f67c025f224ebf1432eb99445560c2a9339578a8db7",
+      "bytes": 88772,
+      "bounds": [
+        [
+          -0.96623,
+          0.0,
+          -0.90876
+        ],
+        [
+          0.96623,
+          1.2134,
+          0.90876
+        ]
+      ],
+      "dimensions": [
+        1.93246,
+        1.2134,
+        1.81752
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "boulder",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 768
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3313233139,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.boulder.m": {
+      "file": "v4_landform/rockSet.boulder.m.glb",
+      "sha256": "cd289401d273f7fae9b0376d188ff70e0b5e3ecd44da63c14f06056bb06a2778",
+      "bytes": 99948,
+      "bounds": [
+        [
+          -1.12278,
+          0.0,
+          -1.14455
+        ],
+        [
+          1.12278,
+          1.65445,
+          1.14455
+        ]
+      ],
+      "dimensions": [
+        2.24556,
+        1.65445,
+        2.2891
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "boulder",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 866
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3673808310,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.boulder.l": {
+      "file": "v4_landform/rockSet.boulder.l.glb",
+      "sha256": "9ec4de6ce86b0f91a790c931485c06f5708186d3cd7ab8f78a97e9015e5956a4",
+      "bytes": 107800,
+      "bounds": [
+        [
+          -1.37544,
+          0.0,
+          -1.25929
+        ],
+        [
+          1.37544,
+          2.0,
+          1.25929
+        ]
+      ],
+      "dimensions": [
+        2.75088,
+        2.0,
+        2.51858
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "boulder",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 964
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2186920821,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.rubble": {
+      "file": "v4_landform/rockSet.rubble.glb",
+      "sha256": "6d08515405d56cc146150c5166fc9a296c55f3c07c322f1b1174278be11fbe94",
+      "bytes": 105228,
+      "bounds": [
+        [
+          -1.18775,
+          0.0,
+          -1.04375
+        ],
+        [
+          1.18775,
+          0.44739,
+          1.04375
+        ]
+      ],
+      "dimensions": [
+        2.3755,
+        0.44739,
+        2.0875
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "rubble",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 930
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2461315893,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.rubble.m": {
+      "file": "v4_landform/rockSet.rubble.m.glb",
+      "sha256": "9b98468db04a44ecbf752455cc80092a4be9ddb11c13cef1231ceb35d54ca206",
+      "bytes": 119564,
+      "bounds": [
+        [
+          -1.29799,
+          0.0,
+          -1.03005
+        ],
+        [
+          1.29799,
+          0.50205,
+          1.03005
+        ]
+      ],
+      "dimensions": [
+        2.59598,
+        0.50205,
+        2.0601
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "rubble",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1050
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3765408635,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.rubble.l": {
+      "file": "v4_landform/rockSet.rubble.l.glb",
+      "sha256": "7de4d7160b3e02835bbe25c2ecd149bae14bf39fe84f969872a9a86235d2f2a1",
+      "bytes": 132276,
+      "bounds": [
+        [
+          -1.35636,
+          0.0,
+          -1.28945
+        ],
+        [
+          1.35636,
+          0.6581,
+          1.28945
+        ]
+      ],
+      "dimensions": [
+        2.71272,
+        0.6581,
+        2.5789
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "rubble",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1170
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2236241529,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.stalagmite": {
+      "file": "v4_landform/rockSet.stalagmite.glb",
+      "sha256": "c8fd6f09b137582818342ec9d31f106b7eefa51da54c0c2f73d8c3cf12f75225",
+      "bytes": 108880,
+      "bounds": [
+        [
+          -0.79321,
+          0.0,
+          -0.7299
+        ],
+        [
+          0.79321,
+          1.25663,
+          0.7299
+        ]
+      ],
+      "dimensions": [
+        1.58642,
+        1.25663,
+        1.4598
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "stalagmite",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 936
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 730533527,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.stalagmite.m": {
+      "file": "v4_landform/rockSet.stalagmite.m.glb",
+      "sha256": "244217d5d72b81a00ed3b64eba6b46ea1b87ce99e2580bb9bac4e32ec2bd1c5d",
+      "bytes": 117160,
+      "bounds": [
+        [
+          -1.05465,
+          0.0,
+          -1.03433
+        ],
+        [
+          1.05465,
+          1.62549,
+          1.03433
+        ]
+      ],
+      "dimensions": [
+        2.1093,
+        1.62549,
+        2.06866
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "stalagmite",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1020
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 26706223,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.stalagmite.l": {
+      "file": "v4_landform/rockSet.stalagmite.l.glb",
+      "sha256": "435b2a18c7b88c40b8964971ba6b76a1997c55a2ad095e1569dbcfff337b21b2",
+      "bytes": 123124,
+      "bounds": [
+        [
+          -1.30469,
+          0.0,
+          -1.30638
+        ],
+        [
+          1.30469,
+          2.0,
+          1.30638
+        ]
+      ],
+      "dimensions": [
+        2.60938,
+        2.0,
+        2.61276
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "stalagmite",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1104
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3826002874,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.basaltColumns": {
+      "file": "v4_landform/rockSet.basaltColumns.glb",
+      "sha256": "10583a99245b1ab85b0e196324b8fcd2df8a21533e2a9bbfaceafc7d3eeb45c4",
+      "bytes": 87648,
+      "bounds": [
+        [
+          -1.08379,
+          0.0,
+          -0.83915
+        ],
+        [
+          1.08379,
+          1.16601,
+          0.83915
+        ]
+      ],
+      "dimensions": [
+        2.16758,
+        1.16601,
+        1.6783
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "basaltColumns",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 756
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 4038924141,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.basaltColumns.m": {
+      "file": "v4_landform/rockSet.basaltColumns.m.glb",
+      "sha256": "b69cc627b835168c7786576d5b41412ae58b705a09ff4fb2509ca3353f327aef",
+      "bytes": 103820,
+      "bounds": [
+        [
+          -1.216,
+          0.0,
+          -1.18032
+        ],
+        [
+          1.216,
+          1.54211,
+          1.18032
+        ]
+      ],
+      "dimensions": [
+        2.432,
+        1.54211,
+        2.36064
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "basaltColumns",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 900
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2359016414,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.basaltColumns.l": {
+      "file": "v4_landform/rockSet.basaltColumns.l.glb",
+      "sha256": "da777ffd6f7e9162b7936fb0e413bb89047b20a114dd426ec9e0a80cae772425",
+      "bytes": 120628,
+      "bounds": [
+        [
+          -1.24248,
+          0.0,
+          -1.33995
+        ],
+        [
+          1.24248,
+          1.8959,
+          1.33995
+        ]
+      ],
+      "dimensions": [
+        2.48496,
+        1.8959,
+        2.6799
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "basaltColumns",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1044
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 520659622,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.moraine": {
+      "file": "v4_landform/rockSet.moraine.glb",
+      "sha256": "982068b1b184b1a54f07caf00e709458580b8bc9ab9afdec219f8ea508554ea1",
+      "bytes": 136944,
+      "bounds": [
+        [
+          -1.34651,
+          0.0,
+          -0.96569
+        ],
+        [
+          1.34651,
+          0.88428,
+          0.96569
+        ]
+      ],
+      "dimensions": [
+        2.69302,
+        0.88428,
+        1.93138
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "ice",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "moraine",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1188
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3423888798,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.moraine.m": {
+      "file": "v4_landform/rockSet.moraine.m.glb",
+      "sha256": "f48f2a07b23d50d29bdb5d03eb550aec0bb6f5c8fb594337395d6a5858556439",
+      "bytes": 153244,
+      "bounds": [
+        [
+          -1.49841,
+          0.0,
+          -1.09316
+        ],
+        [
+          1.49841,
+          1.30696,
+          1.09316
+        ]
+      ],
+      "dimensions": [
+        2.99682,
+        1.30696,
+        2.18632
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "ice",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "moraine",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1332
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3684841266,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.moraine.l": {
+      "file": "v4_landform/rockSet.moraine.l.glb",
+      "sha256": "3e1609773baf8caf16d2b7d72d0ea6eaf1ee4d4db1ec09c27c2ec81bae8572f6",
+      "bytes": 168716,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.26712
+        ],
+        [
+          1.5,
+          1.67873,
+          1.26712
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        1.67873,
+        2.53424
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "ice",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "moraine",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1476
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 121169010,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.reef": {
+      "file": "v4_landform/rockSet.reef.glb",
+      "sha256": "b074302f82fca4b5d1a6fe5225e778bce0dd9a72cacbe1a28eff7480a86ececd",
+      "bytes": 92808,
+      "bounds": [
+        [
+          -1.24083,
+          0.0,
+          -0.84953
+        ],
+        [
+          1.24083,
+          1.04928,
+          0.84953
+        ]
+      ],
+      "dimensions": [
+        2.48166,
+        1.04928,
+        1.69906
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "reef",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 800
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1977997604,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.reef.m": {
+      "file": "v4_landform/rockSet.reef.m.glb",
+      "sha256": "944533ec4d96234a78007e73551bec0bf9d626ce5b3cfcd117dfb140c47f52fb",
+      "bytes": 106748,
+      "bounds": [
+        [
+          -1.23911,
+          0.0,
+          -1.05335
+        ],
+        [
+          1.23911,
+          1.32778,
+          1.05335
+        ]
+      ],
+      "dimensions": [
+        2.47822,
+        1.32778,
+        2.1067
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "reef",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 920
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2092327392,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.rockSet.reef.l": {
+      "file": "v4_landform/rockSet.reef.l.glb",
+      "sha256": "4fbe3d360bb3e1878395c8212a7c6a1623aeef95dacb680990a832171e4f1f74",
+      "bytes": 119568,
+      "bounds": [
+        [
+          -1.36392,
+          0.0,
+          -1.22184
+        ],
+        [
+          1.36392,
+          1.42568,
+          1.22184
+        ]
+      ],
+      "dimensions": [
+        2.72784,
+        1.42568,
+        2.44368
+      ],
+      "materials": [
+        "basalt",
+        "granite",
+        "sandstone",
+        "strataRock"
+      ],
+      "part": null,
+      "family": "rockSet",
+      "tier": 2,
+      "variant": "reef",
+      "size": "l",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "triangles": {
+        "lod0": 1040
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3561195691,
+      "fallback": "nature.rock.m",
+      "usedBy": []
+    },
+    "nature.waterFeature.cascade.h15": {
+      "file": "v4_landform/waterFeature.cascade.h15.glb",
+      "sha256": "adb1593f9510df4e37fb6bfe843739ab4b92cefee664fb2eca1ae636587cd58b",
+      "bytes": 149712,
+      "bounds": [
+        [
+          -1.46546,
+          0.0,
+          -1.45238
+        ],
+        [
+          1.46546,
+          1.5,
+          1.45238
+        ]
+      ],
+      "dimensions": [
+        2.93092,
+        1.5,
+        2.90476
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "cascade",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1328
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1063168398,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.cascade.h3": {
+      "file": "v4_landform/waterFeature.cascade.h3.glb",
+      "sha256": "1bf1350be2f802f0f507f06887c839dfaa28d621011a5af87cbd8896c81aba0d",
+      "bytes": 151268,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.42911
+        ],
+        [
+          1.5,
+          2.89013,
+          1.42911
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        2.89013,
+        2.85822
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "cascade",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1328
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 979452052,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.thinFall.h15": {
+      "file": "v4_landform/waterFeature.thinFall.h15.glb",
+      "sha256": "7bb77882574ef1855e8adc5a36dbb6858a7e94a26618954c1d401cfdf3a43b98",
+      "bytes": 125016,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.42694
+        ],
+        [
+          1.5,
+          1.47619,
+          1.42694
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        1.47619,
+        2.85388
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "thinFall",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1104
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 383127190,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.thinFall.h3": {
+      "file": "v4_landform/waterFeature.thinFall.h3.glb",
+      "sha256": "806f3d24a0fd7930d13f99f69ef98ef2feaa9809f53c5bd44021b42875c2ac46",
+      "bytes": 125012,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.43597
+        ],
+        [
+          1.5,
+          2.90009,
+          1.43597
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        2.90009,
+        2.87194
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "thinFall",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1104
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3635475455,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.spring.h15": {
+      "file": "v4_landform/waterFeature.spring.h15.glb",
+      "sha256": "2609236c396d7e6083eff5fb56d4f7e1e1876aeb967f5ecc8e8307856a16c5bb",
+      "bytes": 119380,
+      "bounds": [
+        [
+          -1.48915,
+          0.0,
+          -1.3942
+        ],
+        [
+          1.48915,
+          0.9598,
+          1.3942
+        ]
+      ],
+      "dimensions": [
+        2.9783,
+        0.9598,
+        2.7884
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "spring",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1040
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2372620477,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.spring.h3": {
+      "file": "v4_landform/waterFeature.spring.h3.glb",
+      "sha256": "39bf101ced973324d7b6ad7d412abeae675464ec9e6775750fba092b338a1116",
+      "bytes": 119200,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.36931
+        ],
+        [
+          1.5,
+          1.85804,
+          1.36931
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        1.85804,
+        2.73862
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "spring",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1040
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2611742700,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.onsenFall.h15": {
+      "file": "v4_landform/waterFeature.onsenFall.h15.glb",
+      "sha256": "5fa4788b6ecb1a111a4f78862e4ebb0a2adc5ba0fcc82df89e2c5f3adeee43e9",
+      "bytes": 147544,
+      "bounds": [
+        [
+          -1.44577,
+          0.0,
+          -1.5
+        ],
+        [
+          1.44577,
+          1.12914,
+          1.5
+        ]
+      ],
+      "dimensions": [
+        2.89154,
+        1.12914,
+        3.0
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "onsenFall",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1294
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2224907967,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.onsenFall.h3": {
+      "file": "v4_landform/waterFeature.onsenFall.h3.glb",
+      "sha256": "a31f1ba9088b11accf95dfb1289628e8d2b7dac22ae6a1ed8aa32410c9cc3ddb",
+      "bytes": 148188,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.5
+        ],
+        [
+          1.5,
+          2.15265,
+          1.5
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        2.15265,
+        3.0
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "onsenFall",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1294
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3340058596,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.millRace.h15": {
+      "file": "v4_landform/waterFeature.millRace.h15.glb",
+      "sha256": "016d8c9ceea0a6d20c710e9b132bb6fb8b4cb42c593f865452dc8a721b0a214d",
+      "bytes": 123568,
+      "bounds": [
+        [
+          -1.13931,
+          0.0,
+          -1.5
+        ],
+        [
+          1.13931,
+          1.5,
+          1.5
+        ]
+      ],
+      "dimensions": [
+        2.27862,
+        1.5,
+        3.0
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "millRace",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1158
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3708478057,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.millRace.h3": {
+      "file": "v4_landform/waterFeature.millRace.h3.glb",
+      "sha256": "07b150ee73dde26e3a035cc2b4679f34bda17907194fd8fa86f86bb29292b127",
+      "bytes": 124352,
+      "bounds": [
+        [
+          -1.13951,
+          0.0,
+          -1.5
+        ],
+        [
+          1.13951,
+          3.0,
+          1.5
+        ]
+      ],
+      "dimensions": [
+        2.27902,
+        3.0,
+        3.0
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "millRace",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1158
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2569879351,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.whirl.h15": {
+      "file": "v4_landform/waterFeature.whirl.h15.glb",
+      "sha256": "264fb65ba65cf2a07b36f9e41af6dc2d90a33ff57a14e560a2f2f9ed24d65c56",
+      "bytes": 125032,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.40053
+        ],
+        [
+          1.5,
+          0.51837,
+          1.40053
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        0.51837,
+        2.80106
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "whirl",
+      "size": "h15",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        1.5,
+        3
+      ],
+      "triangles": {
+        "lod0": 1088
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1121491888,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.waterFeature.whirl.h3": {
+      "file": "v4_landform/waterFeature.whirl.h3.glb",
+      "sha256": "523ba46263bc467504bf1014f67dedc0ee78a09a025a3c9737b3cf0000c6433e",
+      "bytes": 125172,
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -1.39868
+        ],
+        [
+          1.5,
+          1.33993,
+          1.39868
+        ]
+      ],
+      "dimensions": [
+        3.0,
+        1.33993,
+        2.79736
+      ],
+      "materials": [
+        "moss",
+        "stone",
+        "water"
+      ],
+      "part": null,
+      "family": "waterFeature",
+      "tier": 2,
+      "variant": "whirl",
+      "size": "h3",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        3,
+        3,
+        3
+      ],
+      "triangles": {
+        "lod0": 1088
+      },
+      "walk": "none",
+      "collider": "none",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1485327318,
+      "fallback": "nature.mossFalls",
+      "usedBy": []
+    },
+    "nature.snowIce.cornice": {
+      "file": "v4_landform/snowIce.cornice.glb",
+      "sha256": "e29dc029b9bd09a1d0fb81a34b19c99d1206e2f34981373ca5d24e10bce8c904",
+      "bytes": 168364,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.93237
+        ],
+        [
+          2.0,
+          1.28849,
+          0.93237
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        1.28849,
+        1.86474
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "cornice",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1470
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 9125400,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.cornice.m": {
+      "file": "v4_landform/snowIce.cornice.m.glb",
+      "sha256": "8f819f7c951ac56e297dccfc6fa60148e41da072456c3bf95da51b7ca06d4991",
+      "bytes": 168656,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.95971
+        ],
+        [
+          2.0,
+          1.49803,
+          0.95971
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        1.49803,
+        1.91942
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "cornice",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1470
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2136226530,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.crackEdge": {
+      "file": "v4_landform/snowIce.crackEdge.glb",
+      "sha256": "fb1706c6b557d89affcf9fcdf4d7ca640702b085ec09376e7e1cd6f6dda6d356",
+      "bytes": 152672,
+      "bounds": [
+        [
+          -1.89662,
+          0.0,
+          -1.0
+        ],
+        [
+          1.89662,
+          1.14938,
+          1.0
+        ]
+      ],
+      "dimensions": [
+        3.79324,
+        1.14938,
+        2.0
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "crackEdge",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1344
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2886592789,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.crackEdge.m": {
+      "file": "v4_landform/snowIce.crackEdge.m.glb",
+      "sha256": "5c64c788c09ae3c4b69270c7d5ceb1bf4efb61fb802111637285b15c6249ffef",
+      "bytes": 151612,
+      "bounds": [
+        [
+          -1.89167,
+          0.0,
+          -1.0
+        ],
+        [
+          1.89167,
+          1.5,
+          1.0
+        ]
+      ],
+      "dimensions": [
+        3.78334,
+        1.5,
+        2.0
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "crackEdge",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1344
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1280113664,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.iceArch": {
+      "file": "v4_landform/snowIce.iceArch.glb",
+      "sha256": "9187d824d9b7ce192e8094acfb5e84f18c86ef9075cb81d68a27c6bd23a7ef37",
+      "bytes": 159172,
+      "bounds": [
+        [
+          -1.52804,
+          0.0,
+          -0.75452
+        ],
+        [
+          1.52804,
+          1.5,
+          0.75452
+        ]
+      ],
+      "dimensions": [
+        3.05608,
+        1.5,
+        1.50904
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "iceArch",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1390
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3316202430,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.iceArch.m": {
+      "file": "v4_landform/snowIce.iceArch.m.glb",
+      "sha256": "7c44ff468c70446a05e3169a78a843fc9031b332e9279c57e1b1250e16f6d42d",
+      "bytes": 160080,
+      "bounds": [
+        [
+          -1.81812,
+          0.0,
+          -0.71474
+        ],
+        [
+          1.81812,
+          1.5,
+          0.71474
+        ]
+      ],
+      "dimensions": [
+        3.63624,
+        1.5,
+        1.42948
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "iceArch",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1390
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2191730503,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.drift": {
+      "file": "v4_landform/snowIce.drift.glb",
+      "sha256": "daecdd70f81b622f8e29ed8f6bedd41126dde7e31338b17b6794ed34a8b71458",
+      "bytes": 115332,
+      "bounds": [
+        [
+          -1.86461,
+          0.0,
+          -1.0
+        ],
+        [
+          1.86461,
+          0.86356,
+          1.0
+        ]
+      ],
+      "dimensions": [
+        3.72922,
+        0.86356,
+        2.0
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "drift",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1008
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 725874994,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.snowIce.drift.m": {
+      "file": "v4_landform/snowIce.drift.m.glb",
+      "sha256": "f7dd7b285ef3c9613db4139cff14027f53bdb2abe3587528b7ed7e772613b461",
+      "bytes": 115120,
+      "bounds": [
+        [
+          -1.91961,
+          0.0,
+          -1.0
+        ],
+        [
+          1.91961,
+          1.4505,
+          1.0
+        ]
+      ],
+      "dimensions": [
+        3.83922,
+        1.4505,
+        2.0
+      ],
+      "materials": [
+        "driftSnow",
+        "glacier",
+        "iceCrack"
+      ],
+      "part": null,
+      "family": "snowIce",
+      "tier": 2,
+      "variant": "drift",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        1.5,
+        2
+      ],
+      "triangles": {
+        "lod0": 1008
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1192755796,
+      "fallback": "nature.iceShard",
+      "usedBy": []
+    },
+    "nature.ruinPiece.brokenWall": {
+      "file": "v4_landform/ruinPiece.brokenWall.glb",
+      "sha256": "d901ac09f886795b6429c63cfb11ffb0a998571fdefd2d21bc2c8e991b37b5af",
+      "bytes": 110812,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.75
+        ],
+        [
+          2.0,
+          1.88746,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        1.88746,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "brokenWall",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 968
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1672894422,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.brokenWall.m": {
+      "file": "v4_landform/ruinPiece.brokenWall.m.glb",
+      "sha256": "c2fe7a0c01fe1cbcf63a72fdeccd058af73f0619df7199e33768466a45f17629",
+      "bytes": 142372,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.75
+        ],
+        [
+          2.0,
+          2.3022,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        2.3022,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "brokenWall",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 1256
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2051999793,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.fallenColumn": {
+      "file": "v4_landform/ruinPiece.fallenColumn.glb",
+      "sha256": "18b764a8c9cef366f97607619fdfba764f5b0caadbd25f30e25481d0d6f95dd7",
+      "bytes": 113688,
+      "bounds": [
+        [
+          -1.8452,
+          0.0,
+          -0.75
+        ],
+        [
+          1.8452,
+          1.4785,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        3.6904,
+        1.4785,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "fallenColumn",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 992
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 2559231796,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.fallenColumn.m": {
+      "file": "v4_landform/ruinPiece.fallenColumn.m.glb",
+      "sha256": "12bd8eb5a1d6f2f8b13985738f118eb7aad189795b1e4367d2ca2147f5c6ef4b",
+      "bytes": 113688,
+      "bounds": [
+        [
+          -1.84601,
+          0.0,
+          -0.72696
+        ],
+        [
+          1.84601,
+          2.65587,
+          0.72696
+        ]
+      ],
+      "dimensions": [
+        3.69202,
+        2.65587,
+        1.45392
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "fallenColumn",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 992
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 30355687,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.gateRow": {
+      "file": "v4_landform/ruinPiece.gateRow.glb",
+      "sha256": "23322b73c47fbd6ddda1e3bb7230c983264c3b70759229cc3c720a0fc49f37ff",
+      "bytes": 117760,
+      "bounds": [
+        [
+          -1.81248,
+          0.0,
+          -0.75
+        ],
+        [
+          1.81248,
+          3.0,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        3.62496,
+        3.0,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "gateRow",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 1056
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 379870493,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.gateRow.m": {
+      "file": "v4_landform/ruinPiece.gateRow.m.glb",
+      "sha256": "6c0dc32cbdce81173ec69a44b7caebf0b0607cfa79ca9df456cb05ddf79ba246",
+      "bytes": 128480,
+      "bounds": [
+        [
+          -1.8097,
+          0.0,
+          -0.7237
+        ],
+        [
+          1.8097,
+          3.0,
+          0.7237
+        ]
+      ],
+      "dimensions": [
+        3.6194,
+        3.0,
+        1.4474
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "gateRow",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 1152
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1475229650,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.altarBlock": {
+      "file": "v4_landform/ruinPiece.altarBlock.glb",
+      "sha256": "1babf178c53bf6b83746690ce87c62b61a4e08832ac352f85793cc00089a40c2",
+      "bytes": 99548,
+      "bounds": [
+        [
+          -1.79352,
+          0.0,
+          -0.75
+        ],
+        [
+          1.79352,
+          2.15185,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        3.58704,
+        2.15185,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "altarBlock",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 872
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 998463404,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.altarBlock.m": {
+      "file": "v4_landform/ruinPiece.altarBlock.m.glb",
+      "sha256": "00c0903384c5b2f6842d4edb3c2e664e666edddbbc18fb1e599b6edee3b37517",
+      "bytes": 98132,
+      "bounds": [
+        [
+          -1.74699,
+          0.0,
+          -0.75
+        ],
+        [
+          1.74699,
+          3.0,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        3.49398,
+        3.0,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "altarBlock",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 872
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 1220701541,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.stairRuin": {
+      "file": "v4_landform/ruinPiece.stairRuin.glb",
+      "sha256": "e8ebccdfdc18b0638ea3a5ab1e157313c9d392a042c4eecbe91db7f4972c693b",
+      "bytes": 98128,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.75
+        ],
+        [
+          2.0,
+          1.5107,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        1.5107,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "stairRuin",
+      "size": "s",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 872
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 3245520329,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    },
+    "nature.ruinPiece.stairRuin.m": {
+      "file": "v4_landform/ruinPiece.stairRuin.m.glb",
+      "sha256": "d4559623c6910c550b1bb4fcd9a74729413c5f394c226b9defd8df5d022639b9",
+      "bytes": 113040,
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.75
+        ],
+        [
+          2.0,
+          2.57736,
+          0.75
+        ]
+      ],
+      "dimensions": [
+        4.0,
+        2.57736,
+        1.5
+      ],
+      "materials": [
+        "moss",
+        "pilgrimSlab",
+        "weatheredStone"
+      ],
+      "part": null,
+      "family": "ruinPiece",
+      "tier": 2,
+      "variant": "stairRuin",
+      "size": "m",
+      "anchor": "ground-center",
+      "nominalDimensions": [
+        4,
+        3,
+        1.5
+      ],
+      "triangles": {
+        "lod0": 1016
+      },
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "pivots": [],
+      "lights": [],
+      "seed": 324120294,
+      "fallback": "nature.roadRuin",
+      "usedBy": []
+    }
+  }
+}

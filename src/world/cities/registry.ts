@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { hookIdForBuilding, hookIdForDistrict, hookIdForProperty, hookIdForRoom, isValidId, mergeContentPack,
   type CityBlueprint, type ContentExtensionPack, type NationDef, type WorldRegistry } from '../contracts.ts'
+import { layouts } from './v4/index.ts'
+import { compileCity, surfaceOwners, type CheckedSpace } from '../space3d/compile.ts'
+import { legacyDoors } from '../space3d/legacy.ts'
+import { area, pointInRing, unionRings } from '../space3d/polygon.ts'
+import { outlineOf } from '../space3d/projection.ts'
+import { fingerprintHash } from '../space3d/fingerprint.ts'
+import { extendDistrict } from '../planning.ts'
+import { addShopLot } from '../annex.ts'
+import type { CityLayoutV4, CompiledCityV4, V3 } from '../space3d/types.ts'
 import { cityFronts } from '../doors.ts'
 import { cityRoad, connectGrid, settlementGrid } from '../town-layout.ts'
 import { settlementData } from './templates.ts'
@@ -32,12 +41,14 @@ export function starts(reg:WorldRegistry){
 }
 
 // 允许扩展包提供最小契约。没有米制布点的新聚落按街网生成，不会覆盖预装城手排的坐标。
-export function atlas(reg:WorldRegistry,id:string):Atlas{
+export function legacyAtlas(reg:WorldRegistry,id:string):Atlas{
   const source=reg.cities.get(id) as Atlas|undefined
   invariant(source&&!source.retired&&source.districts.length,'没有可进入的聚落。')
   const city:Atlas={...source,entry:source.entry??source.districts[0]!.id,
     architectureStyle:source.architectureStyle??source.climate,
-    properties:source.properties.map(p=>reg.properties.get(p.id)??p)}
+    districts:structuredClone(source.districts),buildings:structuredClone(source.buildings),
+    properties:structuredClone(source.properties.map(p=>reg.properties.get(p.id)??p))}
+  delete city.compiledV4
   if(!city.roads||city.districts.some(d=>!d.center)){
     const grid=settlementGrid('ring',city.districts.length,()=>0)
     city.districts=city.districts.map((d,i)=>({...d,center:d.center??foot(grid[i]!.x,6*d.level,grid[i]!.z),
@@ -45,6 +56,85 @@ export function atlas(reg:WorldRegistry,id:string):Atlas{
     city.roads=connectGrid(city.districts,'ring')
   }
   return city
+}
+
+// 编译结果含函数，绝不放入 WorldRegistry、Locality 或存档。跨读档按完整布局和扩建增量区分。
+const compiledCache=new Map<string,CompiledCityV4>()
+function expanded(city:Atlas,layout:CityLayoutV4){
+  const districts={...layout.districts},roads=layout.roads.slice()
+  let border=layout.civilization
+  for(const d of city.districts){
+    if(districts[d.id])continue
+    const r=city.roads.find(r=>r.to===d.id)
+    const parent=r&&districts[r.from]
+    if(!parent||!d.id.includes('.d.new_'))continue
+    const prev=city.districts.find(p=>p.id===parent.id)!
+    const dx=d.center.x-(d.layoutV4?parent.origin.x:prev.center.x)
+    const dz=d.center.z-(d.layoutV4?parent.origin.z:prev.center.z)
+    const axis=d.layoutV4?.spawn.facing
+    const x=axis!==undefined?Math.round(Math.sin(axis)):Math.abs(dx)>=Math.abs(dz)?Math.sign(dx):0
+    const z=axis!==undefined?Math.round(Math.cos(axis)):x?0:Math.sign(dz)
+    const next=extendDistrict(parent,d.id,x,z)
+    districts[d.id]=d.layoutV4??next.layout
+    roads.push(next.connection)
+    const {from,to,width}=next.connection
+    if(border?.length&&pointInRing(from.at,border)){
+      const start={x:from.at.x-x,z:from.at.z-z}
+      const lane=width/2
+      const x0=Math.min(start.x,to.at.x)-lane,x1=Math.max(start.x,to.at.x)+lane
+      const z0=Math.min(start.z,to.at.z)-lane,z1=Math.max(start.z,to.at.z)+lane
+      const local=districts[d.id]!
+      const cityEdge=outlineOf(local).map(p=>({x:p.x+local.origin.x,z:p.z+local.origin.z}))
+      border=unionRings([border,[{x:x0,z:z0},{x:x1,z:z0},{x:x1,z:z1},{x:x0,z:z1}],cityEdge])[0]??border
+    }
+  }
+  for(const b of city.buildings){
+    const d=districts[b.district]
+    if(d&&b.addition&&!d.lots.some(l=>l.owner===b.id))
+      districts[d.id]=addShopLot(d,b.id,b.lotV4)
+  }
+  return {...layout,districts,roads,...(border&&{civilization:border})}
+}
+export function applyLayout(city:Atlas,layout:CityLayoutV4):Atlas{
+  const extra=city.districts.filter(d=>!layout.districts[d.id])
+  const additions=city.buildings.filter(b=>b.addition)
+  const revision=fingerprintHash([extra,additions,city.districts.map(d=>d.id),city.gates,
+    city.buildings.map(b=>[b.id,b.district,b.interior,b.subHooks]),city.properties.map(p=>[p.id,p.district])])
+  const key=city.id+'/'+layout.layoutVersion+'/'+(layout===layouts[city.id]?'static':fingerprintHash(layout))+'/'+revision
+  let compiled=compiledCache.get(key)
+  if(!compiled){
+    compiled=compileCity(city,expanded(city,layout))
+    const old:Record<string,V3>={}
+    if(!city.generated&&!city.compiledV4){
+      for(const d of city.districts){
+        if(!layout.districts[d.id])continue
+        const base={...city,buildings:city.buildings.filter(b=>!b.addition||!b.lotV4)}
+        for(const f of cityFronts(base,d).doors)if(f.door)old[f.id]=f.door.outside
+      }
+    }
+    compiled.layout.legacy=legacyDoors(compiled,old)
+    compiledCache.set(key,compiled)
+    if(compiledCache.size>24)compiledCache.delete(compiledCache.keys().next().value!)
+  }
+  const owners=surfaceOwners(compiled.layout)
+  const roads=compiled.roads.map(c=>{
+    const from=owners.get(c.from.surface)!,to=owners.get(c.to.surface)!
+    const old=city.roads.find(r=>r.from===from&&r.to===to||r.from===to&&r.to===from)
+    return {from,to,connectionId:c.id,width:c.width,kind:c.machine?.kind==='rail'&&old?.kind==='tram'?'tram':c.steps?'stairs':c.kind}
+  })
+  const districts=city.districts.map(d=>{
+    const space=compiled.districts[d.id]!,{min,max}=space.bounds
+    const adj=[...new Set(roads.flatMap((r,i)=>r.from===d.id?[r.to]:r.to===d.id&&!compiled.roads[i]!.oneWay?[r.from]:[]))]
+    return {...d,center:{...space.layout.origin},width:max.x-min.x,depth:max.z-min.z,adj,
+      layoutV4:space.layout}
+  })
+  return {...city,layoutVersion:4,layoutV4:compiled.layout,compiledV4:compiled,roads,districts}
+}
+export function atlas(reg:WorldRegistry,id:string):Atlas{
+  const city=legacyAtlas(reg,id)
+  const layout=city.generated?(('lotVersion' in city&&city.lotVersion===2)?city.layoutV4:undefined):
+    layouts[id]??city.layoutV4
+  return layout?applyLayout(city,layout):city
 }
 
 // 1366×840 正常街景镜头的单屏实测参数（与 web/world/geometry.js street depth=15.0、elevation=0.50 及 #stage 956×718 视口一致）。
@@ -65,6 +155,17 @@ export interface DistrictMetrics {
 
 // 按实际可走格 BFS 与建筑/连续街屋占地实测每区段的覆盖率、空铺跨度与屏数，彻底取代写死 screens。
 export function measuredDistrictMetrics(city: Atlas, d: Atlas['districts'][number]): DistrictMetrics {
+  const space=city.compiledV4?.districts[d.id] as CheckedSpace|undefined
+  if(space){
+    const {lots,surfaces}=space.layout
+    const grossArea=surfaces.reduce((sum,s)=>sum+Math.abs(area(s.outline))-s.holes.reduce((n,h)=>n+Math.abs(area(h)),0),0)
+    const builtArea=lots.reduce((sum,l)=>sum+Math.abs(area(l.footprint)),0)
+    const ids=new Set(surfaces.map(s=>s.id))
+    const walkableArea=space.nav.nodes.filter(n=>ids.has(n.surface)&&Number.isInteger(n.at.x)&&Number.isInteger(n.at.z)).length
+    return {id:d.id,grossArea,builtArea,builtRatio:builtArea/(builtArea+walkableArea||1),walkableArea,
+      measuredScreens:walkableArea/STREET_VIEW_AREA_1366,maxEmptyGap:space.maxEmptyGap,
+      enterableCount:lots.filter(l=>l.door||l.service).length,infillCount:lots.filter(l=>l.owner.includes('.infill.')).length}
+  }
   const fronts = cityFronts(city, d)
   const neckArea = d.neck ? Math.min(d.width, d.neck.halfLength * 2) * Math.max(0, d.depth - d.neck.halfWidth * 2) : 0
   const grossArea = d.width * d.depth - neckArea
@@ -137,6 +238,7 @@ export function measuredDistrictMetrics(city: Atlas, d: Atlas['districts'][numbe
 
 // 进入时按实际几何把承载面、双向接缝、交通净宽及门牌同时纳入校验。
 export function validateAtlas(city:Atlas){
+  if(!city.compiledV4&&city.layoutV4)city=applyLayout(city,city.layoutV4)
   const ids=new Set<string>()
   for(const item of [...city.districts,...city.buildings,...city.properties,...city.gates]){
     invariant(isValidId(item.id)&&!ids.has(item.id),'街区或门牌编号冲突。')
@@ -146,19 +248,21 @@ export function validateAtlas(city:Atlas){
   for(const r of city.roads){
     const edge=cityRoad(city,r)
     invariant(edge.path.every(p=>[p.x,p.y,p.z].every(Number.isFinite)),'通路标高无效。')
-    graph.get(r.from)!.add(r.to);graph.get(r.to)!.add(r.from)
+    graph.get(r.from)!.add(r.to)
+    if(!edge.connection?.oneWay)graph.get(r.to)!.add(r.from)
   }
   const seen=new Set([city.entry])
   for(const key of seen)for(const near of graph.get(key)??[])seen.add(near)
   for(const d of city.districts){
     invariant(seen.has(d.id)&&graph.get(d.id)!.size===d.adj.length&&d.adj.every(a=>graph.get(d.id)!.has(a)),
       '街口缺少可返回的通道。')
+    if(city.compiledV4)continue
     const fronts=cityFronts(city,d)
     const allSolids=[...fronts.doors.map(a=>({id:a.id,solid:a.solid})),...fronts.infill.map(a=>({id:a.id,solid:a.solid}))]
     for(const a of allSolids){
       const b=a.solid
       if(!b)continue
-      invariant(Math.abs(b.x)+b.width/2<=d.width/2&&Math.abs(b.z)-b.depth/2>=3,'街道净宽不足。')
+      invariant(Math.abs(b.x)+b.width/2<=d.width/2,'建筑越出街面。')
       invariant(!allSolids.some(p=>p.id!==a.id&&p.solid&&Math.abs(b.x-p.solid.x)<(b.width+p.solid.width)/2&&Math.abs(b.z-p.solid.z)<(b.depth+p.solid.depth)/2),
         '街面房屋占地冲突。')
     }

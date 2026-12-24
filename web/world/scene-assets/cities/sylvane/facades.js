@@ -1,5 +1,6 @@
 import { paint, slug, repeat, sides } from './materials.js'
-import { prop, plant, planter, vine } from './props.js'
+import { lotFrame } from '../../terrain-skin.js'
+import { prop, plant, planter, vine, shingle } from './props.js'
 const {PI,sin,cos}=Math
 // 街屋各自的开间、进深、层数、门侧实物与屋顶轮廓。
 const houses={
@@ -491,6 +492,7 @@ function roofline(p,w,h,d,roof,doorX=0) {
 }
 
 export function build(k,ctx) {
+  if(ctx.lot)return treeHouse(paint(k,ctx),ctx.lot,slug(ctx))
   const p=paint(k,ctx),[w,d,f,type,left,right]=houses[slug(ctx)],h=3.54*f
   const {bay,roof}=houseStyle(type)
   const low=['earth','veil','observatory','tent','watch','mireLamp','hearthEave','sporeRoof','rootHalo'].includes(type)
@@ -635,5 +637,127 @@ export function buildInfill(k,lot,ctx={}) {
     const sideProp=workshop?'fern':v===0?'herbAirer':v===2?'bow':v===3?'flowers':v===4?'resinCask':'flowers'
     const sx=doorX>0?-w*.35:w*.35
     prop(p,sideProp,sx,0,-.22,.82)
+  }
+}
+
+// v4 以门槛为原点，楼体可向一侧偏心。首层不缩放门洞，细木窗按两侧实宽单独放样。
+export function threshold(p,w,h,x,z,face) {
+  p.box('tar',0,1.29,z-.08,1.86,2.58,.27)
+  for(const side of sides){
+    p.box('heart',side*.46,1.17,z+.07,.84,2.34,.1)
+    p.rod('wire',[side*.17,.85,z+.15],[side*.17,1.29,z+.15],.036)
+    p.box('joint',side*1.03,.22,z,.28,.44,.46)
+    p.rod('peel',[side*1.02,.35,z],[side*.97,2.61,z],.13)
+    p.rod('heart',[side*.94,2.38,z],[0,2.9,z],.14)
+    p.rod('cane',[side*1.08,2.1,z],[side*1.16,2.6,z+.75],.068)
+  }
+  p.box('soffit',0,2.84,z+.35,2.8,.18,1.27,.26)
+  p.box('wire',0,2.66,z+.93,2.83,.065,.075)
+  p.box('plank',0,.045,z+.065,2.19,.09,.47)
+  p.ball('sap',0,2.56,z+.13,.118,.18,.046)
+  if(!p.lod)return
+  const px=x>=0?Math.min(x+w*.5-.33,1.61):Math.max(x-w*.5+.33,-1.61)
+  shingle(p,px,Math.min(h-.57,2.77),face%2?'bloom':'oath',face)
+}
+
+function treeHouse(p,lot,key){
+  const {k}=p,{x,w,d,x0,x1,z}=lotFrame(lot),[,,,type,left,right]=houses[key]
+  const {bay,roof}=houseStyle(type)
+  const seed=[...key].reduce((n,c,i)=>n+c.charCodeAt(0)*(i+1),0)
+  const low=p.phase.low,hang=/raft|hammock|nest|hoist|ropeCraft/.test(type)
+  const stories=lot.stories,floor=3.21,h=floor*stories
+  const sheen=low?'sap':/herb|arbor|glass|tea/i.test(type)?'flask':'oath'
+  const shell=low?'peel':['heart','spur','heart','soffit'][seed%4]
+  p.box('plank',x,-.14,z,w+.22,.28,d+.26)
+  p.box(shell,x,h*.5,z-.18,w-.09,h,d-.36)
+  // 穿榫落在侧墙与楼板的交点，挂厢以成对麻索而非悬空檐板承重。
+  for(const side of sides){
+    const u=x+side*(w/2-.11)
+    for(const t of [-.26,-d+.19]){
+      p.rod('peel',[u,-.72,t],[u,h+.16,t],.166)
+      p.rod('heart',[x+side*w*.18,-1.78,z],[u,-.25,t],.18)
+      if(hang)p.rod('rope',[u,-.48,t],[x,h+2.25,z],.081)
+    }
+    p.rod('rope',[u,-.63,z],[u,-.3,z],.14)
+    const a=side===-1?x0:1.17,b=side===-1?-1.17:x1
+    const room=b-a
+    if(room>.53){
+      const count=Math.max(1,Math.ceil(room/2.22))
+      repeat(count,i=>{
+        const px=a+(i+.5)*room/count
+        p.box('heart',px,1.6,-.22,room/count-.08,2,.32)
+        p.place(px,.81,-.02,()=>bay(p,Math.min(room/count*.8,1.8),1.53,sheen))
+        p.box('plank',px,.72,.06,room/count,.12,.69)
+      })
+      const item=side===-1?left:right
+      const mini=counterProps.has(item)
+      prop(p,item,(a+b)/2,mini?.79:0,.255,Math.min(room*.33,mini?.57:.69))
+    }
+    for(let f=0;f<stories;f++){
+      const length=d-.48,n=Math.max(1,Math.floor(length/2.1))
+      if(!p.lod&&f>0)continue
+      repeat(n,i=>{
+        const pz=-.28-length*(i+.5)/n
+        if(f===0&&i===0){
+          p.model(lot.facade.bays[0],{x:u+side*.15,y:0,z:pz,w:length/n-.1,h:3,d:.42,yaw:side*PI/2,
+            remap:{wood:'sylvaneCarvedCedar',plaster:'sylvaneMossFoot'}})
+        }else k.add('paperWindow',{x:u+side*.12,y:f*floor+.8,z:pz,w:1.13,h:1.64,yaw:side*PI/2,lights:false})
+      })
+    }
+  }
+  threshold(p,w,h,x,0,seed)
+  for(let f=1;f<stories;f++){
+    const y=f*floor,balcony=hang||type==='crown'||(seed+f)%3===0
+    p.box('heart',x,y-.08,z+.14,w+.32,.23,d+.55)
+    const count=lot.facade.bays.length
+    lot.facade.bays.forEach((id,i)=>{
+      p.model(id,{x:x0+w*(i+.5)/count,y,z:-.18,w:w/count-.035,h:floor-.12,d:.6,
+        remap:{plaster:shell==='peel'?'rootBark':'sylvaneCarvedCedar',cedarWood:'sylvaneCarvedCedar'}})
+    })
+    if(balcony){
+      p.box('plank',x,y-.09,.1,w+.16,.16,1.48)
+      p.place(x,y,.87,()=>balustrade(p,w,0))
+      for(const s of sides)p.rod('heart',[x+s*w*.38,y-1,-.22],[x+s*w*.38,y,.71],.09)
+    }
+    if(p.lod)for(const s of sides)k.add('glassWindow',{x:x+s*w*.23,y:y+.88,z:-d-.05,yaw:PI,w:1.12,h:1.32,lights:false})
+  }
+  const roofKey='arch.roofModule.'+lot.roof+'.w'+(w<7.5?6:w<10?9:12)
+  const remap={slateRoof:'sylvaneRoofBark',cedarShingle:'sylvaneRoofBark',clayRoofTile:'sylvaneRoofBark',wood:'sylvaneCarvedCedar'}
+  if(roof===greenhouseRoof&&key!=='elder_hall')p.place(x,0,0,()=>greenhouseRoof(p,w,h,d))
+  else p.model(roofKey,{x,y:h-.04,z,w:w+.87,h:Math.min(2.34,1.13+.16*d),d:d+.93,remap},
+    ()=>p.box('soffit',0,.14,0,w+.65,.3,d+.58))
+  if(key==='elder_hall'){
+    // 三簇冠亭和九支雕杖，正中留出门洞。
+    pod(p,x,h+1,z,1.89,3.21,'brassLeaf')
+    for(const s of sides)pod(p,x+s*w*.39,h-2,z+.14,1.14,3.66,'soffit')
+    repeat(9,i=>{
+      const u=x+(i-4)*w/10
+      p.rod('heart',[u,3.38,.94],[u,4.49+.17*cos(i),.94],.055)
+      p.ball('wire',u,4.49+.17*cos(i),.94,.098,.14,.098)
+    })
+    p.curve('wire',16,t=>[x+w*(t-.5),h+.29+sin(PI*t)*1.78,.15],.117)
+  }else if(type==='skyDome'||type==='watch'||type==='halo'){
+    pod(p,x,h+.24,z,w*.23,1.65,'brassLeaf')
+    prop(p,type==='watch'?'resinLamp':'sunHarp',x,h+1.72,-.18,.8)
+  }else if(type==='stack'){
+    for(const s of sides){
+      p.cyl('kettle',x+s*w*.32,h,z,.17,.31,4.88,10)
+      p.curve('verdigris',10,t=>[x+s*w*.32,h-1.31+2.84*t,-d*t],.117)
+    }
+    prop(p,'alembicTree',x,h+1.32,z,1.45)
+  }else if(hang){
+    p.rod('heart',[x,h+2.1,z],[x,h+2.1,.92],.13)
+    p.rod('chain',[x,h+2.1,.89],[x,h+.03,.89],.053)
+    prop(p,type==='raft'?'hammock':'pulley',x,h-.3,.88,.76)
+  }else if(type==='basin'||type==='teaPavilion'||type==='arbor'){
+    for(const s of sides)prop(p,'windChimes',x+s*w*.36,h-1.57,.35,.81)
+  }else if(type==='veil'||type==='earth'||type==='sporeRoof'){
+    p.model('nature.shrub.mossClump.m',{x,y:h+.77,z,w:w*.79,h:.83,d:d*.85})
+  }
+  if(p.lod){
+    const s=seed%2?-1:1
+    vine(p,x+s*w*.46,h+.04,.24,Math.min(1.25,h*.34),.2*s)
+    if(type==='nest')prop(p,'hammock',x,3.44,.33,.92)
+    k.contact(x,0,z,w*1.04,d*1.08)
   }
 }

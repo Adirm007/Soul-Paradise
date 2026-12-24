@@ -93,11 +93,8 @@ test('常住到首次当地清晨才见天光。一步走出覆盖仍永夜，�
   assert.equal(view().calendar.phase,'dawn');
   assert.equal(view().wilderness?.retained,false);
   const walk=(id:string)=>play({type:'walk',to:view().space.connections.find(c=>c.toDeck===id)!.to});
-  const approach=view().space.connections.some(c=>c.toDeck==='approach');
-  if (approach) walk('approach');
-  walk('fork');
+  walk(s.map.sites[s.at]!.space.semantic!.main[1]!);
   assert.equal(view().calendar.phase,'eternal');
-  if (approach) walk('approach');
   walk('entry');
   assert.equal(view().calendar.phase,'dawn');
   choose('town/withdraw');

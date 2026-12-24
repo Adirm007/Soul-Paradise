@@ -1,7 +1,7 @@
 import { type WorldRegistry, type WorldOp, type V2State, type DomainResolver, type Hook } from '../contracts.ts'
 import { cityFronts, cityThreshold } from '../doors.ts'
-import { cityInterior } from '../interior.ts'
-import { cityPath, localRoads, moveDistrict, onGallery, walkCity } from '../town.ts'
+import { cityInterior, roomFloor } from '../interior.ts'
+import { cagePath, cityPath, isolatedGallery, localRoads, moveDistrict, onGallery, walkCity } from '../town.ts'
 import { planStreet } from '../planning.ts'
 import { annexShop } from '../annex.ts'
 import { resolveChronicle } from '../chronicle.ts'
@@ -9,7 +9,7 @@ import { atlas, starts, validateAtlas } from './registry.ts'
 import { actRule, conditions, ruleChoices } from './rules.ts'
 import { block, foot, invariant, owner, type Atlas, type Ledger, type Visit } from './types.ts'
 import { generateSettlement, settlementData, withSettlements } from './settlement.ts'
-import { journal, landing, refresh } from './projection.ts'
+import { activeAtlas, journal, landing, refresh, sceneLedger } from './projection.ts'
 import { routeTo } from '../../roads.ts'
 
 export * from './registry.ts'
@@ -30,7 +30,7 @@ function upstairs(city:Atlas,v:Visit,floor:number) {
   const place=owner(city,v.owner)
   invariant(place,'请先进入建筑。')
   const room=cityInterior(place)
-  const stair=room.stairs.find(a=>floor!==v.at.y/3&&(a.from===floor||a.to===floor)&&a.path.some(p=>p.y===v.at.y))
+  const stair=room.stairs.find(a=>floor!==roomFloor(room,v.at.y)&&(a.from===floor||a.to===floor)&&a.path.some(p=>p.y===v.at.y))
   invariant(stair,'当前位置没有通往该层的梯段。')
   walkCity(city,v,stair.to===floor?stair.path.at(-1)!:stair.path[0]!)
 }
@@ -75,14 +75,16 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
       j.visit=landing(city)
       return done('抵达'+city.name+'的'+block(city,city.entry).name+'。')
     }
+    if(j.returnTo)activeAtlas(s,r,j.returnTo.city)
+    const currentCity=j.visit&&activeAtlas(s,r,j.visit.city)
     const v=j.visit
-    invariant(v,'尚未选择新旅程的起点。')
-    const city=atlas(r,v.city),d=block(city,v.district)
+    invariant(v&&currentCity,'尚未选择新旅程的起点。')
+    const city=currentCity,d=block(city,v.district)
     const current=s.settlements?.byId[city.id]
     const place=owner(city,v.owner),c=conditions(city,s,v,tick)
     v.path=[]
     delete v.previousPath
-    if(!v.owner&&onGallery(d,v.at))invariant(action==='walk'||action==='stop','先乘铁笼回到井口平台。')
+    if(!v.owner&&isolatedGallery(city,d,v.at))invariant(action==='walk'||action==='stop','先乘铁笼回到井口平台。')
     if(v.outside){
       if(action==='return'){
         v.outside=false
@@ -122,15 +124,15 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
         const front=cityFronts(city,d).doors.find(a=>a.id===op.building)
         invariant(front?.door&&!place,'请在门牌所在街面进门。')
         v.previousPath=cityPath(city,v,front.door.outside)
-        v.at=front.door.inside;v.owner=front.id;v.via=front.door.id
+        v.at=front.door.inside;v.owner=front.id;v.roomVersion=4;v.via=front.door.id
         return done('推开'+front.name+'的门，跨进门厅。','door',{door:v.via})
       }
       case 'exit':{
         const front=cityFronts(city,d).doors.find(a=>a.id===v.owner)
         invariant(front?.door&&place,'当前位置没有通往街面的门。')
-        invariant(!v.at.y,'请沿楼梯回到门厅。')
+        invariant(roomFloor(cityInterior(place),v.at.y)===0,'请沿楼梯回到门厅。')
         v.previousPath=cityPath(city,v,front.door.inside)
-        delete v.owner;v.at=front.door.outside;v.via=front.door.id
+        delete v.owner;delete v.roomVersion;v.at=front.door.outside;v.via=front.door.id
         return done('从'+front.name+'原门回到'+d.name+'。','door',{door:v.via})
       }
       case 'cross':{
@@ -152,7 +154,7 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
         const stops=d.stops
         invariant(!place&&stops&&typeof op.floor==='number'&&Number.isInteger(op.floor)&&stops[op.floor]!=null,'该层没有停靠平台。')
         const y=stops[op.floor]!
-        v.path=cityPath(city,v,foot(0,v.at.y,0)).concat(foot(0,y,0));v.at=foot(0,y,0);v.via='lift'
+        v.path=cagePath(city,v,y);v.at=v.path.at(-1)!;v.via='lift'
         return done(d.name+'的吊笼停在第 '+(d.level+op.floor+1)+' 层廊台。')
       }
       case 'expand':
@@ -191,10 +193,10 @@ export const resolveS4:DomainResolver=(state,reg,op,ctx)=>{
 
 // 文本里的目标地址走与点击相同的验证链。任一门或路段失败则整条命令不提交。
 export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
-  const s=state as Ledger,v=s.cities?.visit,rev=ctx?.rev??s.rev
+  const r=withSettlements(state,reg),s=sceneLedger(state,r),v=s.cities?.visit,rev=ctx?.rev??s.rev
   const reject=(why:string)=>({state,hooks:[],verdict:{ok:false,op:op.op,rev,why}})
   if(!v||v.outside||typeof op.to!=='string')return reject('需要城内的目标门牌。')
-  const r=withSettlements(s,reg),city=atlas(r,v.city)
+  const city=activeAtlas(s,r,v.city)
   const address=op.to.replace(/\.i\.main$/,'')
   const target=owner(city,address),gate=city.gates.find(g=>g.id===address&&g.to!=='line')
   const goal=target?.district??gate?.district??address
@@ -205,9 +207,10 @@ export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
   const plan:WorldOp[]=[]
   if(v.owner&&target?.id!==v.owner){
     // 停在半梯时高度不是整层。寻路到门厅一次走完所有梯段，避免按整数层反复折返。
-    if(v.at.y)plan.push({op:'city',action:'walk',...cityInterior(owner(city,v.owner)!).door})
+    const room=cityInterior(owner(city,v.owner)!)
+    if(v.at.y!==room.door.y)plan.push({op:'city',action:'walk',...room.door})
     plan.push({op:'city',action:'exit'})
-  }else if(!v.owner&&onGallery(block(city,v.district),v.at))plan.push({op:'city',action:'stop',floor:0})
+  }else if(!v.owner&&isolatedGallery(city,block(city,v.district),v.at))plan.push({op:'city',action:'stop',floor:0})
   for(const district of route)plan.push({op:'city',action:'go',district})
   if(target&&v.owner!==target.id){
     const front=cityFronts(city,block(city,goal)).doors.find(d=>d.id===target.id)
@@ -215,7 +218,7 @@ export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
     plan.push(front.door?{op:'city',action:'enter',building:target.id}:{op:'city',action:'walk',...front.at})
   }
   if(gate)plan.push({op:'city',action:'cross',gate:gate.id})
-  let next=state
+  let next:V2State=s
   for(const action of plan){
     const result=resolveS4(next,r,action,ctx)
     if(!result.verdict.ok)return reject(result.verdict.why??'通路受阻。')
@@ -228,9 +231,9 @@ export const resolveCityMove:DomainResolver=(state,reg,op,ctx)=>{
 
 export type CityAction={label:string;op:WorldOp;detail?:string;fields?:Record<string,string|string[]>}
 export function s4Menu(state:V2State,reg:WorldRegistry):CityAction[]{
-  const s=state as Ledger,v=s.cities?.visit
+  const r=withSettlements(state,reg),s=sceneLedger(state,r),v=s.cities?.visit
   if(!v)return starts(reg).map(c=>({label:c.name+' · '+c.alias,op:{op:'city',action:'start',city:c.id}}))
-  const r=withSettlements(s,reg),city=atlas(r,v.city),d=block(city,v.district)
+  const city=activeAtlas(s,r,v.city),d=block(city,v.district)
   const m:CityAction[]=[]
   const add=(label:string,action:string,params:Record<string,unknown>={},fields?:CityAction['fields'])=>
     m.push({label,op:{op:'city',action,...params},...(fields?{fields}:{})})
@@ -246,16 +249,16 @@ export function s4Menu(state:V2State,reg:WorldRegistry):CityAction[]{
     return m
   }
   const current=s.settlements?.byId[city.id],place=owner(city,v.owner)
-  if(d.stops&&!place&&(!v.at.y||onGallery(d,v.at))){
+  if(d.stops&&!place&&(d.layoutV4||!v.at.y||onGallery(d,v.at))){
     for(const [floor,y] of d.stops.entries())if(v.at.y!==y)add('吊笼 · 第 '+(d.level+floor+1)+' 层','stop',{floor})
-    if(v.at.y!==0)return m
+    if(isolatedGallery(city,d,v.at))return m
   }
   if(place){
     const room=cityInterior(place)
-    if(!v.at.y)add('出门回到'+d.name,'exit')
+    if(roomFloor(room,v.at.y)===0)add('出门回到'+d.name,'exit')
     for(const link of room.stairs){
       if(!link.path.some(p=>p.y===v.at.y))continue
-      for(const floor of [link.from,link.to])if(floor!==v.at.y/3)
+      for(const floor of [link.from,link.to])if(floor!==roomFloor(room,v.at.y))
         add(floor<0?'下到地下 '+(-floor)+' 层':floor?'上夹层':'回门厅','stairs',{floor})
     }
     for(const zone of room.zones)if(zone.front.y===v.at.y)add('走到'+zone.label+'前','walk',zone.front)

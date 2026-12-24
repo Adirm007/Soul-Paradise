@@ -54,7 +54,7 @@ for (const part of [streets, monuments, buildings, rooms]) {
 for (const [key, shell] of Object.entries(shellKit)) {
   const id = 'mdl.' + cityId + '.' + key + '.i.main'
   entries[id] = { id, shell, doorZ:2, width:6, depth:4, build(k, ctx = {}) {
-    if(ctx.room) return rooms.build(k,{...ctx,id,hookId:id})
+    if(ctx.room) return rooms.build(k,{...ctx,id,hookId:id,key})
     const [w,,d] = cityPartDimensions[shell]
     k.withTransform({scale:[6/w,1,4/d]},()=>{
       k.add(shell, {seed:ctx.seed,tier:2,lights:false,remap:{brick:'weatheredStone',plaster:'granite'}})
@@ -67,6 +67,9 @@ export const zones = rooms.zones
 export function buildHook(k, hookId, ctx = {}) {
   const entry = hooks[hookId]
   if (!entry) return false
-  entry.build(k, ctx)
-  return true
+  if(ctx.room?.planV4&&hookId.endsWith('.i.main')){
+    rooms.build(k,{...ctx,id:hookId,hookId})
+    return true
+  }
+  return entry.build(k,ctx)!==false
 }

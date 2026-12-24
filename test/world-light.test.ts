@@ -86,7 +86,8 @@ test('灯桩只照到同层可见范围。细墙遮光，楼上、坡后和熄�
   const lit=(p:typeof front,ticks=s.ticks)=>stakeLight(s.map,s.at,p,ticks,library);
   assert.ok(lit(front));
   assert.ok(!lit({...front,y:front.y+10}));
-  assert.ok(!lit(here(s).space.decks.find(d=>d.id==='peak')!));
+  const space=here(s).space,peak=space.semantic!.main.at(-2);
+  assert.ok(!lit(space.decks.find(d=>d.id===peak)!));
   assert.ok(!lit(front,s.ticks+remaining));
   const barriers=here(s).space.barriers!;
   barriers.push({x:(front.x+foot.x)/2,y:foot.y,z:(front.z+foot.z)/2,width:.1,depth:.1,height:2,kind:'wall'});

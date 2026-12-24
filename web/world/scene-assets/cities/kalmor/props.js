@@ -1,4 +1,63 @@
+import {MeshBasicMaterial} from '../../../three.module.js'
 import {emitLight,around,sides,tau,motion} from './materials.js'
+
+// 顺着两端实际落点铺盖沟。格栅和轮缘只高出数厘米，过路面不立柱。
+export function culvert(k,y,[x,z],[u,v],width,rails=false){
+  const len=Math.hypot(u-x,v-z),n=Math.ceil(len/(rails?.64:.22))
+  k.at((x+u)/2,y,(z+v)/2,()=>{
+    k.box(rails?'scree':'flue',0,.008,0,len,.022,width+.13)
+    for(let j=0;j<n;j++){
+      const dx=len*((j+.5)/n-.5)
+      k.box(rails?'resin':'cast',dx,.022,0,rails?.21:.084,.023,width+.06)
+    }
+    for(const s of sides){
+      k.box(rails?'cast':'axle',0,.034,s*width/2,len,.032,rails?.117:.058)
+      if(rails)k.box('axle',0,.052,s*width/2,len,.014,.062)
+    }
+  },Math.atan2(z-v,u-x))
+}
+
+// 七厂炉前班与回水班的背景剪影。按行合并同色像素，共用场景批次和让视。
+export function stokers(k,ctx,x,z,returnLine=false){
+  if(!ctx.motion||!k.lod)return
+  const cap=returnLine?['    ######','   #abbbaa#','  #bbeeaabb#','  #aaaaabc#']:
+    ['     #####','   ##oommo#','  #oooggggo#','  #omogwwgo#']
+  const work=returnLine?['   #aabbb#','  #bbabggb##','  #baobbbbba#','  #baaog##ffs#','  #obbbo# ###']:
+    ['   #ooogg#','  #aabbogb#','  #abboggb# #','  #abbaaosff#','  #boobb####']
+  const rows=[...cap,'  #ggggggggg#',' #cccccssss#',' #ccb#ee#ee#',' #ccsgwwgww#',
+    '  #cfsffsssf#','   #cssoooo#','   ##ccccc#',...work,'  #ogggggg#','  #accogoa#',
+    ' #abcccobba#',' #aabbbaabb#','  #cc##ccc#','  #oo# #oo#','  #cc# #cc##',' #ccco##ccco#',' ##### ######']
+  const colors={'#':0x201525,a:returnLine?0x4eafa8:0xba5241,b:returnLine?0x395366:0x612f42,
+    e:0x62a9be,c:0x372136,s:0xb76245,f:0xffcf88,o:0x985238,m:0xe16a37,g:0xf6b749,w:0xfff1c1}
+  ctx.motion({id:ctx.id+'/stoker/'+x,pivot:[x,0,z],draw(raw){
+    raw.contact(0,0,0,.69,.36)
+    const u=(returnLine?.92:.97)/rows.length
+    rows.forEach((row,j)=>{
+      for(const run of row.matchAll(/(\S)\1*/g)){
+        const n=run[0].length
+        raw.box('plaster',(run.index+n/2-7)*u*(returnLine?-1:1),(rows.length-j-.5)*u,0,
+          n*u,u,.008,0,0,0,colors[run[1]])
+      }
+    })
+  },update(group){
+    if(group.userData.cutKind)return
+    group.userData.cutKind='fixture'
+    group.traverse(o=>{
+      if(!o.isMesh||o.userData.contact)return
+      o.userData.noPick=true
+      o.castShadow=o.receiveShadow=false
+      // 炉门的点光源紧贴铲煤手，保留像素固有色，避免脸和外套被染为同一橙色。
+      const cloth=new MeshBasicMaterial({color:ctx.timeOfDay==='night'?0x806f76:0x9d8e7e,vertexColors:!o.isInstancedMesh})
+      o.material=cloth
+      o.geometry.addEventListener('dispose',()=>cloth.dispose())
+      o.onBeforeRender=(_r,_s,camera)=>{
+        const m=camera.matrixWorld.elements
+        group.rotation.y=Math.atan2(m[8],m[10])
+        group.updateMatrixWorld(true)
+      }
+    })
+  }})
+}
 
 export function put(k,name,x,y,z,scale=1,yaw=0) {
   k.at(x,y,z,props[name],yaw,scale)
@@ -616,5 +675,70 @@ export const props={
     for(let i=-3;i<=3;i++)k.box('resin',i*.26,.27,0,.087,.07,.62)
     put(k,'railSignal',-.63,.28,-.29,.58)
     put(k,'freightCart',.26,.33,0,.47)
+  }
+}
+
+// 钢架只沿桥和货坡外沿搭建，走面与踏步由 terrain-skin 封闭。
+export function girder(k,c) {
+  const pts=c.steps?.anchors??c.centerline
+  // 编译器把长跨细分到半米，重新按桁节划分斜撑。
+  const joints=[pts[0]]
+  for(let i=1;i<pts.length;i++){
+    const a=joints.at(-1),p=pts[i],b=pts[i+1]
+    const turn=b&&Math.abs((p.x-a.x)*(b.z-p.z)-(p.z-a.z)*(b.x-p.x))>.002
+    if(!b||turn||Math.hypot(a.x-p.x,a.z-p.z)>=1.95)joints.push(p)
+  }
+  for(let i=1;i<joints.length;i++){
+    const a=joints[i-1],b=joints[i],len=Math.hypot(b.x-a.x,b.z-a.z)
+    if(len<.01)continue
+    for(const s of sides){
+      const u=(b.z-a.z)/len*s*(c.width*.5+.045),v=(a.x-b.x)/len*s*(c.width*.5+.045)
+      const point=(p,h)=>[p.x+u,p.y+h,p.z+v]
+      k.rod('cast',point(a,-.28),point(b,-.28),.11)
+      k.rod('pipe',point(a,.93),point(b,.93),.052)
+      k.rod('cast',point(a,-.28),point(a,.96),.065)
+      if(i===joints.length-1)k.rod('cast',point(b,-.28),point(b,.96),.065)
+      if(k.lod){
+        k.rod('axle',point(a,.12),point(b,.12),.05)
+        k.rod('seam',point(a,i%2?.12:.88),point(b,i%2?.88:.12),.046)
+        if(c.kind==='ramp')k.rod('cast',point(a,.03),point(b,.03),.09)
+      }
+    }
+  }
+}
+
+// 沿矿道压入双轨和枕木。转向、坡度服从运输带，轨顶只露出鞋底高度。
+export function oreLine(k,c){
+  const pts=c.centerline
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.z-a.z)
+    if(len<.01)continue
+    const yaw=Math.atan2(b.x-a.x,b.z-a.z)
+    for(const sign of sides){
+      const u=Math.cos(yaw)*sign*.58,v=-Math.sin(yaw)*sign*.58
+      k.rod('rivetSteel',[a.x+u,a.y+.045,a.z+v],[b.x+u,b.y+.045,b.z+v],.047)
+    }
+    if(k.lod&&i%2)k.box('resin',a.x,a.y+.012,a.z,1.71,.043,.14,0,yaw)
+  }
+}
+
+export function steam(k,ctx,id,x,y,z,r){
+  if(!k.lod)return
+  motion(k,ctx,id,[x,y,z],s=>{
+    for(let i=0;i<6;i++){
+      const size=(.18+.045*i)*r
+      s.ball('mist',r*.17*Math.sin(i*2),(.15+i*.26)*r,r*.11*Math.cos(i),size,size*.68,size*.84)
+    }
+  },t=>({x:Math.sin(t*.65+x)*r*.14,y:r*.1*(1+Math.sin(t*1.4)),yaw:t*.21,
+    scale:[1,1+.23*Math.sin(t*1.25+z),1]}))
+}
+
+// 交错六棱岩柱收在坡脚处，底边在岩床内穿插。
+export function pipeRock(k,x,base,z,h,r,hot=false){
+  for(const [u,v,l,w] of [[0,0,1,1],[.84,.58,.76,.67],[-.81,.43,.5,.61],[.09,.83,.4,.62]]){
+    const y=h*l
+    k.cylinder('lavaRock',x+r*u,base+y/2,z+r*v,r*w*.8,r*w,y,6)
+    k.cylinder(hot?'hotCrust':'scree',x+r*u,base+y-.07,z+r*v,r*w*.81,r*w*.84,.15,6)
+    if(hot&&w<.8)k.cylinder('magma',x+r*u,base+y-.18,z+r*v,r*w*.81,r*w*.84,.044,6)
   }
 }

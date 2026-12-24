@@ -52,7 +52,9 @@ for (const part of [streets, monuments, buildings, rooms]) {
 for (const [key, shell] of Object.entries(shellKit)) {
   const id = 'mdl.' + cityId + '.' + key + '.i.main'
   entries[id] = { id, shell, doorZ:2, width:6, depth:4, build(k, ctx = {}) {
-    rooms.fitShell(k,key,{...ctx,id,hookId:id,shellKit:shell},cityPartDimensions[shell])
+    const local={...ctx,id,hookId:id,key,shellKit:shell}
+    if(ctx.room?.planV4)return rooms.build(k,local)
+    return rooms.fitShell(k,key,local,cityPartDimensions[shell])
   } }
 }
 export const hooks = Object.freeze(entries)
@@ -60,6 +62,5 @@ export const zones = rooms.zones
 export function buildHook(k, hookId, ctx = {}) {
   const entry = hooks[hookId]
   if (!entry) return false
-  entry.build(k, ctx)
-  return true
+  return entry.build(k, ctx)!==false
 }

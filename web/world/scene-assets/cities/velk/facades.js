@@ -1,5 +1,6 @@
 import {studio,sides,tau,motion,detail,emitLight} from './materials.js'
-import {put,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
+import {lotFrame} from '../../terrain-skin.js'
+import {put,flue,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
 
 // 面宽、层、檐坡高、外皮、主轮廓、招牌、门边实物
 const elevations={
@@ -231,6 +232,7 @@ function steamHoods(k,ctx,w,h,z,p) {
 export function build(raw,ctx) {
   const k=studio(raw,ctx)
   const id=ctx.id.split('.').at(-1)
+  if(ctx.lot)return ledgeFacade(k,ctx,id)
   const [w,n,pitch,wall,form,badge,goods]=elevations[id]
   const bay=windward.has(id)?timberShutterBay:alpineWindows[form]
   const hot=ctx.heatOn!==false
@@ -448,5 +450,145 @@ export function buildInfill(raw,lot,ctx={}) {
     put(k,badges[v%badges.length],w*.16,2.84,front+.92,.72)
     put(k,'logBin',-w*.36,0,front+.48,.78)
     put(k,extras[v%extras.length],w*.37,0,front+.48,.76)
+  }
+}
+
+// 单体的所有尺寸都从现场正面和裁角轮廓反算，调用方已做门槛平移和转向。
+function ledgeFacade(k,ctx,id) {
+  const {lot}=ctx,{polygon,w,d,z}=lotFrame(lot)
+  const [,,pitch,wall,form,badge,goods]=elevations[id]
+  const h=lot.stories*3.32,hot=ctx.heatOn!==false
+  const parish=id==='whitefire_parish',lookout=id==='rim_lookout',works=heating.has(id)
+  const shop=form==='shop'||form==='inn',gallery=form==='tribune'||form==='bay'
+  const window=windward.has(id)?timberShutterBay:alpineWindows[form]
+  k.contact(0,0,z,w+.44,d+.38)
+  // 每条后巷也有窗洞、红漆压檐和竖梁。背角斜切使用实际墙长。
+  for(let i=0;i<polygon.length;i++) {
+    const a=polygon[i],b=polygon[(i+1)%polygon.length]
+    const width=Math.hypot(b.x-a.x,b.z-a.z),front=i===lot.facade.edge
+    const yaw=Math.atan2(b.z-a.z,a.x-b.x)
+    k.at((a.x+b.x)/2,0,(a.z+b.z)/2,()=>{
+      k.box('floe',0,.3,-.16,width+.06,.64,.39)
+      for(let level=0;level<lot.stories;level++) {
+        const y=level*3.32
+        k.box(level===0&&form==='cave'?'underIce':wall,0,y+1.65,-.17,width+.03,3.32,.29)
+        k.box('barkSeal',0,y+3.2,-.03,width+.24,.21,.4)
+        k.box('barkSeal',width*.5-.07,y+1.64,-.02,.17,3.3,.34)
+        if(!front) {
+          if(k.lod&&width>1.7) {
+            const n=Math.max(1,Math.floor(width/2.5))
+            for(let j=0;j<n;j++) {
+              const u=width*((j+.5)/n-.5)
+              k.at(u,y+.96,0,()=>window(k,Math.min(width-.52,1.16),parish?1.88:1.41,(level+j+i)%3!==0,hot))
+            }
+          }
+          continue
+        }
+        const bays=lot.facade.bays
+        const count=level?bays.length:2
+        for(let j=0;j<count;j++) {
+          const breadth=level?w/count:w/2-1.13
+          const u=level?w*((j+.5)/count-.5):(j?1:-1)*(1.13+breadth/2)
+          const bay=bays[(j+level)%bays.length]
+          if(k.hasModel(bay)&&breadth>1.57) {
+            k.addModel(bay,{x:u,y,z:.34,w:breadth-.06,h:3.13,d:.56,lights:false,
+              remap:{plaster:parish?'velkIceBrick':'plasterLime',wood:'timberFrame',lacquer:'velkRedLacquer',
+                glass:hot?'stainedAmber':'frostedGlass',iron:'castIron'}})
+          }else if(breadth>.72)k.at(u,y+.94,0,()=>window(k,Math.min(1.74,breadth-.36),1.4,true,hot))
+        }
+      }
+    },yaw)
+  }
+  const roofHeight=Math.min(d*.57,pitch*(parish?1.5:1))
+  if(k.hasModel(lot.roof)) k.addModel(lot.roof,{x:0,y:h-.035,z,w:w+.53,h:roofHeight,d:d+.74,
+    remap:{clayRoofTile:'velkRoofSnow',slateRoof:'velkRoofSnow',zincRoof:works?'zincRoof':'velkRoofSnow',wood:'timberFrame'}})
+  else k.at(0,h,z,()=>lodgeRoof(k,w+.58,d+.8,roofHeight))
+  const canopy=shop?w*.9:loading.has(id)?w*.82:Math.min(w-.12,3.13)
+  const awning=shop||loading.has(id)
+  k.add('doorFrame',{w:2.19,h:2.72,z:.1,mat:parish?'velkIceBrick':'darkWood',trim:'velkRedLacquer'})
+  k.box('barkSeal',0,1.25,.028,1.59,2.5,.09)
+  for(const side of sides) {
+    k.box('oxblood',side*.36,1.2,.085,.69,2.22,.04)
+    k.box('blueGlass',side*.36,1.77,.129,.45,.69,.045)
+    k.box('brass',side*.12,1.17,.17,.051,.28,.083)
+    k.rod('feed',[side*1.03,2.08,.06],[side*1.03,2.86,awning?1.18:.72],.049)
+    if(works||side===-1)pipe(k,[side*(w*.5-.13),.2,.35],[side*(w*.5-.13),h-.17,.35],.11,side===1?'returnPipe':'feed')
+  }
+  if(awning) {
+    k.box('barkSeal',0,2.91,.53,canopy,.16,1.56,.15)
+    k.box(loading.has(id)?'blueRoof':'oxblood',0,3.02,.53,canopy+.06,.14,1.63,.15)
+    if(shop)for(let i=0;i<5;i++)k.box(i%2?'notice':'oxblood',(i-2)*canopy*.2,2.74,1.29,canopy*.19,.26,.075)
+    icicles(k,0,2.76,1.29,canopy,6)
+  }else k.at(0,2.73,.21,()=>gable(k,canopy,.83,0,1.3))
+  // 挂牌占门楣右侧，左侧让给通用门灯。
+  if(k.lod) {
+    k.addModel('street.signage.velkBracket',{x:w*.33,y:2.12,z:.36,w:1.08,h:.96,d:.4,lights:false})
+    put(k,badge,w*.33,2.28,.8,.53)
+    if(w>=5.5)put(k,goods,-w*.34,.12,.74,Math.min(.74,(w-3.6)/3.5))
+    icicles(k,0,h-.05,.29,w,Math.ceil(w*1.6))
+  }
+  if(parish||lookout) {
+    // 教堂为双冰塔与透光玫瑰窗，巡墙瞭望台改为外挑八角风标室。
+    if(parish) {
+      const cy=h*.65
+      k.rod('blueGlass',[0,cy,.3],[0,cy,.51],1.92)
+      k.ring('brass',0,cy,.56,1.88,.14)
+      for(let j=0;j<12;j++){
+        const t=tau*j/12,u=Math.sin(t),v=Math.cos(t)
+        k.rod('enamel',[.48*u,cy+.48*v,.58],[1.84*u,cy+1.84*v,.58],.051)
+        k.ball('lampwick',1.51*u,cy+1.51*v,.61,.11,.11,.056)
+      }
+      put(k,'sunSeal',0,cy,.65,.82)
+      for(const s of sides) {
+        const x=s*(w/2-1.22),top=h+(s<0?3.1:1)
+        k.cylinder('floe',x,top/2,-1.38,1.21,1.45,top,8)
+        k.cylinder('blueRoof',x,top+2.6,-1.38,.03,1.69,5.34,8)
+        k.rod('feed',[x,top,-1.38],[x,top+6.06,-1.38],.069)
+        k.box('amber',x,top-1.82,-.15,.72,2.26,.13)
+        put(k,'bell',x,top-2.3,.12,1.12)
+      }
+      emitLight(ctx,{id:'rose',kind:'window',position:[0,cy,1],color:0xffcf8f,intensity:1.1,distance:6.3,pool:2.1})
+    }else{
+      k.cylinder('hoist',0,h+1.33,z,2.96,2.41,1.16,8)
+      k.cylinder('amber',0,h+2.74,z,2.37,2.37,1.68,8)
+      k.cylinder('blueRoof',0,h+4.3,z,.28,3.16,1.91,8)
+      for(let j=0;j<8;j++)k.box('hoist',2.35*Math.sin(j*tau/8),h+2.74,z+2.35*Math.cos(j*tau/8),.2,2,.2)
+      put(k,'tripod',0,h+5.1,z,1.45)
+    }
+  } else if(works||form==='vent'||id==='furnace_school'){
+    const stack=id==='steam_sauna'?'arch.chimneyStack.coolingTower.h12':
+      id==='smokehouse'?'arch.chimneyStack.brickTall.h12':'arch.chimneyStack.ironTriple.h12'
+    k.addModel(stack,{x:-w*.26,y:h-1.5,z:-d*.66,h:4.73+roofHeight,w:1.64,d:1.52})
+    flue(k,ctx,w*.24,h+roofHeight*.43,z,1.24)
+    k.at(w*.28,1.03,.58,()=>put(k,'pressure',0,0,0,.87))
+  } else if(form==='tribune'||(gallery&&lot.stories>1)) {
+    const length=w*.83,balcony=3.38
+    k.box('floe',0,balcony,.65,length,.26,1.55)
+    k.add('railing',{w:length,y:balcony+.1,z:1.32,mat:'castIron'})
+    for(const s of sides){
+      const x=length*.45*s
+      k.cylinder('enamel',x,1.64,.82,.175,.28,3.28,8)
+      k.box('oxblood',x,4.85,1.2,.63,2.51,.081)
+      put(k,badge,x,4.58,1.27,.49)
+    }
+  } else if(form==='inn'||id==='cloak_tailor') {
+    const balcony=h-3.21
+    k.box('barkSeal',0,balcony,.67,w+.23,.24,1.68)
+    k.add('railing',{w:w-.1,z:1.45,y:balcony+.12,mat:'velkRedLacquer'})
+    for(const s of sides) {
+      const x=s*w*.37
+      k.rod('barkSeal',[x,balcony-1.38,.16],[x,balcony,1.29],.16)
+      k.box('oxblood',x,balcony+1.38,1.14,.16,2.73,.19)
+      put(k,'lamp',x,balcony+1.32,1.35,.88)
+    }
+    k.at(0,balcony+2.67,.34,()=>lodgeRoof(k,w+.3,2.26,.67))
+    if(id==='frostlamp_inn')put(k,'travelClock',0,h-.05,-.1,1.38)
+  } else if(loading.has(id)) {
+    put(k,'winchFrame',w*.3,0,.52,.72)
+    put(k,'cableReel',w*.32,0,.8,.62)
+  } else if(form==='cave') {
+    k.addModel('nature.snowIce.iceArch',{x:0,y:-.15,z:.15,w:w+.32,h:3.92,d:1.12})
+  } else if(form==='shop'){
+    windCap(k,w*.19,h+roofHeight*.86,z)
   }
 }

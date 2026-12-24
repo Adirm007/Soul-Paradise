@@ -16,8 +16,8 @@ function register(module,names) {
     const id='mdl.'+cityId+'.'+key
     const room=module===interiors ? interiors.zones[key.split('.').at(-3)] : undefined
     hooks[id]={id,doorZ:room?7:0,zones:room,build(k,ctx={}){
-      module.build(k,{...ctx,cityId,id,hookId:id})
-      return room
+      const result=module.build(k,{...ctx,cityId,id,hookId:id})
+      return ctx.room?.planV4 ? ctx.room.zones : result??room
     }}
   }
 }
@@ -69,7 +69,7 @@ const details={
   zipline_station:['transportHook',1.96,0,-1,.87], caravan_post:['cargoNet',1.94,0,-1.32,.89],
   canopy_letters:['ledger',-1.46,1.6,-1.19,.91], notary_branch:['knotArchive',0,0,-2.61,.96],
   mire_watch:['canopyChart',0,.52,-2.63,1],
-  mire_lamp_shack:['resinLamp',0,1.04,-1.1,.92], boot_dry_tavern:['teaService',0,1.13,-1.8,.85],
+  mire_lamp_shack:['resinLamp',0,1.04,-1.1,.92], boot_dry_tavern:['resinCask',0,1.13,-1.8,.85],
   spore_herbalist:['sporeLog',0,1.04,-1.1,.84], root_shrine:['rootSeal',0,1.43,-2.2,.88],
   timber_tally_office:['canopyChart',0,.52,-2.63,.95], winch_ticket_booth:['gauge',2.1,0,-.8,.92],
   grease_rope_shop:['lampOil',0,1.04,-1.1,.9], lumber_guild_shed:['logSled',1.9,0,-1.2,.68],
@@ -77,14 +77,16 @@ const details={
   hammock_loft:['keyBoard',0,1.13,-1.8,.76], knot_braider:['ropeCoil',2,.96,-1.15,.86],
   fletcher_booth:['quiver',.1,1.04,-1.1,.86], hook_rental_desk:['transportHook',2,0,-.9,.86],
   canopy_tea_kiosk:['tastingWheel',0,1.13,-1.8,.76], amber_glass_shop:['oilFlight',0,1.04,-1.1,.92],
-  knot_archive_pavilion:['knotArchive',2,0,-.9,.84], herb_sanctuary:['teaService',0,.98,-.81,.82],
+  knot_archive_pavilion:['knotArchive',2,0,-.9,.84], herb_sanctuary:['mortar',0,.98,-.81,.82],
   canopy_observatory:['eyepiece',1.95,0,-1,.9], seed_vault_shop:['flowers',0,1.04,-1.1,.82],
   glass_tea_terrace:['teaService',0,1.13,-1.8,.85]
 }
 for (const [key,shell] of Object.entries(shells)) {
   const id='mdl.'+cityId+'.'+key+'.i.main'
   hooks[id]={id,shell,doorZ:2,build(k,ctx={}){
-    interiors.smallRoom(k,{...ctx,id},shell,cityPartDimensions[shell],details[key])
+    const scene={...ctx,cityId,id,hookId:id}
+    if(ctx.room?.planV4) return interiors.build(k,scene)
+    interiors.smallRoom(k,scene,shell,cityPartDimensions[shell],details[key])
   }}
 }
 export const zones=Object.freeze(Object.fromEntries(

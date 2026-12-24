@@ -702,6 +702,19 @@ export function openingPanel(v) {
   return form;
 }
 
+// 兼容只保留跨区路的城市投影。街区扩建后的新路仍来自当前现场，旧街内的折线取自区名对应的街心。
+export function streetOverview(overview) {
+  if(!overview||!Object.values(overview.labels??{}).some(p=>p.streets)) return overview;
+  const roads=new Map(overview.roads.map(r=>[r.id,r]));
+  const outline={...overview.outline},labels={};
+  for(const [id,{x,z,streets,footprint}] of Object.entries(overview.labels)) {
+    labels[id]={x,z};
+    if(footprint) outline[id]=footprint;
+    for(const road of streets??[]) roads.set(road.id,road);
+  }
+  return {roads:[...roads.values()],outline,labels};
+}
+
 // 保留水平朝向与各区相对间距。井壁和悬廊的重叠点在图上错开，仍只发送街区编号。
 function streetChart(v) {
   const {c,node,button,line,send}=v;
@@ -710,29 +723,79 @@ function streetChart(v) {
   const ns='http://www.w3.org/2000/svg',paths=document.createElementNS(ns,'svg');
   paths.setAttribute('aria-hidden','true');
   map.append(paths);
-  const x0=Math.min(...c.map.map(d=>d.center.x)),z0=Math.min(...c.map.map(d=>d.center.z));
-  const nodes=new Map();
-  const scaleX=94/132,scaleZ=61/108;
-  for(const d of [...c.map].sort((a,b)=>a.center.y-b.center.y)) {
-    const x=52+Math.round((d.center.x-x0)*scaleX);
-    let y=32+Math.round((d.center.z-z0)*scaleZ);
-    const occupied=Array.from(nodes.values());
-    while(occupied.some(p=>Math.abs(p.x-x)<90&&Math.abs(p.y-y)<54)) y+=54;
-    nodes.set(d.id,{x,y});
+  const overview=streetOverview(c.cityOverview);
+  const town=c.generated&&overview;
+  const anchors=c.map.map(d=>overview?.labels?.[d.id]??d.center);
+  const polygons=Object.values(overview?.outline??{});
+  const border=overview?c.civilization??[]:[];
+  const extent=[...border,...polygons.flat(),...(overview?.roads??[]).flatMap(r=>r.poly),...anchors,...c.map.map(d=>d.center)];
+  const xs=extent.map(p=>p.x),zs=extent.map(p=>p.z);
+  const x0=Math.min(...xs),z0=Math.min(...zs);
+  let scale=Math.min(3.8,Math.max(1.1,Math.sqrt(c.map.length)*182/Math.max(1,Math.max(...xs)-x0,Math.max(...zs)-z0)));
+  // 保持标注中心与街心同坐标。按按钮实宽和行高等比展开整幅可滚动地图。
+  if(town) for(const [i,p] of anchors.entries()) for(const q of anchors.slice(i+1)) {
+    const fit=Math.min(94/Math.abs(p.x-q.x),62/Math.abs(p.z-q.z));
+    if(Number.isFinite(fit)) scale=Math.max(scale,fit);
   }
-  const points=Array.from(nodes.values());
+  const coords=p=>({x:55+(p.x-x0)*scale,y:34+(p.z-z0)*scale});
+  const nodes=new Map();
+  function linework(points,attrs,close=false) {
+    const path=document.createElementNS(ns,'path');
+    const d=points.map(({x,y},i)=>(i?'L':'M')+x+','+y).join(' ')+(close?'Z':'');
+    for(const [key,value] of Object.entries({d,...attrs})) path.setAttribute(key,String(value));
+    paths.append(path);
+  }
+  if(border.length>2) linework(border.map(coords),{fill:'#142026',stroke:'#657465','stroke-width':1.4},true);
+  for(const [id,ring] of Object.entries(overview?.outline??{})) {
+    const active=id===c.district;
+    linework(ring.map(coords),{fill:active?'#34465c':'#1e2b35',stroke:active?'#bfdbec':'#6a817f'},true);
+  }
+  const level=c.currentLayer??0;
+  const roads=[...overview?.roads??[]].sort((a,b)=>Math.max(...a.layers)-Math.max(...b.layers));
+  // 跨层折返和低层虚线保留一条连续的细底线，桥头正好接到同层引道。
+  if(town) for(const road of roads) linework(road.poly.map(coords),{
+    fill:'none',stroke:'#9d8770','stroke-width':road.id.includes('.c.')?1.25:2,
+    'stroke-linecap':'round','stroke-linejoin':'round'
+  });
+  for(const road of roads) {
+    const points=road.poly.map(coords),[a,b]=road.layers;
+    if(points.length<2) continue;
+    function route(pts,l) {
+      const local=town&&road.id.includes('.c.');
+      linework(pts,{fill:'none',stroke:l===level?'#ecbd83':'#aab7cb','stroke-width':(l===level?3:2)*(local?.7:1),
+        'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':l<Math.max(level,a,b)?'5 4':'none',
+        opacity:l===level?1:town?.72:.4});
+    }
+    if(a===b) route(points,a);
+    else {
+      const i=Math.floor(points.length/2),p=points[i-1],q=points[i];
+      const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2};
+      route([...points.slice(0,i),m],a);
+      route([m,...points.slice(i)],b);
+    }
+  }
+  for(const d of [...c.map].sort((a,b)=>a.center.y-b.center.y)) {
+    const anchor=coords(overview?.labels?.[d.id]??d.center);
+    const {x}=anchor;
+    let {y}=anchor;
+    const occupied=Array.from(nodes.values());
+    while(!town&&occupied.some(p=>Math.abs(p.x-x)<90&&Math.abs(p.y-y)<54)) y+=54;
+    if(y!==anchor.y) linework([anchor,{x,y}],{stroke:"#d4cabe","stroke-dasharray":"2 3"});
+    nodes.set(d.id,{x,y,anchor});
+  }
+  const points=[...nodes.values(),...extent.map(coords)];
   map.style.width=(Math.max(...points.map(p=>p.x))+52)+'px';
   map.style.height=(Math.max(...points.map(p=>p.y))+32)+'px';
   const edges=new Set();
   let current;
   for(const d of c.map) {
     const a=nodes.get(d.id);
-    for(const id of d.adj) {
+    for(const id of overview?[]:d.adj) {
       const b=nodes.get(id),key=[id,d.id].sort().join('/');
       if(!b||edges.has(key)) continue;
       edges.add(key);
       const road=document.createElementNS(ns,'line');
-      for(const [k,n] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) road.setAttribute(k,String(n));
+      for(const [k,n] of Object.entries({x1:a.anchor.x,y1:a.anchor.y,x2:b.anchor.x,y2:b.anchor.y})) road.setAttribute(k,String(n));
       if([d.id,id].includes(c.district)) road.classList.add('lit');
       paths.append(road);
     }
@@ -746,7 +809,7 @@ function streetChart(v) {
   }
   frame.append(map);
   const sheet=v.details('全城街区 · '+c.map.length);
-  sheet.append(line('上北下南 · 滑动查看 · 点街区沿连通道路前往','meta'),frame);
+  sheet.append(line('上北下南 · 虚线为下层 · 点街区沿道路前往','meta'),frame);
   sheet.ontoggle=()=>{
     if(!sheet.open||!current) return;
     frame.scrollLeft=current.x-frame.clientWidth/2;

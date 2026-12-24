@@ -1,3 +1,4 @@
+import {lotFrame} from '../../terrain-skin.js'
 import {detail,around,sides,studio,motion,tau,emitLight} from './materials.js'
 import {chain,heat,throat,flume,gear,put} from './props.js'
 
@@ -264,5 +265,92 @@ function glassworks(k,ctx) {
 
 export const landmarks={axis_cathedral:axis,chimney_trio:chimneys,lava_gate:bastion,proving_range:range,glassworks_great:glassworks}
 export function build(raw,ctx){
-  landmarks[ctx.id.split('.').at(-1)](studio(raw,ctx),ctx)
+  const id=ctx.id.split('.').at(-1),k=studio(raw,ctx)
+  if(ctx.lot)return landmarkLot(k,ctx,id)
+  landmarks[id](k,ctx)
+}
+
+// 非入内地标由工作面前的站位挂载，先退回到实际基座正面。
+function landmarkLot(k,ctx,id){
+  const {lot}=ctx,{w,d}=lotFrame(lot)
+  const work=lot.workface?.[0]
+  const z=work?-Math.hypot(work.front.x-work.at.x,work.front.z-work.at.z):0
+  if(id==='axis_cathedral'){
+    // 旧大殿的八角鼓座、窗肋和三只啮合齿轮保留；光源及转轴同步换算到新基座。
+    const size=[w/18.7,.79,d/18.1],map=p=>p.map((n,i)=>n*size[i])
+    const light=spec=>emitLight(ctx,{...spec,id:spec.id.split('.').at(-1),position:map(spec.position)})
+    const geared={...ctx,light,motion:ctx.motion&&(({pivot,draw,update,id})=>{
+      ctx.motion({id,pivot:map(pivot),draw,update(group,t){
+        update(group,t)
+        group.position.fromArray(map(pivot))
+        group.scale.set(size[0],size[0],size[2])
+      }})
+    })}
+    k.at(0,0,0,()=>axis(k,geared),0,size)
+  }else if(id==='chimney_trio'){
+    const south=z-.51
+    k.box('lavaRock',0,1.29,z-d*.5,w,2.58,d)
+    k.addModel('arch.chimneyStack.ironTriple.h24',{x:0,y:2.51,z:z-d*.53,w:w*.94,h:24,d:d*.79})
+    k.box('cast',0,3.48,south,w,.38,1.27)
+    for(const [i,offset] of [-1,0,1].entries()){
+      const x=offset*w*.319
+      throat(k,ctx,'hearth'+i,x,.09,z,.9)
+      flume(k,[x,2.32,south],[x,6.9,south],.22)
+      k.rod('axle',[x,6.9,south],[x,7.6,z-d*.41],.39)
+      chain(k,x+.78,5.71,south,2.11)
+    }
+    for(const h of [4.23,9.61,13.4])flume(k,[-w*.36,h,z-d*.24],[w*.36,h,z-d*.24],.13)
+    heat(ctx,'stack',0,2.36,z+.39,4.8,2.2)
+  }else if(id==='glassworks_great'){
+    // 排窑背靠锯齿高窗。四条上升烟管接入屋顶集气道。
+    k.box('kiln',0,3.34,-d*.74,w,6.68,d*.52)
+    k.addModel(lot.roof,{z:-d*.74,y:6.61,w:w+.23,d:d*.58,h:2.25,remap:{slateRoof:'kalmorRoofIron'}})
+    for(const i of [-2,-1,1,2]){
+      const x=Math.sign(i)*(1.44+Math.abs(i)*2.29),r=1.33,zz=-2.11-Math.abs(i)*.25
+      k.cylinder('kiln',x,1.31,zz,r,r+.31,2.62,12)
+      k.vault('kiln',x,2.59,zz,r,1.33)
+      k.ring('cast',x,2.57,zz,r+.06,.08,tau/4)
+      throat(k,ctx,'kiln'+i,x,.14,zz+r,.93)
+      flume(k,[x,3.66,zz],[x,5.6,zz],.26)
+      flume(k,[x,5.6,zz],[x,5.6,-d*.67],.28)
+      k.addModel('arch.facadeBayRegional.kalmorGlassKiln.w45',{x,y:3.54,z:-d*.47,w:3,h:2.77,d:.53,lights:false})
+    }
+    k.addModel('arch.chimneyStack.pipeBundle.h12',{x:-w*.22,y:6.55,z:-d*.68,w:3,h:7.31,d:2.42})
+    for(const s of sides){
+      k.box('cast',s*1.36,1.85,-2,.21,3.7,4)
+      put(k,'ampoules',s*2,0,-.42,.78)
+    }
+    k.add('doorFrame',{d:.52,w:2.62,h:3.4,z:-.08})
+    k.box('roof',0,3.65,-2,3.71,.33,4.41)
+    gear(k,0,3.46,0,.74,15)
+  }else if(id==='proving_range'){
+    // 雨棚与器材壁；露天靶列在区内另一端的低沙坑。
+    k.box('lavaRock',0,2,-d*.68,w,4,d*.64)
+    k.addModel(lot.roof,{y:4,z:-d*.53,w:w+.32,d:d+.25,h:.65})
+    for(const sign of sides){
+      const x=sign*w*.296
+      k.box('cast',x,.91,-.74,w*.28,.21,1.28)
+      put(k,sign<0?'shotTray':'twinBarrel',x,1.03,-.7,.97)
+      for(const p of sides)k.box('cast',x+p*w*.14,1.96,-.48,.18,3.93,.21)
+      k.box('roof',x,3.4,-1.34,w*.32,.19,3.17,.12)
+      put(k,'target',x,1.19,-d*.33,.91)
+    }
+    k.add('doorFrame',{w:2.12,h:3,z:-.12})
+    k.add('railing',{z:-.44,w:w-.46,y:4.57,mat:'iron'})
+  }else if(id==='lava_gate'){
+    // 门楼与吊桥都沿东西轴，北墩是蓝图中的工作面，门洞正对过城界动作。
+    const bridge=z+4.6
+    k.addModel('arch.shrineGate.drawbridgeGate.w8',{x:.62,z:bridge,yaw:-tau/4,w:12,h:9,d:3.4,
+      remap:{weatheredStone:'kalmorBasaltCol',iron:'kalmorRoofIron'}})
+    for(const s of sides){
+      const post=bridge+(s<0?-5.76:3.86)
+      k.cylinder('lavaRock',0,3.91,post,1.24,1.57,7.82,8)
+      k.cylinder('roof',0,8.3,post,.39,1.67,1.54,8)
+      k.at(-1.35,5.1,post,()=>gear(k,0,0,0,.92,15),-tau/4)
+      put(k,'beacon',0,9,post,1.24)
+      // 热源收在灯罩内，灯座离地高，不把整座门塔的高度当作灯的挂高。
+      emitLight(ctx,{id:'beacon'+s,kind:'fire',position:[0,11.77,post],distance:3.6,drop:1.08,color:0xffad58})
+    }
+  }
+  return true
 }

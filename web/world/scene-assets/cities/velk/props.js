@@ -1,3 +1,4 @@
+import {MeshBasicMaterial} from '../../../three.module.js'
 import {around,sides,tau,detail} from './materials.js'
 
 export function put(k,name,x,y,z,scale=1,yaw=0) {
@@ -36,7 +37,7 @@ export function snowLine(k,a,b,r) {
 
 // 屋脊沿 X，前坡向街面。端墙和下檐随屋顶一起缩放。
 export function lodgeRoof(k,w,d,h,bays=0) {
-  k.add('pitchedRoof',{tier:2,w,d,h,mat:'snowRoof',trim:'cedarWood',
+  k.add('pitchedRoof',{tier:2,w,d,h,mat:'velkRoofSnow',trim:'cedarWood',
     remap:{bronze:'copper',darkWood:'cedarWood'},lights:false})
   if(!k.hasModel('arch.pitchedRoof.t2')) {
     for(let j=0;j<10;j++) k.box('barkSeal',0,h*(j+.5)/10,0,w-.4,h/10,(d-.24)*(1-j/10))
@@ -86,7 +87,71 @@ function pulley(k,r) {
   around(6,(x,y)=>k.rod('hoist',[0,r,0],[x*r,r+y*r,0],.045))
 }
 
+// 供暖主管与回水管沿同一段边线成对敷设。局部 +Z 为靠街侧。
+export function mains(k,length,r=.12,branch=false) {
+  for(const side of sides) {
+    const y=.45+side*r*1.38
+    pipe(k,[-length/2,y,0],[length/2,y,0],side>0?r:r*.8,side>0?'feed':'returnPipe')
+  }
+  const n=Math.max(1,Math.floor(length/2.6))
+  for(let i=0;i<n;i++) {
+    const x=length*((i+.5)/n-.5)
+    k.box('hoist',x,.27,-.12,.14,.82,.14)
+    k.box('hoist',x,.09,0,.29,.18,.48)
+  }
+  if(branch&&k.lod) {
+    k.rod('feed',[-length*.28,.45+r*1.38,0],[-length*.28,.73,.13],.069)
+    k.rod('returnPipe',[length*.21,.45-r*1.38,0],[length*.21,.62,.17],.061)
+    put(k,'handwheel',length*.21,.32,.24,.55)
+    put(k,'pressure',-length*.28,.45,.12,.62)
+  }
+}
+
+// 收束于同一蒸汽口，暖区的瓷质火膛和室外铜阀共用同一停暖状态。
+export function flue(k,ctx,x,y,z,scale=1) {
+  k.at(x,y,z,()=>{
+    k.cylinder('hoist',0,.34,0,.37,.54,.68,10)
+    k.cylinder('feed',0,.82,0,.27,.26,.44,10)
+    reliefCap(k,0,1.05,0,1.27,ctx.heatOn!==false)
+    if(ctx.heatOn===false)icicles(k,0,1.52,.32,.64,4)
+    else for(const a of sides)k.box('lampwick',a*.23,.47,.31,.08,.22,.045)
+  },0,scale)
+}
+
 export const props={
+  whiteStove(k) {
+    k.cylinder('hoist',0,.13,0,.46,.52,.26,8)
+    k.cylinder('enamel',0,.65,0,.36,.44,.88,8)
+    for(const y of [.34,.95,1.11])k.cylinder('feed',0,y,0,.42,.42,.063,8)
+    k.box('hoist',0,.57,.41,.5,.44,.09)
+    k.box('lampwick',0,.58,.47,.39,.3,.025)
+    for(const x of [-.12,0,.12])k.box('hoist',x,.58,.49,.032,.33,.035)
+    k.cylinder('hoist',0,1.26,0,.14,.36,.27,8)
+    pipe(k,[0,1.4,0],[0,1.92,0],.11)
+    pipe(k,[0,1.91,0],[0,1.91,-.43],.11)
+    put(k,'kettle',.22,1.14,.11,.45)
+  },
+  winchFrame(k) {
+    for(const x of sides) {
+      k.box('hoist',x*.84,1.42,0,.18,3,.2)
+      k.rod('feed',[x*.84,1.78,0],[x*.38,2.86,0],.08)
+      k.box('underIce',x*.84,.16,0,.44,.32,.62)
+    }
+    k.box('oxblood',0,2.97,0,2.42,.33,.38)
+    k.box('blueRoof',0,3.17,0,2.5,.12,.5)
+    pulley(k,.68)
+    pipe(k,[0,1.91,.19],[0,2.88,.19],.06)
+    k.ring('feed',0,2.09,.18,.35,.06)
+    icicles(k,0,3.05,.24,2.2,7)
+  },
+  heatMeter(k) {
+    k.box('hoist',0,.8,0,.86,1.6,.42)
+    k.box('oxblood',0,.87,.225,.75,1.35,.05)
+    k.box('blueRoof',0,1.65,0,1.05,.15,.66)
+    put(k,'pressure',0,.9,.29,.66)
+    put(k,'handwheel',0,.16,.34,.44)
+    for(const s of sides) k.rod('feed',[s*.3,0,.28],[s*.3,.88,.28],.042)
+  },
   pressure(k) {
     dial(k,.44,'enamel')
     k.rod('oxblood',[0,.44,.18],[.25,.61,.18],.033)
@@ -479,4 +544,145 @@ export const props={
     rail(k,1.88,1.16)
     for(const s of sides)put(k,'icePick',s*.44,.04,.09,.92)
   }
+}
+
+// 街边作业剪影用逐行像素带，始终面向镜头。沿用城市批次材质和释放树。
+// 只作环境装饰。可交谈角色、存档和事件仍由城市场景提供。
+const winterFaces=[
+  '     ######    ',
+  '   ##CCCCCC#   ',
+  '  #CCHHHHCCC#  ',
+  '  #CCHHCCCCD#  ',
+  ' #dddddddddDD# ',
+  ' #dddLLLddDDD# ',
+  '  #BBBLBBBBD#  ',
+  ' #DBsssssBBd#  ',
+  ' #BBs#ss#sBd#  ',
+  '  #Bs#ss#sBD#  ',
+  '  #BDsswsDB#   ',
+  '   #DwwwDD#    ',
+  '  #LLLLdddD#   ',
+  ' #HHCCCLLLDC#  ',
+  ' #CCCHHCDDCCH# ',
+  ' #CddHHCLD#CC# ',
+  ' #DD#CCCLD#dd# ',
+  ' #BB#dddLLD##  ',
+  '  ##DDDBBBdD#  ',
+  '  #CCCCCDDDD#  ',
+  ' #HCCCHCdDDDD# ',
+  ' #CCCDDCDDDDD# ',
+  '  ###B####B##  ',
+  '   #dD#  #D#   ',
+  '  #BBD#  #BB#  ',
+  '  #####  ####  '
+]
+const coats=[
+  [0xc55826,0xffa94c,0x673322,0x94dcdd],
+  [0x30687c,0x74b3c4,0x202f53,0xffd78b],
+  [0x982d46,0xe67062,0x511829,0xffdeb3],
+  [0x4d6346,0x92a16d,0x292f2e,0xffb257]
+]
+export function attendant(k,ctx,x,y,z,style=0,size=1) {
+  if(!k.lod||!ctx.motion)return
+  const [C,H,D,L]=coats[style%4],pixel=Math.min(.047*size,.97/winterFaces.length)
+  const ink={'#':0x211e29,B:0x4d312b,s:0xffdcc0,w:0xcd8561,d:0x9b704b,L,C,H,D}
+  k.contact(x,y+.024,z,1.03,.64)
+  ctx.motion({id:ctx.id+'.crew.'+x+'.'+z,pivot:[x,y+.03,z],draw(raw){
+    winterFaces.forEach((row,j)=>{
+      if(style%2&&j<4)row=['      ##','     #LL#','   ##CCCC##','  #CHHCCCCD#'][j]
+      if(style%3===2&&j===5)row=' #CCCHHHHCCDD#'
+      if(style%2)row=row.padEnd(15).split('').reverse().join('')
+      for(const run of row.matchAll(/([^ ])\1*/g)){
+        const n=run[0].length
+        raw.box('marble',(run.index+n/2-7.5)*pixel,(25.5-j)*pixel,0,
+          n*pixel,pixel,.004,0,0,0,ink[run[1]])
+      }
+    })
+  },update(group,t){
+    group.scale.y=1+.012*Math.sin(t*2+x)
+    if(group.userData.cutKind)return
+    group.userData.cutKind='lot'
+    for(const mesh of group.children){
+      // 解除立面 PBR 染色和雪盖，保留实例像素色。用同批次几何的释放事件回收独立材质。
+      const cloth=new MeshBasicMaterial({vertexColors:!mesh.isInstancedMesh,
+        color:ctx.localHour<8||ctx.localHour>=16?0x727893:0xa19b97})
+      mesh.material=cloth
+      mesh.geometry.addEventListener('dispose',()=>cloth.dispose())
+      mesh.userData.noPick=true
+      mesh.onBeforeRender=function(renderer,scene,camera){
+        const m=camera.matrixWorld.elements
+        this.matrixWorld.makeRotationY(Math.atan2(m[8],m[10]))
+        this.matrixWorld.scale(group.scale).copyPosition(group.matrixWorld)
+      }
+    }
+  }})
+}
+
+// 检修铺。立筒由两道钢带压到砖基，输汽总管在地面短管上方断开。
+export function repairBay(k,hot){
+  k.box('underIce',0,.11,0,4.24,.24,1.47)
+  k.box('grate',0,.24,0,4.3,.08,1.53)
+  for(const s of sides){
+    const x=s*1.54
+    k.cylinder('hoist',x,.45,0,.49,.56,.35,10)
+    k.cylinder(s>0?'feed':'returnPipe',x,1.55,0,.44,.44,2.03,12)
+    for(const h of [.66,1.94,2.51])k.cylinder('hoist',x,h,0,.49,.49,.086,12)
+    k.cylinder('feed',x,2.69,0,.2,.44,.28,12)
+    reliefCap(k,x,2.84,0,.82,hot)
+    pipe(k,[x,1.39,0],[.62*s,1.39,0],.24)
+    k.rod('hoist',[.602*s,1.39,0],[.59*s,1.39,0],.194)
+    put(k,s>0?'handwheel':'pressure',x,1,.49,.78)
+    k.box('oxblood',s*.36,.36,.32,.15,.17,.55)
+  }
+  pipe(k,[-.53,.66,.32],[.53,.66,.32],.229,'returnPipe')
+  put(k,'spanner',-.68,.28,.52,.79)
+  put(k,'serviceTools',.99,.28,.49,.56)
+  k.contact(0,0,0,5,2.3)
+}
+export function coalBunker(k){
+  k.box('hoist',0,.3,0,2.48,.63,1.06)
+  for(const s of sides){
+    k.box('barkSeal',0,.49,.52*s,2.44,.2,.09)
+    k.box('panel',1.18*s,.52,0,.14,.99,1.16)
+    k.box('bank',1.18*s,1.06,0,.17,.1,1.17)
+  }
+  for(let i=0;i<37;i++){
+    const x=Math.sin(i*17)*1.04,z=Math.cos(i*4)*.42
+    k.cylinder('granite',x,.7+.35*(1-Math.abs(x))-.35*Math.abs(z),z,.14,.22,.34,5,0x343549)
+  }
+  k.rod('wood',[-.65,.66,.35],[-1.11,1.75,.51],.045)
+  k.box('hoist',-.67,.74,.37,.3,.36,.08,0,0,.37)
+  k.contact(0,0,0,3.23,1.61)
+}
+
+// 候车廊为侧开式斜棚。两道后窗之间是时刻表，候车长凳下有伴热回水管。
+export function waitingHall(k){
+  k.box('underIce',0,-1.95,-.47,5.64,4.16,2.35)
+  k.box('barkSeal',0,1.65,-1.27,5.5,3.3,.38)
+  for(const s of sides){
+    const x=s*1.74
+    k.box('oxblood',x,1.77,-1.01,1.91,2.18,.21)
+    k.box('amber',x,1.77,-.87,1.72,2,.07)
+    for(const a of [-.43,.1,.56])k.box('hoist',x+a,1.77,-.8,.067,2,.08)
+    k.box('barkSeal',x,2,-.79,1.72,.09,.08)
+    k.box('barkSeal',s*2.58,1.52,.68,.22,3.14,.22)
+    k.box('hoist',s*2.58,.41,.68,.37,.82,.39)
+    k.rod('feed',[s*2.58,2.23,.69],[s*1.87,2.94,.69],.068)
+    k.rod('barkSeal',[s*2.58,2.08,.69],[s*2.58,3.08,-.57],.096)
+    put(k,'pineBench',s*1.38,.13,-.19,.89)
+  }
+  pipe(k,[-2.61,.37,.24],[2.61,.37,.24],.092)
+  k.box('hoist',0,1.84,-.95,1.19,1.83,.25)
+  for(let i=0;i<7;i++){
+    k.box('notice',0,1.21+i*.18,-.8,.99,.116,.06)
+    k.box('oxblood',i%3*.18-.29,1.21+i*.18,-.748,.22,.079,.05)
+  }
+  k.box('oxblood',0,2.94,.68,5.92,.28,.33)
+  k.box('barkSeal',0,3.37,-.28,6.12,.24,3.41,.19)
+  k.box('blueRoof',0,3.56,-.28,6.26,.21,3.52,.19)
+  for(const s of sides)k.ball('bank',s*2,3.41,1,1.17,.15,.44)
+  icicles(k,-1.75,3.12,1.41,2.47,8)
+  k.box('hoist',0,2.66,.96,1.33,.14,.56)
+  put(k,'travelClock',0,2.73,.95,1.08)
+  put(k,'lamp',2.58,1.84,.91,.89)
 }

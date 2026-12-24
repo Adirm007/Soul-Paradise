@@ -89,7 +89,7 @@ function assetsForRelease(root:string,assets:ReturnType<typeof copyWorld>) {
   // copyWorld 已逐城核对模块白名单。按实际随包路径登记，计入场景文件和字节总数。
   const cities=runtimeFiles.filter(path=>path.startsWith('web/world/scene-assets/cities/'))
     .sort().map(path=>fileInfo(root,path));
-  assert.equal(cities.length,64);
+  assert.equal(cities.length,65); // 含 blackwell/banks.js
   const kits=runtimeFiles.filter(path=>/^web\/world\/scene-assets\/(models(?:\.js|\/)|textures\/)/.test(path))
     .sort().map(path=>fileInfo(root,path));
   const totals={...assets.totals,files:assets.totals.files+cities.length+kits.length,

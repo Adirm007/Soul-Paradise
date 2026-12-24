@@ -26,12 +26,9 @@ test('世界入口只给出共用布景、通用精灵表与本版角色清单�
   const assets=[...sceneFiles,...characterFiles];
   const maps=assets.filter((p:string)=>p.endsWith('.png')).map((p:string)=>'web/world/'+p);
   const images=staticFiles.filter(p=>p.endsWith('.png'));
-  const textures=hd2dFiles.filter(p=>p.startsWith('web/world/scene-assets/textures/') && p.endsWith('.png'));
-  assert.equal(textures.length,243);
-  const models=hd2dFiles.filter(p=>p.endsWith('.glb'));
-  assert.equal(models.length,380);
-  assert.equal(models.filter(p=>p.includes('/models/interior/')).length,78);
-  assert.equal(models.filter(p=>p.endsWith('.lod1.glb')).length,60);
+  const {textures,models}=checkedHd2dAssets();
+  assert.deepEqual(staticFiles.filter(p=>p.endsWith('.glb')).sort(),models.sort());
+  assert.ok(!runtimeFiles.includes('src/world/procgen/verify.mjs'));
   assert.ok(staticFiles.includes('web/world/depth-panels.js'));
   assert.deepEqual(images.filter(p=>/^web\/[^/]+$/.test(p)).sort(),roots.sort());
   assert.deepEqual(images.filter(p=>!roots.includes(p)).sort(),[...maps,...textures].sort());
@@ -73,7 +70,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { copyWorld } from './fixtures/world-files.ts';
+import { copyWorld, checkedHd2dAssets, runtimeFiles } from './fixtures/world-files.ts';
 
 test('只复制生成世界需要的文件，独立启动，开出新址、落脚、重开和迁档',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'sp-clean-'));

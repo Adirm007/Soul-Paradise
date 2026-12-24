@@ -7,7 +7,12 @@ import * as T from '../three.module.js';
  * 同一 key 重复挂载时只更新参数，不重复注入。
  */
 export function chainCompile(material,key,patch) {
-  const patches=material.userData.hd2dPatches??=new Map();
+  // Material.clone 通过 JSON 拷贝 userData，Map 和函数都会丢失。
+  if(!(material.userData.hd2dPatches instanceof Map)) {
+    material.userData.hd2dPatches=new Map();
+    delete material.userData.hd2dBase;
+  }
+  const patches=material.userData.hd2dPatches;
   if(!material.userData.hd2dBase) {
     const base=material.onBeforeCompile;
     const baseKey=material.customProgramCacheKey;
@@ -31,6 +36,7 @@ const shaftVertex=/* glsl */`
   varying float vAxial;
   varying vec3 vViewPos;
   varying vec3 vViewNormal;
+  varying vec3 vAxis;
   varying vec3 vWorld;
   void main() {
     vAxial=0.5-position.y;
@@ -39,6 +45,7 @@ const shaftVertex=/* glsl */`
     vec4 view=viewMatrix*world;
     vViewPos=view.xyz;
     vViewNormal=normalize(normalMatrix*normal);
+    vAxis=normalize(modelViewMatrix[1].xyz);
     gl_Position=projectionMatrix*view;
   }
 `;
@@ -50,6 +57,7 @@ const shaftFragment=/* glsl */`
   varying float vAxial;
   varying vec3 vViewPos;
   varying vec3 vViewNormal;
+  varying vec3 vAxis;
   varying vec3 vWorld;
   float vnoise(vec3 p) {
     vec3 i=floor(p),f=fract(p);
@@ -71,8 +79,8 @@ const shaftFragment=/* glsl */`
     float scene=texture2D(tLinear,gl_FragCoord.xy/resolution).r;
     float soft=clamp((scene+vViewPos.z)/1.2,0.0,1.0);
     // 贴着视线方向的光柱容易成为一整面亮板，正对镜头时淡出。
-    float grazing=smoothstep(0.05,0.35,1.0-abs(normalize(vViewPos).y));
-    gl_FragColor=vec4(color*intensity*profile*ends*n*soft*mix(0.35,1.0,grazing),1.0);
+    float grazing=smoothstep(.04,.34,1.-abs(dot(normalize(vViewPos),vAxis)));
+    gl_FragColor=vec4(color*min(intensity,.12)*profile*ends*n*soft*grazing,1.0);
   }
 `;
 
@@ -102,13 +110,27 @@ export function shaftMesh(spec,shared) {
   return mesh;
 }
 
+// 只积分起雾面以后的射线。穿过水岸基准面时，低于基准的部分保持常密度。
+const opticalDepth=/* glsl */`
+  float hdDensity(float a,float b,float falloff) {
+    float lo=min(a,b),hi=max(a,b);
+    if(hi<=0.) return 1.;
+    float floorHeight=max(0.,lo);
+    float span=hi-floorHeight;
+    float d=max(0.,falloff)*span;
+    float above=exp(-falloff*floorHeight)*(d<.001?1.-.5*d:(1.-exp(-d))/d);
+    return lo>=0.?above:(hi*above-lo)/(hi-lo);
+  }
+`;
+
 /** 后期高度雾：由线性视深重建世界坐标，沿视线对指数高度密度积分。 */
 export const fogFragment=/* glsl */`
+  ${opticalDepth}
   uniform sampler2D tLinear;
   uniform vec2 tanHalf;
   uniform mat4 camWorld;
-  uniform vec3 camPos,fogColor,sunDir,sunColor;
-  uniform float density,falloff,baseY,inscatter,start,far;
+  uniform vec3 camPos,fogColor,sunDir,sunColor,skyColor;
+  uniform float density,falloff,baseY,inscatter,start,far,nightField;
   varying vec2 vUv;
   void main() {
     float z=texture2D(tLinear,vUv).r;
@@ -116,15 +138,18 @@ export const fogFragment=/* glsl */`
     vec3 world=(camWorld*vec4((vUv*2.0-1.0)*tanHalf*z,-z,1.0)).xyz;
     vec3 ray=world-camPos;
     float dist=length(ray);
-    float travel=max(0.0,dist-start);
-    // 基准面以下不再加密（水面、河谷不被雾吞没），整体留 15% 透出远景剪影。
-    float h0=max(camPos.y-baseY,0.0),h1=max(world.y-baseY,0.0);
-    float f=max(falloff,0.0);
-    float avg=exp(-f*h0);
-    if(f*abs(h1-h0)>1e-3) avg=(exp(-f*h0)-exp(-f*h1))/(f*(h1-h0));
-    float amount=1.0-exp(-density*travel*avg);
+    if(dist<=start) discard;
+    float travel=dist-start;
+    float h0=mix(camPos.y,world.y,start/max(dist,1e-3))-baseY;
+    float avg=hdDensity(h0,world.y-baseY,falloff);
+    // 近岸留出阶唇与倒影，远坡向天顶色收暗，高处仍能隐约看到背坡剪影。
+    float farSlope=nightField*smoothstep(4.,46.,travel);
+    float depth=density*travel*mix(avg,1.,.32*farSlope);
+    float amount=1.-exp(-depth*mix(.55,1.,smoothstep(0.,12.,travel)));
     float sc=pow(max(0.0,dot(ray/max(dist,1e-3),sunDir)),8.0)*inscatter;
-    gl_FragColor=vec4(fogColor+sunColor*sc,clamp(amount,0.0,0.85));
+    vec3 air=mix(fogColor,min(fogColor,skyColor),.62*farSlope);
+    vec3 scatter=mix(sunColor*sc,min(sunColor*sc,air*.12),nightField);
+    gl_FragColor=vec4(air+scatter,min(amount,.85-.1*nightField));
   }
 `;
 
@@ -146,14 +171,16 @@ export function heightFog(material,look) {
     }
     if(!shader.fragmentShader.includes('varying vec3 hdFogWorld')) shader.fragmentShader='varying vec3 hdFogWorld;\n'+shader.fragmentShader;
     if(!shader.fragmentShader.includes('uniform vec4 hdFog;')) shader.fragmentShader='uniform vec3 hdFogColor;\nuniform vec4 hdFog;\n'+shader.fragmentShader;
+    shader.fragmentShader=opticalDepth+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`
         {
           vec3 ray=hdFogWorld-cameraPosition;
-          float dist=max(0.0,length(ray)-hdFog.w);
-          float h0=max(cameraPosition.y-hdFog.z,-2.0),h1=max(hdFogWorld.y-hdFog.z,-2.0);
-          float avg=exp(-hdFog.y*h0);
-          if(hdFog.y*abs(h1-h0)>1e-3) avg=(exp(-hdFog.y*h0)-exp(-hdFog.y*h1))/(hdFog.y*(h1-h0));
-          gl_FragColor.rgb=mix(gl_FragColor.rgb,hdFogColor,1.0-exp(-hdFog.x*dist*avg));
+          float distanceToEye=length(ray);
+          float dist=max(0.,distanceToEye-hdFog.w);
+          float h0=mix(cameraPosition.y,hdFogWorld.y,min(1.,hdFog.w/max(distanceToEye,1e-3)))-hdFog.z;
+          float avg=hdDensity(h0,hdFogWorld.y-hdFog.z,hdFog.y);
+          float depth=hdFog.x*dist*avg*mix(.55,1.,smoothstep(0.,12.,dist));
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,hdFogColor,min(.85,1.-exp(-depth)));
         }
       `);
   });

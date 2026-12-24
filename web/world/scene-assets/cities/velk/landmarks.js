@@ -1,5 +1,6 @@
 import {emitLight,studio,around,sides,tau,localHour,lightingPreset,motion,detail} from './materials.js'
-import {put,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
+import {lotFrame} from '../../terrain-skin.js'
+import {put,mains,pipe,icicles,lodgeRoof,reliefCap,snowLine} from './props.js'
 
 function whiteFurnace(k,ctx) {
   const z=-9,hot=ctx.heatOn!==false
@@ -217,5 +218,72 @@ function seats(k,ctx){
 
 export const landmarks={central_furnace:whiteFurnace,cable_station:cableStation,iron_gallery_bridge:gallery,sunbench_ring:seats}
 export function build(k,ctx) {
-  landmarks[ctx.id.split('.').at(-1)](studio(k,ctx),ctx)
+  const id=ctx.id.split('.').at(-1)
+  if(ctx.lot)return buildOnLot(studio(k,ctx),ctx,id)
+  landmarks[id](studio(k,ctx),ctx)
+}
+
+// k 已位于门槛；无内景的两个服务点由 cityPlan 定位到 workface.front。
+function buildOnLot(k,ctx,id) {
+  const {w,d,z}=lotFrame(ctx.lot)
+  if(id==='central_furnace') {
+    // 复用白炉的瓷鼓、16 路配管和总阀。按炉基三轴校准，光源也用同一矩阵。
+    const sx=w/18.2,sy=.82,sz=d/16.6,dz=1.05*sz
+    const register=typeof ctx.light==='function'?ctx.light:ctx.addLight
+    const light=({position:[x,y,z],...opts})=>register?.({...opts,position:[x*sx,y*sy,z*sz+dz]})
+    k.at(0,0,dz,()=>whiteFurnace(k,{...ctx,light}),0,[sx,sy,sz])
+    k.add('doorFrame',{w:2.22,h:2.74,z:.09,mat:'castIron',trim:'velkRedLacquer'})
+    for(const s of sides) {
+      k.addModel('arch.chimneyStack.pipeBundle.h12',{x:s*w*.4,y:.04,z:-d*.83,w:1.4,d:1.51,h:s<0?10.8:14.6})
+      pipe(k,[s*w*.4,6.35,-d*.83],[s*1.82,6.35,z],.21)
+      k.at(s*2.35,0,-.53,()=>put(k,'heatMeter',0,0,0,.84))
+    }
+    k.ring('feed',0,15.5,z,.96,.08,tau/4)
+    return
+  }
+  if(id==='cable_station') {
+    const eave=ctx.lot.stories*3.25
+    k.box('oxblood',0,eave*.5,z,w,eave,d)
+    for(const s of sides) {
+      const x=s*w*.375
+      k.box('floe',x,1.57,z,w*.245,3.14,d+.18)
+      for(const v of [-.19,-d+.22]) {
+        k.box('hoist',x,eave*.58,v,.28,eave*1.19,.32)
+        k.rod('hoist',[x,3,v],[s*1.38,eave,v],.15)
+        k.rod('hoist',[s*1.38,3,v],[x,eave,v],.15)
+      }
+      k.addModel('arch.facadeBayRegional.velkCopperPipe.w45',{x:s*w*.286,y:0,z:.29,w:w*.31,h:3.2,d:.72,lights:false})
+      k.add('glassWindow',{x:s*w*.24,y:3.65,z:.15,w:2.9,h:1.97,lights:false})
+      put(k,'brake',s*w*.35,.08,.55,.8)
+      put(k,'bell',s*w*.34,eave-.94,.54,.96)
+    }
+    k.add('doorFrame',{w:2.45,h:3.05,z:.12,mat:'darkWood',trim:'velkRedLacquer'})
+    k.addModel(ctx.lot.roof,{y:eave,z,w:w+.53,d:d+.6,h:1.88,remap:{zincRoof:'velkRoofSnow'}})
+    k.addModel('arch.liftShaft.cableWheel.h12',{x:w*.21,y:eave-2.65,z,w:3.35,d:3.9,h:9.35,yaw:tau/4})
+    k.box('grate',0,3.14,.61,w+.17,.26,1.59)
+    k.add('railing',{w:w-.28,z:1.31,y:3.26,mat:'castIron'})
+    put(k,'travelClock',0,eave-.32,.43,1.68)
+    icicles(k,0,3,1.33,w,18)
+    emitLight(ctx,{id:'station',position:[0,4.8,.75],kind:'window',color:0xffb263,intensity:1.1,distance:6,pool:2.5})
+    return
+  }
+  const service=ctx.lot.workface[0]
+  const offset=Math.hypot(service.front.x-service.at.x,service.front.z-service.at.z)
+  k.at(0,0,-offset,()=>{
+    if(id==='sunbench_ring') {
+      for(const s of [-1,0,1]) {
+        const u=s*w*.318
+        k.at(u,0,z+s*s*.17,()=>{
+          put(k,'pineBench',0,0,0,.86)
+          k.at(0,.23,-.46,()=>mains(k,w*.31,.09))
+          if(s)put(k,s<0?'kettle':'tankards',.45,.55,0,.51)
+        },-s*.17)
+      }
+    }else{
+      put(k,'winchFrame',0,0,z,1.15)
+      put(k,'handwheel',0,.51,z+.37,.74)
+      put(k,'lamp',w*.39,.31,z,.79)
+      k.addModel('street.signage.velkBracket',{x:0,y:2.55,z:.08,lights:false})
+    }
+  })
 }

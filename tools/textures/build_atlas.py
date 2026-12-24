@@ -29,7 +29,12 @@ N = SIZE // CLUSTER
 CHANNELS = dict(albedo="srgb", normal="linear", orm="linear:ao,roughness,metallic", emissive="srgb")
 SHARED = dict(macro=("macro", 37), grime=("grime", 6), puddle=("puddle", 11),
               waterNormal=("water_normal", 6), waterFoam=("water_foam", 3))
-TRANSPARENT = {"glass", "ice", "stainedGlass"}
+TRANSPARENT = {"glass", "ice", "stainedGlass"} | synth.V4_ALPHA
+# v3 actual bytes, including the original manifest and five shared maps.
+BASELINE_BYTES = 6_219_904
+BASELINE_DIGEST = "4727c7ff5749fc532e8da78c8e5a9b685c811ee1b8699531483745be2d798c64"
+V4_ALLOWANCE = 250_000
+BYTE_LIMIT = BASELINE_BYTES + len(synth.V4)*V4_ALLOWANCE
 EMISSION = dict(light=5, paper=2.5, daylight=.6, crystal=.8, stainedGlass=1.8, cinder=.3)
 COLORS = synth.BASE | synth.EXTRA
 # 叶簇的覆盖、金属上的氧化斑分布均按实际平铺审查挑选；其余取每材质的首个变体。
@@ -662,6 +667,89 @@ def append_regions(manifest, files):
         manifest["extras"][k] = entry
 
 
+def check_baseline(manifest):
+    # Canonical v3 descriptors include every PNG digest, independent of JSON whitespace.
+    digest = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    require(digest == BASELINE_DIGEST, "旧 77 组材质清单或 PNG 哈希变化")
+    regions = {"ochreCliff", "rootLoam", "driftSnow", "tidalSand", "fenMud",
+               "lavaGlass", "glacier", "pilgrimSlab"}
+    require(regions <= manifest["extras"].keys(), "区域材质缺项")
+
+
+def v4_maps(k, seed):
+    # Sample a larger domain before quantization, including the AO kernel across each edge.
+    pixels = synth.v4_pixels(synth.Canvas(k, seed, N, PAD))
+    tile = {ch: wrapped(a, f"{k}/{ch}") for ch, a in pixels.items()}
+    images = {ch: texture(a) for ch, a in tile.items() if ch!="albedo"}
+    albedo = synth.v4_palette(tile["albedo"])
+    images["albedo"] = albedo.resize((SIZE,SIZE),Image.Resampling.NEAREST)
+    colors = albedo.convert("RGB").getcolors(24)
+    require(colors and len(colors)>=12 and np.std(np.asarray(albedo)[...,:3].mean(2))>6,
+            f"{k} 色板或明度层次不足")
+    spec = synth.V4[k]
+    require(("emissive" in tile)==bool(spec.glow), f"{k} 自发光通道错误")
+    if spec.glow:
+        glow = tile["emissive"]
+        require(glow.max()>60 and (glow==0).all(axis=2).any(), f"{k} 自发光缺少明暗分离")
+        coverage = glow.any(axis=2).mean()
+        if k=="kalmorSlagFoot":
+            require(coverage<.08, f"{k} 余烬覆盖率过高 {coverage:.2%}")
+        print(f"{k}: emissive {coverage:.2%}, peak RGB {tuple(map(int,glow.max((0,1))))}, "
+              f"manifest intensity {spec.glow:g}")
+    if k in synth.V4_ALPHA:
+        require(np.ptp(tile["albedo"][...,3])>20, f"{k} 玻璃透明度失效")
+    ao, rough, metal = tile["orm"].transpose(2,0,1)
+    require(np.ptp(ao)>8 and np.ptp(tile["normal"][...,:2])>8, f"{k} 高度场失效")
+    require(np.ptp(rough)>8 and rough.min()>=round(spec.low*255) and rough.max()<=round(spec.high*255),
+            f"{k} 粗糙度异常")
+    require(set(np.unique(metal))<={0,255} and bool(metal.any())==bool(spec.metal),
+            f"{k} 金属遮罩异常")
+    return images
+
+
+def append_v4(manifest, files):
+    check_baseline(manifest)
+    old = manifest["materials"] | manifest["extras"]
+    require(len(old)==77 and len(synth.V4)==75 and not old.keys() & synth.V4.keys()
+            and synth.V4.keys()==synth.V4_DRAW.keys(), "v4 材质名称冲突或缺项")
+    spec_path = ASSETS.parents[2]/"docs/v4-map-overhaul/design-spec/data/assets.v4.json"
+    if spec_path.exists():
+        materials = json.loads(spec_path.read_bytes())["materials"]
+        require({k: v.fallback for k,v in synth.V4.items()} ==
+                {k: v["fallback"] for k,v in materials.items()}, "v4 材质与设计清单不符")
+    seen = {entry["sha256"]["albedo"] for entry in old.values()}
+    peak_luma = {}
+    for k, spec in synth.V4.items():
+        seed = synth.crc32(k.encode())
+        maps = v4_maps(k,seed)
+        base = old[spec.fallback]
+        # The average of the actual palette is the tint neutral, including mortar and inlays.
+        rgb = np.asarray(maps["albedo"])[::CLUSTER,::CLUSTER,:3]
+        peak_luma[k] = (rgb @ [.2126,.7152,.0722]).max()
+        average = rgb.mean((0,1))
+        base_color = byte(average)
+        require(np.linalg.norm(lab(average)-lab(base_color))<1, f"{k} 染色基准偏差过大")
+        finish = spec.finish or base["finish"]
+        entry = dict(fallback=spec.fallback, baseColor="#"+base_color.tobytes().hex(),
+                     tileMeters=4, normalScale=spec.scale, roughness=[spec.low,spec.high],
+                     metalness=spec.metal, finish=finish, porosity=base["porosity"],
+                     dyeStrength=min(.44, base["dyeStrength"]), macro=0,
+                     transparent=k in synth.V4_ALPHA, opacity=1, emissive=None,
+                     emissiveIntensity=spec.glow, seed=seed, sha256={})
+        for channel,image in maps.items():
+            name = f"{k}/{channel}.png"
+            files[name] = png_bytes(name,image)
+            entry[channel] = name
+            entry["sha256"][channel] = hashlib.sha256(files[name]).hexdigest()
+        require(sum(len(files[entry[ch]]) for ch in maps)<=V4_ALLOWANCE, f"{k} 超过 0.25 MB")
+        digest = entry["sha256"]["albedo"]
+        require(digest not in seen, f"{k} 重复贴图")
+        seen.add(digest)
+        manifest["extras"][k] = entry
+    brightest = max(peak_luma,key=peak_luma.get)
+    print(f"{len(peak_luma)} v4 albedos: peak sRGB luma {peak_luma[brightest]:.2f}/255 ({brightest})")
+
+
 def build():
     """先在内存里验毕所有纹理，再一次写出；清单最后写，供打包器发现。"""
     finishes = city_finishes()
@@ -688,8 +776,9 @@ def build():
 
     require(len(files) == 176, "共享图、基础图或自发光图数量不符")
     append_regions(manifest, files)
+    append_v4(manifest, files)
     data = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
-    require(sum(map(len, files.values())) + len(data) <= 12_000_000, "贴图库超过 12 MB")
+    require(sum(map(len, files.values())) + len(data) <= BYTE_LIMIT, "贴图库超过增量预算")
     worst = max(errors, key=errors.get)
     deviation, unit, pitch = max(ruler)
     print(f"{len(ruler)} ruler checks, max deviation {deviation:.2%} ({unit} {pitch:.3f} m), "
@@ -719,16 +808,18 @@ def verify(files, data):
             require(image.format == "PNG" and "gamma" not in image.info, f"{name} 不是无 gamma 的 PNG")
             validate_image(name, image)
         total += len(actual)
-    require(total <= 12_000_000, "磁盘贴图库超过 12 MB")
+    require(total <= BYTE_LIMIT, "磁盘贴图库超过增量预算")
+    emissive = sum(bool(e["emissive"]) for section in ("materials","extras")
+                   for e in manifest[section].values())
     largest = max(files, key=lambda name: len(files[name]))
-    print(f"OK: 46 + {len(manifest['extras'])} materials, 7 emissive, 5 shared. {len(files)} PNGs, {total:,} bytes "
+    print(f"OK: 46 + {len(manifest['extras'])} materials, {emissive} emissive, 5 shared. {len(files)} PNGs, {total:,} bytes "
           f"including manifest. Largest: {largest} ({len(files[largest]):,} bytes).")
     print("256x256 RGB(A)8, 2x2 clusters, wrap XY + corners, normals, ORM, colors, SHA-256 OK")
 
 
 def overview(path):
     """离线检查用，2×2 拼接的交界线穿过每个方块中心。无需额外运行时资源。"""
-    sources = [(k, OUT/k/"albedo.png") for k in (*COLORS,*REGIONS)]
+    sources = [(k, OUT/k/"albedo.png") for k in (*COLORS,*REGIONS,*synth.V4)]
     sources.extend((key, OUT/"_shared"/f"{stem}.png") for key, (stem, _) in SHARED.items())
     cols, step = 8, 256
     width, height = step+10, step+32
@@ -770,7 +861,8 @@ def main():
         for name,data in files.items():
             path = OUT/name
             path.parent.mkdir(parents=True,exist_ok=True)
-            path.write_bytes(data)
+            if not path.exists() or path.read_bytes()!=data:
+                path.write_bytes(data)
         target.write_bytes((json.dumps(catalog,ensure_ascii=False,indent=2)+"\n").encode())
         print(len(REGIONS), "surfaces,", len(files), "PNGs")
         return
@@ -779,8 +871,11 @@ def main():
         for name, data in files.items():
             path = OUT/name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-        (OUT/"manifest.json").write_bytes(manifest)
+            if not path.exists() or path.read_bytes()!=data:
+                path.write_bytes(data)
+        target = OUT/"manifest.json"
+        if not target.exists() or target.read_bytes()!=manifest:
+            target.write_bytes(manifest)
     verify(files, manifest)
 
 

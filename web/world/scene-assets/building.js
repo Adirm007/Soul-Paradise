@@ -992,10 +992,23 @@ export function display(shop,side,frame,node) {
 
 import {cityPartDimensions} from './city-kit-base.js';
 import {modelSpec} from './models.js';
+import {roomFloorAt as roomLevel} from './layout.js';
+export {roomLevel};
 
 // 一楼与夹层合成一景。下地库时仅保留当前层与上下相邻的梯段。
 // stage 的步行动画使用整层，静止在踏面上的投影可能传来小数层。
 export function roomVisible(ctx,floor) {
+  if(ctx.room?.planV4) {
+    const {room}=ctx;
+    const active=room.surfaces.find(s=>s.floor===ctx.floor)??
+      room.surfaces.find(s=>s.floor===roomLevel(room,ctx.at?.y??0))??room.surfaces[0];
+    const level=room.surfaces.find(s=>s.floor===floor);
+    if(!level)return false;
+    if(active.y<=-2.35)return active.floor===floor;
+    if(level.y<=-2.35)return false;
+    if(level.y<2.35||level.y<=active.y)return true;
+    return active.y<2.35&&level===room.surfaces.find(s=>s.y>=2.35);
+  }
   const level=Math.floor(ctx.floor??(ctx.at?.y??0)/3);
   return level<0?floor===level:floor>=0;
 }
@@ -1013,6 +1026,11 @@ function cutRects(base,holes) {
   return holes.reduce((pieces,h)=>pieces.flatMap(p=>subtractRect(p,h)),[base]);
 }
 export function roomSlabs(room,surface) {
+  if(room.planV4) {
+    const slab=room.planV4.slabs.find(s=>s.id===surface.slabId)??room.planV4.slabs.find(s=>s.floor===surface.floor);
+    const cuts=surface.cuts??slab?.holes.map(r=>({x0:r[0].x,x1:r[2].x,z0:r[0].z,z1:r[2].z}))??[];
+    return cutRects(surface,cuts);
+  }
   const holes=room.stairs.filter(s=>s.from===surface.floor&&s.to<s.from).flatMap(s=>s.runs);
   return cutRects(surface,holes);
 }
@@ -1022,10 +1040,17 @@ export function roomSlabs(room,surface) {
 export function roomSteps(stair) {
   const {path,width}=stair,half=width/2;
   const treads=[],landings=[],slopes=[];
+  const spiral=path.some((p,i)=>i&&p.x!==path[i-1].x&&p.z!==path[i-1].z);
   let slope;
   for(let i=1;i<path.length;i++) {
     const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
     const depth=Math.hypot(dx,dz),ux=dx/depth,uz=dz/depth;
+    if(spiral) {
+      const sign=Math.sign(path[0].y-path.at(-1).y);
+      treads.push({a,b,x:(a.x+b.x)/2,z:(a.z+b.z)/2,y:b.y,h:Math.abs(a.y-b.y)||.086,
+        yaw:Math.atan2(sign*ux,sign*uz),w:width,d:depth});
+      continue;
+    }
     if(a.y===b.y) {
       slope=null;
       // 只有水平段转弯才延长半个梯宽，绝不延伸到相邻斜跑上。
@@ -1090,8 +1115,24 @@ function lineRail(k,key,x,z,y,length,yaw,p) {
   });
 }
 
+// motion 在房间坐标原点另开一批。整件（含附件、接触影）一起退出，
+// 上层被剖切时仍跟随所属楼板。楼梯扶栏跨层，独立于任一侧的楼板。
+function roomPartition(k,ctx,id,surface,draw,{lightId,bridgeSupport}={}) {
+  if(!ctx.motion||!ctx.room?.planV4)return draw(k);
+  ctx.motion({id,pivot:[0,0,0],draw,update(group){
+    const data=group.userData;
+    data.cutKind='partition';
+    if(surface){
+      data.slab=surface.slabId;
+      data.levelY=surface.y;
+    }
+    if(lightId)data.lightId=lightId;
+    if(bridgeSupport)data.bridgeSupport=bridgeSupport;
+  }});
+}
+
 // 仅给平台的外露边加栏杆。相邻直跑、拼块内边和梯口没有横杆。
-function platformRails(k,stair,landings,p) {
+function platformRails(railGroup,stair,landings,p) {
   for(const b of landings) for(const side of both) for(const alongX of [true,false]) {
     const axis=alongX?'x':'z',normal=alongX?'z':'x';
     const edge=b[normal+(side===1?'1':'0')],outer=edge+side*.001;
@@ -1099,45 +1140,180 @@ function platformRails(k,stair,landings,p) {
       .map(r=>[r[axis+'0'],r[axis+'1']]);
     gaps(b[axis+'0'],b[axis+'1'],cuts,(a,c)=>{
       const at=edge-side*.063,u=(a+c)/2;
-      lineRail(k,'galleryRail',alongX?u:at,alongX?at:u,b.y,c-a,alongX?0:Math.PI/2,p);
+      if(c-a>=.01)railGroup(k=>lineRail(k,'galleryRail',alongX?u:at,alongX?at:u,b.y,c-a,alongX?0:Math.PI/2,p));
     });
   }
 }
 
-function buildFlight(k,ctx,s,p) {
-  const {treads,landings,slopes}=roomSteps(s);
-  const id='interior.stair.'+s.kind;
-  for(const {x,y,z,w,d,h,yaw} of treads) {
-    if(k.hasModel(id)) k.addModel(id,{x,y:y-h,z,w,h,d,yaw,remap:p.remap});
-    else k.withTransform({x,y,z,yaw},()=>{
-      k.box(s.kind==='cellar'?'granite':p.trim,0,-h/2,0,w,h,d);
-      k.box(p.metal,0,-.013,d/2-.026,w,.026,.049);
+// 楼层整组退让时，末级仍须接到看得见的梯口。沿实际楼板裁出包边和托座，
+// 不改变导航用的孔、停靠面或梯线。螺旋梯末级沿井边切向落脚，出口朝井外。
+function flightHead(k,ctx,s,p,spiral,bridgeSupport) {
+  const t=s.path.at(-1),a=s.path.at(-2);
+  if(!ctx.room?.planV4||t.y<2.35||t.y<=s.path[0].y)return;
+  const run=s.runs[0];
+  const dx=spiral?Math.sign(t.x-(run.x0+run.x1)/2):Math.sign(t.x-a.x);
+  const dz=spiral?Math.sign(t.z-(run.z0+run.z1)/2):Math.sign(t.z-a.z);
+  const across=spiral?Math.max(1.3,s.width):s.width*.56;
+  const depth=spiral?1.56:1.18;
+  const x=t.x+dx*depth/2,z=t.z+dz*depth/2;
+  const rx=dx?depth/2:across,rz=dz?depth/2:across;
+  // 独立停靠板已有实面和封边，梯顶盖板只覆其余裸露的切口。
+  const surfaces=ctx.room.surfaces.filter(b=>b.floor===s.to&&!b.slabId?.endsWith('.landing'));
+  const pads=surfaces.flatMap(b=>roomSlabs(ctx.room,b)).map(b=>({
+    x0:Math.max(x-rx,b.x0),x1:Math.min(x+rx,b.x1),z0:Math.max(z-rz,b.z0),z1:Math.min(z+rz,b.z1)
+  })).filter(b=>b.x1-b.x0>.02&&b.z1-b.z0>.02);
+  if(!pads.length)return;
+  function draw(kit) {
+    for(const b of pads){
+      const {x,z,w,d}=boxCenter(b);
+      kit.box(p.trim,x,t.y-.079,z,w,.174,d);
+      kit.box(p.metal,x,t.y-.11,z,w+.022,.03,d+.022);
+    }
+    kit.withTransform({...t,yaw:Math.atan2(dx,dz)},()=>{
+      kit.box(p.trim,0,-.096,0,across*2,.2,.11);
+      kit.box(p.metal,0,.01,0,across*2,.015,.085);
+      for(const sign of both){
+        const u=sign*across*.87;
+        kit.box(p.trim,u,-.207,.44,.11,.11,.98);
+        if(t.y-s.path[0].y>=2.9)kit.rod(p.trim,[u,-.61,-.12],[u,-.188,.68],.057);
+      }
     });
   }
-  for(const flat of landings) {
-    const {x,z,w,d}=boxCenter(flat);
-    if(k.hasModel('interior.landing')&&Math.min(w,d)>.27) k.addModel('interior.landing',{x,z,y:flat.y-.15,w,d,h:.15,remap:p.remap});
-    else k.box(p.trim,x,flat.y-.075,z,w,.15,d);
+  if(ctx.motion&&ctx.floor!==s.to){
+    roomPartition(k,ctx,ctx.room.id+'.landingCap.'+ctx.room.stairs.indexOf(s),null,draw,{bridgeSupport});
+  }else draw(k);
+}
+
+function buildFlight(k,ctx,s,p) {
+  const {treads,landings,slopes}=roomSteps(s);
+  const key=ctx.room.id+'.flight.'+ctx.room.stairs.indexOf(s);
+  const base=Math.min(s.path[0].y,s.path.at(-1).y);
+  let segment=0;
+  const railGroup=(draw,bridgeSupport)=>roomPartition(k,ctx,key+'.rail.'+segment++,null,draw,{bridgeSupport});
+  if(treads.length&&!slopes.length) {
+    // 扇形踏板按每一级真实弦线展开，平休息段保留弧线。不把整座螺旋井拉成一个大平台。
+    const {x,z}=boxCenter(s.runs[0]),exit=s.path.at(-1);
+    const rise=Math.abs(s.path[0].y-exit.y);
+    k.cylinder(p.trim,x,base+rise/2,z,.154,.198,rise,16);
+    function fan(kit,{x:u,z:v,w,d,h,y,yaw},i){
+      kit.withTransform({x:u,y,z:v,yaw},()=>{
+        // 内外三带随半径改变踏深，使邻阶外角相接。
+        const radius=Math.hypot(x-u,z-v);
+        for(const t of [-1,0,1]){
+          const off=t*w/3;
+          const localR=Math.hypot(x-u-Math.cos(yaw)*off,z-v+Math.sin(yaw)*off);
+          kit.box(i%3?'cedarWood':p.trim,off,-h/2,0,w/3+.004,h,d*localR/radius+.039);
+        }
+        kit.box(p.metal,0,-.012,d*.39,w,.023,.041);
+      });
+      kit.rod(p.trim,[x,y-.14,z],[u,y-.09,v],.059);
+    }
+    // 每三阶一段，避免一侧的栏杆或踏面使整个螺旋井退场。
+    const rail=(q,h)=>{
+      const f=1+(s.width/2-.03)/Math.hypot(q.x-x,q.z-z);
+      return [x+(q.x-x)*f,q.y+h,z+(q.z-z)*f];
+    };
+    let cap;
+    for(let i=0;i<treads.length;i+=3){
+      const arc=treads.slice(i,i+3);
+      const low=Math.min(arc[0].a.y,arc.at(-1).b.y);
+      cap=deck('fan.'+i,low,kit=>arc.forEach((step,j)=>fan(kit,step,i+j)));
+      // 井边落脚处要从踏板侧面走出，末级外栏不能绕回楼板上。
+      const outer=arc.filter(({a})=>!ctx.room.planV4||exit.y<s.path[0].y||
+        Math.hypot(a.x-exit.x,a.z-exit.z)>.76||Math.abs(a.y-exit.y)>.65);
+      if(outer.length)railGroup(kit=>{
+        for(const {a,b} of outer){
+          kit.rod(p.metal,rail(a,.04),rail(a,.92),.026);
+          kit.rod(p.trim,rail(a,.92),rail(b,.92),.048);
+        }
+      },cap);
+    }
+    flightHead(k,ctx,s,p,true,cap);
+    return;
   }
-  platformRails(k,s,landings,p);
-  for(const {a,b,ux,uz} of slopes) {
+  const id='interior.stair.'+s.kind;
+  const craft=p.craft,local=craft&&(craft.lodge||craft.works||craft.sacred||craft.dim);
+  const treadMaterial=local&&(craft.works?'rivetSteel':craft.sacred?'marble':
+    ({velk:'cedarWood',blackwell:'darkWood',mornhall:'granite',ashport:'boardwalk',
+      sylvane:'sylvaneCarvedCedar',kalmor:'castIron',alden:'parquet',yoimi:'cedarWood'})[craft.city]);
+  // 折返上跑和转台会横过下层视线。逐跑保留承重面身份，行走时由脚点保护，
+  // 顶部扶手各自退让，梯板退场则一并带走梯梁和扶手。
+  function deck(name,low,draw){
+    if(!ctx.motion||!ctx.room.planV4||low-base<.9){
+      draw(k);
+      return;
+    }
+    const support=key+'.'+name;
+    ctx.motion({id:'bridge/'+support,pivot:[0,0,0],draw,update(group){
+      group.userData.cutKind='bridge';
+    }});
+    return support;
+  }
+  for(const [index,flat] of landings.entries()) {
+    const {x,z,w,d}=boxCenter(flat);
+    const support=deck('turn.'+index,flat.y,kit=>{
+      if(kit.hasModel('interior.landing')&&Math.min(w,d)>.27) kit.addModel('interior.landing',{x,z,y:flat.y-.15,w,d,h:.15,remap:p.remap});
+      else kit.box(p.trim,x,flat.y-.075,z,w,.15,d);
+    });
+    platformRails(draw=>railGroup(draw,support),s,[flat],p);
+  }
+  let first=0,headSupport;
+  for(const [index,{a,b,ux,uz}] of slopes.entries()) {
     const length=Math.hypot(a.x-b.x,a.z-b.z),dy=b.y-a.y;
+    const end=treads.findIndex(t=>t.b===b)+1;
+    const run=treads.slice(first,end);
+    first=end;
+    const offset=s.width/2-(ctx.room.planV4 ? .012 : .065);
+    const support=deck('run.'+index,Math.min(a.y,b.y),kit=>{
+      for(const {x,y,z,w,d,h,yaw} of run) {
+        if(local)kit.withTransform({x,y,z,yaw},()=>{
+          const closed=craft.sacred||craft.city==='mornhall'||craft.city==='alden';
+          const rise=closed?h:Math.min(h,.083);
+          kit.box(treadMaterial,0,-rise/2,0,w,rise,d);
+          kit.box(craft.rim,0,-.023,d/2-.022,w,.041,.039);
+        });
+        else if(kit.hasModel(id))kit.addModel(id,{x,y:y-h,z,w,h,d,yaw,remap:p.remap});
+        else kit.withTransform({x,y,z,yaw},()=>{
+          kit.box(s.kind==='cellar'?'granite':p.trim,0,-h/2,0,w,h,d);
+          kit.box(p.metal,0,-.013,d/2-.026,w,.026,.049);
+        });
+      }
+      for(const side of both){
+        const below=t=>[t.x+uz*side*offset,t.y-.124,t.z-ux*side*offset];
+        kit.rod(p.trim,below(a),below(b),.079);
+      }
+    });
+    if(b===s.path.at(-1))headSupport=support;
     // 斜栏沿局部 +X 上升，踏面沿局部 +Z 下行。
     const n=Math.ceil(length/1.5001),yaw=Math.atan2(-uz*Math.sign(dy),ux*Math.sign(dy));
     for(const side of both) {
-      const offset=side*(s.width/2-.065),x=a.x+uz*offset,z=a.z-ux*offset;
+      const x=a.x+uz*side*offset,z=a.z-ux*side*offset;
       const point=(t,h)=>[x+ux*t*length,a.y+dy*t+h,z+uz*t*length];
-      k.rod(p.trim,point(0,-.124),point(1,-.124),.079);
-      if(k.hasModel('interior.handrail')) {
-        for(let i=0;i<n;i++) {
-          const [cx,cy,cz]=point((i+.5)/n,-Math.abs(dy)/(2*n));
-          k.addModel('interior.handrail',{x:cx,y:cy,z:cz,w:length/n,yaw,remap:p.remap});
+      railGroup(kit=>{
+        if(local){
+          const rope=craft.city==='ashport'||craft.city==='sylvane',rail=rope?'ropeHemp':craft.post;
+          const count=rope?n:craft.sacred?n*4:n*2;
+          for(let i=0;i<=count;i++){
+            const t=i/count;
+            kit.rod(craft.rim,point(t,-.07),point(t,.91),rope?.043:.033);
+            if(i<count)kit.rod(rail,point(t,.91),point((i+1)/count,.91),rope?.04:.057);
+          }
+          if(!rope)kit.rod(craft.post,point(0,.29),point(1,.29),.033);
+        }else if(kit.hasModel('interior.handrail')) {
+          for(let i=0;i<n;i++) {
+            const [cx,cy,cz]=point((i+.5)/n,-Math.abs(dy)/(2*n));
+            kit.addModel('interior.handrail',{x:cx,y:cy,z:cz,w:length/n,yaw,remap:p.remap});
+          }
+        } else {
+          for(const h of [.16,.87]) kit.rod(p.trim,point(0,h),point(1,h),.046);
+          for(let i=0;i<=n*3;i++) kit.rod(p.metal,point(i/(n*3),-.078),point(i/(n*3),.87),.034);
         }
-      } else {
-        for(const h of [.16,.87]) k.rod(p.trim,point(0,h),point(1,h),.046);
-        for(let i=0;i<=n*3;i++) k.rod(p.metal,point(i/(n*3),-.078),point(i/(n*3),.87),.034);
-      }
+      },support);
     }
+  }
+  if(ctx.room?.planV4){
+    flightHead(k,ctx,s,p,false,headSupport);
+    return;
   }
   if(s.to<s.from&&roomVisible(ctx,s.from)) {
     // 沿井口收边并保留上端入口，井底有自己的落脚石。
@@ -1538,9 +1714,12 @@ function workFaces(k,ctx,p) {
  * 八城共用实尺装配。floor/upper/wall/trim/metal 传材质名，runner 传色值。
  * surface 与 decorate 采用世界坐标。zone 在工作面局部坐标中执行，
  * fixture 在世界坐标执行，两者返回 true 时替代默认陈设。已安装家具由 library 追加。
+ * V4 的 slabDetail(kit,surface,kind) 在房间坐标补铺地纹，clusterDetail(kit,c,w,d,p)
+ * 在家具局部坐标放从属物。clusterBase(kit,c,w,d) 同坐标，在楼板组内铺固定地轨与地纹。
  */
 export function assembleCityRoom(k,ctx,opts={}) {
   const {room}=ctx,p=roomPalette(ctx,opts),visible=b=>roomVisible(ctx,b.floor);
+  if(room.planV4) return assembleInteriorV4(k,ctx,p);
   for(const b of room.surfaces.filter(visible)) {
     for(const r of roomSlabs(room,b)) {
       const {x,z,w,d}=boxCenter(r);
@@ -1644,7 +1823,7 @@ function innFurnish(k,ctx,p,b) {
 }
 
 export function commonCityRoom(k,ctx) {
-  if(!ctx.town||ctx.room.subRooms[0]?.theme!=='inn')return assembleCityRoom(k,ctx);
+  if(ctx.room.planV4||!ctx.town||ctx.room.subRooms[0]?.theme!=='inn')return assembleCityRoom(k,ctx);
   const [pattern,piece,runner]=inns[ctx.town.id]??inns.alden;
   const code=stableCode(ctx.room.id+'/'+ctx.town.id);
   const inn={pattern,piece,side:code%2?1:-1,weave:code&4?3:1};
@@ -1666,7 +1845,7 @@ export function commonCityFurniture(k,ctx) {
     // 连排槽合成一件，跨门轴或换墙面才拆分，保留正面站位。
     const rows=[];
     for(const pos of piece.slots) {
-      if(!roomVisible(ctx,pos.at.y/3)) continue;
+      if(!roomVisible(ctx,ctx.room?.planV4?roomLevel(ctx.room,pos.at.y):pos.at.y/3)) continue;
       const prev=rows.at(-1)?.at(-1),{at,front}=pos;
       const dx=at.x-prev?.at.x,dz=at.z-prev?.at.z;
       if(prev&&prev.roomId===pos.roomId&&prev.at.y===at.y&&Math.abs(dx)+Math.abs(dz)===1&&
@@ -1678,7 +1857,7 @@ export function commonCityFurniture(k,ctx) {
       const {at,front}=row[0],end=row.at(-1).at;
       const span=row.length-.09;
       const yaw=Math.atan2(front.x-at.x,front.z-at.z);
-      k.withTransform({x:(at.x+end.x)/2,y:at.y,z:(at.z+end.z)/2,yaw},()=>{
+      const draw=k=>k.withTransform({x:(at.x+end.x)/2,y:at.y,z:(at.z+end.z)/2,yaw},()=>{
         function fit(part,y=0,top=2.3) {
           const [w,h,d]=cityPartDimensions[part];
           k.add(part,{y,scale:[span/w,Math.min(1,top/h),.86/d]});
@@ -1719,6 +1898,1625 @@ export function commonCityFurniture(k,ctx) {
           if(kind==='kitchen') k.cylinder('copper',0,1.8,0,.31,.24,.2,14);
         }
       });
+      // 连排装修改造只建一个组，保留原槽号。矮榻在本层合批，在高台上随台面退出。
+      const surface=ctx.room?.planV4&&ctx.room.surfaces.find(s=>s.y===at.y);
+      if(surface&&(!['guest','bed'].includes(kind)||surface.y>0)){
+        roomPartition(k,ctx,ctx.room.id+'.furnishing.'+row[0].index,surface,draw);
+      }else draw(k);
     }
   }
+}
+
+// 浏览器的旧画布模块注册软装与线脚。只加载城市套件的离线消费者不必初始化 DOM。
+const interiorFinish={};
+export function bindInteriorFinish(parts) { Object.assign(interiorFinish,parts); }
+
+function lampSockets(spec) {
+  return !!spec?.lights?.length&&spec.lights.every(l=>Array.isArray(l.point??l.position??l.at));
+}
+function modelFit(k,id,w,h,d,options={}) {
+  const spec=k.hasModel?.(id)&&modelSpec(id);
+  if(!spec?.dimensions) return;
+  const [sw,sh,sd]=spec.dimensions,[cx,cz]=spec.centerXZ??[0,0];
+  if(!sw||!sh||!sd) return;
+  const sx=w/sw,sy=h/sh,sz=d/sd;
+  k.addModel(id,{lights:lampSockets(spec),...options,scale:[sx,sy,sz],x:-cx*sx,z:-cz*sz});
+  return {spec,sx,sy,sz,cx,cz};
+}
+
+// 跨距、墙裙、侧柱、压顶和窗洞共用同一城市木石体系。门牌决定同城的开间节奏。
+const roomCraft={
+  alden:    {bay:3.18,sill:.83,post:'aldenPlinth',base:'wainscot',rim:'brass',pane:'daylight',hue:0xffdc98,light:0xffe2b1,floor:'parquet',upper:'herringbone'},
+  ashport:  {bay:3.76,sill:.91,post:'darkWood',base:'ashportTarGranite',rim:'verdigrisCopper',pane:'daylight',hue:0x73ccd9,light:0x99d9f5,floor:'ashportFloorDeck',upper:'ashportFloorDeck'},
+  velk:     {bay:2.64,sill:.73,post:'velkRedLacquer',base:'granite',rim:'copperPipe',pane:'crystal',hue:0xa7dfff,light:0xb5dfff,floor:'velkFloorGrate',upper:'wood'},
+  kalmor:   {bay:4.12,sill:1.02,post:'castIron',base:'rivetSteel',rim:'copperPipe',pane:'paper',hue:0xff9f58,light:0xffbf93,floor:'kalmorFloorPlate',upper:'kalmorFloorPlate'},
+  sylvane:  {bay:2.97,sill:.58,post:'sylvaneCarvedCedar',base:'rattan',rim:'bamboo',pane:'paper',hue:0xffcb64,light:0xffde9f,floor:'sylvaneFloorRing',upper:'sylvaneFloorRing'},
+  blackwell:{bay:3.51,sill:.71,post:'blackwellShale',base:'wainscot',rim:'bronze',pane:'crystal',hue:0x859cc7,light:0xb4c8ed,floor:'herringbone',upper:'parquet'},
+  mornhall: {bay:3.88,sill:1.12,post:'mornhallCutRock',base:'basalt',rim:'mornhallRoofCage',pane:'crystal',hue:0x669cbb,light:0x9bcde5,floor:'mornhallFloorShale',upper:'mornhallFloorShale'},
+  yoimi:    {bay:2.32,sill:.47,post:'cedarWood',base:'darkWood',rim:'lacquerRed',pane:'paper',hue:0xffddb5,light:0xffdeb4,floor:'yoimiFloorTatamiEdge',upper:'tatami'}
+};
+// 从门厅看向对面墙。大窗旁留整段实墙，侧墙的节奏独立。
+// 字符为本城主窗、横楣、圆眼、窄扇、实墙。末两列是开间倍率和地面做法。
+const lodgeDesign={
+  wheatlamp_inn:['.A.A.','n..',1.14,'medallion'],
+  tidewatch_inn:['nAA.','o..o',1.29,'rope'],
+  frostlamp_inn:['.An.','t..',1.16,'felt'],
+  ledge_bunkhouse:['tt..','..n',.91,'bare'],
+  ember_inn:['.o..','t..',1.14,'iron'],
+  steam_rest_inn:['.n.','o..',1.31,'slats'],
+  branchrest_inn:['nA.n','A..',1.09,'rush'],
+  hammock_loft:['.o.','n.n',1.22,'bare'],
+  fogmoor_inn:['n.An','..o',.88,'medallion'],
+  gorge_coach_inn:['.t.o','n.A',1.14,'felt'],
+  stonewindow_inn:['.A.','on.',1.23,'slate'],
+  surface_wayfarer_inn:['oo..','..t',.8,'bare'],
+  station_ticket_inn:['ttt.','A..',1.16,'iron'],
+  ryokan_moon:['.o.A.','nn..A',1.56,'rush'],
+  ryokan_cedar:['.tt.','A.t',1.18,'slats'],
+  N01:['A.nn.','t..',1.18,'rush'],N02:['.Aoo','ot.',1.13,'rope'],
+  N03:['nt..','A..',.91,'felt'],N04:['t.At','nt..',1.28,'iron'],
+  N05:['o.A.','n.n',1.11,'rush'],N06:['nAn..','t.t',.97,'medallion'],
+  N07:['o..t','n..',1.12,'bare'],N08:['A.o..','tt.A',1.23,'slats'],
+  N09:['.t.nA','..A',.86,'rope'],N10:['.o.A','nt.',1.26,'slate'],
+  N11:['.nn.','A.o',.93,'felt'],N12:['At..n','o..',1.14,'bare']
+};
+function roomCraftFor(ctx,p) {
+  const plan=ctx.room.planV4;
+  const city=[ctx.cultureCityId,ctx.town?.id,plan.owner.split('.')[0],ctx.cityId].find(v=>Object.hasOwn(roomCraft,v))??'alden';
+  const code=stableCode(plan.owner),theme=ctx.room.subRooms[0]?.theme;
+  const home=theme==='home'||theme==='inn',works=theme==='workshop'||theme==='station';
+  const sacred=theme==='temple'||/nave|shrine/.test(plan.archetype);
+  const wet=theme==='bath'||/bath|onsen|pools/.test(plan.archetype);
+  const craft=roomCraft[city];
+  const pitch=ctx.lit==='pitch'||ctx.light==='pitch'||ctx.lightsOn===false;
+  const dim=pitch||ctx.lit==='dark'||ctx.light==='dark'||/darkroom/.test(plan.owner);
+  const lodge=lodgeDesign[plan.family??plan.owner.split('.').at(-1)];
+  const bay=craft.bay*(lodge?.[2]??1)*(sacred?1.14:home?.96:works?1.08:1)*(.91+code%11*.018);
+  // 禁用光源时不用自发光材质。暗室仅留深色封窗，不产生虚假的室外光。
+  return {...craft,city,theme,home,works,sacred,wet,bay,pitch,dim,lodge,code,netHouse:plan.family==='N02',boiler:plan.archetype==='ring-around-core',band:/band-stage|arch-band/.test(plan.archetype),
+    dockside:plan.archetype==='wharf-switchback',
+    pane:dim?'slate':ctx.timeOfDay==='night'?'crystal':craft.pane,
+    hue:dim?0x615966:ctx.timeOfDay==='night'?0x6985a5:craft.hue,
+    post:city==='yoimi'&&p.style==='shoji'?p.trim:craft.post};
+}
+function deckMaterial(p,kind,s) {
+  const c=p.craft;
+  if(c.boiler)return kind==='landing'?'stairNosing':kind==='floor'?'rivetSteel':'slate';
+  if(kind==='landing')return c.works?'stairNosing':c.city==='yoimi'?'cedarWood':c.upper;
+  // 湿区可指定防滑铺面，池身的釉面和浴池边的独立木踏板仍用各自材质。
+  if(c.wet&&p.wetFloor&&(kind==='floor'||kind==='pit'||s.y<0))return p.wetFloor;
+  if(kind==='pit'||s.y<0)return c.wet?'glazedTile':c.city==='ashport'?'boardwalk':c.works?'rivetSteel':'slate';
+  if(kind==='stage')return c.wet?'ceramicTile':c.city==='yoimi'?'tatami':c.sacred?'marble':c.works?'stairNosing':'parquet';
+  const upper=kind==='mezzanine';
+  if(c.city==='blackwell'&&!upper&&!['blackwellFloorCheck','checkerMarble'].includes(p.floor))return p.floor;
+  if(c.city==='alden'){
+    if(c.sacred&&!upper)return 'marble';
+    if(c.works)return upper?'wood':'granite';
+    if(c.theme==='home')return upper?'wood':'herringbone';
+  }
+  if(c.city==='yoimi'){
+    if(!upper&&['terrazzo','boardwalk','parquet','yoimiFloorTatamiEdge'].includes(p.floor))return p.floor;
+    if(p.style!=='shoji')return upper?'parquet':'boardwalk';
+  }
+  if(c.wet&&!upper)return c.city==='yoimi'?'boardwalk':'glazedTile';
+  if(c.city==='velk'){
+    if(c.works)return 'velkFloorGrate';
+    if(!upper&&['boardwalk','slate'].includes(p.floor))return p.floor;
+    if(c.home&&!upper)return 'wood';
+  }
+  if(c.theme==='home'&&c.city==='kalmor')return upper?'wood':'herringbone';
+  return upper?c.upper:c.floor;
+}
+
+// 所有窗在同一局部坐标中制作，+Z 朝室内。弧顶沿实际开间离散成券石与嵌片。
+function lightBay(k,c,w,h,variant,shape) {
+  const {city,post,rim,pane,hue}=c;
+  const glass=(x,y,width,height)=>k.box(pane,x,y,.008,width,height,.045,0,0,0,hue);
+  const rail=(x,y,width,height,mat=post)=>k.box(mat,x,y,.061,width,height,.095);
+  const line=(a,b,thick=.026,mat=post)=>k.rod(mat,[...a,.085],[...b,.085],thick);
+  const sill=(span,at=0)=>k.box(post,0,at,.046,span+.13,.105,.208);
+  // 以同一对边点做窗框和嵌片。将截锥压成薄片，沿 Y 线性收尖，
+  // 边缘埋进框条中，斜看也没有矩形玻璃越过叶尖或券石。
+  function inset(x,y0,y1,r0,r1,thick){
+    const trim=r=>Math.max(0,r-.012);
+    k.withTransform({x,z:.056,scale:[1,1,.014/Math.max(r0,r1)]},()=>{
+      k.cylinder(pane,0,(y0+y1)/2,0,trim(r1),trim(r0),y1-y0,12,hue);
+    });
+    for(const s of both)line([x+s*r0,y0],[x+s*r1,y1],thick);
+  }
+  const arch=(x,span,top,pointed)=>{
+    const r=span/2,archH=Math.min(top*.47,r*(pointed?1.45:.93)),spring=top-archH;
+    glass(x,spring/2,span,spring);
+    for(const s of both)rail(x+s*r,spring/2,.087,spring+.06);
+    const curve=t=>[x+t*r,spring+archH*Math.sqrt(Math.max(0,1-(pointed?Math.abs(t):t*t)))];
+    let bottom=spring,width=r;
+    for(let j=1;j<=6;j++){
+      const t=j===6?0:Math.cos(j*Math.PI/12);
+      const y=curve(t)[1];
+      inset(x,bottom,y,width,t*r,.055);
+      bottom=y;width=t*r;
+    }
+    rail(x,spring,span+.11,.056,rim);
+    rail(x,spring/2,.042,spring,rim);
+    if(pointed){
+      line([x-r*.67,spring],[x,top-.07],.027,rim);
+      line([x+r*.67,spring],[x,top-.07],.027,rim);
+    }else{
+      for(const t of [-.7,0,.7])line([x,spring],curve(t),.026,rim);
+      rail(x,top+.015,.16,.15,'marble');
+    }
+  };
+  if(shape==='o'){
+    const r=Math.min(w*.31,h*.43),y=h*.51;
+    k.ball(pane,0,y,.02,r,r,.036,hue);
+    k.ring(post,0,y,.05,r+.032,.081);
+    k.ring(rim,0,y,.093,r-.025,.027);
+    for(const i of [-1,0,1]){
+      const u=i*r*.46,dy=Math.sqrt(r*r-u*u);
+      line([u,y-dy],[u,y+dy],.026);
+    }
+    if(city==='yoimi'||city==='sylvane')line([-r,y],[r,y],.032,rim);
+    else for(const i of [-1,1])line([-r*.94,y+i*r*.31],[r*.94,y+i*r*.31],.021,rim);
+    sill(r*2.29,y-r-.11);
+  }else if(shape==='t'){
+    const a=w*.38,b=h*.38,n=Math.max(2,Math.round(w/(city==='yoimi'?.27:.52)));
+    glass(0,b,a*2,b*2);
+    for(let i=0;i<=n;i++)rail(a*(2*i/n-1),b,.055,b*2+.08);
+    for(const y of [0,b*2])rail(0,y,a*2+.12,.086);
+    sill(a*2);
+    for(const s of both)line([s*a*.57,-.16],[s*a*.8,.02],.032,rim);
+  }else if(shape==='n'){
+    const span=Math.min(w*.45,h*.48);
+    if(city==='blackwell'||city==='alden')arch(0,span,h,city==='blackwell');
+    else{
+      glass(0,h*.5,span,h);
+      for(const s of both)rail(s*span/2,h*.5,.082,h);
+      for(const y of [0,.34,.84,1])rail(0,h*y,span+.1,.062);
+      for(const s of both)line([s*span*.48,h*.34],[-s*span*.48,h*.84],.022,rim);
+    }
+    sill(span);
+  }else if(city==='alden'){
+    const span=Math.min(w*.71,h*(c.sacred?.62:.94));
+    arch(0,span,h,false);
+    sill(span);
+    for(const s of both)rail(s*(span/2+.1),h*.23,.075,h*.46,'marble');
+  }else if(city==='ashport'){
+    const n=w>2.85&&variant%3!==0?2:1,r=Math.min(w/(n*2.72),h*.38);
+    for(let j=0;j<n;j++){
+      const x=(j-(n-1)/2)*r*2.53,y=h*.51;
+      k.ball(pane,x,y,.01,r,r,.046,hue);
+      k.ring(post,x,y,.015,r+.039,.092);
+      k.ring(rim,x,y,.092,r,.048);
+      line([x-r,y],[x+r,y],.029,rim);
+      for(let t=0;t<6;t++){
+        const a=t*Math.PI/3;
+        k.ball('brass',x+Math.cos(a)*(r+.067),y+Math.sin(a)*(r+.067),.104,.033,.033,.024);
+      }
+    }
+    sill(w*.81,h*.51-r-.19);
+  }else if(city==='velk'){
+    const pitch=Math.min(w*.247,h*.34),r=pitch*.402;
+    for(const j of [-1,0,1]){
+      const x=j*pitch,cap=h*(j?.7:.95);
+      glass(x,cap*.45,2*r,cap*.9);
+      for(const s of both){
+        line([x+s*r,0],[x+s*r,cap*.9],.042);
+        line([x+s*(r+.04),cap*.9],[x,cap],.048,'frost');
+      }
+      rail(x,cap*.32,2*r,.045,rim);
+    }
+    sill(pitch*3);
+  }else if(city==='kalmor'){
+    const span=w*.84,n=Math.max(3,Math.floor(span/.57));
+    glass(0,h*.54,span,h*.59);
+    for(let j=0;j<=n;j++)rail(span*(j/n-.5),h*.54,.069,h*.62);
+    for(const t of [.24,.46,.84])rail(0,h*t,span+.13,t===.46?.044:.107);
+    for(const t of [.065,.152])line([-span/2,h*t],[span/2,h*t],.039,rim);
+    for(const s of both)rail(s*span*.4,h*.12,.11,h*.17);
+  }else if(city==='sylvane'){
+    const r=Math.min(w*.32,h*.35);
+    // 从一根主脉向两旁分出细藤，树脂嵌片随叶缘收尖。
+    let last=0;
+    for(let i=0;i<8;i++){
+      const next=i===7?0:r*Math.sin(Math.PI*(i+1)/8);
+      inset(0,i*h/8,(i+1)*h/8,last,next,.061);
+      last=next;
+    }
+    line([0,0],[0,h],.032,rim);
+    for(const t of [.29,.54,.76])for(const s of both)
+      line([0,(t-.17)*h],[s*r*Math.sin(t*Math.PI),h*t],.024,rim);
+  }else if(city==='blackwell'){
+    const count=w>2.28?2:1,span=Math.min(w*.7/count,h*.48);
+    for(let j=0;j<count;j++)arch((j-(count-1)/2)*span*1.15,span,h*.85,true);
+    if(count===2) {
+      const r=Math.min(.16,h*.125);
+      k.ball(pane,0,h*.8,.03,r,r,.03,hue);
+      k.ring(rim,0,h*.8,.066,r,.041);
+    }
+    sill(span*count*1.13);
+  }else if(city==='mornhall'){
+    const span=w*.62,rise=h*.52;
+    glass(0,h*.48,span,rise);
+    for(const t of [.22,.74])rail(0,h*t,span+.25,.178);
+    for(const s of both){
+      rail(s*span*.5,h*.48,.172,rise);
+      line([s*span*.48,h*.45],[s*span*.29,h*.73],.103);
+    }
+    for(const t of [-.25,0,.25])rail(t*span,h*.48,.047,rise,rim);
+    sill(span,h*.15);
+  }else{
+    const span=w*.9,n=Math.max(4,Math.round(span/.26)),top=h*.89;
+    glass(0,top/2,span,top);
+    for(let i=0;i<=n;i++)rail(span*(i/n-.5),top/2,i===0||i===n?.085:.029,top);
+    for(const y of [0,.17,.67,.75,1])rail(0,y*top,span+.1,y===0||y===1?.096:.043);
+    rail(0,top/2,.064,top,'darkWood');
+    rail(0,top+.1,span+.13,.05,rim);
+  }
+}
+
+// 把柱脚、踢脚和顶檐接入各自的受力构件，窗间实墙也有连续收边。
+function wallBayV4(k,p,w,h,variant,basement,glazed){
+  const c=p.craft,{city,post,base,rim}=c;
+  const plinth=basement?Math.min(h*.32,.64):Math.min(c.sill,h*.29);
+  // 和纸贴图自带发光木格。内景已用实体格扇，背墙改为灰泥，光只留在窗内。
+  const mat=basement?'weatheredStone':p.wall==='washiPanel'?'plasterLime':p.wall;
+  k.box(mat,0,h/2,-.144,w,h,.288);
+  k.box(base,0,plinth/2,.014,w,plinth,.055);
+  k.box(post,0,.078,.056,w,.156,.092);
+  k.box(rim,0,plinth,.052,w,.052,.095);
+  const x=w/2;
+  if(w<.57)return;
+  k.box(post,-x,h/2,.012,city==='mornhall'?.33:.147,h,.184);
+  if(basement){
+    k.box('retainAshlar',0,h-.106,.014,w,.212,.139);
+    return;
+  }
+  const top=h-.31;
+  if(city==='alden'){
+    k.box('marble',0,h-.118,.036,w,.19,.223);
+    k.box(rim,0,top+.075,.1,w,.035,.118);
+    k.box('marble',-x,top+.017,.064,.29,.165,.249);
+    if(w>1.35)for(const s of both){
+      k.box('wood',s*w*.226,plinth*.54,.05,w*.394,plinth*.61,.04);
+      k.box(base,s*w*.226,plinth*.54,.078,w*.346,plinth*.45,.029);
+    }
+  }else if(city==='ashport'){
+    k.box(post,0,h-.18,.019,w,.24,.235);
+    for(let n=1;n<4;n++)k.box('cedarWood',0,plinth*n/4,.056,w,.14,.048);
+    for(const s of both)k.rod(post,[s*(x-.05),h-.72,.045],[s*(x-.51),h-.21,.045],.097);
+    k.box(rim,-x,h-.18,.12,.239,.31,.077);
+  }else if(city==='velk'){
+    k.box('darkWood',0,h-.147,0,w,.294,.296);
+    k.box('frost',0,top,.029,w,.052,.178);
+    k.box(post,-x,h-.325,.121,.205,.46,.095);
+    k.box(rim,-x,h-.516,.14,.24,.085,.132);
+    k.box('velkRedLacquer',0,plinth*.64,.051,w,.109,.049);
+  }else if(city==='kalmor'){
+    k.box('castIron',0,h-.152,.021,w,.304,.15);
+    for(const t of [.106,.25])k.rod(rim,[-x,h-t,.112],[x,h-t,.112],t<.2?.072:.047);
+    k.box(post,-x,h-.17,.17,.134,.34,.087);
+    for(const s of both)k.box(post,s*w*.287,plinth*.5,.079,.18,plinth,.094);
+  }else if(city==='sylvane'){
+    k.box('rootBark',0,h-.09,.016,w,.18,.191);
+    for(const s of both){
+      k.rod(post,[s*x,h-.89,.073],[s*x*.56,h-.263,.087],.092);
+      k.rod(post,[s*x*.56,h-.263,.087],[0,h-.147,.066],.068);
+      k.rod(rim,[s*x*.87,h-.58,.09],[s*x*.25,h-.207,.067],.029);
+    }
+    k.box('rootBark',0,plinth,.044,w,.108,.156);
+  }else if(city==='blackwell'){
+    k.box(post,0,h-.12,.048,w,.24,.208);
+    k.box('wainscot',0,top,.049,w,.104,.136);
+    k.cylinder(post,-x,h*.5,.063,.119,.152,h,8);
+    for(const t of [plinth,top-.06])k.cylinder(rim,-x,t,.063,.18,.184,.088,8);
+    for(const t of [-.33,0,.33])k.box('velvet',w*t,plinth*.55,.059,w*.26,plinth*.55,.038,0,0,0,0x59364a);
+  }else if(city==='mornhall'){
+    k.box('basalt',0,h-.131,.044,w,.258,.281);
+    for(const s of both)k.box(post,s*x*.79,h-.351,.091,w*.39,.211,.219,0,0,s*.39);
+    k.box('strataRock',0,plinth*.56,.049,w,plinth*.63,.061);
+    k.box(rim,-x,h/2,.128,.083,h,.066);
+  }else{
+    k.box('darkWood',0,h-.168,.032,w,.243,.228);
+    k.box(post,0,top,.037,w,.067,.168);
+    k.box(rim,0,plinth*.76,.058,w,.039,.091);
+    k.box(post,0,h-.105,.135,w,.075,.061);
+  }
+  if(glazed){
+    const available=Math.min(top-plinth-.29,c.sacred?3.78:2.67);
+    const aperture=available*(glazed==='t'?.54:glazed==='n'?.86:glazed==='o'?.78:1);
+    const lift=(available-aperture)*(glazed==='t'?.94:.56);
+    k.withTransform({y:plinth+.151+lift,z:.013},()=>lightBay(k,c,w,aperture,variant,glazed));
+  }
+}
+
+function thresholdV4(k,c,half,h) {
+  const {city,post,rim}=c;
+  const frame=city==='mornhall'?.25:city==='yoimi'?.114:.165;
+  const span=half*2;
+  for(const s of both){
+    const x=s*(half+frame*.22);
+    k.box(post,x,h/2,-.058,frame,h,.337);
+    k.box(rim,x,.234,-.036,frame+.039,.437,.356);
+    if(city==='alden'||city==='blackwell'){
+      k.box(post,x,h-.334,.045,frame+.18,.146,.314);
+      k.rod(post,[x,h-.676,.063],[x*.59,h-.245,.063],.083);
+    }else if(city==='sylvane'||city==='ashport'){
+      k.rod(city==='sylvane'?'rootBark':post,[x,h-.9,.092],[x*.63,h-.22,.063],.088);
+      for(const y of [.61,.68])k.box('ropeHemp',x,y,0,frame+.044,.04,.282);
+    }else if(city==='kalmor'||city==='mornhall'){
+      k.box(rim,x,h-.496,.097,frame+.098,.667,.062);
+      for(const y of [.32,.66])k.ball('copper',x,h-y,.144,.043,.043,.03);
+    }
+  }
+  k.box(post,0,h-.134,-.022,span+.34,.268,.362);
+  k.box(rim,0,h-.237,.147,span+.31,.048,.071);
+  if(city==='yoimi'){
+    for(let i=-2;i<=2;i++)k.box('linen',i*span*.199,h-.394,.031,span*.19,.458,.045,0,0,0,0x314965);
+    k.box('lacquerRed',0,h-.141,.179,span+.576,.117,.156);
+  }else if(city==='velk'){
+    k.box('frost',0,h-.286,.078,span+.38,.092,.21);
+    for(const s of both)k.rod(rim,[s*half,h-.75,.126],[s*half*.5,h-.18,.13],.045);
+  }else if(city==='alden'||city==='blackwell')k.box(rim,0,h-.179,.181,.2,.332,.08,0,0,Math.PI/4);
+}
+function registerRoomLight(ctx,info){
+  const register=ctx.addLight??ctx.light;
+  if(ctx.lit==='pitch'||ctx.light==='pitch'||ctx.lightsOn===false||typeof register!=='function')return;
+  register({...info,point:new T.Vector3(...info.position),castShadow:false,shadow:false,shaft:false});
+}
+// 带反光罩的工作灯。支架与灯芯跟随家具让视，点光沿家具正面偏置。
+export function taskLamp(k,ctx,c,x,z,h,color=0xffc57a,intensity=1.26){
+  const slab=ctx.room.planV4.slabs.find(s=>s.kind!=='landing'&&s.y===c.at.y);
+  if(!slab)return;
+  const on=ctx.lightsOn!==false&&![ctx.lit,ctx.light].some(v=>v==='pitch'||v==='dark');
+  k.rod('castIron',[x,0,z],[x,h+.18,z],.037);
+  k.rod('brass',[x,h+.18,z],[x,h+.18,z+.23],.034);
+  k.cylinder('bronze',x,h+.098,z+.23,.08,.235,.173,10);
+  k.ball(on?'light':'soot',x,h-.044,z+.23,.124,.124,.124);
+  if(!on)return;
+  const a=Math.cos(c.yaw),b=Math.sin(c.yaw);
+  registerRoomLight(ctx,{id:c.id,kind:'room',main:true,slab:slab.id,floor:slab.floor,color,intensity,
+    position:[c.at.x+x*a+(z+.38)*b,c.at.y+h-.17,c.at.z-x*b+(z+.38)*a],drop:h-.17,distance:5.45});
+}
+function sillLight(ctx,p,slab,windows){
+  const c=p.craft;
+  if(!slab||c.dim||!windows.length)return;
+  const plan=ctx.room.planV4,{x,z}=plan.camera.focus;
+  // 灯点总在窗内，优先照向主操作面，第二盏照向入口对侧。避开被挖去的楼板。
+  const pieces=roomSlabs(ctx.room,slab);
+  const deep=p.entryShade&&slab.y===0;
+  const available=windows.filter(q=>pieces.some(b=>insideRect(b,q.x,q.z)));
+  const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const first=available.sort((a,b)=>near(a,{x,z})-near(b,{x,z}))[0];
+  if(!first)return;
+  // 栖枝树井和烬炉工作台自有一盏面光，留一个位置给城内挂点。
+  const localFill=!!p.feature&&(c.city==='sylvane'||c.city==='kalmor');
+  const other=!localFill&&available.filter(q=>q.wall!==first.wall&&near(q,first)>5.2)
+    .sort((a,b)=>near(a,ctx.room.door)-near(b,ctx.room.door))[0];
+  for(const q of [first,other])if(q){
+    registerRoomLight(ctx,{id:slab.slabId+'.bounce.'+q.wall,kind:'bounce',slab:slab.slabId,floor:slab.floor,
+      position:[q.x,slab.y+q.drop,q.z],drop:q.drop,distance:deep?6.45:5.2,decay:0,
+      color:ctx.timeOfDay==='night'?0x92b1e6:c.light,intensity:ctx.timeOfDay==='night'?.23:deep?.79:.46});
+  }
+}
+
+// 墙外是室内剖面的近邻，和街区使用同一套木石与瓦面。地面不随近墙消失。
+// 局部 +Z 向室内，街坊沿 -Z 依次为檐沟、近侧街巷和后排天际线。
+const streetFinish={
+  alden:    ['laneAlden','aldenLoessWall','aldenRoofOchre','darkWood',0x695573,0x443a58],
+  ashport:  ['laneAshport','weatheredStone','ashportRoofZinc','darkWood',0x48647c,0x354764],
+  velk:     ['snowSlush','brick','velkRoofSnow','cedarWood',0x556e87,0x3b4b68],
+  kalmor:   ['blackwellShale','brick','kalmorRoofIron','castIron',0x865457,0x593f56],
+  sylvane:  ['rootLoam','sylvaneCarvedCedar','sylvaneRoofBark','bark',0x4d7364,0x354657],
+  blackwell:['wetCobble','blackwellShale','blackwellRoofSlate','darkWood',0x595a85,0x40395e],
+  mornhall: ['mornhallFloorShale','mornhallCutRock','slate','castIron',0x4d6483,0x343e5a],
+  yoimi:    ['riverPebble','plasterLime','yoimiBlackTile','cedarWood',0x75566a,0x4b405e]
+};
+function wallAxes([w,d]){
+  return [['N',w,0,-d/2,0],['S',w,0,d/2,Math.PI],['E',d,w/2,0,-Math.PI/2],['W',d,-w/2,0,Math.PI/2]];
+}
+function outsideProfile(ctx,c,active,bottom){
+  const plan=ctx.room.planV4,city=c.city;
+  const site=[plan.owner,plan.archetype,ctx.district,ctx.terrainProfile,ctx.streetLayout].join('/');
+  const quay=/wharf|waterside|boat|harbor|harbour|ferry|canal|quay|tidal|crescent_bay|dock|stilt|islands|river|beach|seaside/.test(site);
+  const cave=city==='mornhall'||active.y<=-2.35&&!/waterside|boat|ship-hold/.test(site);
+  const tree=!cave&&(city==='sylvane'||/tree-well|canopy|treetop|hammock/.test(site));
+  const water=cave?/ferry|river/.test(site):quay||city==='ashport';
+  const [road,wall,roof,post,near,far]=streetFinish[city];
+  // 岩窟里的摆渡处保留暗河。临水层从窗下看到码头，升到塔顶仍俯瞰同一片港湾。
+  const level=bottom-(tree?1.74:water?1.18:.56);
+  return {city,wall,roof,post,near,far,level,cave,tree,water,road:cave?'strataRock':road,
+    rock:city==='mornhall'?'mornhallCutRock':city==='kalmor'?'kalmorBasaltCol':'strataRock',
+    pane:c.dim?far:ctx.timeOfDay==='night'?0xa26741:0x96705e};
+}
+
+// 近墙退场后还能看见脚下的巷边与低处树叶。最高点压在本层脚面以下，
+// 避开正对门的位置，留出通向远排的横巷。
+function vergeDetails(k,e,len,seed,door){
+  const {near,far,city,post}=e;
+  const n=Math.ceil((len+4)/3.4);
+  for(let j=0;j<n;j++){
+    const v=stableCode(seed+'@'+j),u=(len+4)*((j+.5)/n-.5);
+    if(Math.abs(u-door)<1.95||v%5===1)continue;
+    const z=-4.67-v%8*.22;
+    k.withTransform({x:u,z,yaw:(v%9-4)*.065},()=>{
+      if(e.cave){
+        for(let i=-1;i<=1;i++){
+          const r=.66+((v>>4)+i)%3*.15;
+          k.cylinder(e.rock,i*.68,.058,-Math.abs(i)*.39,r*.68,r,.32+(i+1)*.094,6,i?far:near);
+        }
+        k.rod(post,[-1.46,.187,.72],[1.21,.103,.82],.092,near);
+      }else if(e.tree){
+        k.rod('rootBark',[-1.78,.13,.04],[1.61,.58,-.84],.28,far);
+        for(let i=-2;i<=2;i++){
+          const r=.67+((v+i)%3)*.24;
+          k.ball(i%2?'moss':'leaf',i*.68,.24+r*.22,(i%2)*.48,r,.64*r,r*.87,i%2?near:far);
+        }
+      }else if(e.water){
+        k.box('boardwalk',0,.113,0,2.89,.21,1.11,0,0,0,far);
+        for(const s of both){
+          k.cylinder(post,s*1.26,.267,.38,.109,.149,.62,7,near);
+          k.cylinder('ropeHemp',s*1.26,.429,.38,.137,.149,.156,7,near);
+        }
+        for(let i=0;i<3;i++)k.ring('ropeHemp',.51,.267+i*.067,.02,.33-i*.05,.041,Math.PI/2,0,0,near);
+      }else if(city==='kalmor'){
+        for(const s of both)k.rod('copperPipe',[-1.46,.17,s*.16],[1.46,.17,s*.16],.128,near);
+        for(const s of both)k.box('castIron',s*.99,.159,0,.102,.32,.71,0,0,0,far);
+      }else{
+        const snow=city==='velk',wall=city==='yoimi'?'yoimiIshigaki':'weatheredStone';
+        k.box(wall,0,.116,0,2.33,.232,.76,0,0,0,far);
+        for(let i=-2;i<=2;i++){
+          const r=.39+((v+i)%3)*.081;
+          k.ball(snow?'snow':'leaf',i*.47,.211,i%2*.147,r,.206+i*.035,r*.83,i%2?near:far);
+        }
+      }
+    });
+  }
+}
+
+// 公共路基跨过四角，深底仅在最低可站层以下。门外踏步和排水带保留在切口前景。
+function outsideBed(k,ctx,e,basement){
+  const {room}=ctx,plan=room.planV4,[w,d]=plan.size,{level,road,water,tree,cave,near,far,post}=e;
+  const deep=Math.min(level,...plan.slabs.map(s=>s.y))-2;
+  const apron=water?'wetLine':tree?'moss':road;
+  const ground=water?0x365477:tree?0x41565a:far;
+  k.box('basalt',0,deep,0,w+76,.21,d+76,0,0,0,far);
+  for(const [side,len,x,z,yaw] of wallAxes(plan.size)){
+    const horizontal=side==='N'||side==='S';
+    const seed=stableCode(plan.owner+'/apron/'+side);
+    k.withTransform({x,z,yaw,y:level},()=>{
+      // 斜角转镜时也不截断。长边含角、短边正好抵齐，避免两层地面重合。
+      k.box(apron,0,-.105,-19,len+(horizontal?76:0),.21,38,0,0,0,ground);
+      const verge=tree||water?'boardwalk':cave?'slate':e.city==='velk'?'snowSlush':'retainAshlar';
+      const width=horizontal?len+2.64:len;
+      k.box(verge,0,.039,-.66,width,.078,1.32,0,0,0,near);
+      k.box(post,0,.084,-1.26,width,.096,.117,0,0,0,far);
+      // 墙脚连续下探至坡底，地坑和阁层均不会出现向下透空的缝。
+      k.box(road,0,-.31,-.03,len,.81,.068,0,0,0,far);
+      const entrance=!basement&&plan.door.wall===side;
+      const u=(side==='S'||side==='W'?-1:1)*(horizontal?room.door.x:room.door.z);
+      vergeDetails(k,e,len,seed,entrance?u:Infinity);
+      if(entrance){
+        const height=Math.min(.51,-level-.09),pad=-level-height-.09;
+        for(let i=0;i<3;i++){
+          const h=height*(1-i/3);
+          k.box(verge,u,pad+h/2+.08,-.48-i*.315,2.12+.14*i,h,.35,0,0,0,near);
+        }
+        if(pad>.01){
+          const h=pad;
+          k.box(post,u,.08+h/2,-.74,2.4,h,1.11,0,0,0,far);
+          k.box(verge,u,h+.071,-.77,2.54,.069,1.21,0,0,0,near);
+        }
+      }
+      if(water){
+        // 暗水用不透明潮线和短碎反光，避免水面着色器穿过室内地板。
+        for(let i=0;i<32;i++){
+          const a=stableCode(seed+'/'+i);
+          k.box('slate',((a%101)/100-.5)*(len+3),.008+i*.00034,-1.68-((a>>8)&63)*.17,
+            .21+(a%9)*.19,.012,.032+(i%4)*.021,0,i%2?.08:-.04,0,i%3?0x50798a:0x71969b);
+        }
+      }else if(!tree){
+        const lane=1.48+(seed%4)*.31;
+        for(const s of both){
+          const v=lane/2*s+1.47+lane/2;
+          k.box(road,0,.011,-v,len,.022,.24,0,0,0,near);
+        }
+        for(let i=0;i<len/1.8;i++){
+          const u=(i+.43)*1.8-len/2;
+          k.box(verge,u,.007,-1.57-lane*.48,1.55,.014,lane*.69,0,0,0,i%3?far:near);
+        }
+      }
+      for(let i=0;i<len/2.2;i++){
+        const x=-len/2+(i+.4)*2.2;
+        const a=stableCode(seed+'#'+i);
+        if(tree||water){
+          if(entrance&&Math.abs(u-x)<1.42)continue;
+          k.cylinder(post,x,.12,-1.23,.095,.124,.45,7,far);
+          k.cylinder('ropeHemp',x,.26,-1.23,.116,.116,.069,7,near);
+        }else if(a%3!==0){
+          const mat=cave?e.rock:e.city==='velk'?'snow':'mossJoint';
+          for(const s of both)k.ball(mat,x+s*.23,.012,-(3.84+a%5*.21),.47,.11+a%4*.053,.33,s>0?near:far);
+        }
+      }
+    });
+  }
+}
+
+// 断崖沿节理退台。洞室还有跨空木栈和承托斜撑，低层与地面街区用不同剖面。
+function outsideRock(k,e,w,h,n,back){
+  const {rock,near,far,post}=e;
+  const tint=back?far:near;
+  const seam=h*(.34+n%4*.073);
+  k.withTransform({scale:[w*.68,1,back?1.65:1.39],yaw:(n%7-3)*.048},()=>{
+    k.cylinder(rock,0,seam*.46,0,.92,1.09,seam*1.12,7,tint);
+    k.cylinder(rock,.087,(seam+h)/2,-.096,.68,.91,h-seam+.32,6,tint);
+    k.cylinder('slate',0,seam,.028,.93,1,.24,7,far);
+    k.cylinder(e.city==='velk'&&!e.cave?'snow':rock,.08,h-.07,-.102,.53,.74,.33,6,near);
+  });
+  if(back)return;
+  const y=Math.min(2.46,seam*.74);
+  k.box(post,0,y,1.29,w+.04,.21,.99,0,0,0,tint);
+  k.box(post,0,y+.75,1.75,w+.04,.088,.084,0,0,0,near);
+  for(const s of both){
+    const x=s*w*.32;
+    k.box(post,x,y+.31,1.75,.116,1.04,.116,0,0,0,tint);
+    k.rod(post,[x,.09,.56],[x,y,1.72],.097,tint);
+  }
+  if(e.cave&&n%2)k.box('mortar',0,y+1.13,1.36,.24,.42,.29,0,0,0,e.pane);
+}
+
+function outsideTree(k,e,w,h,n,back){
+  const tint=back?e.far:e.near,lean=(n%7-3)*.22,r=w*.14;
+  const a=[lean,h*.55,0],crown=[-lean*.44,h,.13];
+  k.rod('rootBark',[0,-.45,0],a,r,tint);
+  k.rod('bark',a,crown,r*.69,tint);
+  for(const s of both){
+    const end=[s*w*.39,h*(s>0?.79:.68),.29*s];
+    k.rod('rootBark',a,end,r*.43,tint);
+    k.rod('bark',[0,.8,0],[s*w*.31,0,1.15],r*.46,tint);
+    for(let j=0;j<3;j++){
+      const x=end[0]+s*(j-1)*r,z=end[2]+(j%2)*.59;
+      k.ball('leaf',x,end[1]+(n+j)%3*.21,z,1.57*r,.81*r,1.39*r,j===1?e.far:tint);
+    }
+  }
+  k.ball('leaf',crown[0],h,.13,w*.54,h*.18,1.73,tint);
+  if(back||n%3===0)return;
+  const y=Math.min(3.7,h*.45);
+  k.cylinder('boardwalk',lean,y,0,w*.46,w*.45,.24,10,tint);
+  for(let j=-2;j<=2;j++){
+    const x=lean+Math.sin(j*.63)*w*.42,z=Math.cos(j*.63)*w*.42;
+    k.rod('bamboo',[x,y,z],[x,y+.71,z],.056,tint);
+    if(j<2)k.rod('ropeHemp',[x,y+.67,z],[lean+Math.sin((j+1)*.63)*w*.42,y+.67,Math.cos((j+1)*.63)*w*.42],.038,e.near);
+  }
+}
+
+function outsideHouse(k,e,w,h,n,back){
+  const {city,roof,post,wall,near,far}=e;
+  const tint=back?far:near;
+  const snow=city==='velk',paper=city==='yoimi',factory=city==='kalmor',arch=city==='blackwell';
+  const depth=back?2.72:3.34,face=depth/2;
+  const sill=arch?Math.min(2.8,h*.45):e.water?1.38:0;
+  k.box(wall,0,(h+sill)/2,0,w,h-sill,depth,0,0,0,tint);
+  if(arch){
+    const r=w*.36;
+    for(const s of both){
+      k.box(wall,s*w*.43,sill/2,0,w*.16,sill,depth,0,0,0,tint);
+      for(let j=0;j<6;j++){
+        const a=(j+.5)*Math.PI/12;
+        k.box('weatheredStone',s*r*Math.cos(a),sill-r+r*Math.sin(a),face-.09,.34,r*.29,.34,
+          0,0,s*a,tint);
+      }
+    }
+    k.box('basalt',0,sill/2,-.43,w,sill,.21,0,0,0,far);
+  }else if(sill){
+    for(const s of both)for(const t of both)k.cylinder(post,s*w*.38,sill*.5,t*face*.82,.135,.16,sill,7,tint);
+    k.rod(post,[-w*.38,.12,face*.83],[w*.38,sill,face*.83],.068,tint);
+    k.box('boardwalk',0,sill,face,w+.16,.19,.89,0,0,0,tint);
+  }
+  const rise=factory?.24:paper?.63:snow?2.22:arch?1.92:city==='alden'?1.53:1.14;
+  const run=face+(paper?.49:.25),angle=Math.atan2(rise,run);
+  // 屋脊、瓦坡、悬山封板，纸灯坂长出二层檐，金穗在屋面上开阁窗。
+  for(const s of both){
+    k.box(roof,0,h+rise/2,s*run/2,w+.35,.204,Math.hypot(run,rise)+.12,s*angle,0,0,tint);
+    k.box(post,0,h-.087,s*run,w+.41,.13,.131,0,0,0,far);
+    for(let i=0;i<4;i++){
+      const dy=rise*.25;
+      k.box(wall,s*(w/2-.06),h+dy*(i+.5),0,.12,dy,depth*(1-i*.25),0,0,0,tint);
+    }
+  }
+  k.box(post,0,h+rise+.085,0,w+.58,.17,.21,0,0,0,tint);
+  if(!back){
+    for(const s of both)k.box(post,s*w*.46,(h+sill)*.5,face,.128,h-sill,.185,0,0,0,tint);
+    k.box(post,0,h-1.87,face,w,.165,.19,0,0,0,far);
+    if(city==='alden'&&n%2){
+      k.box(wall,.43,h+.33,face-.22,1.17,.86,.86,0,0,0,near);
+      k.box(roof,.43,h+.81,face-.21,1.39,.14,1.23,.18,0,0,near);
+      k.box(post,.43,h+.39,face+.23,.59,.6,.056,0,0,0,far);
+    }
+    if(paper){
+      k.box(roof,0,h-1.83,face+.43,w+.29,.15,1.31,.31,0,0,near);
+      for(let j=0;j<8;j++)k.box(post,(j-3.5)*w*.103,h-2.76,face+.08,.076,1.71,.12,0,0,0,near);
+      if(n%3)for(let j=0;j<3;j++)
+        k.box('velvet',w*(j-1)*.169,h-2.39,face+.77,w*.158,.66,.07,0,0,0,n%2?0x602f49:0x414462);
+    }
+  }
+  const bays=factory?4:Math.max(2,Math.floor(w/1.45));
+  for(let j=0;j<bays;j++){
+    const x=((j+.5)/bays-.5)*w*.9,y=h-1.13;
+    k.box(post,x,y,face+.032,.84,1.27,.09,0,0,0,far);
+    if((n+j)%3===0||paper){
+      k.box('mortar',x,y,face+.085,.63,.93,.027,0,0,0,e.pane);
+      k.box(post,x,y,face+.114,.057,1.07,.056,0,0,0,far);
+    }
+  }
+  if(factory){
+    const top=h+2.5+n%4;
+    k.cylinder('brick',w*.27,top/2,0,.38,.58,top,10,tint);
+    for(const y of [top-.24,top-.71])k.cylinder(post,w*.27,y,0,.456,.456,.15,10,near);
+    k.rod('copperPipe',[-w*.35,.12,face+.25],[-w*.35,h-.52,face+.25],.177,tint);
+    k.rod('copperPipe',[-w*.35,h-.52,face+.25],[w*.49,h-.52,face+.25],.177,tint);
+  }else if(arch&&back){
+    k.cylinder(wall,w*.24,h*.57,0,1.04,1.14,h*1.14,8,near);
+    k.cylinder(roof,w*.24,h*1.14+1.53,0,.056,1.33,3.18,8,near);
+  }else if(snow||city==='alden'){
+    k.box('brick',-w*.32,h+rise-.22,-.57,.48,2.27,.49,0,0,0,tint);
+    k.box(snow?roof:post,-w*.32,h+rise+.94,-.57,.67,.23,.64,0,0,0,tint);
+  }else if(e.water){
+    k.rod(post,[0,0,face+.61],[0,h+2.62,face+.61],.088,tint);
+    k.rod(post,[-w*.38,h+.99,face+.61],[w*.38,h+.99,face+.61],.071,tint);
+    for(const s of both)k.rod('ropeHemp',[0,h+2.52,face+.61],[s*w*.44,sill,face+.68],.026,tint);
+  }
+}
+
+function outsideStreet(k,e,len,seed){
+  const {city,cave,water,tree}=e;
+  for(const back of [true,false]){
+    // 把四角分给对角线两侧的街坊。近排留巷，透出后排不等高的屋脊。
+    const width=len+(back?18:5.4);
+    const count=Math.max(2,Math.round(width/(back?5.44:4.68)));
+    const weights=Array.from({length:count},(_,i)=>.83+(stableCode(seed+'/'+i)%33)*.011);
+    const pitch=width/weights.reduce((a,b)=>a+b);
+    let edge=-width/2;
+    const gap=seed%count;
+    for(let i=0;i<count;i++){
+      const w=pitch*weights[i],x=edge+w/2;
+      edge+=w;
+      const n=stableCode(seed+'/'+(back?'ridge':'lane')+'/'+i);
+      const rock=cave||city==='velk'&&back&&n%3!==0||city==='kalmor'&&!back&&n%3===0;
+      const grove=tree&&(!back||city==='sylvane')||!rock&&city==='yoimi'&&!back&&(i===gap||n%4===0);
+      if(!back&&!grove&&!cave&&(i===gap||water&&(i+seed)%3===0)){
+        if(water){
+          for(const s of both){
+            k.cylinder('darkWood',x+s*.66,.83,-3.14,.117,.163,1.66,8,e.near);
+            k.cylinder('ropeHemp',x+s*.66,1.31,-3.14,.164,.164,.18,8,e.near);
+          }
+          k.box('boardwalk',x,.81,-3.49,2.18,.24,2.3,0,0,0,e.near);
+        }else if(city==='alden'||city==='velk'){
+          k.cylinder('bark',x,1.41,-4.92,.11,.28,2.86,7,e.far);
+          for(let j=0;j<4;j++)k.cylinder(city==='velk'&&j%2?'snow':'leaf',x,2.13+j*.95,-4.92,
+            .05,1.61-j*.22,2.71,8,j%2?e.near:e.far);
+        }
+        continue;
+      }
+      const z=back?-11.38-(n%3)*.18:-5.27-(n%7)*.29;
+      const h=back?7.8+(n%11)*.53:4.4+(n%9)*.35;
+      k.withTransform({x,z,yaw:(n%5-2)*(back?.028:.052)},()=>{
+        if(rock)outsideRock(k,e,w,h,n,back);
+        else if(grove)outsideTree(k,e,w,h,n,back);
+        else outsideHouse(k,e,w-.23,h,n,back);
+      });
+    }
+  }
+}
+
+function outsideRoom(k,ctx,p,active,bottom,basement){
+  const plan=ctx.room.planV4,e=outsideProfile(ctx,p.craft,active,bottom);
+  // 每个方向和路基各自合批，跟随房间一起释放。先清投影位，再交给室内投影合批器。
+  function mount(id,draw,wall){
+    if(!ctx.motion)return draw(k);
+    ctx.motion({id,pivot:[0,0,0],draw,update(root){
+      if(root.userData.streetBed)return;
+      if(wall)Object.assign(root.userData,{cutKind:'roomWall',wall});
+      else Object.assign(root.userData,{streetBed:true,streetTone:e.far});
+      root.traverse(node=>{
+        node.userData.noPick=true;
+        node.raycast=()=>{};
+        node.castShadow=node.receiveShadow=false;
+      });
+    }});
+  }
+  mount('room-street-bed',kit=>outsideBed(kit,ctx,e,basement));
+  for(const [side,len,x,z,yaw] of wallAxes(plan.size)){
+    const seed=stableCode(plan.owner+'/outside/'+side);
+    mount('room-outside/'+side,kit=>kit.withTransform({x,z,yaw,y:e.level},()=>{
+      // 墙根压条接入檐沟，包围盒内沿与近墙接近，防止镜头进了街巷才退场。
+      kit.box(e.post,0,.133,-.23,len,.21,.72,0,0,0,e.far);
+      outsideStreet(kit,e,len,seed);
+    }),side);
+  }
+}
+
+// 外墙每跨独立，门洞按室内落脚点切出。跨距和实墙节奏由城市、用途、门牌及楼层共同决定。
+function wallLantern(k,c,variant){
+  const {post,rim,city}=c;
+  const r=city==='yoimi'?.21:city==='mornhall'?.17:.14;
+  k.box(post,0,0,.089,.24,.72,.164);
+  k.rod(rim,[0,-.27,.15],[0,-.27,.43],.043);
+  k.rod(rim,[0,-.35,.12],[0,-.24,.4],.022);
+  k.cylinder('paper',0,0,.42,r,r*.84,.43,variant%2?6:8,0xffc471);
+  for(const sign of both){
+    k.cylinder(rim,0,sign*.229,.42,r+.04,r+.03,.061,8);
+    k.rod(post,[sign*r,-.23,.42],[sign*r,.23,.42],.019);
+  }
+  if(city==='sylvane'||city==='yoimi')k.ball(rim,0,-.34,.42,.045,.096,.045);
+  else k.cylinder(post,0,.314,.42,.05,r+.041,.12,8);
+}
+// 灯臂从门楣伸到门内，保持门洞净空。剖掉近墙时，门内的投光仍来自原门楣。
+function lintelLight(k,c,h,shade){
+  const metal=c.rim;
+  for(const side of both){
+    const u=side*.34;
+    k.rod(metal,[u,h-.16,.12],[u,h-.16,1.19],.036);
+    k.rod(metal,[u,h-.32,.1],[u,h-.16,.67],.023);
+  }
+  if(shade==='hood'){
+    k.box('castIron',0,h-.18,1.03,1.08,.098,.48);
+    k.box('paper',0,h-.29,1.03,.91,.15,.32,0,0,0,0xffddaa);
+    for(const u of [-.45,-.22,.22,.45])k.box('copper',u,h-.28,1.03,.036,.21,.361);
+  }else{
+    k.box(metal,0,h-.17,1.05,.85,.092,.19);
+    k.cylinder(metal,0,h-.24,1.05,.13,.287,.14,8);
+    k.cylinder('paper',0,h-.397,1.05,.18,.143,.208,8,0xffc87c);
+    k.cylinder('brass',0,h-.514,1.05,.183,.16,.04,8);
+    for(const side of both)k.rod(metal,[side*.18,h-.287,1.05],[side*.133,h-.53,1.05],.021);
+  }
+}
+function outerShell(kit,ctx,p,y0,y1,active) {
+  const {room}=ctx,plan=room.planV4,c=p.craft;
+  const h=y1-y0,basement=y1<=0,windows=[];
+  const slab=room.surfaces.find(s=>s.y===y0);
+  for(const [wall,len,x,z,yaw] of wallAxes(plan.size)) {
+    const entry=wall===plan.door.wall&&y0===0;
+    const offset=(wall==='S'||wall==='W'?-1:1)*(wall==='S'||wall==='N'?room.door.x:room.door.z);
+    const at=Math.max(-len/2+.66,Math.min(len/2-.66,offset));
+    const half=entry?Math.min(1.06,len/2-Math.abs(at)-.04):0;
+    const seed=stableCode(plan.owner+'/'+wall+'/'+y0),sconces=[];
+    let serviceLamp;
+    const shade=entry&&!c.dim&&slab&&h>=2.78&&p.entryShade;
+    if(shade){
+      const drop=Math.min(3,h)-(shade==='hood'?.31:.39);
+      registerRoomLight(ctx,{id:slab.slabId+'.lintel',kind:'door',main:true,slab:slab.slabId,floor:slab.floor,
+        position:[x+Math.cos(yaw)*at+Math.sin(yaw)*1.1,drop,z-Math.sin(yaw)*at+Math.cos(yaw)*1.1],
+        drop,distance:5.5,color:shade==='hood'?0xffdca6:0xffbd79,intensity:1});
+    }
+    const draw=k=>k.withTransform({x,z,yaw,y:y0},()=>{
+      function span(a,b) {
+        const back=wall===({N:'S',S:'N',E:'W',W:'E'})[plan.door.wall];
+        const rhythms=c.sacred?['nAn.','A.A','nn.A.']:c.works?['.t.A','tt..','o..t']:['.An.','o..A','A.t.','nn..','A..'];
+        const rhythm=p.bays?.[wall]??(y0===0&&c.lodge?c.lodge[back?0:1]:rhythms[seed%rhythms.length]);
+        const n=Math.max(1,Math.round((b-a)/c.bay));
+        const forms=Array.from({length:n},(_,i)=>rhythm[i%rhythm.length]);
+        if(n===1&&back)forms[0]='A';
+        if(back&&n>1&&!forms.includes('.'))forms[n-1]='.';
+        const widths=forms.map(v=>v==='A'?1.28:v==='n'?.75:v==='t'?1.14:1);
+        const unit=(b-a)/widths.reduce((s,t)=>s+t,0);
+        let edge=a;
+        const blank=forms.findIndex((v,i)=>v==='.'&&widths[i]*unit>1.28);
+        if(unit<.02)return;
+        for(let i=0;i<n;i++) {
+          const dx=unit*widths[i],mid=edge+dx/2,variant=(seed+i)%7;
+          edge+=dx;
+          const glazed=!basement&&h>2.22&&dx>=1.36&&forms[i]!=='.'&&forms[i];
+          // 暖台挡住墙脚，在晾衣架旁的下一格实墙增设检修灯。
+          const service=plan.family==='N03'&&back&&!y0&&!c.dim&&blank>=0&&i>blank&&
+            forms[i]==='.'&&dx>1.28&&!forms.slice(blank+1,i).includes('.');
+          const lamp=!c.pitch&&(i===blank||service)&&h>2.3&&slab&&(back||c.dim||basement||c.city==='mornhall'||c.city==='ashport');
+          // 侧窗隔着磨砂玻璃，只有主窗及其洞口参与反照。
+          const frosted=glazed&&!c.dim&&p.clearWall&&wall!==p.clearWall;
+          const panel=frosted?{...p,craft:{...c,pane:'linen',hue:p.frostColor??0x80949e}}:p;
+          k.withTransform({x:mid},()=>wallBayV4(k,panel,dx,h,variant,basement,glazed));
+          if(p.sillDetail&&glazed&&!y0&&dx>1.8&&!entry)
+            k.withTransform({x:mid},()=>p.sillDetail?.(k,dx,wall));
+          if(back&&i===blank&&!y0&&h>2.3&&dx>1.34)
+            k.withTransform({x:mid,y:1.28},()=>interiorFinish.activityRail?.(k,p,plan,dx));
+          if(lamp){
+            const drop=Math.min(h-.51,service?2.09:p.entryShade?2.42:2.08),reach=.63;
+            k.withTransform({x:mid,y:drop},()=>wallLantern(k,c,variant));
+            const position=[x+Math.cos(yaw)*mid+Math.sin(yaw)*reach,y0+drop,z-Math.sin(yaw)*mid+Math.cos(yaw)*reach];
+            sconces.push(position);
+            // 供热层离操作位较远，检修灯跟墙体一同剖切，避开近景灯的距离筛选。
+            if(service&&ctx.motion)serviceLamp=position;
+            else registerRoomLight(ctx,{id:slab.slabId+'.sconce.'+wall+'.'+mid,kind:'room',slab:slab.slabId,floor:slab.floor,
+              position,
+              drop,distance:c.dim||p.entryShade?5.6:4.9,color:c.dim?0xffca84:0xffd397,intensity:c.dim?1.12:.74});
+          }else if(!glazed&&!basement&&c.city==='alden'&&interiorFinish.panel)
+            k.withTransform({y:-y0},()=>interiorFinish.panel(k,p,mid,dx,y0,y1,false,variant));
+          if(glazed&&!c.dim&&!frosted){
+            const drop=Math.min(h-.57,c.sill+.15+Math.min(1.27,(h-c.sill-.6)*.56));
+            windows.push({wall,drop,x:x+Math.cos(yaw)*mid+Math.sin(yaw)*.91,z:z-Math.sin(yaw)*mid+Math.cos(yaw)*.91});
+          }
+        }
+      }
+      if(!entry)return span(-len/2,len/2);
+      span(-len/2,at-half);span(at+half,len/2);
+      k.withTransform({x:at},()=>{
+        const upper=Math.min(3,h);
+        if(h>upper)k.box(p.wall==='washiPanel'?'plasterLime':p.wall,0,(h+upper)/2,-.145,2*half,h-upper,.29);
+        thresholdV4(k,c,half,upper);
+        if(shade)lintelLight(k,c,upper,shade);
+        p.gateDetail?.(k,half,upper);
+      });
+    });
+    if(entry){
+      // 门槛与下方基石留在静态地面组，近墙隐去后仍然接住入口，但不占门内净宽。
+      kit.withTransform({x,z,yaw},()=>{
+        const span=2*half;
+        kit.box(c.city==='yoimi'?'cedarWood':'stairNosing',at,-.079,-.188,span,.15,.378);
+        kit.box(c.rim,at,.004,-.044,span,.009,.061);
+        kit.box(c.base,at,-.405,-.133,span,.502,.26,0,0,0,0xaca19b);
+        kit.box('basalt',at,-1.332,-.101,span,1.352,.22,0,0,0,0x595363);
+      });
+    }
+    if(ctx.motion)ctx.motion({id:plan.id+'.wall.'+wall+'.'+y0,pivot:[0,0,0],draw,update(group){
+      group.userData.cutKind='roomWall';
+      group.userData.wall=wall;
+      if(sconces.length)p.mountLamps?.(group,sconces);
+      if(serviceLamp&&!group.getObjectByName('service-lamp')){
+        const bulb=new T.PointLight(0xffc17a,4.2,5.4,1.45);
+        bulb.name='service-lamp';
+        bulb.position.fromArray(serviceLamp);
+        group.add(bulb);
+      }
+    }});
+    else draw(kit);
+  }
+  if(!basement&&slab&&y0<=Math.max(0,active.y))sillLight(ctx,p,slab,windows);
+}
+
+function detailWall(k,ctx,p,wall,surface) {
+  const {room}=ctx,along=wall.axis==='x',yaw=along?0:-Math.PI/2;
+  const opening=room.planV4.openings[room.partitions.indexOf(wall)];
+  const family=({screen:'shoji',curtain:'curtain',arch:'colonnade'})[opening?.kind]??
+    (p.style==='stone'?'grille':p.style==='shoji'?'screenFold':'halfWall');
+  const id='interior.partition.'+family+'.w2';
+  for(const [index,s] of room.solids.filter(a=>a.source===wall.id).entries()) {
+    const span=(along?s.halfX:s.halfZ)*2,n=Math.max(1,Math.round(span/2.5));
+    const draw=kit=>kit.withTransform({...s,yaw},()=>{
+      for(let i=0;i<n;i++)kit.withTransform({x:span*((i+.5)/n-.5)},()=>{
+        const asset=span/n>2.85?id.replace('w2','w4'):id;
+        const height=family==='halfWall'?1.25:2.2;
+        const remap={...p.remap};
+        if(!s.y&&room.planV4.family==='N08'){
+          // 浴区只有一扇透光，其余用染布。
+          if(index!==0||i!==Math.floor(n/2))remap.paper=remap.washiPanel='linen';
+        }
+        if(!s.y&&p.wardCurtains)remap.velvet=(index+i)%2?'canvas':'linen';
+        if(!modelFit(kit,asset,span/n,height,.14,{remap})){
+          kit.box(family==='curtain'?'velvet':p.wall,0,height/2,0,span/n,height,.14,0,0,0,
+            family==='curtain'?p.runner:0xffffff);
+          for(const y of [.1,height-.1])kit.box(p.trim,0,y,0,span/n,.13,.168);
+        }
+      });
+    });
+    roomPartition(k,ctx,room.id+'.'+wall.id+'.'+index,surface,draw);
+  }
+  const frame=kit=>kit.withTransform({...opening.at,yaw},()=>{
+    const w=opening.width;
+    for(const s of both)kit.box(p.trim,s*(w/2+.014),1.126,0,.088,2.252,.195);
+    kit.box(p.trim,0,2.292,0,w+.22,.146,.2);
+    // 乐舍从外门到内厅的第二道门，侧灯留在门柱外，不占用通行宽度。
+    if(!surface.y&&room.planV4.family==='N06'&&!p.craft.dim){
+      const x=w/2+.159;
+      kit.rod(p.metal,[w/2,2.245,0],[x,2.245,0],.032);
+      for(const y of [1.852,2.22])kit.cylinder(p.metal,x,y,0,.142,.142,.052,8);
+      kit.cylinder('light',x,2.04,0,.122,.122,.326,8);
+      registerRoomLight(ctx,{id:wall.id+'.usher',kind:'room',main:true,slab:surface.slabId,
+        floor:surface.floor,position:[opening.at.x+x*Math.cos(yaw),2.04,opening.at.z-x*Math.sin(yaw)],
+        drop:2.04,distance:5.6,color:0xffc475,intensity:1.88});
+    }
+  });
+  // 门楣和立柱同时让视，门底压条仍贴在地板上。
+  roomPartition(k,ctx,room.id+'.'+wall.id+'.frame',surface,frame);
+  k.withTransform({...opening.at,yaw},()=>k.box(p.metal,0,.008,0,opening.width,.016,.085));
+}
+
+// 石窗公寓的床、折毯和床头柜都在原卧具实体内。转身时只让开高背板。
+function windowBed(k,ctx,c,s,w,d){
+  const place=(q,draw)=>q.withTransform({...c.at,yaw:c.yaw},draw);
+  const x=-.167*w;
+  place(k,()=>{
+    k.contact(0,0,0,w,d);
+    k.box('darkWood',x,.145,0,w*.61,.29,d*.919);
+    k.box('cedarWood',x,.31,0,w*.65,.08,d*.95);
+    k.box('linen',x,.417,0,w*.628,.134,d*.919);
+    k.ball('linen',x,.532,-d*.333,w*.235,.091,.205,0xffe8bd);
+    k.box('felt',x,.527,d*.116,w*.634,.087,d*.688,0,0,0,0x377276);
+    k.box('velvet',x,.608,d*.311,w*.618,.075,d*.199,0,0,0,0x923731);
+    for(const i of both){
+      k.box('linen',x,.649,d*.311+i*.153,w*.616,.009,.028,0,0,0,0xd7ac68);
+      k.box('linen',x+i*w*.265,.575,d*.116,.027,.01,d*.684,0,0,0,0xffdfac);
+    }
+    const u=w*.327,v=-d*.244;
+    k.box('darkWood',u,.23,v,w*.26,.46,.76);
+    k.box('cedarWood',u,.493,v,w*.291,.066,.79);
+    k.cylinder('glazedTile',u+.117,.622,v-.143,.107,.08,.192,10,0x7bb3a4);
+    k.ring('brass',u+.225,.631,v-.143,.059,.015);
+    for(const i of both){
+      k.box('velvet',u-.058,.544,v+.145+i*.085,.398,.036,.17,0,0,0,0x7a312e);
+      k.box('paper',u-.058,.58,v+.145+i*.085,.379,.036,.162);
+      for(let j=-1;j<=1;j++)k.box('darkWood',u-.058+j*.069,.6,v+.145+i*.085,.009,.005,.12);
+    }
+  });
+  roomPartition(k,ctx,c.id+'.bedhead',s,q=>place(q,()=>{
+    const z=-d*.478;
+    q.box('darkWood',x,.544,z,w*.66,.91,.08);
+    for(let i=-3;i<=3;i++)q.box('cedarWood',x+i*w*.09,.765,z+.047,w*.08,.38,.033);
+    q.box('brass',x,1,z,w*.667,.032,.119);
+  }));
+}
+
+// 操作面与高件分别绘制。尺寸取经过朝向收边的实体，+Z 始终面向服务格。
+// 首件是 plan 的主工位。其余小件、支线工位仍由各城自行装配。
+function sideHall(k,ctx,p,c,s,w,d){
+  const plan=ctx.room.planV4;
+  if(plan.owner==='mornhall.p.window_flat'&&c.kind==='sleep'){
+    windowBed(k,ctx,c,s,w,d);
+    return true;
+  }
+  if(c.at.y)return false;
+  const key=plan.family==='N03'?'N03':plan.owner.split('.').at(-1);
+  const primary=plan.clusters[0]===c;
+  const place=(q,draw)=>q.withTransform({...c.at,yaw:c.yaw},()=>draw(q));
+  const high=(suffix,draw)=>{
+    const id=c.id+'.'+suffix;
+    roomPartition(k,ctx,id,s,q=>place(q,kit=>draw(kit,id)),{lightId:id});
+  };
+  const lamp=(x,z,h,power,tint=0xffce8c)=>high('workLight',(q,id)=>
+    taskLamp(q,ctx,{...c,id},x*w,z*d,h,tint,power));
+  if(!primary){
+    if(key==='glassworks_great'&&c.kind==='work'&&c.at.z===0)lamp(.38,-.29,2.17,2.38,0xffbd82);
+    if(key==='rail_station'&&c.kind==='storage'&&c.at.x<0)lamp(-.38,-.21,2.28,2.22);
+    if(key==='cable_station'&&c.asset.endsWith('.shelfRow'))lamp(-.39,-.28,1.94,2.1);
+    if(key==='stonewindow_inn'&&c.kind==='dining'&&c.at.z>0)lamp(.41,-.3,1.85,1.98);
+    if(key==='N03'&&c.kind==='storage'&&d>.72)lamp(.37,.05,2.03,2.32);
+    return false;
+  }
+  // 已有大型机械和车体保留原来的动画及让视。独立臂灯照向工人一侧。
+  if(key==='glassworks_great'){lamp(-.41,.18,2.31,2.64,0xffbc6b);return false;}
+  if(key==='rail_station'){lamp(.435,.16,2.39,2.28,0xffd298);return false;}
+  if(key==='cable_station'){lamp(-.426,.39,2.12,2.38,0xffddae);return false;}
+  if(key==='winch_lift'){lamp(.456,.27,1.87,1.72);return false;}
+  if(key==='tram_line'){lamp(.44,.28,1.78,1.4);return false;}
+  // 同一聚落房型可能缩成窄工位。只在能容下炉膛和两套餐具的格子装长桌。
+  if(key==='N03'&&(c.kind!=='hearth'||w<1.74||d<1.28))return false;
+  if(!['N03','bridge_rowhouse','window_flat','clocktower','manor_council','anchor_tavern',
+    'hammock_loft','branchrest_inn','canopy_cabin','gorge_coach_inn','stonewindow_inn',
+    'ryokan_moon','root_darkrooms'].includes(key))return false;
+
+  const ring=(m,x,y,z,r,t)=>k.ring(m,x,y,z,r,t,Math.PI/2);
+  function table(x,z,a,b,h,top='cedarWood'){
+    for(const i of both){
+      k.box('darkWood',x+i*a*.385,(h-.095)/2,z,.124,h-.095,b*.88);
+      k.box('bronze',x+i*a*.385,.084,z,.145,.063,b*.905);
+    }
+    k.box('darkWood',x,h*.37,z,a*.8,.11,.093);
+    for(let i=-1;i<=1;i++)k.box(top,x,h-.05,z+i*b/3,a,.1,b*.326);
+  }
+  function bowl(x,y,z,r,food){
+    k.cylinder('glazedTile',x,y+.065,z,r,r*.53,.13,12);
+    ring('brass',x,y+.127,z,r,.012);
+    k.cylinder('wood',x,y+.128,z,r*.88,r*.88,.012,12,food);
+  }
+  function pages(x,y,z,a,b,tilt){
+    k.withTransform({x,y,z,yaw:tilt},()=>{
+      k.box('velvet',0,.025,0,a,.05,b,0,0,0,0x823f31);
+      for(const i of both){
+        k.box('paper',i*a*.236,.067,0,a*.451,.043,b*.905);
+        for(let j=-2;j<=2;j++)k.box('darkWood',i*a*.236,.09,j*b*.136,a*(j===2?.19:.323),.005,.012);
+      }
+    });
+  }
+  function bundle(x,y,z,a,b,h,shade){
+    k.box('felt',x,y+h/2,z,a,h,b,0,0,0,shade);
+    for(const sign of both)k.box('ropeHemp',x+sign*a*.29,y+h/2,z,.039,h+.019,b+.024);
+    k.box('linen',x+a*.22,y+h+.018,z+.04,.128,.022,.171,0,.15);
+  }
+  place(k,()=>{
+    k.contact(0,0,0,w,d);
+    switch(key){
+      case 'N03': {
+        // 两头留碗，汤锅陷进炉膛。炉边的铜箍、炭条和手柄在剖面也完整。
+        table(0,0,w*.975,d*.75,.51);
+        k.box('basalt',0,.33,0,w*.39,.66,d*.72);
+        k.cylinder('castIron',0,.676,0,.417,.44,.078,16);
+        ring(p.craft.dim?'soot':'cinder',0,.718,0,.329,.037);
+        if(!p.craft.dim)registerRoomLight(ctx,{id:c.id+'.embers',kind:'bounce',slab:s.slabId,floor:s.floor,
+          position:[c.at.x,.946,c.at.z],drop:.946,distance:3.84,decay:0,color:0xffb363,intensity:.75});
+        k.cylinder('copper',0,.776,0,.298,.231,.156,16);
+        k.cylinder('wood',0,.856,0,.263,.26,.013,16,0xd57731);
+        for(const i of both){
+          k.ring('brass',i*.312,.802,0,.078,.021);
+          for(const j of both)bowl(i*w*.34,.514,j*d*.16,.147,(p.craft.code+i+j)%3?0xab5722:0x7f8c44);
+          k.box('wood',i*w*.331,.23,d*.427,w*.28,.46,d*.134);
+        }
+        break;
+      }
+      case 'window_flat': {
+        // 两人饭桌，一端给还没补好的矿工外套让出位置。
+        k.box('felt',0,.017,0,w*1.26,.025,d*1.14,0,0,0,0x823c35);
+        for(const i of both){
+          k.box('linen',i*w*.559,.035,0,.044,.013,d*1.102,0,0,0,0xbba16f);
+          for(let j=-5;j<=5;j++)k.box('linen',i*w*.596,.035,j*.218,.063,.014,.079,0,.76,0,0xbf924f);
+        }
+        table(-w*.095,0,w*.75,d*.76,.58,'wood');
+        for(const i of both){
+          k.cylinder('wood',w*.373,.195,i*d*.235,.236,.19,.39,10);
+          bowl(w*.104,.585,i*d*.18,.179,0xc57a39);
+          k.rod('brass',[-.051,.609,i*d*.195],[.013,.609,i*d*.112],.022);
+        }
+        k.box('felt',-w*.29,.598,0,w*.305,.034,d*.61,0,.045,0,0x336672);
+        ring('cedarWood',-w*.27,.641,.133,.199,.024);
+        for(let i=-2;i<=2;i++)k.rod('linen',[-w*.323+i*.032,.635,.068],[-w*.287+i*.032,.635,.189],.007);
+        for(let i=0;i<3;i++)k.cylinder(i===2?'brass':'velvet',-w*.385+i*.15,.702,-.32,.058,.06,.175,9);
+        break;
+      }
+      case 'bridge_rowhouse': {
+        // 联排的铁盘面包炉，石砧上是待揉的面团。
+        k.box('blackwellShale',-.25*w,.305,0,w*.423,.61,d*.8);
+        k.box('castIron',-.25*w,.633,0,w*.45,.087,d*.84);
+        table(.238*w,-.063*d,w*.47,d*.68,.56);
+        for(let i=0;i<3;i++){
+          k.ball('wood',-.25*w,.733,(i-1)*.328,.359,.119,.137,0xe4a054);
+          k.ball('linen',w*.218,.612,(i-1)*.207,.141,.076,.102);
+        }
+        k.rod('wood',[.08*w,.621,.31*d],[.413*w,.621,.31*d],.057);
+        break;
+      }
+      case 'clocktower': {
+        // 拆下的钟面、擒纵轮和并排铜锤。
+        table(0,0,w,d,.586,'darkWood');
+        const x=-w*.258;
+        k.cylinder('linen',x,.624,0,.39,.39,.068,24);
+        ring('brass',x,.669,0,.391,.027);
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          k.box('castIron',x+.312*Math.sin(a),.669,.312*Math.cos(a),.035,.014,.095,0,a);
+        }
+        for(const t of [.63,3.91])k.rod('castIron',[x,.694,0],[x+.285*Math.sin(t),.694,.285*Math.cos(t)],.022);
+        ring('brass',.213,.643,0,.272,.048);
+        for(let i=0;i<18;i++){
+          const a=i*Math.PI/9;
+          k.box('bronze',.213+.325*Math.sin(a),.65,.325*Math.cos(a),.045,.057,.105,0,a);
+        }
+        for(const sign of both){
+          k.rod('wood',[w*.26,.63,.15*sign],[w*.391,.63,.15*sign],.037);
+          k.cylinder('brass',w*.399,.68,.15*sign,.097,.137,.182,10);
+        }
+        break;
+      }
+      case 'manor_council': {
+        // 联署投票台，只有中间一只票匣，旁边是两色待点的票筹。
+        table(0,0,w,d*.84,.553,'parquet');
+        k.box('velvet',0,.568,0,w*.53,.023,d*.84,0,0,0,0x365048);
+        k.box('darkWood',0,.701,0,.69,.24,.54);
+        k.box('brass',0,.834,0,.72,.045,.58);
+        k.box('soot',0,.86,0,.41,.01,.055);
+        pages(-w*.308,.556,0,.811,.626,-.17);
+        for(const i of both){
+          const x=.92,z=.224*i;
+          k.box('bronze',x,.587,z,.684,.067,.358);
+          for(let j=0;j<5;j++)k.cylinder(i<0?'linen':'lacquerRed',x+(j-2)*.117,.651,z,.055,.055,.068,8);
+        }
+        break;
+      }
+      case 'anchor_tavern': {
+        // 从旧船拆下的弧肋板做成吧台，桶口、量杯和杯圈沿两边错开。
+        for(let i=-4;i<=4;i++){
+          const x=i*w*.108,z=(i*i*.015-.06)*d;
+          k.box('ashportFloorDeck',x,.301,z,w*.107,.602,d*.467);
+          k.box('cedarWood',x,.637,z,w*.109,.08,d*.51);
+          k.box('brass',x,.477,z+d*.236,w*.107,.043,.024);
+          if(i%2===0){
+            ring('ropeHemp',x,.694,z,.131,.018);
+            k.cylinder('bronze',x,.763,z,.089,.094,.174,10);
+            k.ring('brass',x+.087,.762,z,.051,.013);
+          }
+        }
+        for(const i of both){
+          k.cylinder('wood',i*w*.297,.26,-d*.35,.243,.225,.52,12);
+          ring('castIron',i*w*.297,.41,-d*.35,.248,.026);
+        }
+        break;
+      }
+      case 'hammock_loft': {
+        // 绳床领用处。帆布卷两端扎绳，旁边按长度分好绳圈。
+        table(0,0,w,d*.83,.44,'bamboo');
+        for(let i=-1;i<=1;i++){
+          k.rod(i===1?'felt':'canvas',[-w*.452,.59,i*.307],[-w*.173,.59,i*.307],.149);
+          for(const x of [-.39,-.23])k.ring('ropeHemp',x*w,.59,i*.307,.152,.021,0,Math.PI/2);
+        }
+        for(let i=0;i<4;i++)ring('ropeHemp',w*.304,.48+i*.068,0,.313-i*.012,.036);
+        break;
+      }
+      case 'branchrest_inn': {
+        // 保留树心，左右两端是树液试饮与交钥匙的不同操作面。
+        for(const sign of both){
+          const x=w*.313*sign;
+          k.cylinder('sylvaneCarvedCedar',x,.264,0,.59,.512,.528,10);
+          k.cylinder('splitLog',x,.579,0,.692,.712,.109,12);
+          ring('brass',x,.631,0,.673,.022);
+          if(sign<0)pages(x,.635,0,.874,.629,.22);
+          else for(let i=0;i<5;i++)bowl(x+.38*Math.sin(i*1.257),.635,.38*Math.cos(i*1.257),.121,0x99701d);
+        }
+        k.cylinder('wood',0,.249,0,.493,.574,.498,10);
+        ring('bamboo',0,.51,0,.47,.054);
+        break;
+      }
+      case 'canopy_cabin': {
+        // 小屋低榻上的编网活。交织的两色经纬与半卷网布。
+        table(0,0,w*.92,d*.84,.298,'bamboo');
+        k.box('felt',0,.341,0,w*.88,.085,d*.8,0,0,0,0x285f59);
+        for(const i of both){
+          k.rod('cedarWood',[i*.62,.456,-d*.33],[i*.62,.456,d*.33],.065);
+          for(let j=-3;j<4;j++)k.rod(i===1?'ropeHemp':'linen',[j*.147+i*.192,.447,-d*.32],[j*.147-i*.192,.447,d*.32],.018);
+        }
+        k.rod('canvas',[-w*.374,.537,-d*.301],[w*.373,.537,-d*.301],.159);
+        k.rod('brass',[.32,.481,-.27],[.19,.48,.12],.047);
+        break;
+      }
+      case 'gorge_coach_inn': {
+        // 驿站打包秤。铜包边秤盘、邮袋、散包和称量单。
+        k.box('blackwellShale',0,.095,0,w,.19,d*.88);
+        k.cylinder('castIron',-w*.193,.282,0,.368,.504,.184,12);
+        k.cylinder('brass',-w*.193,.404,0,.569,.538,.067,12);
+        bundle(-w*.193,.438,0,.739,.61,.31,0x704433);
+        bundle(w*.29,.19,-.173,.881,.653,.477,0x2e575d);
+        pages(w*.29,.193,.368,.617,.316,.021);
+        break;
+      }
+      case 'stonewindow_inn': {
+        // 井下旅馆的寄存台。交还的钥匙、签名册和两件包裹在同一工作面。
+        k.box('mornhallCutRock',0,.28,-d*.083,w*.94,.56,d*.763);
+        k.box('wood',0,.602,-d*.083,w*.953,.086,d*.747);
+        k.box('velvet',0,.657,-d*.061,w*.886,.024,d*.572,0,0,0,0x7a3430);
+        pages(-.452,.67,.142,.868,.734,-.09);
+        for(const i of both){
+          bundle(i*w*.233,0,d*.385,w*.394,.434,.477,i===1?0x38504a:0x835135);
+          const x=.486+i*.18;
+          ring('brass',x,.692,.242,.093,.018);
+          k.box('brass',x,.69,.016,.043,.039,.294);
+          k.box('brass',x+.041,.69,-.106,.12,.043,.051);
+        }
+        break;
+      }
+      case 'ryokan_moon': {
+        const r=Math.min(w,d)*.46;
+        k.cylinder('cedarWood',0,.22,0,r,r*.91,.44,24);
+        for(const h of [.134,.361])ring('bronze',0,h,0,r*(.91+h*.21),.025);
+        k.cylinder('water',0,.449,0,r*.927,r*.92,.016,32,0x69b7ba);
+        ring('lacquerRed',0,.461,0,r*.968,.058);
+        for(let i=0;i<3;i++)ring('glass',-.29,.462,-.151,.183+i*.105,.01);
+        k.box('bamboo',r*.53,.536,0,.456,.06,r*1.78);
+        for(let i=0;i<3;i++)k.box('linen',r*.53,.613+i*.089,.39,.41,.093,.52,0,.07*i);
+        k.cylinder('wood',r*.53,.692,-.294,.189,.163,.25,14);
+        ring('brass',r*.53,.758,-.294,.189,.016);
+        // 前台递给客人的木牌，横搁在入浴一侧的池沿。
+        k.box('lacquerRed',0,.553,r*.795,r*1.338,.076,.321);
+        for(let i=-2;i<=1;i++){
+          const x=i*.197;
+          k.box('bamboo',x,.609,r*.788,.147,.041,.228,0,i*.039);
+          k.cylinder('lacquerRed',x,.632,r*.825,.029,.029,.012,8);
+        }
+        break;
+      }
+      case 'root_darkrooms': {
+        // 坐式浸片台后收，留下靠过道的脚位。夹灯与遮光架都落在后板上。
+        const z=-d*.105,h=.307;
+        table(0,z,w,d*.79,h,'darkWood');
+        for(let i=-1;i<=1;i++){
+          k.box('brass',i*w*.291,h+.031,z+.039,w*.252,.062,d*.53);
+          k.box('glass',i*w*.291,h+.069,z+.039,w*.227,.019,d*.479,0,0,0,0x45746a);
+          k.box('linen',i*w*.291,h+.085,z+.039,w*.157,.014,d*.36,0,i*.14);
+        }
+        break;
+      }
+    }
+  });
+  if(['root_darkrooms','branchrest_inn','hammock_loft'].includes(key)){
+    high('canopy',q=>p.clusterDetail?.(q,c,w,d,p));
+  }else if(key==='stonewindow_inn'){
+    high('keys',q=>{
+      const z=-d*.337;
+      for(const i of both)q.box('bronze',i*w*.344,1.192,z,.113,1.146,.158);
+      q.box('darkWood',0,1.451,z,w*.776,.762,.1);
+      q.box('brass',0,1.862,z,w*.817,.082,.204);
+      for(let i=-2;i<=2;i++){
+        const x=i*w*.137;
+        q.rod('brass',[x,1.66,z],[x,1.66,z+.196],.018);
+        if(i!==1){
+          q.ring('brass',x,1.585,z+.14,.079,.019);
+          q.box('brass',x,1.403,z+.14,.04,.227,.04);
+          q.box('brass',x+.042,1.296,z+.14,.125,.056,.05);
+        }
+      }
+    });
+  }else if(key==='bridge_rowhouse'||key==='N03'){
+    high('hood',q=>{
+      const x=key==='N03'?0:-w*.25;
+      for(const i of both)q.rod('castIron',[x+i*.443,.58,-d*.32],[x+i*.443,1.68,-d*.32],.041);
+      q.box('castIron',x,1.654,-d*.071,1.19,.15,d*.643);
+      q.cylinder('copper',x,1.937,-d*.071,.224,.56,.433,8);
+      q.cylinder('castIron',x,2.242,-d*.071,.196,.196,.207,8);
+    });
+  }
+  if(key!=='root_darkrooms')lamp(key==='bridge_rowhouse'?.423:-.419,-.318,1.78,
+    ['N03','clocktower','stonewindow_inn'].includes(key)?2.57:1.58);
+  return true;
+}
+
+function placeCluster(k,ctx,p,c,s,active) {
+  const [a,,b]=c.solid,side=Math.abs(Math.sin(c.yaw))>.5;
+  const span=side?b.z-a.z:b.x-a.x,deep=side?b.x-a.x:b.z-a.z;
+  const co=Math.abs(Math.cos(c.yaw)),si=Math.abs(Math.sin(c.yaw));
+  const u=Math.max(co,si),v=Math.min(co,si);
+  const shrink=.987*Math.min(span/(span*u+deep*v),deep/(deep*u+span*v));
+  const w=span*shrink,d=deep*shrink;
+  if(sideHall(k,ctx,p,c,s,w,d))return;
+  const spec=k.hasModel?.(c.asset)&&modelSpec(c.asset);
+  if(c.feature&&p.clusterBase)
+    k.withTransform({...c.at,yaw:c.yaw},()=>p.clusterBase(k,c,w,d));
+  // 柜身、坐面和卧放木料常驻承重层。高过胸口的附件交给下方独立让视组。
+  if(p.lowFixture)k.withTransform({...c.at,yaw:c.yaw},()=>p.lowFixture(k,c,w,d));
+  const draw=kit=>clusterV4(kit,ctx,p,c,w,d,spec);
+  // 胸点在脚上方 .90m。跨半层时也要计入高台、下沉池与附加背板的高差。
+  // 城市专属设备和工作面可能带高架、树冠或车篷，不能只看底座尺寸。
+  const custom=c.feature||c.asset.includes('.ringTrunk.')||c.workface&&p.clusterDetail;
+  const modelH=spec?.dimensions?.[1]??2.18;
+  const high=Math.min(2.18,modelH);
+  const top=(spec?.tabletop?.[1]??0)*high/modelH;
+  const dressed=(c.decor??[]).reduce((height,id)=>Math.max(height,top+(modelSpec(id)?.dimensions?.[1]??0)),high);
+  const height=interiorFinish.fittingHeight?.(c,w,d,p,dressed)??dressed;
+  const tall=custom||s.y+height>=active.y+.9;
+  if(tall)roomPartition(k,ctx,c.id+'.cluster',s,draw,{lightId:c.id});
+  else draw(k);
+}
+
+function clusterV4(k,ctx,p,c,w,d,spec) {
+  const fire=/hearthHood|cauldronLine|bakeOven|anvilForge|glassBench/.test(c.asset);
+  const slab=ctx.room.planV4.slabs.find(s=>s.kind!=='landing'&&s.y===c.at.y);
+  k.withTransform({...c.at,yaw:c.yaw},()=>{
+    // 专属摆件和主件共用局部坐标与显隐，含 feature 和窄位替换件。
+    p.clusterDetail?.(k,c,w,d,p);
+    if(p.feature?.(k,c,w,d,p)===true||c.feature&&interiorFinish.feature?.(k,c,w,d,p)===true||
+      interiorFinish.smallFitting?.(k,c,w,d,p)){
+      k.contact(0,0,0,w*1.04,d*1.04);
+      return;
+    }
+    const h=spec?.dimensions?.[1]??1,high=Math.min(2.18,h);
+    const info={id:c.id,kind:fire?'furnace':'candle',color:fire?0xff995a:0xffd49d,intensity:fire?.87:.54,
+      distance:fire?4.3:3.2,pulse:fire?.073:.025,frequency:1.4};
+    if((fire||/altar|candleRack/.test(c.asset))&&!lampSockets(spec)){
+      const {x,y,z}=c.at,drop=fire?.87:1.46;
+      registerRoomLight(ctx,{...info,position:[x,y+drop,z],slab:slab.id,floor:slab.floor,drop});
+    }
+    const remap={...p.remap,...(p.craft.pitch?{light:'soot',cinder:'basalt'}:{})};
+    if(c.kind==='dining'||c.kind==='sleep'){
+      const city=p.craft.city;
+      remap.cedarWood??=city==='sylvane'?'sylvaneCarvedCedar':city==='yoimi'?'lacquerRed':
+        city==='ashport'||city==='blackwell'?'darkWood':'cedarWood';
+      remap.brocade??=city==='ashport'?'canvas':city==='velk'?'felt':'brocade';
+    }
+    // 背板占用原包围盒的一小段，连同台面挂点在余下深度内重新居中。
+    const back=spec&&interiorFinish.fittingBack?.(k,c,w,d,p)||0;
+    k.withTransform({z:back/2},()=>{
+      const fit=spec&&modelFit(k,c.asset,w,high,d-back,{remap,...groupedLight(ctx,spec,slab,0,high/h,info)});
+      if(fit) {
+        const {sx,sy,sz,cx,cz}=fit;
+        if(fit.spec.tabletop) {
+          const [x,y,z]=fit.spec.tabletop;
+          const scale=Math.min(1,sx,sz);
+          for(const id of c.decor??[])if(k.hasModel(id)){
+            const light=groupedLight(ctx,modelSpec(id),slab,y*sy,scale,{...info,id:c.id+'.table',intensity:.36});
+            k.addModel(id,{x:(x-cx)*sx,y:y*sy,z:(z-cz)*sz,scale,remap,...light});
+          }
+        }
+      }else if(!interiorFinish.cluster?.(k,c,w,d,p)) {
+        if(c.kind==='bath') {
+          k.box('basalt',0,.19,0,w,.38,d);
+          k.box('water',0,.386,0,w*.86,.018,d*.86);
+        }else if(c.kind==='sleep'){
+          k.box(p.trim,0,.21,0,w,.42,d);
+          k.box('velvet',0,.52,0,w*.94,.2,d*.94,0,0,0,p.runner);
+          k.box('paper',0,.67,-d*.31,w*.72,.1,d*.23);
+        }else casework(k,w,d,p);
+      }
+    });
+    k.contact(0,0,0,w*1.07,d*1.08);
+  });
+}
+
+// 以切孔后的矩形并集确定外露断面，夹层挑檐和坑沿只在真实边界处收口。
+function deckEdges(k,ctx,p,s,pieces,kind) {
+  const {room}=ctx,[w,d]=room.planV4.size;
+  const runs=room.stairs.filter(a=>a.from===s.floor||a.to===s.floor).flatMap(a=>{
+    // 螺旋梯只有顶端一段是出入口，余下三边须沿井口连续收栏。
+    if(a.to!==s.floor||!a.path.some((q,i)=>i&&q.x!==a.path[i-1].x&&q.z!==a.path[i-1].z))return a.runs;
+    const {x,z}=a.path.at(-1),r=a.width/2+.14;
+    return [{x0:x-r,x1:x+r,z0:z-r,z1:z+r}];
+  });
+  for(const b of pieces)for(const side of both)for(const row of [true,false]){
+    const axis=row?'x':'z',normal=row?'z':'x';
+    const at=b[normal+(side>0?'1':'0')],edge=at+side*.002;
+    const outside=Math.abs(at)>=(row?d:w)/2-.001;
+    const wall=row?(side>0?'S':'N'):(side>0?'E':'W');
+    const doorway=outside&&s.floor===0&&room.planV4.door.wall===wall;
+    const landing=room.surfaces.filter(a=>a.floor===s.floor&&a!==s);
+    const join=pieces.concat(landing).filter(q=>q[normal+'0']<=edge&&edge<=q[normal+'1'])
+      .map(q=>[q[axis+'0'],q[axis+'1']]);
+    const entry=runs.filter(q=>q[normal+'0']-.05<=edge&&edge<=q[normal+'1']+.05)
+      .map(q=>[q[axis+'0']-.13,q[axis+'1']+.13]);
+    if(doorway){
+      const center=room.door[axis],half=Math.min(1.06,(row?w:d)/2-Math.abs(center)-.04);
+      entry.push([center-half,center+half]);
+    }
+    gaps(b[axis+'0'],b[axis+'1'],[...join,...entry],(lo,hi)=>{
+      if(hi-lo<.06)return;
+      const mid=(lo+hi)/2,x=row?mid:at,z=row?at:mid,span=hi-lo;
+      k.withTransform({x,y:s.y,z,yaw:row?0:Math.PI/2},()=>{
+        if(outside){
+          // 永留在楼板组中的切面，不随前墙剖离。负层和地面落到暗基座，悬挑层只收楼板厚度。
+          const {base,post,rim}=p.craft;
+          k.box(post,0,-.097,0,span,.194,.155);
+          k.box(rim,0,-.037,0,span,.031,.188);
+          k.box(base,0,.066,0,span,.134,.094);
+          if(kind==='mezzanine')return;
+          const height=Math.max(.25,s.y)+.51;
+          k.box(base,0,-.194-height/2,0,span,height,.129,0,0,0,0x928890);
+          k.box(post,0,-.234,0,span,.102,.182,0,0,0,0xbdafa8);
+          k.box('basalt',0,-.194-height-.68,0,span,1.36,.154,0,0,0,0x595363);
+          return;
+        }
+        k.box(p.trim,0,-.078,0,span,.15,.091);
+        k.box(p.metal,0,-.027,0,span,.025,.111);
+        if(kind==='pit'){
+          // 连续下沉池之间只补相邻两面之差。上池不再沿共边竖一面通到首层的墙。
+          const pits=room.surfaces.filter(q=>q.y<0&&q.floor!==s.floor&&
+            q[normal+'0']<=edge&&edge<=q[normal+'1']&&q[axis+'0']<hi&&q[axis+'1']>lo);
+          const ends=[lo,hi,...pits.flatMap(q=>[q[axis+'0'],q[axis+'1']]).filter(t=>t>lo&&t<hi)]
+            .sort((a,b)=>a-b);
+          for(let i=1;i<ends.length;i++){
+            const a=ends[i-1],b=ends[i],u=(a+b)/2;
+            const next=pits.find(q=>q[axis+'0']<u&&u<q[axis+'1']);
+            const rise=(next?.y??0)-s.y;
+            if(rise>.001&&b-a>.001)k.box('weatheredStone',(row?1:-1)*(u-mid),rise/2,0,b-a,rise,.11);
+          }
+        }
+        if(kind==='stage')k.box(p.trim,0,-s.y/2,0,span,s.y,.108);
+      });
+      if(!outside&&kind==='mezzanine'){
+        const id=s.slabId+'.rail.'+wall+'.'+at+'.'+lo;
+        roomPartition(k,ctx,id,s,kit=>lineRail(kit,'galleryRail',x,z,s.y,span,row?0:Math.PI/2,p));
+      }
+    });
+  }
+}
+
+// 发光元件按一次装配合为一盏实灯。位置取清单灯芯几何中心，落差始终相对本层。
+function groupedLight(ctx,spec,slab,base,scale,info){
+  if(ctx.lightsOn===false||ctx.lit==='pitch'||ctx.light==='pitch'||!lampSockets(spec))return {lights:false};
+  const rise=spec.lights.reduce((sum,l)=>sum+(l.point??l.position??l.at)[1],0)/spec.lights.length;
+  return {lights:true,slab:slab.id,drop:Math.max(.15,base+rise*scale),
+    groupLights:{floor:slab.floor,shaft:false,shadow:false,castShadow:false,...info}};
+}
+function framingV4(k,ctx,plan,p,active) {
+  const floor=Math.abs(active.y)<2.35?0:active.floor;
+  const slab=plan.slabs.find(s=>s.floor===floor&&s.kind!=='landing');
+  if(!slab)return;
+  for(const [index,node] of plan.framing.entries()){
+    if(node.floor!=null&&node.floor!==floor)continue;
+    const {asset,at,height=1.02}=node;
+    const beam=node.group==='beam'||asset.includes('beamCeiling');
+    // 上层只留墙冠。即便转镜头，顶梁也不会投到楼廊、床和扶手上。
+    if(beam&&active.y>=2.35)continue;
+    const kind=beam?'beam':'fixture',id=slab.id+'.'+kind+'.'+index;
+    const draw=kit=>{
+      if(beam){
+        const cross=plan.door.wall==='W'||plan.door.wall==='E',span=plan.size[cross?1:0];
+        kit.withTransform({...at,yaw:cross?Math.PI/2:0},()=>{
+          if(!modelFit(kit,asset,span,Math.min(.32,height),.31,{remap:p.remap,lights:false}))
+            kit.box(p.trim,0,-.102,0,span,.204,.24);
+        });
+        return;
+      }
+      const {x,y,z}=at;
+      if(node.anchor>y)kit.rod(p.metal,[x,node.anchor,z],[x,y,z],.017);
+      const spec=kit.hasModel?.(asset)&&modelSpec(asset);
+      const lit=/lanternString|chandelier/.test(asset);
+      const task=p.entryShade&&floor===0;
+      const info={id,kind:'room',color:0xffd59b,intensity:task?.92:.45,distance:task?5.55:4.4,decay:2,pulse:.018,frequency:1.1};
+      if(spec){
+        const laundry=asset.endsWith('.laundry');
+        const scale=Math.min(.89,height/spec.dimensions[1])*(laundry ? .73 : 1);
+        const remap={...p.remap,light:p.craft.pitch?'soot':'paper'};
+        // 晾衣组最长的一幅原槽名为 paper，逆光下会与后墙叶窗连成亮柱。
+        if(laundry)remap.paper='linen';
+        if(p.craft.pitch)Object.assign(remap,{stainedAmber:'bronze',crystal:'glass'});
+        kit.addModel(asset,{...at,scale,remap,...groupedLight(ctx,spec,slab,y-slab.y,scale,info)});
+      }else if(lit){
+        kit.rod(p.metal,[x,y,z],[x,y-height*.56,z],.024);
+        kit.cylinder(p.craft.pitch?'soot':'paper',x,y-height*.74,z,.194,.174,height*.39,8);
+        for(const h of [.55,.96])kit.cylinder(p.trim,x,y-height*h,z,.211,.206,height*.061,8);
+      }else{
+        kit.rod(p.trim,[x-.62,y,z],[x+.62,y,z],.035);
+        kit.box('velvet',x,y-height*.48,z,1.17,height*.95,.049,0,0,0,p.runner);
+      }
+      if(lit&&!lampSockets(spec)){
+        const drop=node.drop??y-slab.y-height*.72;
+        registerRoomLight(ctx,{...info,position:[x,slab.y+drop,z],slab:slab.id,floor,drop});
+      }
+    };
+    if(!ctx.motion){draw(k);continue;}
+    ctx.motion({id,pivot:[0,0,0],draw,update(group){
+      if(group.userData.cutKind===kind)return;
+      Object.assign(group.userData,{cutKind:kind,slab:slab.id,levelY:slab.y,lightId:id});
+      group.traverse(o=>{
+        // 挂灯源文件的前景层标记也需覆盖，防止玻璃罩被近景虚化。
+        o.layers.set(beam?2:0);o.userData.noPick=true;o.userData.layer=beam?'foreground':0;
+        o.raycast=()=>{};o.castShadow=false;
+      });
+    }});
+  }
+}
+
+// 聚落高台剖面：露出当地梁架与检修板。分跨取决于台宽和建筑开间，
+// 留给入口、转台和末阶的走面仍由 roomSlabs 和 buildFlight 负责。
+function raisedSubfloor(k,p,s,{x,z,w,d}){
+  if(Math.min(w,d)<3)return;
+  const {post,base,bay,city}=p.craft;
+  const count=Math.max(2,Math.round((w-.48)/bay)),step=(w-.48)/count;
+  const service=stableCode(s.slabId)%count;
+  const cap=city==='kalmor'?'rivetSteel':city==='yoimi'?'bamboo':'cedarWood';
+  k.box(base,x,.102,z,w-.31,.01,d-.31,0,0,0,0xa9a3a0);
+  for(const sign of both)k.box(post,x,.127,z+sign*(d/2-.33),w-.34,.065,.22);
+  for(let i=0;i<=count;i++){
+    const u=x-w/2+.24+i*step;
+    k.box(post,u,.155,z,.14,.09,d-.36);
+    for(const sign of both)k.box(p.metal,u,.207,z+sign*(d/2-.33),.19,.021,.23);
+    if(i===count)break;
+    const cx=u+step/2;
+    if(i===service){
+      k.box('castIron',cx,.126,z,step-.15,.032,d-.93);
+      const n=Math.ceil((d-.93)/.21);
+      for(let j=0;j<n;j++)k.box(cap,cx,.153,z+((j+.5)/n-.5)*(d-.93),step-.13,.063,.105);
+    }else{
+      const offset=(stableCode(s.slabId+i)%5-2)*.06;
+      for(const sign of both){
+        const len=(d-.96)*(.5+sign*offset);
+        k.box(cap,cx,.128,z+sign*((d-.96)-len)/2,step-.19,.042,len-.04,0,0,0,i%2?0xb4a8a1:0xc9bab5);
+      }
+      k.box(p.metal,cx,.162,z-(d-.96)*offset,step-.19,.034,.086);
+    }
+  }
+}
+
+// 炉脚寄宿屋的暖台由供热管和活动盖板支承。剖开平台时保留工作层。
+function heatingDucts(k,p,s,b,ctx){
+  raisedSubfloor(k,p,s,b);
+  const {x,z,w,d}=b;
+  if(Math.min(w,d)<3)return;
+  const len=w-.71;
+  k.box('castIron',x,.228,z,len,.051,1.29);
+  for(const i of both){
+    const u=z+i*.294;
+    k.rod('copperPipe',[x-len*.494,.374,u],[x+len*.494,.374,u],.122);
+    for(let j=-2;j<=2;j++)k.ring('brass',x+len*.196*j,.374,u,.132,.034,0,Math.PI/2);
+    k.box('bronze',x+i*len*.455,.35,z,.247,.2,.973);
+    k.box('rivetSteel',x+i*len*.289,.538,z,len*.169,.065,1.275);
+    for(let j=-2;j<=2;j++)k.box('brass',x+i*len*.289,.581,z+j*.186,len*.126,.027,.037);
+  }
+  k.rod('castIron',[x,.265,z],[x,.574,z],.131);
+  k.ring('lacquerRed',x,.586,z,.361,.05,Math.PI/2);
+  for(const i of both)k.rod('bronze',[x-.259,.585,z-i*.259],[x+.259,.585,z+i*.259],.032);
+  // 灯具嵌在本层供热阀两端，光心低于暖台，避免洗亮台上的餐桌。
+  const floor=ctx.room.planV4.slabs.find(q=>q.y===0&&q.kind==='floor');
+  if(!floor||p.craft.dim)return;
+  // 暖台检修门下是两匣余炭，暗处仍能由栅缝看出管路朝向。
+  if(d>3.7)for(const sign of both){
+    const u=x+sign*len*.163,v=z+.99;
+    const span=Math.min(1.52,len*.24);
+    k.box('castIron',u,.293,v,span,.172,.74);
+    k.box('cinder',u,.385,v,span*.903,.021,.613,0,0,0,0xea661f);
+    for(let j=-5;j<=5;j++)k.box('castIron',u+span*j*.087,.442,v,span*.058,.085,.724);
+    for(const t of both)k.box('bronze',u,.436,v+t*.325,span,.113,.084);
+  }
+  for(const sign of both){
+    const u=x+sign*len*.372;
+    k.cylinder('bronze',u,.443,z,.105,.19,.384,10);
+    k.cylinder('light',u,.758,z,.115,.115,.245,8,0xffbf66);
+    k.cylinder('castIron',u,.908,z,.088,.239,.115,10);
+    registerRoomLight(ctx,{id:s.slabId+'.valve.'+sign,kind:'room',main:true,slab:floor.id,floor:floor.floor,
+      position:[u-sign*.32,.917,z-.237],drop:.917,distance:5.85,color:0xffbf79,intensity:1.2});
+  }
+}
+
+function assembleInteriorV4(k,ctx,p) {
+  const {room}=ctx,plan=room.planV4;
+  const active=room.surfaces.find(s=>s.floor===ctx.floor)??
+    room.surfaces.find(s=>s.floor===roomLevel(room,ctx.at?.y??0))??room.surfaces[0];
+  const levels=room.surfaces.filter(b=>roomVisible(ctx,b.floor));
+  const visible=y=>levels.some(b=>b.y===y);
+  const basement=active.y<=-2.35;
+  const top=Math.max(...levels.map(s=>s.y)),bottom=Math.min(...levels.map(s=>s.y));
+  p.craft=roomCraftFor(ctx,p);
+  if(plan.family==='N06'||plan.family==='N03')p.entryShade='cage';
+  if(plan.family==='N03')p.stageFoot=(kit,palette,s,b)=>heatingDucts(kit,palette,s,b,ctx);
+  if(/\.(canopy_cabin|hammock_loft)$/.test(plan.owner))p.stageFoot=raisedSubfloor;
+  outsideRoom(k,ctx,p,active,bottom,basement);
+  const upperFloors=[...new Set(levels.map(s=>s.y).filter(y=>y>=2.35))].sort((a,b)=>a-b);
+  const heights=basement?[bottom,Math.min(0,top+3.2)]:[...(bottom<0?[bottom]:[]),0,...upperFloors,top+3.4];
+  for(let i=1;i<heights.length;i++)outerShell(k,ctx,p,heights[i-1],heights[i],active);
+  const filled=new Set((ctx.furniture??[]).flatMap(f=>f.slots.map(s=>s.index)));
+  function floor(k,s) {
+    const kind=plan.slabs.find(q=>q.id===s.slabId)?.kind;
+    const material=deckMaterial(p,kind,s);
+    const pieces=roomSlabs(room,s);
+    for(const b of pieces) {
+      const {x,z,w,d}=boxCenter(b);
+      // 正面只用真实平铺材质。承板与封边严格沿同一切孔后的矩形铺设。
+      k.box(material,x,s.y-.035,z,w,.07,d);
+      const depth=kind==='mezzanine'||kind==='landing'?.068:.122;
+      k.box(p.craft.base,x,s.y-.07-depth/2,z,w,depth,d,0,0,0,0x8f8280);
+      interiorFinish.floor?.(k,p,b,s,kind,plan);
+    }
+    if(kind==='landing') {
+      const {x,z,w,d}=boxCenter(s);
+      for(const u of both)k.box(p.metal,x+u*w*.425,s.y+.004,z,.028,.008,d-.04);
+      return;
+    }
+    deckEdges(k,ctx,p,s,pieces,kind);
+    interiorFinish.wovenZones?.(k,ctx,p,s);
+    p.slabDetail?.(k,s,kind);
+    for(const wall of room.partitions)if(wall.y===s.y)detailWall(k,ctx,p,wall,s);
+    for(const c of plan.clusters)if(c.at.y===s.y)placeCluster(k,ctx,p,c,s,active);
+    for(const {index,at,front} of room.slots)if(at.y===s.y&&!filled.has(index)){
+      k.withTransform({...at,yaw:Math.atan2(front.x-at.x,front.z-at.z)},()=>{
+        if(p.vacantSlot?.(k,index))return;
+        k.box(p.trim,0,.2,0,.87,.4,.8);
+        k.box('cedarWood',0,.412,0,.9,.064,.84);
+        for(const x of both)k.box(p.metal,x*.3,.213,0,.04,.435,.834);
+        k.box('brass',0,.325,.414,.092,.139,.036);
+      });
+    }
+  }
+  for(const s of levels) {
+    const stage=s.y>0&&s.y<2.35&&s.y-active.y>=.9;
+    if(stage&&ctx.motion&&plan.slabs.some(b=>b.id===s.slabId&&b.kind==='stage')){
+      // 实心错层在首层有等大的挖孔。只剖开上部，底座与踢脚留在原孔内，
+      // 从低处回望不会露出房间外的地床，也不会切走脚下的台阶。
+      const {x,z,w,d}=boxCenter(s);
+      k.box(p.craft.base,x,-.085,z,w,.29,d);
+      k.box(p.trim,x,.072,z,w,.05,d);
+      const footing=p.stageFoot??(plan.owner.startsWith('gen.')?raisedSubfloor:null);
+      footing?.(k,p,s,{x,z,w,d});
+      // 高台梯井同样从首层挖出。首级以下保留同材底衬，避免从栏杆背后望见屋外地床。
+      for(const flight of room.stairs)if(flight.to===s.floor&&flight.path[0].y===0){
+        for(const run of flight.runs){
+          const pad=boxCenter(run);
+          k.box(p.trim,pad.x,-.062,pad.z,pad.w,.12,pad.d);
+        }
+      }
+    }
+    if((stage||s.y>=2.35&&s.y>active.y)&&ctx.motion){
+      ctx.motion({id:s.slabId,pivot:[0,0,0],draw:kit=>floor(kit,s),update(group){
+        group.userData.cutKind='upper';
+        group.userData.slab=s.slabId;
+        group.userData.levelY=s.y;
+      }});
+    }else floor(k,s);
+  }
+  for(const s of room.stairs) {
+    const a=s.path[0].y,b=s.path.at(-1).y;
+    if((visible(a)&&visible(b))||basement&&(visible(a)||visible(b))||visible(a)&&b<=-2.35)
+      buildFlight(k,ctx,s,p);
+  }
+  framingV4(k,ctx,plan,p,active);
 }

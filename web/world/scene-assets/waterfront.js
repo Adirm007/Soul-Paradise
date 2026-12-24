@@ -174,9 +174,14 @@ function cutBank(channel,water,env,fallback) {
         }
       }
     }
+    // 主渠接缝处保持原宽。外弯缓慢展开，内弯按同一断面推进河床和湿线。
+    // 最后三米做成斜入浅滩的石舌，从水下抬起，遮住原本横截全河的直立端板。
+    const phase=grain(center,s,21)%628*.01;
     const station=(i,v,y)=>{
-      const bend=s*(1-Math.cos(Math.min(1,i/13)*Math.PI/2))*3.4;
-      return [s*(length/2+i),y,bend+v];
+      const t=i/15,turn=t*t*(3-2*t);
+      const bend=s*turn*(3.4+1.31*Math.sin(phase+t*3.8));
+      const widthScale=1+turn*(.16*Math.sin(t*6.2+phase)-.13);
+      return [s*(length/2+i),y,bend+v*widthScale];
     };
     for(let i=0;i<15;i++) {
       const run=(a,b,ya,yb,col,cloth=gravel)=>
@@ -191,8 +196,20 @@ function cutBank(channel,water,env,fallback) {
         run(k*(r+1.65),k*(r+1.65),edgeY+.16,foot,0x423942);
       }
     }
-    const r=width/2;
-    gravel.quad(station(15,-r,0),station(15,r,0),station(15,r,foot),station(15,-r,foot),0x332f38);
+    const r=width/2,cells=Math.max(6,Math.ceil(width/.68));
+    let last;
+    for(let j=0;j<=cells;j++) {
+      const v=width*j/cells-r,salt=grain(center,s,j,71);
+      const toe=12.1+.79*Math.sin(phase+v*.85)+.027*(salt%18);
+      const high=edgeY+.06+(salt%13)*.017;
+      const row=[station(toe,v,-.18),station(14.16,v,high),station(15,v,edgeY+.22),station(15,v,foot)];
+      if(last) for(let n=0;n<3;n++) {
+        const corners=[last[n],row[n],row[n+1],last[n+1]];
+        if(s<0) corners.reverse();
+        gravel.quad(...corners,n===2?0x423942:land,'y',.58+(salt%7)*.027);
+      }
+      last=row;
+    }
   }
   gravel.finish(root);reed.finish(root);
   const mesh=surface.finish(root);
@@ -385,7 +402,8 @@ function crossing(root,env,frame,b,sections) {
 }
 
 export function waterfront(root,env,scene,frame,sections) {
-  if (!env.allowed) return;
+  if(!env.allowed||env.wildV4||scene.districtLayout) return;
+  frame=frame.fork('waterfront',env.layoutVersion??3,env.fingerprint??'');
   if(env.stream) river(root,env,frame.fork('river',keyOf(env.stream)),scene);
   for(const b of env.spans)
     crossing(root,env,frame.fork('bridge',keyOf(b)),b,sections);

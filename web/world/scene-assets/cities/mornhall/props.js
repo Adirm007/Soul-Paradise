@@ -361,3 +361,49 @@ export const props = {
     }
   }
 }
+
+// 窟壁石窗与升降机来自同一套矿城铸件。石窗原点在后缘，石壁原点在顶面前缘。
+export const mineFinish = {
+  lichenRock:'blackwellDampFoot',
+  zincRoof:'mornhallRoofCage',stone:'mornhallFloorShale',kalmorFloorPlate:'rivetSteel',
+  ochreCliff:'strataRock',moss:'blackwellShale'
+}
+
+export function foundry(g,id,x,y,z,w,h,d,yaw=0){
+  g.detail(id,{x,y,z,w,h,d,yaw,remap:mineFinish},()=>{
+    if(id.startsWith('arch.liftShaft.')){
+      for(const i of sides)for(const j of sides){
+        const a=i*w*.43,b=j*d*.43
+        g.b('cageSkin',a,h/2,b,.22,h,.22)
+        for(let v=0;v<h-2;v+=3)g.r('web',[a,v,b],[-a,v+3,b],.066)
+      }
+      g.b('steel',0,h-.15,0,w,.3,d)
+    }else if(id.startsWith('arch.cliffDwelling.')){
+      g.b('stratum',0,h/2,.4,w,h,.8)
+      for(let j=-w/2+1;j<w/2;j+=2)g.b('flame',j,h*.58,.84,1.1,1.6,.08)
+    }else if(id.includes('cliffFace')){
+      g.b('oreSeam',0,-h*.5,-d*.5,w,h,d)
+    }else g.c('stratum',0,h/2,0,w*.1,w*.45,h,6)
+  })
+}
+
+// 成列铆钉、错位绞索和铜接箍让地下冷光在小尺寸下仍有落点。
+export function girder(g,a,b,width=.14){
+  g.r('cageSkin',a,b,width)
+  for(const p of [a,b])g.b('bell',...p,width*2.4,width*2.4,width*2.4)
+}
+
+export function seam(g,x,y,z,w,h,angle=0){
+  g.at(x,y,z,()=>{
+    const ends=[]
+    for(let i=0;i<=6;i++){
+      const p=[w*(i/6-.5),h*(.12*i+.12*Math.sin(i*2.6)),.06*Math.cos(i*3)]
+      if(i){
+        g.r('oreSeam',ends.at(-1),p,.17)
+        if(i!==4)g.r('vein',ends.at(-1).map((v,j)=>j===2?v+.15:v),[p[0],p[1],p[2]+.16],.035)
+      }
+      if(i===2||i===5)g.r('oxide',p,[p[0]-.3,p[1]+.76,.1],.074)
+      ends.push(p)
+    }
+  },angle)
+}

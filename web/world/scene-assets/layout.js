@@ -127,8 +127,43 @@ export function heightAt(c,p) {
 
 // 同一块的 surfaces 是 wilderness 完成筛选后的最终结果。预载只给已公开的承托，
 // 不从上一帧取回屋舍、灯、溪岸或退出这一段时仍在加载的远景。
+// 只索引已经公开的曲路。交叠处用脚点标高消歧，保留曲路逐段坡度。
+function trailGround(links,decks) {
+  const spans=[];
+  for(const {path,curve} of links) {
+    if(!curve?.sections) continue;
+    for(let i=1;i<path.length;i++) {
+      const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz;
+      if(d2<1e-8) continue;
+      const slope=(b.y-a.y)/d2;
+      spans.push({a,b,dx,dz,d2,normal:{x:-dx*slope,y:1,z:-dz*slope},
+        w0:curve.sections[i-1].width,w1:curve.sections[i].width,kind:curve.over?'bridge_deck':'street'});
+    }
+  }
+  function nearest(p,limit) {
+    let found=null,distance=Infinity;
+    for(const deck of decks) {
+      const gap=Math.abs(p.y-deck.y);
+      if(gap<=limit&&gap<distance&&contains(deck,p,.002)) {found=deck;distance=gap;}
+    }
+    for(const {a,b,dx,dz,d2,normal,w0,w1,kind} of spans) {
+      const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/d2));
+      const y=a.y+(b.y-a.y)*t,gap=Math.abs(p.y-y);
+      if(gap>limit||gap>=distance) continue;
+      const edge=(w0+(w1-w0)*t)/2-Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t);
+      if(edge<-.002) continue;
+      const width=Math.max(.12,Math.SQRT2*edge);
+      distance=gap;
+      found={x:p.x,y,z:p.z,normal,width,depth:width,kind};
+    }
+    return found;
+  }
+  return {walk:p=>nearest(p,.36),ahead:p=>nearest(p,Infinity)};
+}
+
 export function environmentFor(scene) {
   if (plans.has(scene)) return plans.get(scene);
+  const rise=scene.frame?.metre?1:.36;
   const {space,frame={}}=scene,origin=frame.origin??zero,section=frame.section??scene.here.id;
   const active=space.deck,kind=frame.kind??active?.style,allowed=scene.here.lit && scene.here.source!=='stake';
   const components=allowed?frame.components??{}:{};
@@ -193,6 +228,7 @@ export function environmentFor(scene) {
   const decks=layer.filter(s=>s.kind==='floor'),walk=layer.filter(s=>s.kind==='street' || s.kind==='hall');
   const sheetsAt=(p,pad=0)=>layer.filter(s=>contains(s,p,pad));
   const activeLinks=allowed?space.links??[]:[];
+  const trail=frame.metre&&allowed?trailGround(activeLinks,decks):null;
   const pathKeys=new Set(activeLinks.flatMap(l=>l.structure || l.path.slice(1,-1).some(onSpan)?[]:
     l.path.slice(1,-1).map(keyOf)));
   for (const edge of allowed?frame.edges??[]:[]) {
@@ -204,7 +240,7 @@ export function environmentFor(scene) {
   const shadeAt=p=>levels.filter(c=>c.y-p.y>.00001 && contains(c,p)).map(c=>heightAt(c,p))
     .filter(c=>c.y-p.y>.00001).sort((a,b)=>b.y-a.y);
   const weatherAt=p=>{
-    const support=layer.find(s=>matches(p,s));
+    const support=trail?.walk(p)??layer.find(s=>matches(p,s));
     const above=shadeAt(p);
     const ceiling=above.at(-1)??null;
     return {support:support??null,cover:ceiling,exposed:!!support && !ceiling,
@@ -217,7 +253,7 @@ export function environmentFor(scene) {
   // 同城基础下缘为入口基准以下一层、河床四级，再留五级地基。进出桥头不移动整条街的底板。
   const datum=kind==='town'?-14:kind==='wild'?-4:null;
   const base=((datum===null?minY:Math.min(datum-origin.y,minY))-5)*rise;
-  const result={allowed,kind,section,origin,world,local,decks,walk,springs,layer,spans,onSpan,stream,levels,
+  const result={allowed,kind,section,rise,trail,layoutVersion:frame.layoutVersion??(frame.metre?4:3),fingerprint:frame.fingerprint,origin,world,local,decks,walk,springs,layer,spans,onSpan,stream,levels,
     trailheads:allowed && kind==='wild'?(scene.exits??[]).filter(e=>e.kind==='boundary').map(e=>{
       const [dx,dz]=axes[e.side];
       return {...xyz(e.gate),dx,dz};
@@ -953,12 +989,16 @@ export function cityPlan(scene,lod,weather,reducedMotion) {
   const {cityId,district,localHour:h,room,building,doors,children=[],span,light}=scene;
   const seed=stableCode([cityId,district,building].join('/'));
   const timeOfDay=light==='eternal'?'eternal':h<6||h>=18?'night':h<8?'dawn':h>=16?'dusk':'noon';
-  const context={...scene,seed,lod,timeOfDay,weather,reducedMotion};
+  const layout=scene.districtLayout;
+  const context={...scene,seed,lod,timeOfDay,weather,reducedMotion,surfaces:layout?.surfaces,
+    layoutVersion:scene.layoutVersion??(layout?4:3),fingerprint:layout?.fingerprint};
+  if(layout&&!room) context.terrainPlan=terrainPlan(layout,scene.roads,scene.cityOverview,scene.map);
   if(scene.generated) context.town=townPlan(scene,seed);
   const origin={x:0,y:0,z:0};
   const jobs=[];
   function add(kind,row,model,at=origin,yaw=0) {
-    jobs.push({kind,model,transform:{...at,yaw},ctx:{...context,id:model,
+    const lot=row.lot??layout?.lots.find(l=>l.owner===row.id);
+    jobs.push({kind,model,lot,transform:{...at,yaw},ctx:{...context,lot,id:model,
       landmarkModel:model,interiorTheme:row.interiorTheme??scene.interiorTheme,
       shellKit:room?.shellKit??row.shellKit,owner:row.id,anchor:at,yaw,
       ...(scene.generated?{solid:row.solid,services:row.facilities}: {})}});
@@ -968,13 +1008,21 @@ export function cityPlan(scene,lod,weather,reducedMotion) {
     add('district',scene,scene.landmarkModel);
     for(const d of doors) {
       // span 的父件是全桥远景，当前跨由子件提供。其余父件仍保留。
-      if(span && children.some(c=>d.subHooks?.includes(c.landmarkModel))) continue;
-      add('front',d,d.landmarkModel,d.at,d.yaw);
+      if(!layout && span && children.some(c=>d.subHooks?.includes(c.landmarkModel))) continue;
+      const lot=d.lot??layout?.lots.find(l=>l.owner===d.id);
+      add('front',d,d.landmarkModel,lot?.door?.threshold??d.at,lot?.yaw??d.yaw);
+    }
+    for(const lot of layout?.lots??[]) {
+      if(doors.some(d=>d.id===lot.owner)) continue;
+      const p=lot.footprint[lot.facade.edge],q=lot.footprint[(lot.facade.edge+1)%lot.footprint.length];
+      add('infill',{id:lot.owner,lot},lot.hookId,{x:(p.x+q.x)/2,y:lot.base.y,z:(p.z+q.z)/2},lot.yaw);
     }
     for(const child of children) add('child',child,child.landmarkModel,child.at,child.yaw);
   }
-  const key=JSON.stringify([cityId,district,building,lod,reducedMotion,scene.floor,scene.localMinuteOfDay,
-    scene.tags,scene.civic,scene.light,scene.lightingPreset,weather,scene.beam,scene.beaconOn,scene.heatOn,
+  const key=JSON.stringify([cityId,district,context.layoutVersion,context.fingerprint,layout&&[layout.origin,layout.surfaces,layout.connections,layout.lots,
+      layout.framing,layout.backdrop,layout.terrain,scene.roads?.map(r=>r.connection),context.terrainPlan?.neighbors,
+      scene.cityFingerprint],room?.planV4,building,lod,reducedMotion,scene.floor,scene.localMinuteOfDay,
+    scene.tags,scene.civic,scene.lit,scene.light,scene.lightingPreset,weather,scene.beam,scene.beaconOn,scene.heatOn,
     scene.cableRunning,scene.tramRunning,scene.alarm,scene.furniture,scene.stops,scene.architectureStyle,
     ...(scene.generated?[scene.cultureCityId,scene.terrainProfile,scene.streetLayout,scene.pavingStyle,scene.townScale,
       scene.coreLandmark,scene.ruined,scene.width,scene.depth,scene.infill,(scene.roads??[]).map(r=>[r.kind,r.start,r.end,r.width])]:[]),
@@ -985,9 +1033,12 @@ export function cityPlan(scene,lod,weather,reducedMotion) {
 export function cityTargets(c) {
   const {room,at}=c;
   const choices=[];
-  const add=(point,name,action,fields={})=>choices.push({point,name,cityOp:{op:'city',action,...fields}});
+  const add=(point,name,action,fields={},support)=>{
+    const layer=support&&c.districtLayout?.surfaces.find(s=>s.id===support)?.layer;
+    choices.push({point,name,...(layer!=null?{layer}:{}),cityOp:{op:'city',action,...fields}});
+  };
   if(room) {
-    if(at.y===0) add(room.door,'离开房间','exit');
+    if(at.y===(room.planV4?.door.inside.y??0)) add(room.door,'离开房间','exit');
     for(const z of room.zones) if(z.front.y===at.y) add(z.at,z.label,'walk',z.front);
     for(const f of c.furniture) for(const slot of f.slots)
       if(slot.front.y===at.y) add(slot.at,f.name,'walk',slot.front);
@@ -995,13 +1046,205 @@ export function cityTargets(c) {
       const up=stair.from===c.floor,down=stair.to===c.floor;
       if(up||down) add(up?stair.path[0]:stair.path.at(-1),'沿楼梯换层','stairs',{floor:up?stair.to:stair.from});
     }
-  } else if(!at.y) {
+  } else if(c.districtLayout||!at.y) {
     for(const d of c.doors) {
-      if(d.door) add(d.at,'进入'+d.name,'enter',{building:d.id});
-      else add(d.at,d.name,'walk',d.at);
+      const lot=d.lot??c.districtLayout?.lots.find(l=>l.owner===d.id);
+      if(d.door||lot?.door) add(lot?.door?.threshold??d.at,'进入'+d.name,'enter',{building:d.id},lot?.door?.surface);
+      else add(lot?.workface?.[0]?.at??d.at,d.name,'walk',lot?.workface?.[0]?.front??d.at);
     }
-    for(const g of c.gates) if(g.to!=='line') add(g.at,'过城界','cross',{gate:g.id});
-    for(const r of c.roads) add(r.start,'前往'+(c.map.find(d=>d.id===r.to)?.name??r.to),'go',{district:r.to});
+    for(const g of c.gates) if(g.to!=='line') add(g.at,'过城界','cross',{gate:g.id},c.districtLayout?.gates.find(q=>q.gateId===g.id)?.surface);
+    for(const r of c.roads) add(r.start,'前往'+(c.map.find(d=>d.id===r.to)?.name??r.to),'go',{district:r.to},r.connection?.from.surface);
   }
   return choices;
+}
+
+// 投影、拾取与精灵接触影共用同一套区内局部坐标。
+export function inRing({x,z},ring) {
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const a=ring[j],b=ring[i],dx=b.x-a.x,dz=b.z-a.z;
+    if(Math.abs((x-a.x)*dz-(z-a.z)*dx)<1e-6 &&
+        (x-a.x)*(x-b.x)+(z-a.z)*(z-b.z)<=1e-6) return true;
+    if((a.z>z)!==(b.z>z) && x<a.x+dx*(z-a.z)/dz) inside=!inside;
+  }
+  return inside;
+}
+export const onSurface=(s,p)=>inRing(p,s.outline)&&!s.holes?.some(r=>inRing(p,r));
+export function ringBounds(r) {
+  const xs=r.map(p=>p.x),zs=r.map(p=>p.z);
+  return {x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+}
+export function surfaceY(s,p) {
+  const e=s.elevation;
+  if(!e) return s.y;
+  if(e.kind==='flat') return e.y;
+  if(e.kind==='plane') return e.y0+e.gx*p.x+e.gz*p.z;
+  const {x0,x1,z0,z1}=ringBounds(s.outline),g=e.grid;
+  const w=e.cols??Math.ceil((x1-x0)/g)+1,d=e.rows??Math.ceil((z1-z0)/g)+1;
+  const x=Math.max(0,Math.min(w-1,(p.x-(e.origin?.x??x0))/g));
+  const z=Math.max(0,Math.min(d-1,(p.z-(e.origin?.z??z0))/g));
+  const i=Math.floor(x),j=Math.floor(z);
+  const row=r=>e.ys[r*w+i]*(1-x+i)+e.ys[r*w+Math.min(i+1,w-1)]*(x-i);
+  return row(j)*(1-z+j)+row(Math.min(j+1,d-1))*(z-j);
+}
+function surfaceNormal(s,p) {
+  const h=surfaceY(s,p);
+  return {x:(h-surfaceY(s,{...p,x:p.x+.02}))*50,y:1,z:(h-surfaceY(s,{...p,z:p.z+.02}))*50};
+}
+export function connectionsOf(layout,roads=[],overview) {
+  const links=new Map(layout.connections.map(c=>[c.id,c]));
+  for(const {connection:c} of roads) {
+    if(!c) continue;
+    // 跨区快照从本区出发。绘制时恢复全城原始方向，去程和回程的逐级踏鼻严格重合。
+    const start=c.steps&&overview?.roads?.find(r=>r.id===c.id)?.poly[0];
+    const distance=p=>Math.hypot(layout.origin.x+p.x-start.x,layout.origin.z+p.z-start.z);
+    const flip=start&&distance(c.to.at)<distance(c.from.at);
+    links.set(c.id,flip?{...c,from:c.to,to:c.from,centerline:[...c.centerline].reverse(),
+      steps:{...c.steps,anchors:[...c.steps.anchors].reverse()}}:c);
+  }
+  return [...links.values()];
+}
+export function stepsOf(c) {
+  return c.steps?.anchors?.length?c.steps.anchors:c.centerline;
+}
+// 出口仍以本区快照为准。即使踏步为统一铺设方向翻过一次，远岸也始终取原来的 to。
+// 大图只有 xz 轮廓，切勿把文字锚点或邻区基准高当成桥头标高。
+export function terrainPlan(layout,roads=[],overview,map=[]) {
+  const links=connectionsOf(layout,roads,overview),origin=layout.origin??zero;
+  const local=p=>({x:p.x-origin.x,z:p.z-origin.z});
+  const outline=id=>overview?.outline?.[id]?.map(local)??[];
+  const neighbors=[];
+  for(const {to:id,connection:c} of roads) {
+    if(!c||!id||id===layout.id) continue;
+    const center=map.find(d=>d.id===id)?.center,at=c.to.at;
+    const label=overview?.labels?.[id],path=stepsOf(c);
+    const approach=path.findLast(p=>Math.hypot(p.x-at.x,p.z-at.z)>.01)??c.from.at;
+    neighbors.push({id,link:c.id,width:c.width,at,approach,outline:outline(id),
+      origin:center?{...local(center),y:center.y-origin.y}:label?{...local(label),y:at.y}:at});
+  }
+  return {links,neighbors,outline:outline(layout.id)};
+}
+export function roomFloorAt(room,y) {
+  if(!room.planV4) return Math.floor(y/3);
+  return room.planV4.slabs.reduce((a,b)=>Math.abs(a.y-y)<=Math.abs(b.y-y)?a:b).floor;
+}
+export function districtGround(c) {
+  const layout=c.districtLayout,slabs=layout.surfaces.map(s=>({...s,...ringBounds(s.outline),y:surfaceY(s,s.outline[0])}));
+  const byId=new Map(slabs.map(s=>[s.id,s]));
+  const layer=c.currentLayer??byId.get(layout.spawn?.surface)?.layer??0;
+  const treads=[];
+  for(const link of connectionsOf(layout,c.roads,c.cityOverview)) {
+    if(link.machine||link.kind==='ladder') continue;
+    const pts=stepsOf(link);
+    const from=byId.get(link.from.surface)?.layer,to=byId.get(link.to.surface)?.layer;
+    for(let i=1;i<pts.length;i++) {
+      // 逐段从踏鼻向高端定向。区际道路可整体翻转，折返梯也可能先上后下。
+      let a=pts[i-1],b=pts[i];
+      if(link.steps&&a.y>b.y) [a,b]=[b,a];
+      const length=Math.hypot(b.x-a.x,b.z-a.z);
+      if(!length) continue;
+      const ux=(b.x-a.x)/length,uz=(b.z-a.z)/length;
+      treads.push({a,b,ux,uz,length,width:link.width,ramp:!link.steps,kind:link.kind,surface:link.id,from,to,
+        layer:((i-1)*2<pts.length?from:to)??from??to??layer});
+    }
+  }
+  function support(s,p) {
+    return {y:surfaceY(s,p),surface:s.id,layer:s.layer,kind:s.kind,normal:surfaceNormal(s,p),
+      elevated:['bridge_deck','catwalk','boardwalk','tree_deck','roof_walk'].includes(s.kind)};
+  }
+  function clear(s,p) {
+    const y=surfaceY(s,p);
+    return (s.ceiling==null||s.ceiling-y>=1.8-1e-6)&&!layout.lots.some(l=>
+      y+1.8>l.base.y-l.base.plinth+1e-6&&y<l.base.y+Math.max(1,l.stories)*3-1e-6&&inRing(p,l.footprint));
+  }
+  function eligible(p,hint) {
+    return slabs.filter(s=>(hint==null||s.layer===hint)&&onSurface(s,p))
+      .sort((a,b)=>Math.abs(surfaceY(a,p)-p.y)-Math.abs(surfaceY(b,p)-p.y));
+  }
+  function ahead(p,hint) {
+    const s=eligible(p,hint)[0]??eligible(p)[0];
+    return walk(p,hint,Infinity)??(s&&support(s,p));
+  }
+  function walk(p,hint,tolerance=.60001) {
+    let best=null,dist=tolerance;
+    for(const t of treads) {
+      if(hint!=null&&hint!==t.layer&&hint!==t.from&&hint!==t.to) continue;
+      const {a,b,ux,uz,length,ramp}=t,x=p.x-a.x,z=p.z-a.z,along=x*ux+z*uz;
+      if(along<-.00001||along>length+.00001||Math.abs(x*uz-z*ux)>t.width*.5) continue;
+      const slope=ramp?(b.y-a.y)/length:0;
+      const y=ramp?a.y+along*slope:along<.00001?Math.max(Math.min(a.y,b.y),Math.min(Math.max(a.y,b.y),p.y)):b.y;
+      if(Math.abs(y-p.y)>=dist) continue;
+      best={y,surface:t.surface,layer:t.layer,kind:t.kind,
+        elevated:t.kind==='bridge',normal:{x:-ux*slope,y:1,z:-uz*slope}};
+      dist=Math.abs(y-p.y);
+    }
+    const s=eligible(p,hint).find(s=>clear(s,p));
+    if(s&&Math.abs(surfaceY(s,p)-p.y)<=dist) return support(s,p);
+    return best;
+  }
+  // 高程带只在脚下确有另一层可走面时决定优先级。整段梯道从两端都可进入。
+  function obscured(p,band) {
+    if(band===layer) return false;
+    const current=walk(p,layer,Infinity);
+    return !!current&&Math.abs(current.y-p.y)>=1.8-1e-5;
+  }
+  function pick(origin,dir) {
+    let nearest=Infinity,point;
+    const at=t=>({x:origin.x+dir.x*t,y:origin.y+dir.y*t,z:origin.z+dir.z*t});
+    for(const s of slabs) {
+      const e=s.elevation;
+      let t=(s.y-origin.y)/dir.y;
+      if(e.kind==='plane') t=(surfaceY(s,origin)-origin.y)/(dir.y-e.gx*dir.x-e.gz*dir.z);
+      if(e.kind==='samples'&&(dir.x||dir.z)) {
+        // 每个网格单元是双线性曲面，代入视线后解一元二次方程。
+        const cuts=[0];
+        for(const axis of ['x','z']) {
+          if(!dir[axis]) continue;
+          const lo=s[axis+'0'],hi=s[axis+'1'],base=e.origin?.[axis]??lo;
+          for(let i=Math.floor((lo-base)/e.grid);i<=Math.ceil((hi-base)/e.grid);i++) {
+            const time=(base+i*e.grid-origin[axis])/dir[axis];
+            if(time>0) cuts.push(time);
+          }
+        }
+        cuts.sort((a,b)=>a-b);
+        const offset=u=>at(u).y-surfaceY(s,at(u));
+        t=Infinity;
+        for(let i=1;i<cuts.length;i++) {
+          const a=cuts[i-1],b=cuts[i],start=offset(a),end=offset(b);
+          const u=2*(end+start-2*offset((a+b)*.5)),v=end-start-u;
+          const root=k=>{
+            const time=a+(b-a)*k;
+            if(k>=0&&k<=1&&time<t&&onSurface(s,at(time))&&clear(s,at(time))) t=time;
+          };
+          if(Math.abs(u)<1e-7) root(-start/v);
+          else {
+            const delta=Math.sqrt(v*v-4*u*start);
+            root((-v-delta)/(2*u));root((-v+delta)/(2*u));
+          }
+        }
+      } else if(e.kind==='samples') t=(surfaceY(s,origin)-origin.y)/dir.y;
+      if(!(t>=0&&t<nearest)) continue;
+      const p=at(t);
+      if(!onSurface(s,p)||!clear(s,p)) continue;
+      p.y=surfaceY(s,p);
+      if(obscured(p,s.layer)) continue;
+      point=p;nearest=t;
+    }
+    for(const {a,b,ux,uz,length,width,ramp,layer:band,from,to} of treads) {
+      const start=(origin.x-a.x)*ux+(origin.z-a.z)*uz,speed=dir.x*ux+dir.z*uz;
+      const grade=ramp?(b.y-a.y)/length:0;
+      const t=((ramp?a.y:b.y)+grade*start-origin.y)/(dir.y-grade*speed);
+      const cross=p=>Math.abs((p.x-a.x)*uz-(p.z-a.z)*ux)<=width/2;
+      const available=p=>cross(p)&&(layer===from||layer===to||!obscured(p,band));
+      if(t>=0&&t<=nearest+.001&&start+t*speed>=0&&start+t*speed<=length&&available(at(t))) {
+        nearest=t;point=ramp?at(t):b;
+      }
+      if(!ramp&&speed) {
+        const f=-start/speed,p=at(f);
+        if(f>=0&&f<nearest&&(p.y-a.y)*(p.y-b.y)<=0&&available(p)) {point=b;nearest=f;}
+      }
+    }
+    return point&&{x:point.x,y:point.y,z:point.z};
+  }
+  return {walk,pick,ahead,obscured,heightAt:surfaceY,layer,slabs,treads,layout,top:Math.max(...slabs.flatMap(s=>s.outline.map(p=>surfaceY(s,p))),...treads.map(t=>t.b.y))+1};
 }

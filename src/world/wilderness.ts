@@ -45,6 +45,33 @@ export function wilderness(s:State,kit:Library,view:View,frame:Frame,lit:boolean
   const deck=view.deck?.id;
   const current=frame.sections[0]!;
   const crossing=!deck && space.links.find(link=>crossingIndex(link,view.foot.key)>=0);
+  const m=space.semantic;
+  if(m){
+    // 绝不发送全图语义表、随机种子、未照亮的岔路或远景模型。
+    const exposed=lit&&!local;
+    const visible=new Set(view.landings.map(l=>l.id));
+    if(deck)visible.add(deck);
+    const over=crossing&&m.bridges.find(b=>b.node===crossing.to&&b.over===crossing.curve?.over);
+    if(crossing&&exposed){
+      const name=crossing.curve?.label??(over?'桥面':'山径');
+      view.facts=view.facts.replace(view.name+' · '+view.level,name+' · '+view.level);
+      view.name=name;
+    }
+    const bridge=over&&exposed?space.covers?.find(c=>c.kind==='bridge'&&crossing&&
+      crossing.path.some(p=>p.x===c.x&&p.z===c.z&&p.y===c.y))??null:null;
+    const visibleMark=exposed&&deck&&m.views.includes(deck)?space.decks.find(d=>d.id===m.landmark)?.marks?.[0]:undefined;
+    const landmark=visibleMark?{id:address(frame.layout,m.landmark),name:visibleMark.name,art:visibleMark.art,
+      foot:point(visibleMark),front:point(visibleMark.front),tower:null}:null;
+    if(landmark&&deck!==m.landmark)view.facts+='。从这里能望见'+landmark.name;
+    if(exposed){
+      current.surfaces.push(...spaceSurfaces(space).filter(p=>p.deck&&visible.has(p.deck)&&p.deck!==deck));
+      current.covers=(space.covers??[]).filter(c=>c===bridge||c.kind==='roof'&&visible.has('hut'));
+    }
+    return {name,scope:plantScope(name),retained,bridge,stream:null,landmark,cliffs:[],anchor:marker(s,kit,view,lit),
+      ...(exposed?{terrainV4:{biome:m.biome,frame:m.frame,banks:m.banks,over:over&&over.over}}:{}),
+      nodeSeats:exposed?(s.map.sites[s.at]!.nodeSeats??[]).filter(x=>x.deck===deck):[],
+      reason:'reason' in plan?plan.reason:null,action:'action' in plan?plan.action:null,preview:'preview' in plan?plan.preview:null};
+  }
   const bridgeSight=lit && !local && (deck?['creek','slope','ridge','bank','fork','peak','summit'].includes(deck):
     !!crossing && crossing.to!=='hut' && crossing.from!=='entry');
   const bridge=bridgeSight?space.covers?.find(c=>c.kind==='bridge')??null:null;

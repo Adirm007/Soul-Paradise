@@ -73,9 +73,30 @@ import { position } from './space.ts'
 import { axis } from './passage.ts'
 
 type CityRoad=ReturnType<typeof cityRoad>
-const pedestrian=(r:CityRoad)=>r.kind==='stairs'||r.kind==='ramp'
+import { navPath } from './space3d/nav.ts'
+import { distance, isCage, stopsOf } from './space3d/connection.ts'
+
+const pedestrian=(r:CityRoad)=>r.connection?!r.connection.machine&&!r.blocked:r.kind==='stairs'||r.kind==='ramp'
 export function onGallery(d:Block,p:Point){
+  if(d.layoutV4)return p.y!==0&&d.stops?.some(y=>Math.abs(y-p.y)<1e-5)
   return p.y!==0&&d.stops?.includes(p.y)&&Math.abs(p.x)<=14&&Math.abs(p.z)<=3
+}
+
+// 同标高可能还有街面或坡道。只封闭实际落脚的独立吊笼平台，保留共边步廊和层间楼梯。
+export function isolatedGallery(city:Atlas,d:Block,p:Point){
+  if(!onGallery(d,p))return false
+  const space=city.compiledV4?.districts[d.id]
+  if(!d.layoutV4||!space)return true
+  const {surfaces,connections,lots,gates,spawn}=space.layout
+  const id=space.walk(p)?.surface
+  if(!id||!connections.some(c=>isCage(c)&&stopsOf(c,surfaces).some(e=>e.surface===id)))return false
+  const touches=(c:typeof connections[number])=>c.from.surface===id||c.to.surface===id
+  if(spawn.surface===id||gates.some(g=>g.surface===id)||city.compiledV4!.roads.some(touches)||
+    connections.some(c=>!isCage(c)&&touches(c))||lots.some(l=>l.door?.surface===id||
+      l.extraDoors?.some(e=>e.surface===id)||l.workface?.some(w=>space.walk(w.front)?.surface===id)))return false
+  // 相邻楼板的开放共边直接连网，没有独立连接件。
+  const nodes=new Set(space.nav.nodes.filter(n=>n.surface===id).map(n=>n.id))
+  return !space.nav.edges.some(e=>!e.via&&nodes.has(e.a)&&!nodes.has(e.b))
 }
 
 // 宽台阶沿横向按米分道。只在同一级横移，首末级与街格连接，台下不再保留穿墙的平地捷径。
@@ -121,10 +142,42 @@ function roadTarget(roads:CityRoad[],from:Point,to:Point){
   }
 }
 
+function streetPath(city:Atlas,d:Block,from:Point,to:Point,allowCage=!d.stops?.length){
+  const space=city.compiledV4!.districts[d.id]!
+  const roads=localRoads(city,d).filter(pedestrian)
+  const closest=(p:Point)=>{
+    let best:{road:CityRoad;i:number}|undefined,gap=Infinity
+    for(const road of roads)for(const [i,q] of road.path.entries()){
+      if(!i||Math.abs(p.y-q.y)>.6||Math.hypot(p.x-q.x,p.z-q.z)>road.width/2)continue
+      const dist=distance(p,q)
+      if(dist<gap){gap=dist;best={road,i}}
+    }
+    return gap<1e-6||!space.walk(p)?best:undefined
+  }
+  const start=closest(from),end=closest(to)
+  if(start&&end&&start.road===end.road){
+    const {path}=start.road
+    return start.i<=end.i?path.slice(start.i,end.i+1):path.slice(end.i,start.i+1).reverse()
+  }
+  const approach=start?start.road.path.slice(1,start.i+1).reverse():[]
+  const path=navPath(space,start?.road.start??from,end?.road.start??to,allowCage)
+  return [...approach,...path,...(end?end.road.path.slice(1,end.i+1):[])]
+}
+
+export function cagePath(city:Atlas,v:Visit,y:number){
+  const space=city.compiledV4?.districts[v.district]
+  if(!space)return cityPath(city,v,foot(0,v.at.y,0)).concat(foot(0,y,0))
+  const target=space.layout.connections.flatMap(c=>isCage(c)?stopsOf(c,space.layout.surfaces):[])
+    .find(e=>Math.abs(e.at.y-y)<.05)
+  invariant(target,'该层没有吊笼接驳面。')
+  return streetPath(city,block(city,v.district),v.at,target.at,true)
+}
+
 // 门前、楼板、梯级和跨区步道组成一张双向图。只有落在楼板的节点才向平面四邻扩展。
 export function cityPath(city:Atlas,v:Visit,to:Point):Point[]{
   invariant([to.x,to.y,to.z].every(Number.isFinite),'请选择有效的落脚点。')
   const d=block(city,v.district),place=owner(city,v.owner)
+  if(!place&&city.compiledV4)return streetPath(city,d,v.at,to)
   const room=place&&cityInterior(place)
   const fronts=room?null:cityFronts(city,d)
   const solids=fronts?[...fronts.doors.map(b=>b.solid),...fronts.infill.map(b=>b.solid)]:[]
@@ -210,13 +263,13 @@ export function cityPath(city:Atlas,v:Visit,to:Point):Point[]{
 }
 export function localRoads(city:Atlas,d:Block){
   return city.roads.filter(r=>r.from===d.id||r.to===d.id)
-    .map(r=>cityRoad(city,r.from===d.id?r:{...r,from:r.to,to:r.from}))
+    .map(r=>cityRoad(city,r.from===d.id?r:{...r,from:r.to,to:r.from})).filter(r=>!r.blocked)
 }
 export function moveDistrict(city:Atlas,v:Visit,to:string){
   const d=block(city,v.district),road=localRoads(city,d).find(r=>r.to===to)
   invariant(!v.owner&&road&&d.adj.includes(to),'目的地须从相接街口进入。')
   const dest=block(city,to),offset=delta(dest.center,d.center)
-  const route=pedestrian(road)?cityPath(city,v,road.end):cityPath(city,v,road.start).concat(road.path.slice(1))
+  const route=road.connection?cityPath(city,v,road.start).concat(road.path.slice(1)):pedestrian(road)?cityPath(city,v,road.end):cityPath(city,v,road.start).concat(road.path.slice(1))
   return arriveDistrict(v,road,route,offset)
 }
 function arriveDistrict(v:Visit,road:CityRoad,route:Point[],offset:Point){
@@ -228,7 +281,7 @@ export function walkCity(city:Atlas,v:Visit,to:Point){
   const path=cityPath(city,v,to),at=path.at(-1)!
   if(!v.owner){
     const d=block(city,v.district)
-    if(Math.abs(at.x)>d.width/2||Math.abs(at.z)>d.depth/2){
+    if(city.compiledV4||Math.abs(at.x)>d.width/2||Math.abs(at.z)>d.depth/2){
       const road=localRoads(city,d).find(r=>pedestrian(r)&&position(r.end)===position(at))
       if(road&&d.adj.includes(road.to))return arriveDistrict(v,road,path,delta(block(city,road.to).center,d.center))
     }

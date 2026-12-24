@@ -1,5 +1,27 @@
-import { sides, half, materials } from './materials.js'
+import { MeshBasicMaterial } from '../../../three.module.js'
+import { sides, half, foliage, yoimiFinish, kit } from './materials.js'
 const {sin,cos,PI}=Math
+
+// 在挂点自身坐标下另开批次。支架、绳、灯罩和灯芯共用一只包围盒；
+// 只转交该件实际发出的灯号，灯池与实体一起让视。离线预览直接画入原批次。
+export function streetUnit(g,kind,name,draw,bridgeSupport){
+  const {ctx}=g
+  if(!ctx.motion||!ctx.districtLayout)return draw(g)
+  const emit=typeof ctx.light==='function'?ctx.light:ctx.addLight
+  const lamps=[]
+  const light=spec=>{lamps.push(spec.id);emit?.(spec)}
+  ctx.motion({
+    id:(ctx.hookId??ctx.id)+'/'+name,pivot:[0,0,0],
+    draw:k=>draw(kit(k,{...ctx,light,addLight:light})),
+    update(group){
+      group.userData.cutKind=kind
+      // 固定在街区原点的构件共享材质批次，显隐、灯号仍逐件处理。
+      group.userData.staticScenery=true
+      if(bridgeSupport)group.userData.bridgeSupport=bridgeSupport
+      if(lamps.length===1)group.userData.lightId=lamps[0]
+    }
+  })
+}
 export function prop(g,name,x,y,z,scale=1,yaw=0){
   g.at(x,y,z,()=>props[name](g),yaw,scale)
 }
@@ -54,11 +76,9 @@ const tips={
 }
 export function gardenTree(g,x,y,z,type,scale=1,yaw=0){
   const maple=type==='maple',pine=type==='pine'
-  const opt={x,y,z,scale,yaw}
+  const opt={x,y,z,scale,yaw,...foliage[type]}
   // 橡树保留原有 leaf 叶面与轮廓。樱冠以根位决定偏角，换视角和细节档时保持稳定。
-  if(maple)opt.tint=materials.maple[1]
   if(!maple&&!pine){
-    opt.tint=0xf6abb1
     opt.yaw+=.47+.93*sin(x*1.73+z*.91)
   }
   const tree=pine?'nature.tree.pine':maple?'nature.tree.oak':'nature.tree.sakura'
@@ -89,6 +109,56 @@ export function hanging(g,x,y,z,red=true,scale=1,lit=true){
   },0,scale)
 }
 
+// 悬索按首尾实际标高放样，在坡底和坡顶都保留灯下净空。
+export function lanterns(g,a,b,spacing,scale=.66,red=true) {
+  const point=t=>a.map((n,i)=>n+(b[i]-n)*t-(i===1?.35*Math.sin(t*PI):0))
+  const knots=Array.isArray(spacing)?spacing:null,count=knots?knots.length:spacing
+  let prev=a
+  for(let i=1;i<=count;i++) {
+    const p=point(knots?knots[i-1]:i/(count+1))
+    g.r('ink',prev,p,.026)
+    const lit=i===Math.ceil(count/2)
+    hanging(g,...p,red||i%3!==0,knots?scale*(lit?1.12:i%2?.84:.94):scale,lit)
+    prev=p
+  }
+  g.r('ink',prev,b,.026)
+}
+
+// 门面悬挑灯从檐下出挑，工房晒灯则由屋面两根竹竿承重。
+export function eaveLights(g,left,right,y,z,count,scale,red,base){
+  streetUnit(g,'fixture','eave/'+z,t=>{
+    for(const x of [left,right]){
+      if(base!==undefined)t.c('reed',x,(base+y)/2,z,.07,.099,y-base+.18,8)
+      else{
+        t.b('ink',x,y+.05,z/2,.106,.15,z+.24)
+        t.r('cedar',[x,y-.54,.08],[x,y+.03,z-.18],.052)
+      }
+      t.t('mirrored',x,y,z,.105,.021,half)
+    }
+    lanterns(t,[left,y,z],[right,y,z],count,scale,red)
+  })
+}
+export function placed(g,id,x,y,z,yaw=0,scale=1,options={}) {
+  g.model(id,{x,y,z,yaw,scale,remap:yoimiFinish,...options})
+}
+export function grove(g,x,y,z,tree,scale=1) {
+  const yaw=x*.71+z*.39
+  const key=tree==='maple'?'nature.tree.oak.b':tree==='pine'?'nature.tree.pine.c':
+    tree.startsWith('bambooClump.')?'nature.tree.'+tree:
+    tree==='bamboo'?'nature.tree.bambooClump.b':tree==='cedar'?'nature.tree.cedar.a':
+    x>0?'nature.tree.sakura.b':'nature.tree.sakura.a'
+  // 树干与花冠同进同退。根盘下方的石垣、灌丛仍留在坡上。
+  streetUnit(g,'lot','tree/'+x+'/'+z,t=>{
+    t.model(key,{x,y:y-.16,z,yaw,scale,...foliage[tree]},
+      ()=>gardenTree(t,x,y,z,tree,scale,yaw))
+  })
+  // 根盘下接岩脚，不使树悬于台地以外。
+  const foot=Math.min(y-1.9,Math.min(...g.ctx.districtLayout.bands)-2.1)
+  const h=y-foot+.1
+  g.c('lichenRock',x,y-h/2,z,1.18*scale,2.1*scale,h,8)
+  rock(g,x+.26,y-.33,z,'m',scale,yaw)
+  for(let i=0;i<3;i++)shrub(g,x+cos(i*2)*scale,y-.21,z+sin(i*2)*scale,i,scale*.74)
+}
 export const props={
   crestLantern(g){hanging(g,0,0,0)},
   bonbori(g){
@@ -379,6 +449,47 @@ export const props={
     g.r('reed',[-.44,.14,-.49],[-.44,.14,.53],.031)
     g.b('wine',.43,.11,.31,.12,.071,.13)
   },
+  // 纸灯上墨时倒扣在短座上。黑色扇骨印在两面，转到街背也能读清。
+  paintedLamp(g){
+    g.c('ink',0,.065,0,.32,.39,.13,12)
+    g.c('mulberry',0,.52,0,.365,.365,.76,14)
+    for(const s of sides){
+      g.c('wine',0,.52+s*.398,0,.339,.339,.08,12)
+      g.t('cedar',0,.52+s*.284,0,.362,.019,half)
+      for(let i=-1;i<=1;i++)g.r('ink',[0,.39,s*.37],[i*.17,.65-.04*Math.abs(i),s*(.37-.036*Math.abs(i))],.026)
+      g.b('vermilion',.16,.37,s*.34,.076,.087,.021)
+    }
+    g.t('ink',0,.94,0,.152,.017)
+  },
+  brushPot(g){
+    g.c('jade',0,.15,0,.117,.145,.3,10)
+    for(const i of [-1,0,1]){
+      const h=.61-.08*i*i
+      g.r('reed',[0,.13,0],[i*.157,h,0],.021)
+      g.r(i<0?'vermilion':'ink',[i*.157,h,0],[i*.18,h+.09,0],.029)
+    }
+    g.b('ink',.31,.059,.075,.29,.118,.38)
+    g.o('sumi',.31,.12,.083,.115,.015,.125)
+  },
+  ladderCart(g){
+    for(const s of sides){
+      g.t('ink',s*.525,.41,0,.356,.055,0,half)
+      for(let i=0;i<8;i++)g.r('reed',[s*.525,.41,0],[s*.525,.41+.352*cos(i*PI/4),.352*sin(i*PI/4)],.021)
+      g.r('cedar',[s*.37,.53,-.72],[s*.43,.12,1.24],.048)
+      g.b('ink',s*.39,.27,.64,.093,.55,.09)
+      g.r('reed',[s*.33,.56,.48],[s*.33,3.3,-.42],.049)
+      g.r('cedar',[s*.35,.5,-.71],[s*.33,2.61,-.18],.046)
+    }
+    g.r('mirrored',[-.61,.41,0],[.61,.41,0],.071)
+    for(let j=0;j<8;j++){
+      const h=.86+.325*j
+      g.b('cedar',0,h,.48-(h-.56)*.328,.74,.068,.102,.32)
+    }
+    g.b('cedar',0,.55,-.04,.92,.16,1.59)
+    g.r('ink',[-.38,3.26,-.405],[1.16,3.26,-.405],.048)
+    hanging(g,.89,3.26,-.405,false,.74,false)
+    prop(g,'paintedLamp',0,.63,-.34,.7)
+  },
   foldingFrame(g){
     for(let j=0;j<7;j++)g.t('reed',0,.1+j*.16,0,.38,.023,half)
     for(const x of sides)g.r('cedar',[.37*x,0,0],[.37*x,1.17,0],.034)
@@ -431,4 +542,63 @@ export const props={
       g.c('mirrored',s*.71,.49,0,.35,.17,.14)
     }
   }
+}
+
+// 市井剪影。每行连续同色像素拼成一条，使用城市场景自己的材质和回收路径。
+// 人物只在画面内做环境演出，不进入可交谈的居民和任务名单。
+const coiffures=[
+  ['    ####','   #hHHh#','  #hhhhh##',' #hHHhhhhh#',' #hhh##hh##',' #hh#ss##s#',' #hh#sssss#','  #hsse#ss#','  #hssssse#','  ##psssss#','   ##ppss#','    #psp#'],
+  ['    ###','   #HHh#','   #hhh#','  #aaaaa#',' ##hHHhhh#',' #hhhhh#hh#',' #h##hss#s#',' #hsss#sse#',' #hpse#sss#',' #hhpsssss#',' #hh#ppss#','  ##ppsp#'],
+  ['','    #####','   #hhhHH#','  #hhhHHhh#','  #hhhhh###','  #aaaaaaa#','  #hhsssss#','   #ss##ss#','   #pse#se#','   #hhssss#','    #hhhh#','    #ppp#']
+]
+const sleeves={
+  carry:['   #dwwaw#','  #dcwwwc#','  #lccwcl##',' #dlccd#www#',' #dccss#aaa#',' #dlcpp####',' #dcccdal#','  #dddaaa#'],
+  wait:['   #dwwaw#','  #dlcwcc#','  #lccwcl#',' #dlcdcccd#',' #dccdaaad#',' #dlc#gggd#',' #dc#daaad#',' #ps#dccds#'],
+  bowl:['   #dwwaw#','  #dlcwwc# g','  #lccwc##g',' #dlccdpgg#',' #dclccpss#',' #dlccd###s#',' #dcccdlaa#','  #dddaaa#']
+}
+const hems=[
+  ['  #dcccld#','  #dcclcd#','  #dccdcd#',' #dcccdcl#',' #ddcddcd#',' #aaaaaaa#','  ##w##ww#','  #### ###'],
+  ['  #dcllcd#','  #cccdcd#','  #ddd#dd#','   #cd#dc#','   #cd#dd#','   #dd#dd#','   #ww#ww#','   #######'],
+  ['  #dccclld#','  #ddccccc#','   ###dccd#','       #dd#','       #cd#','       #dd#','       #ww#','       ####']
+]
+export function neighbor(g,x,y,z,robe,style=0,pose='wait',flip=1,size=1){
+  if(!g.ctx.motion||!g.lod)return
+  const pivot=g.point([x,y,z])
+  const colors={'#':0x221c2a,h:0x433345,H:style===2?0xbab6ad:0x695161,s:0xffd198,p:0xca7959,
+    e:0x312136,a:style===1?0xda4a3a:0xe8ae49,w:0xfff8e2,g:0xf2bc61,l:0xf4d69d,d:0x3b344e,c:robe}
+  const rows=[...coiffures[style],...sleeves[pose],...hems[pose==='bowl'?2:style===1?0:1]]
+  const px=Math.min(.045*size,.96/rows.length)
+  g.k.contact(...pivot,.62,.36)
+  g.ctx.motion({id:'neighbour/'+pivot.join('/'),pivot,
+    draw(k){
+      for(const [i,line] of rows.entries()){
+        for(let a=0,b;a<line.length;a=b){
+          b=a+1
+          while(line[b]===line[a])b++
+          if(line[a]!==' ')k.box('plaster',flip*((a+b)*.5-6)*px,(rows.length-.5-i)*px,0,
+            (b-a)*px,px,.008,0,0,0,colors[line[a]])
+        }
+      }
+    },
+    update(group){
+      group.userData.cutKind='fixture'
+      for(const mesh of group.children){
+        mesh.userData.noPick=true
+        // 环境像素片贴着檐口，避免贴图法线和深檐投影把脸压成一团黑。
+        mesh.castShadow=mesh.receiveShadow=false
+        const ink=new MeshBasicMaterial({
+          color:g.night?0x736776:g.phase==='dusk'?0x926f6a:0x998b81,
+          vertexColors:!mesh.isInstancedMesh
+        })
+        mesh.material=ink
+        const owner=mesh.isInstancedMesh?mesh:mesh.geometry
+        owner.addEventListener('dispose',()=>ink.dispose())
+        mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+          const e=camera.matrixWorld.elements
+          mesh.rotation.set(-Math.asin(e[9]),Math.atan2(e[8],e[10]),0,'YXZ')
+          mesh.updateMatrixWorld(true)
+        }
+      }
+    }
+  })
 }

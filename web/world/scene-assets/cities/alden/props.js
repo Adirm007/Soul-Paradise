@@ -1,4 +1,5 @@
-import {studio,sides,tau} from './materials.js'
+import {MeshBasicMaterial} from '../../../three.module.js'
+import {studio,sides,tau,lamplit} from './materials.js'
 const {sin,cos,PI}=Math
 const flat=PI/2
 
@@ -298,4 +299,97 @@ export const props={
     c('wine',0,.31,0,.52,.52,.18,24);
     s('gilt',0,.32,.55,.12)
   }
+}
+
+// 麦穗、石磨和收成秤共用的麦束系带，按种植行的方向聚拢。
+export function shocks(k,ctx,x,y,z,n,yaw=0) {
+  const {r,c,at}=studio(k,ctx)
+  at(x,y,z,()=>{
+    for(let j=0;j<n;j++) {
+      const dx=(j-(n-1)/2)*.55,dz=.18*sin(j*7)
+      const h=1.03+.18*cos(j*3)
+      c('corn',dx,h*.47,dz,.24,.31,h*.94,7)
+      for(let i=0;i<7;i++) {
+        const a=i*tau/7
+        const p=[dx+.3*sin(a),h+.12*sin(j+i),dz+.29*cos(a)]
+        r('harvest',[dx,h*.59,dz],p,.053)
+        r('saffron',p,[p[0]+.07*sin(a),p[1]+.17,p[2]+.07*cos(a)],.063)
+      }
+      c('ropeHemp',dx,h*.59,dz,.274,.274,.084,9)
+    }
+  },yaw)
+}
+
+export function washLine(k,ctx,a,b,count,shades=['twill','wine','linen','olive']) {
+  const {r,b:box}=studio(k,ctx)
+  const span=Math.hypot(a[0]-b[0],a[2]-b[2]),yaw=Math.atan2(a[2]-b[2],b[0]-a[0])
+  const pt=t=>a.map((v,i)=>v+(b[i]-v)*t-(i===1?.42*sin(t*PI):0))
+  for(let i=0;i<count;i++) {
+    const p=pt((i+.5)/count),w=span/count*.74,h=.76+.27*cos(i*2)
+    r('ropeHemp',pt(i/count),pt((i+1)/count),.021)
+    box(shades[i%shades.length],p[0],p[1]-h*.45,p[2],w,h,.035,.09*sin(i),yaw,.05*cos(i))
+    box('oak',...p,.077,.12,.062,0,yaw)
+  }
+}
+
+// 桌台上的城徽陈列；底座与物件在同一局部坐标内。固定在家具一角，中央仍留给 E3 的桌饰。
+export function tradeBadge(k,ctx,name,scale) {
+  const {b}=studio(k,ctx)
+  b('oak',0,.022,0,.58*scale,.044,.52*scale)
+  b('brasswork',0,.049,0,.55*scale,.016,.48*scale)
+  prop(k,ctx,name,0,.058,0,.31*scale)
+}
+
+// 仅作街景的二维剪影，使用本城像素稿与图元批次，不注册可交互居民或新贴图。
+// 每一色段为一条薄片。整个人物面向相机，日夜色由本城时辰表决定。
+const caps=[
+  ['    ######','   #hhhhhh#','  #hhhhhHHh#','  #hHhhhhhh#',' ##gggggggg##',' #hhhhhhhhhH#'],
+  ['     ####','   ##CCCC##','  #CCcccccC#','  #cccccccc#','  #gggggggg#',' #cccccCCCC##'],
+  ['   #######','  #hhhhHHh##',' #hhHHhhhhh#',' #hhhhhHHhhh#',' #hhhhhhhhh#',' #hhHhhhhhH#']
+]
+const faces=[' #hHhHffhhf#',' #hhhf#fff##',' #hfffsfffss#',' #hhfssfffs#','  #hhssss##']
+const coats=[
+ ['  ##CCggg##',' #CcCCHHcC#',' #CccCgcccC#',' #cccCbcccC#',' #cc#Cbcc#ss#',' #ss#bbbb###','  ##ccgccC#','   #ccgccC#','  #cccgcCC#','  #CCCCCCC#'],
+ ['  ##gwggg##',' #CccwwwwC#',' #cCwwwwwCc#',' #Ccwwwwww##',' #Cc#wwwggss#','  #ssbbbb###','  #ccwwwcc#','  #ccwwwccc#',' #Ccwwwwwcc#',' #CCwwwwwCC#']
+]
+const shoes=['  ##bb##bb#','   #bb##bb#','   #gg##gg#','  #bbb##bbb#','  ####  ####']
+export function bystander(k,ctx,x,y,z,coat,style=0,scale=1,flip=1){
+  if(ctx.lod===0)return
+  const colors={'#':0x251b29,h:[0x733e34,0x392732,0xad7749][style%3],H:0xde9962,
+    f:0xffd4a1,s:0xde946a,b:0x503341,g:0xfac357,c:coat,C:((coat&0xfefefe)>>1),w:0xffe4bc}
+  const rows=[...caps[style%3],...faces,...coats[style%2],...shoes]
+  // 看守胸前的绶带、账房手中的夹册和送货工系着皮带的行囊。
+  if(style===0)rows.splice(12,5,' #CggCHHcC#',' #CccggcccC#',' #cccCbggcC#',' #cc#Cbccggs#',' #ss#bbbb#g#')
+  if(style===4)rows.splice(13,4,' #CccC#######',' #cccC#wwwwb#',' #cc#Csswwwb#',' #ss#b######')
+  if(style===2)rows.splice(11,6,'####CCggg##','#bb#CcHHcC#','#gb#cCgcccC#','#bb#cCbcccC#','#gg#Cbcc#ss#','###s#bbbb###')
+  // 站员、检灯人也按整幅像素身高限幅，帽檐与行囊不随室内道具一起放大。
+  const unit=Math.min(.049*scale,(.91+.08*Math.min(1,scale))/rows.length)
+  const draw=kit=>rows.forEach((line,i)=>{
+    for(const {index,[0]:run} of line.matchAll(/([^ ])\1*/g)){
+      kit.box('marble',(index+run.length/2-7)*unit*flip,(rows.length-i-.5)*unit,0,
+        run.length*unit,unit,.008,0,0,0,colors[run[0]])
+    }
+  })
+  k.contact(x,y,z,.88*unit/.049,.59*unit/.049)
+  if(!ctx.motion)return k.withTransform({x,y,z,yaw:ctx.districtLayout.views[0].angle},()=>draw(k))
+  ctx.motion({id:ctx.districtLayout.id+'/extra/'+x+'/'+z,pivot:[x,y,z],draw,update(group){
+    if(group.userData.cutKind)return
+    group.userData.cutKind='fixture'
+    group.traverse(mesh=>{
+      if(!mesh.isMesh)return
+      mesh.castShadow=false
+      mesh.receiveShadow=false
+      mesh.userData.noPick=true
+      // 街头小人和游戏中的角色一样使用平涂，避免逆光时五官全黑、亮面反光。
+      const ink=new MeshBasicMaterial({vertexColors:!mesh.isInstancedMesh,
+        color:lamplit(ctx)?0x746c80:0x91858a})
+      mesh.material=ink
+      mesh.geometry.addEventListener('dispose',()=>ink.dispose())
+      mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+        const e=camera.matrixWorld.elements
+        group.rotation.y=Math.atan2(e[8],e[10])
+        group.updateMatrixWorld(true)
+      }
+    })
+  }})
 }

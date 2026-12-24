@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { constants, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
-import { hd2dFiles, staticFiles } from '../../src/world/server.ts';
+import { staticFiles } from '../../src/world/server.ts';
+import { checkedHd2dAssets } from './hd2d-assets.ts';
+export { checkedHd2dAssets };
 import { artManifest } from './world-art.ts';
 
 import { cityManifest } from '../../src/world/cities/registry.ts';
@@ -15,6 +16,9 @@ const core=['guest-store','guest-files','guest-png','furniture','host','initiati
 const depth=['anomaly','arena','commissions','cookery','delve','enterprise','forge','gathering','growth','husbandry','nightmark','retinue','standing'];
 const world=['depth-bus','depth-types',...depth,'academy','contracts','economy','estate','factions','gambling','life-sim','magic','narrative-sync','newspaper','races','relics','venues','voyage-book',
   ...['index','projection','registry','residents','rules','settlement','templates','types'].map(name=>'cities/'+name),
+  ...['compile','connection','fingerprint','index','interior-data-v4','interior-v4','legacy','nav','polygon','projection','scale','types'].map(name=>'space3d/'+name),
+  ...['index','alden','ashport','blackwell','kalmor','mornhall','sylvane','velk','yoimi'].map(name=>'cities/v4/'+name),
+  ...['dedupe','settlement-dressing','settlement-v4','wild-v3','wild-v4'].map(name=>'procgen/'+name),
   'annex','chronicle','combat','commands','company','courier','decisions','devotion','expedition','settlements','systems','travel','watch','edition','events','game','illumination','interior','library','main','map','objects','passage','planning','save',
   'server','shipments','simulation','space','story','transfer','voyage','wayfinding','content-pack',
   'appearance','calendar','components','doors','plant-lamp','scene','scene-facts','scene-space','scene-surfaces',
@@ -23,56 +27,12 @@ export const runtimeFiles=[...core.map(s=>'src/'+s+'.ts'),...world.map(s=>'src/w
   ...['anomalies','arena','commissions','recipes','delve','enterprise','gear','gathering','growth','husbandry','nightmarks','retinue','standing'].map(s=>'content/depth/'+s+'.json'),
   'content/world.json','content/campaign.json','content/society.json','content/life.json','tavern/world/'+BOOK_FILE,
   ...['manifest.json','nations.json','settlement-templates.json',...cityManifest.cities.map(c=>c.file)].map(name=>'src/world/cities/'+name),
-  ...staticFiles,'node_modules/three/LICENSE'];
+  ...staticFiles,'node_modules/three/LICENSE','node_modules/three/package.json','node_modules/three/src/extras/lib/earcut.js'];
 const packageInfo={name:'soul-paradise-world',private:true,version:worldVersion,type:'module'};
 
 export function checkReleaseText(file:string,text:string) {
   assert.doesNotMatch(text,/雪路|七天档|诺尔|伊沃|缺角|noel|finn|underpass|returnLamp|east-bridge|first-week/i,file);
   assert.doesNotMatch(text,/(?:^|[\s"'=])(?:[a-z]:[\\/]|file:\/\/\/|\/(?:Users|home)\/)[^\s"']+|\.sqlite-(?:wal|shm)|SOUL_MODEL_KEY\s*=\s*\S+|Bearer sk-/im,file);
-}
-
-type HashedAsset={file:string;sha256:string};
-type Channel='albedo'|'normal'|'orm'|'emissive';
-type Texture=Record<Channel,string|null>&{sha256:Partial<Record<Channel,string>>};
-
-function checkedHd2dAssets() {
-  const root='web/world/scene-assets/';
-  const listed=[root+'models.js'];
-  const hashes=new Map<string,string>();
-  function manifest(directory:string) {
-    const file=root+directory+'/manifest.json';
-    listed.push(file);
-    return JSON.parse(readFileSync(join(project,file),'utf8'));
-  }
-  function add(directory:string,{file,sha256}:HashedAsset) {
-    const path=root+directory+'/'+file;
-    assert.ok(!hashes.has(path),path+' 在清单中重复');
-    hashes.set(path,sha256);
-  }
-  const atlas:{shared:Record<string,HashedAsset>;materials:Record<string,Texture>;extras:Record<string,Texture>}=manifest('textures');
-  for(const asset of Object.values(atlas.shared)) add('textures',asset);
-  for(const group of [atlas.materials,atlas.extras]) for(const texture of Object.values(group)) {
-    for(const channel of ['albedo','normal','orm','emissive'] as const) {
-      const file=texture[channel],sha256=texture.sha256[channel];
-      if(channel==='emissive' && file===null && sha256===undefined) continue;
-      assert.ok(file && sha256,'纹理缺少路径或哈希 '+channel);
-      add('textures',{file,sha256});
-    }
-  }
-  for(const kit of ['arch','interior','nature','street']) {
-    const directory='models/'+kit;
-    const {assets}:{assets:Record<string,HashedAsset & {lod1?:HashedAsset}>}=manifest(directory);
-    for(const asset of Object.values(assets)) {
-      add(directory,asset);
-      if(asset.lod1) add(directory,asset.lod1);
-    }
-  }
-  // 先核对完整路径集合，再读取清单指向的二进制文件。
-  const published=hd2dFiles.filter(path=>path.startsWith(root));
-  assert.deepEqual(published.sort(),[...listed,...hashes.keys()].sort(),'HD-2D 资源与发行清单不一致');
-  for(const [path,sha256] of hashes)
-    assert.equal(createHash('sha256').update(readFileSync(join(project,path))).digest('hex'),sha256,path);
-  return published;
 }
 
 // 两次独立启动都按白名单复制。连类型依赖也要完整，测试工具、个人目录、回归资料都不随包走。
@@ -81,9 +41,10 @@ export function copyWorld(destination:string) {
   // 复制前整批核对版本及来源。游戏启动时无需清单生成器、原稿目录或任务板。
   const assets=artManifest();
   const expected=[...assets.adapters,...assets.batches.flatMap(b=>b.files)].map(f=>f.path);
-  expected.push(...checkedHd2dAssets());
-  for(const {module} of cityManifest.cities) {
+  expected.push(...checkedHd2dAssets().published);
+  for(const {id,module} of cityManifest.cities) {
     const directory=posix.dirname(module);
+    if(id==='blackwell')expected.push('web/world/scene-assets/'+directory+'/banks.js');
     for(const piece of ['index.js','districts.js','facades.js','interiors.js','landmarks.js','materials.js','props.js','hooks.json'])
       expected.push('web/world/scene-assets/'+directory+'/'+piece);
   }

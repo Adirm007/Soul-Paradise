@@ -11,7 +11,7 @@ export {buildInfill} from './facades.js'
 
 export const cityId='ashport'
 export const rendersFurniture=true
-// 港池与船坞自行切开承台，共用层继续绘制道路和跨区梯段。
+// 仅供旧场景使用。v4 的岸线、船坞和道路由 terrainSkin 统一装配。
 export const ownsStreetBed=true
 // 套件和室内识别物使用同一局部变换。门口与 S4 简装内景 z=2 重合。
 const shells={
@@ -137,6 +137,7 @@ for(const name of Object.keys(rooms.rooms))register(name+'.i.main',rooms.build,r
 for(const [name,[shell,...dress]] of Object.entries(shells)) {
   if(rooms.rooms[name])continue
   register(name+'.i.main',(k,ctx)=>{
+    if(ctx.room?.planV4)return rooms.harborRoom(k,ctx,name,undefined,dress[0])
     const [w,h,d]=cityPartDimensions[shell]
     const {light}=studio(k,ctx)
     const loaded=k.hasModel('interior.'+shell+'.t2')

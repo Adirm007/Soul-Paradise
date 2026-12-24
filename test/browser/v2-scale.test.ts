@@ -36,8 +36,9 @@ test('#510 · 1366 正常视宽和八城出发的 100 块野地，入口到首�
     assert.equal(s.v2.where.zone,'wild');
     if(!s.v2.pack.lamp.lit)run(s,{op:'light',on:true});
     const view=()=>observe(s,library),entry=view().frame,steps=[entry.foot];
-    const deckIds=here(s).space.decks.map(d=>d.id);
-    const route=['approach','fork','creek','bank','ridge','peak'].filter(d=>d!=='approach'||deckIds.includes(d));
+    const space=here(s).space,main=space.semantic!.main;
+    const route=main.slice(1,-1);
+    assert.ok(route.length && main[0]===view().space.deck?.id);
     for(const deck of route){
       const edge=view().space.connections.find(x=>x.toDeck===deck);
       assert.ok(edge,seed+' 缺少通往 '+deck+' 的路径');
@@ -48,8 +49,9 @@ test('#510 · 1366 正常视宽和八城出发的 100 块野地，入口到首�
       steps.push(...result.turn.scenePath);
     }
     const span=(axis:'x'|'z')=>{
-      const coords=steps.map(p=>p[axis]);
-      return Math.max(...coords)-Math.min(...coords);
+      const a=space.decks.find(d=>d.id===main[0])!,b=space.decks.find(d=>d.id===route.at(-1))!;
+      const radius=axis==='x'?'halfWidth':'halfDepth';
+      return Math.max(0,Math.abs(a[axis]-b[axis])-a[radius]!-b[radius]!);
     };
     const x=span('x'),z=span('z'),net=Math.max(x,z),screens=net/lens.viewWidth;
     rows.push({seed,city:city.id,gate:gate.id,layout:entry.layout,x,z,net,screens,steps:steps.length-1,

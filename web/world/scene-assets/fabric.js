@@ -195,7 +195,7 @@ export function lowerDistrict(env,plots,town,compact) {
     const random=()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296);
     const phase=(code%4)*Math.PI/2,dx=Math.cos(phase),dz=Math.sin(phase);
     const p=(u,y,v)=>[x+dx*u+dz*v,y,z+dx*v-dz*u];
-    const yard=((town?-8.1:-6)-env.origin.y)*rise-.45+random()*.48;
+    const yard=((town?-8.1:-6)-env.origin.y)*(env.rise??rise)-.45+random()*.48;
     const solid=(u,v,base,top,w,d,tint)=>{
       const l=u-w/2,r=u+w/2,b=v-d/2,f=v+d/2;
       for(const [a,c,e,g] of [[l,b,l,f],[l,f,r,f],[r,f,r,b],[r,b,l,b]]) {
@@ -1209,3 +1209,66 @@ export function edgeRocks(root,plots,far) {
   batch(cluster);
   return cluster;
 }
+
+// 以已裁过梯井、台口和天井的单块板为边界，不往净空多铺一层，也不占用行走格。
+import {bindInteriorFinish} from './building.js';
+function roomFloorDetail(k,p,b,s,kind,plan) {
+  const w=b.x1-b.x0,d=b.z1-b.z0;
+  if(w<1.22||d<1.22)return;
+  const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2,y=s.y;
+  const japan=plan.owner.startsWith('yoimi.')||plan.family==='N08';
+  const metal=kind==='pit'?'bronze':p.metal;
+  if(japan&&kind==='stage') {
+    const nx=Math.max(1,Math.round(w/.91)),nz=Math.max(1,Math.round(d/1.82));
+    for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
+      const u=b.x0+(i+.5)*w/nx,v=b.z0+(j+.5)*d/nz;
+      k.box('bamboo',u,y+.006,v,w/nx-.026,.012,d/nz-.024,0,0,0,(i+j)%2?0xdec587:0xc4c396);
+      for(const sign of [-1,1])k.box(p.trim,u+sign*(w/nx/2-.019),y+.012,v,.037,.009,d/nz);
+    }
+    return;
+  }
+  if(kind==='pit') {
+    for(const side of [-1,1]){
+      k.box('basalt',x+side*(w/2-.09),y+.007,z,.17,.014,d);
+      for(let i=0;i<d-.23;i+=.29)k.box(metal,x+side*(w/2-.09),y+.016,b.z0+.124+i,.14,.01,.038);
+    }
+    return;
+  }
+  if(kind==='mezzanine') {
+    const count=Math.ceil(w/2.1);
+    for(let i=0;i<count;i++){
+      const u=x+w*((i+.5)/count-.5);
+      k.box(p.trim,u,y-.139,z,.115,.04,d);
+      for(const sign of [-1,1])k.box(metal,u,y-.134,z+sign*d*.36,.132,.052,.075);
+    }
+  }
+  if(kind==='stage'||w*d>22)for(const sign of [-1,1]){
+    const u=sign*(w/2-.15),v=sign*(d/2-.15);
+    k.box(p.trim,x+u,y+.005,z,.083,.01,d-.24);
+    k.box(metal,x,y+.006,z+v,w-.25,.012,.035);
+    for(const t of [-1,1])k.box(metal,x+t*u,y+.014,z+v,.091,.008,.091,0,Math.PI/4);
+  }
+}
+function roomPanel(k,p,x,w,base,top,glazed,variant){
+  if(w<1.2)return;
+  const mid=base+(top-base)*.54;
+  if(glazed){
+    const ledge=base+(top-base)*.345;
+    k.box(p.trim,x,ledge,.069,w*.83,.094,.18);
+    for(const side of [-1,1]){
+      const u=x+side*w*.356;
+      k.rod(p.metal,[u,ledge-.22,.04],[u,ledge,.145],.025);
+      if(variant===2||variant===4){
+        k.box('velvet',u,mid,.082,.14,(top-base)*.48,.071,0,0,0,p.runner);
+        k.box(p.metal,u,mid-.09,.088,.156,.056,.09);
+      }
+    }
+  }else if(w>2.15){
+    k.box(p.trim,x,mid,.046,w*.38,.8,.076);
+    k.box('velvet',x,mid,.092,w*.34,.705,.034,0,0,0,p.runner);
+    for(const t of [-1,1])k.box(p.metal,x,mid+t*.241,.123,w*.26,.023,.027);
+    k.ring(p.metal,x,mid,.127,.152,.023);
+    k.box('gold',x,mid,.137,.124,.124,.029,0,0,Math.PI/4);
+  }
+}
+bindInteriorFinish({floor:roomFloorDetail,panel:roomPanel});

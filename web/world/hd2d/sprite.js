@@ -55,7 +55,7 @@ function spriteDistanceMaterial(map) {
   return new T.MeshDistanceMaterial({map,alphaTest:.5,side:T.DoubleSide});
 }
 
-// 接触影：径向渐变柔边（中心 0.55 → 边缘 0），0.42×0.28 m。
+// 接触影：径向渐变柔边（中心 0.55 → 边缘 0），0.9×0.45 m。
 let contactMap=null,contactUsers=0;
 function contactTexture() {
   if(contactMap) return contactMap;
@@ -95,7 +95,8 @@ export function litActor(unit,holder) {
   contactUsers++;
   const ink=new T.MeshBasicMaterial({map:contactTexture(),color:0x080a14,transparent:true,opacity:.55,depthWrite:false,toneMapped:false});
   const contact=new T.Mesh(contactGeometry(),ink);
-  contact.scale.set(.42*2.2,1,.28*2.2);
+  contact.scale.set(.9,1,.45);
+  const up=new T.Vector3(0,1,0),normal=new T.Vector3();
   contact.renderOrder=-1;
   contact.raycast=()=>{};
   contact.name='hd2d.contact';
@@ -135,7 +136,12 @@ export function litActor(unit,holder) {
       if(l.distance>0 && d>l.distance) continue;
       const window=l.distance>0?Math.max(0,1-(d/l.distance)**4)**2:1;
       // 胸前的点代表整张精灵。用有限受光面积软化贴身点光，远处仍按距离平方衰减。
-      const flux=l.intensity*window;
+      let flux=l.intensity*window;
+      if(l.isSpotLight) {
+        const axis=new T.Vector3().subVectors(l.position,l.target.position).normalize();
+        const cosine=toLight.dot(axis)/Math.max(d,.001);
+        flux*=T.MathUtils.smoothstep(cosine,Math.cos(l.angle),Math.cos(l.angle*(1-l.penumbra)));
+      }
       const e=flux/(d*d+1.44+flux/6);
       const facing=n.dot(toLight.normalize());
       const lambert=.5+.5*facing;
@@ -194,9 +200,14 @@ export function litActor(unit,holder) {
     proxy.position.copy(foot).addScaledVector(right,(.5-sprite.center.x)*sx);
     proxy.position.y+=(.5-sprite.center.y)*sy;
     proxy.visible=sprite.visible && !!map;
-    const ox=-sunDir.x,oz=-sunDir.z,ol=Math.hypot(ox,oz)||1;
-    contact.position.set(foot.x+ox/ol*.08,foot.y+.012,foot.z+oz/ol*.08);
-    contact.visible=sprite.visible;
+    const support=o.support;
+    normal.copy(support?.normal??up).normalize();
+    contact.quaternion.setFromUnitVectors(up,normal);
+    contact.position.set(foot.x,support?.y??foot.y,foot.z).addScaledVector(normal,.012);
+    contact.visible=sprite.visible && support!==null;
+    contact.userData.surface=support?.surface;
+    // 高架踏面只保留贴地的接触影，避免在下层路面投出第二个身影。
+    proxy.visible &&= !support?.elevated;
   }
   return {
     lit,update,

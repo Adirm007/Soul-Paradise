@@ -116,6 +116,7 @@ const quaySteps:Record<string,[number,number[],number?]>={
   salvage_beach:[1.4,[20],-1]
 }
 export function streetSteps(d:Block):StreetSteps[]{
+  if(d.layoutV4)return d.layoutV4.connections.flatMap(c=>c.steps?[{width:c.width,path:c.steps.anchors}]:[])
   const out:StreetSteps[]=[],hd=d.depth/2,hw=d.width/2
   const [city,kind,name]=d.id.split('.')
   // 南岸两处踏步与 arch.quaySteps 的十块踏面中心对齐。第一格接整米堤沿。
@@ -179,9 +180,25 @@ export function streetSteps(d:Block):StreetSteps[]{
   return out
 }
 
+import { pathOf, pathLength, relative, reverse, transformConnection } from './space3d/connection.ts'
+import type { Connection } from './space3d/types.ts'
+
 // 接缝按两侧街心线裁剪。网格只规定朝向，净跨、起点、终点均从实际承载面反推。
 export function cityRoad(city:Atlas,road:Road) {
   const a=block(city,road.from),b=block(city,road.to)
+  if(city.compiledV4){
+    const inA=(id:string)=>a.layoutV4!.surfaces.some(s=>s.id===id)
+    const inB=(id:string)=>b.layoutV4!.surfaces.some(s=>s.id===id)
+    const c=city.compiledV4.roads.find(c=>road.connectionId?road.connectionId===c.id:inA(c.from.surface)&&inB(c.to.surface)||inB(c.from.surface)&&inA(c.to.surface))
+    invariant(c,'缺少街区连接件。')
+    const backward=!inA(c.from.surface)
+    const connection=transformConnection(backward?reverse(c):c,p=>relative(p,a.center))
+    const start=connection.from.at,end=connection.to.at,path=pathOf(connection)
+    return {...road,cityId:city.id,architectureStyle:city.architectureStyle,landmarkModel:hookIdForDistrict(a.id),
+      interiorTheme:b.role,start,end,path,clearance:c.clearance,shaft:['lift','winch','ladder'].includes(c.kind),
+      steps:!!c.steps,folded:['switchback','dogleg','spiral'].includes(c.kind),run:pathLength(path),rise:end.y-start.y,
+      connection,blocked:backward&&!!c.oneWay}
+  }
   const v=delta(b.center,a.center),dx=Math.sign(v.x),dz=Math.sign(v.z)
   invariant(Math.abs(dx)+Math.abs(dz)===1,'跨段通路必须经过相向的街口。')
   const start=foot(dx*a.width/2,0,dz*a.depth/2)
@@ -207,7 +224,7 @@ export function cityRoad(city:Atlas,road:Road) {
     path.push(end)
   }
   return {...road,cityId:city.id,architectureStyle:city.architectureStyle,landmarkModel:hookIdForDistrict(a.id),
-    interiorTheme:b.role,start,end,path,clearance:2.8,shaft,steps,folded,run:gap,rise:v.y}
+    interiorTheme:b.role,start,end,path,connection:undefined as Connection|undefined,blocked:false,clearance:2.8,shaft,steps,folded,run:gap,rise:v.y}
 }
 
 // 保持六种街网提案的名称稳定。落地时细分为不同的平面骨架、层级和过街方式。
@@ -389,4 +406,3 @@ export function settlementFronts<T extends {doors:Front[];infill:CityInfillLot[]
   }
   return {...result,...meta,doors,infill} as T & typeof meta
 }
-

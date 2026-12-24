@@ -1,5 +1,6 @@
 import { sides, half, buildModel, kit } from './materials.js'
-import { prop, gardenTree, rock, shrub, hanging } from './props.js'
+import { prop, gardenTree, rock, shrub, hanging, placed, streetUnit } from './props.js'
+import { lotFrame } from '../../terrain-skin.js'
 const {sin,cos,PI,hypot}=Math
 
 // 屋面整体起翘，补厚檐底，寺院用铜绿翼角与鸱尾，町屋以灰瓦脊收边。
@@ -146,7 +147,7 @@ export function track(g,length,slant=grade) {
   r('mirrored',[-length/2,wire-slant*length/2,0],[length/2,wire+slant*length/2,0],.038)
   if(lod)for(let x=-length/2+.45;x<length/2;x+=.88)b('ink',x,x*slant,0,.16,.084,2.49,0,0,angle)
 }
-function car(g,ghost) {
+export function car(g,ghost) {
   const {b,r,t,o,lod,fine}=g
   const body=ghost?'ink':'tramGreen', trim=ghost?'sumi':'wine'
   b('ink',0,.86,0,7.56,.29,2.41)
@@ -258,4 +259,163 @@ export const models={
   'tram_line.track':g=>g.at(0,.68,-6.49,()=>track(g,20)),
   'tram_line.car':tramCar, stone_buddha:boundary, kitchen_shrine:kitchen, rickshaw_stand:rickshaws
 }
-export function build(k,ctx){return buildModel(models,k,ctx)}
+// 上行线从候车庭的北侧分出，轨距沿闭合曲线的法线量取；车身与接触线同源。
+const loopKnots=[[8.4,.4],[7.7,3.95],[4.7,6.79],[0,7.37],[-4.35,6.58],[-6.8,3.98],
+  [-8.37,.94],[-7.8,-2.6],[-4.94,-4.55],[.76,-4.82],[5.87,-4.43],[7.95,-2.4]]
+function spline(t){
+  const n=loopKnots.length,i=Math.floor(t),u=t-i
+  const [a,b,c,d]=[-1,0,1,2].map(j=>loopKnots[(i+j+n)%n])
+  return a.map((v,j)=>b[j]+.5*u*(c[j]-v+u*(2*v-5*b[j]+4*c[j]-d[j]+u*(3*b[j]-v-3*c[j]+d[j]))))
+}
+function trolleyPose(t){
+  const [x,z]=spline(t),a=spline(t-.001),b=spline(t+.001)
+  return {x,z,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])}
+}
+// 站内缓坡从西向东升高，最高轨顶仍低于一道踏级。车身、枕木与接触线共用坡度。
+const loopGrade=.0045
+const railY=x=>(x+9.5)*loopGrade
+function railLoop(g){
+  let last
+  for(let j=0;j<=loopKnots.length*9;j++){
+    const {x,z,yaw}=trolleyPose(j/9)
+    const links=sides.map(s=>{
+      const u=x+cos(yaw)*s*.7
+      return [u,railY(u)+.074,z-sin(yaw)*s*.7]
+    })
+    links.push([x,railY(x)+3.85,z])
+    if(last)for(let i=0;i<3;i++)g.r(i===2?'ink':'mirrored',last[i],links[i],i===2?.021:.063)
+    if(j%2===0)g.b('cedar',x,.021+railY(x)*.5,z,2.03,.041+railY(x),.155,0,yaw)
+    if(j%18===9){
+      const px=x+cos(yaw)*1.58,pz=z-sin(yaw)*1.58
+      g.c('castIron',px,1.97+railY(x)*.5,pz,.06,.14,4.05+railY(x),8)
+      g.r('ink',[px,3.88+railY(x),pz],links[2],.051)
+      g.r('tramGreen',[px,3.05,pz],links[2],.045)
+    }
+    last=links
+  }
+}
+function trolley(g,ctx){
+  const ghost=ctx.ghostTram||ctx.tags?.includes('ghost_tram')
+  const draw=k=>{
+    const q=kit(k,ctx)
+    q.model('street.transitProp.tram',{w:2.22,h:2.83,d:4.32,tint:ghost?0x9fbbe3:0xffffff},
+      ()=>q.at(0,0,0,()=>car(q,ghost),half,.56))
+    for(const s of sides){
+      q.r('iron',[0,2.82,0],[0,3.25,s*.59],.045)
+      q.r('iron',[0,3.25,s*.59],[0,3.73,0],.039)
+    }
+  }
+  const start=trolleyPose(0)
+  if(ctx.motion&&(ghost||ctx.tramRunning!==false)){
+    const {x,z}=ctx.anchor??start
+    ctx.motion({id:'tram',articulated:true,pivot:[0,.115+railY(x),0],draw,update(group,seconds,body){
+      const p=trolleyPose((seconds*.37)%loopKnots.length)
+      group.position.set(p.x-x,.115+railY(p.x),0)
+      group.rotation.z=Math.atan(loopGrade)
+      body.position.z=p.z-z
+      body.rotation.y=p.yaw
+    }})
+  }else g.at(0,.115+railY(start.x),0,()=>draw(g.k),start.yaw)
+}
+function sanctuary(g){
+  const {w,d}=lotFrame(g.ctx.lot)
+  const {b,c}=g
+  b('wine',0,3.1,-d/2,w-.8,6.2,d)
+  b('yoimiIshigaki',0,.22,-d/2,w,.44,d)
+  for(const side of sides){
+    for(let i=-3;i<=3;i++){
+      if(!i&&side===1)continue
+      const x=i*w/7.1,z=side>0?.02:-d-.02
+      g.k.add('paperWindow',{x,y:1.1,z,yaw:side>0?0:PI,w:1.86,h:3.4,lights:false,remap:{paper:'washiPanel'}})
+    }
+    for(let i=0;i<4;i++){
+      const x=side*(i+.5)*w/7.4
+      c('ashlar',x,.29,.46,.41,.54,.58,8)
+      c('vermilion',x,3.2,.46,.19,.31,5.94,12)
+      for(const h of [.7,5,5.87])c('goldLeaf',x,h,.46,.33,.33,.1,10)
+      for(let j=0;j<3;j++){
+        b('vermilion',x,5.38+j*.34,.57,.92+j*.41,.21,.75)
+        b('wine',x,5.61+j*.34,.62,.53,.17,1.12+j*.48)
+      }
+      if(i%2)streetUnit(g,'fixture','sanctuary/'+x,t=>{
+        t.b('ink',x,5.22,.86,.092,.119,.78)
+        hanging(t,x,5.16,1,true,.92)
+      })
+    }
+    b('ink',side*.91,2.33,.05,1.75,4.56,.18)
+    g.t('goldLeaf',side*.45,1.63,.17,.2,.039)
+    b('vermilion',0,6.11,side>0?.82:-d,w+.71,.45,.55)
+    streetUnit(g,'fixture','stone/'+side,t=>prop(t,'stoneLight',side*w*.37,0,1.02,1.12))
+  }
+  g.at(0,0,-d*.5,()=>irimoya(g,w+1.37,d+2.69,6.61,3.42,true))
+  g.at(0,0,.21,()=>irimoya(g,7.45,4,5.41,1.66,true))
+  prop(g,'sacredRope',0,5.12,1.74,1.64)
+  c('reed',1.54,3.55,1.42,.07,.085,2.47)
+  c('goldLeaf',1.54,2.24,1.42,.16,.35,.45)
+  prop(g,'offeringBox',-2.27,.03,.8,.98)
+  g.light([0,4.65,1.8],0xffc978,2.4,10,{kind:'paper',pool:4.1})
+}
+
+function marker(g){
+  const {b,o,c,t}=g
+  c('ashlar',0,.33,0,1.24,1.46,.66,8)
+  b('yoimiIshigaki',0,1.99,-.23,2,2.83,1.49)
+  o('ashlar',0,3.34,-.23,.98,.89,.71)
+  t('lichen',0,2.58,.56,.75,.075)
+  o('curb',0,2.49,.63,.39,.48,.22)
+  o('curb',0,1.59,.68,.74,.66,.22)
+  b('wine',0,2,.92,1,.18,.06)
+  for(const s of sides)b('ink',s*.16,2.46,.837,.12,.036,.022,0,0,.16*s)
+  prop(g,'sacredRope',0,1.21,1.04,.68)
+  prop(g,'incense',0,.67,1,.59)
+  for(const s of sides)rock(g,s*1.11,0,-.18,'m',1.12,s)
+}
+export function build(k,ctx){
+  if(!ctx.districtLayout&&!ctx.lot)return buildModel(models,k,ctx)
+  const g=kit(k,ctx)
+  const key=ctx.key??(ctx.hookId??ctx.id).slice(10)
+  if(key==='tram_line.track'){
+    const {x,z}=ctx.anchor??trolleyPose(3)
+    return g.at(-x,0,-z,()=>railLoop(g))
+  }
+  if(key==='tram_line.car')return trolley(g,ctx)
+  if(key==='grand_shrine')return sanctuary(g)
+  if(key==='tram_line'){
+    const {x,w,d}=lotFrame(ctx.lot)
+    g.b('yoimiRedBrick',x,1.7,-d/2,w,3.4,d)
+    for(const s of sides){
+      placed(g,'arch.facadeBayRegional.yoimiBrickWestern.w45',x+s*w*.299,0,.42,0,1,{w:w*.39})
+      g.c('castIron',x+s*w*.43,1.48,.93,.073,.12,2.98,8)
+    }
+    g.b('tramGreen',x,3.02,.49,w+.56,.23,1.95,.13)
+    g.k.add('doorFrame',{z:.1})
+    placed(g,'arch.roofModule.flatTerrace.w9',x,3.4,-d/2,0,1,{w:w+.21,d:d+.18})
+    prop(g,'stationSign',x+w*.34,.04,.8,.73)
+    if(ctx.tags?.includes('ghost_tram'))prop(g,'lostStop',x-w*.34,.02,.76,.71)
+    return
+  }
+  // 非房间结构点的外部锚在交互面脚下，向里退回前缘，保留一整格操作净宽。
+  const work=ctx.lot.workface[0],gap=hypot(work.at.x-work.front.x,work.at.z-work.front.z)
+  if(key==='torii_path')streetUnit(g,'fixture','prayer/lamp',t=>prop(t,'stoneLight',1.05,0,-gap-.4,.77))
+  if(key==='rickshaw_stand')for(const s of sides){
+    streetUnit(g,'fixture','stand/'+s,t=>{
+      t.b('ink',s*2.19,2.99,-gap-.13,.82,.092,.11)
+      hanging(t,s*1.86,2.97,-gap-.13,true,.59)
+    })
+  }
+  g.at(0,0,-gap,()=>{
+    if(key==='stone_buddha')g.at(0,0,-1.51,()=>marker(g))
+    if(key==='kitchen_shrine')g.at(0,0,.4,()=>kitchen(g),0,.78)
+    if(key==='torii_path'){
+      prop(g,'prayerBoard',0,0,-1.46,.98)
+      prop(g,'gohei',-1.03,0,-.51,.72)
+    }
+    if(key==='rickshaw_stand'){
+      for(const s of sides){
+        placed(g,'street.transitProp.rickshaw',s*1.21,0,-2.04,s*.08,.83)
+        for(const z of [-4,-.16])g.c('cedar',s*2.52,1.52,z,.085,.12,3.05,8)
+      }
+      placed(g,'arch.roofModule.shed.w6',0,3.03,-2,0,1,{w:5.9,d:4.8})
+    }
+  })
+}

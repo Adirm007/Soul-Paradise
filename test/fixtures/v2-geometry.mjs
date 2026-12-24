@@ -6,7 +6,25 @@ export async function measureBridge() {
   T.Scene.prototype.onAfterRender=function(renderer,scene,camera,...rest) {
     prior.call(this,renderer,scene,camera,...rest);
     const canvas=renderer.domElement,bank=this.getObjectByName('路肩和岸坡');
-    if(canvas.id!=='world'||!bank)return;
+    if(canvas.id!=='world')return;
+    // 曲线山径按本地截面取三条采样线。用相机实际绘制的场景检查每一点下方的路面。
+    if(camera.isPerspectiveCamera&&camera.userData.hd2d) window.trailFrame=probes=>{
+      const meshes=[];
+      let foreground=0;
+      this.traverseVisible(o=>{
+        if(!o.isMesh)return;
+        if(o.userData.noPick) {foreground++;return;}
+        if(!o.isInstancedMesh&&o.geometry?.attributes.position?.count)meshes.push(o);
+      });
+      const ray=new T.Raycaster();
+      ray.near=0;ray.far=.34;
+      const misses=probes.filter(p=>{
+        ray.set(new T.Vector3(p.x,p.y+.18,p.z),new T.Vector3(0,-1,0));
+        return !ray.intersectObjects(meshes,false).some(hit=>Math.abs(hit.point.y-p.y)<.11);
+      });
+      return {meshes:meshes.length,foreground,misses};
+    };
+    if(!bank)return;
     window.ridgeFrame=()=>{
       const groves=[],ridges=[],banks=[];
       this.traverse(o=>{
@@ -50,6 +68,7 @@ export async function measureBridge() {
   };
 }
 export function bridgeFrame(key) { return window.bridgeFrame(key); }
+export function trailFrame(probes) { return window.trailFrame(probes); }
 export function ridgeFrame() { return window.ridgeFrame(); }
 
 export async function measureProfiles() {

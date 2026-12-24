@@ -1,0 +1,3833 @@
+{
+  "version": 1,
+  "kit": "nature",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "nature.tree.oak.a": {
+      "file": "v4_flora/tree.oak.a.glb",
+      "bytes": 446944,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "578a3318251bcc74dec91bf5aaacc70c6cec6cc339bdf5d79e450f1a9e9d8024",
+      "part": null,
+      "tier": 2,
+      "variant": "oak",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 5097,
+        "lod1": 1384
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.oak",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.oak.a.lod1.glb",
+        "bytes": 108640,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "e2598dc3093e377d7fbdf53ea768bff173194f8d562247a5b8f3eef909056793"
+      }
+    },
+    "nature.tree.oak.b": {
+      "file": "v4_flora/tree.oak.b.glb",
+      "bytes": 531884,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "dc38ff800d9145175a51ead9f04f7805aa6a9ff430663f48b450fdb64db853e6",
+      "part": null,
+      "tier": 2,
+      "variant": "oak",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 6053,
+        "lod1": 1636
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.oak",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.oak.b.lod1.glb",
+        "bytes": 128696,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "9bacb859076687627b538f51fa96aab926ca7a414b341f1d0a89da148e191385"
+      }
+    },
+    "nature.tree.oak.c": {
+      "file": "v4_flora/tree.oak.c.glb",
+      "bytes": 412304,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "f7b4ae71c7e579e1084935d022af9430e7856eab890ced7f4ee11096d1a0cb1a",
+      "part": null,
+      "tier": 2,
+      "variant": "oak",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 4814,
+        "lod1": 1308
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.oak",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.oak.c.lod1.glb",
+        "bytes": 101156,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "1e2dfc7baea86fa3239f6ed4c2ea93f37cba65ab9de032d672d4f62ac690724f"
+      }
+    },
+    "nature.tree.cedar.a": {
+      "file": "v4_flora/tree.cedar.a.glb",
+      "bytes": 824056,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "6f607a20fe11443f1dfc22e45877a0bbdf47938d7ec745e302e72c07bd590b5a",
+      "part": null,
+      "tier": 2,
+      "variant": "cedar",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 9076,
+        "lod1": 1748
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.snowCedar",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.cedar.a.lod1.glb",
+        "bytes": 152952,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "5dd2ea12a2bb755d51abe00f6d5e9d1e713495580590b1d66dff30ef3c2b3c82"
+      }
+    },
+    "nature.tree.cedar.b": {
+      "file": "v4_flora/tree.cedar.b.glb",
+      "bytes": 1030236,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "driftSnow",
+        "leaf",
+        "rootBark",
+        "snow"
+      ],
+      "sha256": "e41b81e63b67c52a4fae6f29bdc7d12d2444cdf40c08d76dcdfe8c8deb628945",
+      "part": null,
+      "tier": 2,
+      "variant": "cedar",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 10868,
+        "lod1": 2068
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.snowCedar",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.cedar.b.lod1.glb",
+        "bytes": 191152,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "driftSnow",
+          "leaf",
+          "rootBark",
+          "snow"
+        ],
+        "sha256": "a26b6b2f43c9ff58b20cee7d1310e10f0898bf5706e2a4024cda2e00f3e52062"
+      }
+    },
+    "nature.tree.cedar.c": {
+      "file": "v4_flora/tree.cedar.c.glb",
+      "bytes": 951520,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "driftSnow",
+        "leaf",
+        "rootBark",
+        "snow"
+      ],
+      "sha256": "6641050c34247198eca7f84cf8e8a671ffa386dde59b3bf67bc9d1f795c9e882",
+      "part": null,
+      "tier": 2,
+      "variant": "cedar",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 9996,
+        "lod1": 1908
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.snowCedar",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.cedar.c.lod1.glb",
+        "bytes": 177412,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "driftSnow",
+          "leaf",
+          "rootBark",
+          "snow"
+        ],
+        "sha256": "6419f73c387265a53276a3571dc094dd376a7e108bd09d7aed3ad9a158702a0b"
+      }
+    },
+    "nature.tree.pine.a": {
+      "file": "v4_flora/tree.pine.a.glb",
+      "bytes": 392520,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "a717ab19ebe80a582f3a0a100826e411ffc792096ed430c7e8e4390902fa3b23",
+      "part": null,
+      "tier": 2,
+      "variant": "pine",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 4500,
+        "lod1": 912
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.pine",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.pine.a.lod1.glb",
+        "bytes": 75856,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "6aa283032aed7d4c794f5c0ca8a6219301fe02edf60ec748da7e3ec00f3ded5f"
+      }
+    },
+    "nature.tree.pine.b": {
+      "file": "v4_flora/tree.pine.b.glb",
+      "bytes": 451244,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "6582d834cfb1409963a6cdf61009156b5a2e5e4fb2d327336814c5c394e8ae24",
+      "part": null,
+      "tier": 2,
+      "variant": "pine",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 5124,
+        "lod1": 1026
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.pine",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.pine.b.lod1.glb",
+        "bytes": 86288,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "52769c25c2108b182bc591168a759ad6ae74a6012e5b230e3c22ce3d5b59742a"
+      }
+    },
+    "nature.tree.pine.c": {
+      "file": "v4_flora/tree.pine.c.glb",
+      "bytes": 333808,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "da8cdd15f051e934a0db8566dbba9f13ac92cc433da07b65d54bdf19b37d8195",
+      "part": null,
+      "tier": 2,
+      "variant": "pine",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 3876,
+        "lod1": 798
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.pine",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.pine.c.lod1.glb",
+        "bytes": 65448,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "20a001a14d873b22ef93b5419031c84553560577ec4e4354f7c0f52dc18d5438"
+      }
+    },
+    "nature.tree.willow.a": {
+      "file": "v4_flora/tree.willow.a.glb",
+      "bytes": 381992,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "73192ad3d3c338eb8b29e17e9bd3353df6510a9e047530596e6090a67420a73c",
+      "part": null,
+      "tier": 2,
+      "variant": "willow",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 4886,
+        "lod1": 1858
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.willow.a.lod1.glb",
+        "bytes": 135984,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "4c7d4ba1898101e5569cbd75316059f2377e6c1918f398fbe2c17d8b72ceca68"
+      }
+    },
+    "nature.tree.willow.b": {
+      "file": "v4_flora/tree.willow.b.glb",
+      "bytes": 455520,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "68489b667accdcdb5f6493526ee5b6a1d91f2c111c2a276c0d3338bd39a3dabf",
+      "part": null,
+      "tier": 2,
+      "variant": "willow",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 5812,
+        "lod1": 2206
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.willow.b.lod1.glb",
+        "bytes": 161580,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "bd1a42a294f9694e5818431a9bdb6202a7ee8a354ab6bdfd12f13c00022d94e0"
+      }
+    },
+    "nature.tree.willow.c": {
+      "file": "v4_flora/tree.willow.c.glb",
+      "bytes": 353064,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "c9eea34d83327ca518e9de2ba317f63892da2c139907be701765d4dbf0b89af5",
+      "part": null,
+      "tier": 2,
+      "variant": "willow",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 4618,
+        "lod1": 1734
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.willow.c.lod1.glb",
+        "bytes": 125544,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "rootBark"
+        ],
+        "sha256": "b5d4d2ba38f7af8442c69353e3c9a2a30a71cf2254825aad2d42839b1fe75f2a"
+      }
+    },
+    "nature.tree.sakura.a": {
+      "file": "v4_flora/tree.sakura.a.glb",
+      "bytes": 614164,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "darkWood",
+        "paper",
+        "rootBark",
+        "velvet"
+      ],
+      "sha256": "77e9afaa951650ec4ee195b096a908e42d0898fa9a2a78ecbe180b2425dfa075",
+      "part": null,
+      "tier": 2,
+      "variant": "sakura",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 7143,
+        "lod1": 1632
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.sakura",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.sakura.a.lod1.glb",
+        "bytes": 136964,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "darkWood",
+          "paper",
+          "rootBark",
+          "velvet"
+        ],
+        "sha256": "001d07b97d319c8d89f9621a28329e806156d5632d56dd29571da712e2a3915f"
+      }
+    },
+    "nature.tree.sakura.b": {
+      "file": "v4_flora/tree.sakura.b.glb",
+      "bytes": 731284,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "darkWood",
+        "paper",
+        "rootBark",
+        "velvet"
+      ],
+      "sha256": "947210bcd6ed06c73abc3d6651c364dcade2293b15259e79e0501eb958117f38",
+      "part": null,
+      "tier": 2,
+      "variant": "sakura",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 8495,
+        "lod1": 1932
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.sakura",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.sakura.b.lod1.glb",
+        "bytes": 162456,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "darkWood",
+          "paper",
+          "rootBark",
+          "velvet"
+        ],
+        "sha256": "646b659273c4f7638895c9d22f34606040a9440c4d1f5a12fed038941eab3776"
+      }
+    },
+    "nature.tree.sakura.c": {
+      "file": "v4_flora/tree.sakura.c.glb",
+      "bytes": 461124,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "darkWood",
+        "lacquerRed",
+        "rootBark",
+        "terracotta"
+      ],
+      "sha256": "869d034160cad91269037acb988da204b1a22940cabc7113035e116faec085d8",
+      "part": null,
+      "tier": 2,
+      "variant": "sakura",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 5234,
+        "lod1": 1196
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.sakura",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.sakura.c.lod1.glb",
+        "bytes": 88420,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "darkWood",
+          "lacquerRed",
+          "rootBark",
+          "terracotta"
+        ],
+        "sha256": "a5c970295113dcb4b3ac9cf9a8133867ea8b09e51efd947fb753cc70e3bc4378"
+      }
+    },
+    "nature.tree.bambooClump.a": {
+      "file": "v4_flora/tree.bambooClump.a.glb",
+      "bytes": 251436,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "leaf"
+      ],
+      "sha256": "76a27cf83f124532cc1a9a60fa303d0d3ab0e2db070d4afd1f13db02cf3143e7",
+      "part": null,
+      "tier": 2,
+      "variant": "bambooClump",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 3780,
+        "lod1": 1236
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.cedar.t2",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.bambooClump.a.lod1.glb",
+        "bytes": 100868,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "leaf"
+        ],
+        "sha256": "223f5946113b6038caa0d37aa842e23b3a8de5d7419e7b1041f7faab85bb9dda"
+      }
+    },
+    "nature.tree.bambooClump.b": {
+      "file": "v4_flora/tree.bambooClump.b.glb",
+      "bytes": 334244,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "leaf"
+      ],
+      "sha256": "99fd4758408778151ca64ed7e996d8bf799ffa3817b56b6e12734c34f0978292",
+      "part": null,
+      "tier": 2,
+      "variant": "bambooClump",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 5040,
+        "lod1": 1648
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.cedar.t2",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.bambooClump.b.lod1.glb",
+        "bytes": 133804,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "leaf"
+        ],
+        "sha256": "4143a0195262f24d97b3a3e5321a194415136fc6539d7aa7aa27e3fb06b101e6"
+      }
+    },
+    "nature.tree.bambooClump.c": {
+      "file": "v4_flora/tree.bambooClump.c.glb",
+      "bytes": 210032,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "cedarWood",
+        "leaf"
+      ],
+      "sha256": "c0236830d61adcda25091b4e082a2601ca09118c6746009046ec96fd62ad4142",
+      "part": null,
+      "tier": 2,
+      "variant": "bambooClump",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 3150,
+        "lod1": 1030
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.cedar.t2",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.bambooClump.c.lod1.glb",
+        "bytes": 84420,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.000001,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "leaf"
+        ],
+        "sha256": "bb18cf7b1fa9f8842b6cdaabd405a7c1e3ce2b8a078f7032fa2187884af7847d"
+      }
+    },
+    "nature.tree.palm.a": {
+      "file": "v4_flora/tree.palm.a.glb",
+      "bytes": 227908,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.000001,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "bark",
+        "cedarWood",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "66b65855955ddf0f707b65fba5c640375d3e5955522101f22a0e190b6a1c7e21",
+      "part": null,
+      "tier": 2,
+      "variant": "palm",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 3604,
+        "lod1": 986
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.palm.a.lod1.glb",
+        "bytes": 72512,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "bark",
+          "leaf"
+        ],
+        "sha256": "5e63577746851118969f87545646093005a2cc1a4f080dd38bf24c478807e9ec"
+      }
+    },
+    "nature.tree.palm.b": {
+      "file": "v4_flora/tree.palm.b.glb",
+      "bytes": 350804,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "bark",
+        "cedarWood",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "f617483b716006733989a9afd51313f2f120783a1dda796809c553a2da5ed133",
+      "part": null,
+      "tier": 2,
+      "variant": "palm",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 5720,
+        "lod1": 1492
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.palm.b.lod1.glb",
+        "bytes": 106564,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "bark",
+          "leaf"
+        ],
+        "sha256": "9c470daba75033f14354167b44a2e1a440aeaccffaa7e65dfb1e6702575371e8"
+      }
+    },
+    "nature.tree.palm.c": {
+      "file": "v4_flora/tree.palm.c.glb",
+      "bytes": 227920,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bamboo",
+        "bark",
+        "cedarWood",
+        "leaf",
+        "rootBark"
+      ],
+      "sha256": "b606c40f491f1141b50f849dfc1345d97a380d01318e33e5a8b773874e0ac194",
+      "part": null,
+      "tier": 2,
+      "variant": "palm",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 3604,
+        "lod1": 986
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.willow",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.palm.c.lod1.glb",
+        "bytes": 72688,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bamboo",
+          "bark",
+          "leaf"
+        ],
+        "sha256": "58d12d56bc8a253f9ae700262268ee3a363907dbdeead61ea8587aa56815cf1b"
+      }
+    },
+    "nature.tree.deadTree.a": {
+      "file": "v4_flora/tree.deadTree.a.glb",
+      "bytes": 132236,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "rootBark",
+        "wood"
+      ],
+      "sha256": "bf72e4f6052496b34dc95411a63346a2a01a21cb84f69479965cee958fd3cdf2",
+      "part": null,
+      "tier": 2,
+      "variant": "deadTree",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 3042,
+        "lod1": 1044
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.fenSnag",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.deadTree.a.lod1.glb",
+        "bytes": 51936,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "cedarWood",
+          "darkWood",
+          "rootBark"
+        ],
+        "sha256": "e8efe2893784d7d4262f7f9ff34d78a08ef7f21fbef6df8389037a2dfa5d7ea4"
+      }
+    },
+    "nature.tree.deadTree.b": {
+      "file": "v4_flora/tree.deadTree.b.glb",
+      "bytes": 156452,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "rootBark",
+        "wood"
+      ],
+      "sha256": "ca4c8ecb18d3cc05600231613ee473950de2ebda6af94d1af1a94c2c5f90f408",
+      "part": null,
+      "tier": 2,
+      "variant": "deadTree",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 3608,
+        "lod1": 1232
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.fenSnag",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.deadTree.b.lod1.glb",
+        "bytes": 61092,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "cedarWood",
+          "darkWood",
+          "rootBark"
+        ],
+        "sha256": "f2acbdc0b2c96af14650150c27641798589b9e407bfdad5226f20cb78b465c98"
+      }
+    },
+    "nature.tree.deadTree.c": {
+      "file": "v4_flora/tree.deadTree.c.glb",
+      "bytes": 128000,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "rootBark",
+        "wood"
+      ],
+      "sha256": "ec75294438f95855f01cf8eac5247d43c482285671b4825bb1eda44daf420d3d",
+      "part": null,
+      "tier": 2,
+      "variant": "deadTree",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 2954,
+        "lod1": 1000
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.fenSnag",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.deadTree.c.lod1.glb",
+        "bytes": 49684,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "cedarWood",
+          "darkWood",
+          "rootBark"
+        ],
+        "sha256": "8a0370cdddfc8847b166d249d339e6ea983a36e6ab08182dc93cfdac85ed2c9f"
+      }
+    },
+    "nature.tree.giantTrunk.a": {
+      "file": "v4_flora/tree.giantTrunk.a.glb",
+      "bytes": 320924,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "9aecab8953d06eb57f18fe1f0319daf4d5bb9645bb07068f912691c95956087f",
+      "part": null,
+      "tier": 2,
+      "variant": "giantTrunk",
+      "family": "tree",
+      "size": "a",
+      "triangles": {
+        "lod0": 4172,
+        "lod1": 874
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.giant.sylvane",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.giantTrunk.a.lod1.glb",
+        "bytes": 68244,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "6118d0ce4e1c4816d5a673c4084e93f1fb637c00a6c504d3967402f126aac060"
+      }
+    },
+    "nature.tree.giantTrunk.b": {
+      "file": "v4_flora/tree.giantTrunk.b.glb",
+      "bytes": 345352,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "214fc44d9f68770f39b98b7b23d4e37be59fd1ec39687bf23512144fe092bb67",
+      "part": null,
+      "tier": 2,
+      "variant": "giantTrunk",
+      "family": "tree",
+      "size": "b",
+      "triangles": {
+        "lod0": 4494,
+        "lod1": 932
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.giant.sylvane",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.giantTrunk.b.lod1.glb",
+        "bytes": 72868,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "bf22c96202694f64d124c3fe506abb7db07942a260f665f19c3c89e069b3df65"
+      }
+    },
+    "nature.tree.giantTrunk.c": {
+      "file": "v4_flora/tree.giantTrunk.c.glb",
+      "bytes": 382992,
+      "dimensions": [
+        6.0,
+        9.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          9.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "30998d702c7e2bcf41e1b7e2dafff8bf8eef057020257ffc8416e3057b3c7939",
+      "part": null,
+      "tier": 2,
+      "variant": "giantTrunk",
+      "family": "tree",
+      "size": "c",
+      "triangles": {
+        "lod0": 4964,
+        "lod1": 1028
+      },
+      "nominalDimensions": [
+        6,
+        9,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.tree.giant.sylvane",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/tree.giantTrunk.c.lod1.glb",
+        "bytes": 80512,
+        "dimensions": [
+          6.0,
+          9.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            9.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "leaf",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "0084db16899ab16eed44f6f77e62fabb5d6a33103020b96860733e151e2d4e03"
+      }
+    },
+    "nature.shrub.hedge": {
+      "file": "v4_flora/shrub.hedge.glb",
+      "bytes": 123684,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss"
+      ],
+      "sha256": "934e515403a8168b68fac8478b5adfe52903b8624e84ddff9579c81226425c5f",
+      "part": null,
+      "tier": 2,
+      "variant": "hedge",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 1104
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bush.1",
+      "usedBy": []
+    },
+    "nature.shrub.hedge.m": {
+      "file": "v4_flora/shrub.hedge.m.glb",
+      "bytes": 153864,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "bark",
+        "leaf",
+        "moss"
+      ],
+      "sha256": "1906c70410c48aa2f6730544fae524a49df2874d87c2e2b623b8c6e8110a6b1e",
+      "part": null,
+      "tier": 2,
+      "variant": "hedge",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1380
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bush.1",
+      "usedBy": []
+    },
+    "nature.shrub.grassTuft": {
+      "file": "v4_flora/shrub.grassTuft.glb",
+      "bytes": 43648,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "leaf",
+        "thatch"
+      ],
+      "sha256": "0e5c8979ed2137a3b8ef1508a236f673e1191cc887fd996113183692bbde01a0",
+      "part": null,
+      "tier": 2,
+      "variant": "grassTuft",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 380
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.grass.tuft.1",
+      "usedBy": []
+    },
+    "nature.shrub.grassTuft.m": {
+      "file": "v4_flora/shrub.grassTuft.m.glb",
+      "bytes": 76552,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "leaf",
+        "thatch"
+      ],
+      "sha256": "394a201eb2e91edaff05857c3bb96f08becf237bb06f2b67dcb279e92c45339e",
+      "part": null,
+      "tier": 2,
+      "variant": "grassTuft",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 692
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.grass.tuft.1",
+      "usedBy": []
+    },
+    "nature.shrub.flowerBed": {
+      "file": "v4_flora/shrub.flowerBed.glb",
+      "bytes": 66432,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grass",
+        "leaf",
+        "paper",
+        "terracotta",
+        "velvet"
+      ],
+      "sha256": "b438cc21b022ec8d39390a0fcaffc20f0cf0f395506bdb8926e493459dbb925e",
+      "part": null,
+      "tier": 2,
+      "variant": "flowerBed",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 740
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.flowers.1",
+      "usedBy": []
+    },
+    "nature.shrub.flowerBed.m": {
+      "file": "v4_flora/shrub.flowerBed.m.glb",
+      "bytes": 96752,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grass",
+        "leaf",
+        "paper",
+        "terracotta",
+        "velvet"
+      ],
+      "sha256": "62921d2dceacbf06dc753c23b941a9dd156adad075d12fec0faf9a33afd129c0",
+      "part": null,
+      "tier": 2,
+      "variant": "flowerBed",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1110
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.flowers.1",
+      "usedBy": []
+    },
+    "nature.shrub.fern": {
+      "file": "v4_flora/shrub.fern.glb",
+      "bytes": 57900,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "leaf"
+      ],
+      "sha256": "c5aaa2012d9842794ca4caaba623964c6c626b260e9bf8a5131dce2e2e5d611e",
+      "part": null,
+      "tier": 2,
+      "variant": "fern",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 868
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.fernBed",
+      "usedBy": []
+    },
+    "nature.shrub.fern.m": {
+      "file": "v4_flora/shrub.fern.m.glb",
+      "bytes": 81884,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "leaf"
+      ],
+      "sha256": "d7190fd2d4de3498c03643de30cb0cca5a12f11e6ad074ef83c517bb661f2cb2",
+      "part": null,
+      "tier": 2,
+      "variant": "fern",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1240
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.fernBed",
+      "usedBy": []
+    },
+    "nature.shrub.reed": {
+      "file": "v4_flora/shrub.reed.glb",
+      "bytes": 41720,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "bark",
+        "grass",
+        "leaf",
+        "thatch"
+      ],
+      "sha256": "6c8fbb8f53ceef773533e0c60389193772d89f48a5ed419d17f0b5c44683653d",
+      "part": null,
+      "tier": 2,
+      "variant": "reed",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 612
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.reeds",
+      "usedBy": []
+    },
+    "nature.shrub.reed.m": {
+      "file": "v4_flora/shrub.reed.m.glb",
+      "bytes": 59924,
+      "dimensions": [
+        1.5,
+        1.0,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          1.0,
+          0.75
+        ]
+      ],
+      "materials": [
+        "bark",
+        "grass",
+        "leaf",
+        "thatch"
+      ],
+      "sha256": "49092674edef1d89327d3ba140df568f06ade3251b854aeddc33c67e96846da1",
+      "part": null,
+      "tier": 2,
+      "variant": "reed",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 900
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.reeds",
+      "usedBy": []
+    },
+    "nature.shrub.mossClump": {
+      "file": "v4_flora/shrub.mossClump.glb",
+      "bytes": 76124,
+      "dimensions": [
+        1.5,
+        0.42,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.42,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "lichenRock",
+        "moss"
+      ],
+      "sha256": "2afc5c9a267519c2b253654cc7618764800617aba3a259f401a59547975dc1a0",
+      "part": null,
+      "tier": 2,
+      "variant": "mossClump",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 856
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bush.2",
+      "usedBy": []
+    },
+    "nature.shrub.mossClump.m": {
+      "file": "v4_flora/shrub.mossClump.m.glb",
+      "bytes": 112692,
+      "dimensions": [
+        1.5,
+        0.42,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.42,
+          0.75
+        ]
+      ],
+      "materials": [
+        "grass",
+        "lichenRock",
+        "moss"
+      ],
+      "sha256": "649b32a5997e6001fca593bd308deae038d0f861358103bb4a0cda028fb81f07",
+      "part": null,
+      "tier": 2,
+      "variant": "mossClump",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1284
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bush.2",
+      "usedBy": []
+    },
+    "nature.shrub.mushroom": {
+      "file": "v4_flora/shrub.mushroom.glb",
+      "bytes": 66440,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "moss",
+        "paper",
+        "velvet"
+      ],
+      "sha256": "da99960590fc7063e232b59652299768046bee3b9db063e13a6079c575de31ab",
+      "part": null,
+      "tier": 2,
+      "variant": "mushroom",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 868
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.mushroom",
+      "usedBy": []
+    },
+    "nature.shrub.mushroom.m": {
+      "file": "v4_flora/shrub.mushroom.m.glb",
+      "bytes": 93636,
+      "dimensions": [
+        1.5,
+        0.74,
+        1.5
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.75
+        ],
+        [
+          0.75,
+          0.74,
+          0.75
+        ]
+      ],
+      "materials": [
+        "moss",
+        "paper",
+        "terracotta"
+      ],
+      "sha256": "2755c5061444fc72f2b15a7fcb574a65d7a0c6feca0c511e586856fbef8c2456",
+      "part": null,
+      "tier": 2,
+      "variant": "mushroom",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1240
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.mushroom",
+      "usedBy": []
+    },
+    "nature.shrub.ivyWall": {
+      "file": "v4_flora/shrub.ivyWall.glb",
+      "bytes": 68400,
+      "dimensions": [
+        1.5,
+        1.0,
+        0.32
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.16
+        ],
+        [
+          0.75,
+          1.0,
+          0.16
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "moss"
+      ],
+      "sha256": "23f8bfac1aa562dc58920162144a089c82b7da7b5e5673d5439abafca9f640eb",
+      "part": null,
+      "tier": 2,
+      "variant": "ivyWall",
+      "family": "shrub",
+      "size": "s",
+      "triangles": {
+        "lod0": 790
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.ivy.wall",
+      "usedBy": []
+    },
+    "nature.shrub.ivyWall.m": {
+      "file": "v4_flora/shrub.ivyWall.m.glb",
+      "bytes": 94940,
+      "dimensions": [
+        1.5,
+        1.0,
+        0.32
+      ],
+      "bounds": [
+        [
+          -0.75,
+          0.0,
+          -0.16
+        ],
+        [
+          0.75,
+          1.0,
+          0.16
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "moss"
+      ],
+      "sha256": "0f6fb0c73a29bb95ef69c3941efc975805ce3192530f371b5459b8819bd611d8",
+      "part": null,
+      "tier": 2,
+      "variant": "ivyWall",
+      "family": "shrub",
+      "size": "m",
+      "triangles": {
+        "lod0": 1106
+      },
+      "nominalDimensions": [
+        1.5,
+        1,
+        1.5
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.ivy.wall",
+      "usedBy": []
+    },
+    "nature.rootSystem.buttress.s6": {
+      "file": "v4_flora/rootSystem.buttress.s6.glb",
+      "bytes": 121468,
+      "dimensions": [
+        6.0,
+        3.0,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          3.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "914f52c8d393d6db019831cfb675de299eb14b6fe722db605533d46df02e9c89",
+      "part": null,
+      "tier": 2,
+      "variant": "buttress",
+      "family": "rootSystem",
+      "size": "s6",
+      "triangles": {
+        "lod0": 2131,
+        "lod1": 672
+      },
+      "nominalDimensions": [
+        6,
+        3,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.buttressRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.buttress.s6.lod1.glb",
+        "bytes": 35476,
+        "dimensions": [
+          6.0,
+          3.0,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            3.0,
+            3.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "9f80c521aa9d2cb7a3f9a4064c335367d51a96796d362f6b70759c960fb937e2"
+      }
+    },
+    "nature.rootSystem.buttress.s12": {
+      "file": "v4_flora/rootSystem.buttress.s12.glb",
+      "bytes": 159512,
+      "dimensions": [
+        12.0,
+        3.0,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0,
+          0.0,
+          -6.0
+        ],
+        [
+          6.0,
+          3.0,
+          6.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "6ee8620098fe955728beffadd5577aeaba8dfd7149b74f4b051b33420784e223",
+      "part": null,
+      "tier": 2,
+      "variant": "buttress",
+      "family": "rootSystem",
+      "size": "s12",
+      "triangles": {
+        "lod0": 2800,
+        "lod1": 876
+      },
+      "nominalDimensions": [
+        12,
+        3,
+        12
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.buttressRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.buttress.s12.lod1.glb",
+        "bytes": 45484,
+        "dimensions": [
+          12.0,
+          3.0,
+          12.0
+        ],
+        "bounds": [
+          [
+            -6.0,
+            0.0,
+            -6.0
+          ],
+          [
+            6.0,
+            3.0,
+            6.0
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "2a8922c5ff59650ffb5f336d264c9ef1ec7ca71053c07ac928844a6f25776a1c"
+      }
+    },
+    "nature.rootSystem.rootBridge.s6": {
+      "file": "v4_flora/rootSystem.rootBridge.s6.glb",
+      "bytes": 214632,
+      "dimensions": [
+        6.0,
+        1.43,
+        3.72
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -1.86
+        ],
+        [
+          3.0,
+          1.43,
+          1.86
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "67f644f1125997839adf6c867ce2183987131df297d5f9333e9161a54f006b89",
+      "part": null,
+      "tier": 2,
+      "variant": "rootBridge",
+      "family": "rootSystem",
+      "size": "s6",
+      "triangles": {
+        "lod0": 4404,
+        "lod1": 696
+      },
+      "nominalDimensions": [
+        6,
+        3,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.brookBridge",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootBridge.s6.lod1.glb",
+        "bytes": 43392,
+        "dimensions": [
+          6.0,
+          1.43,
+          3.72
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -1.86
+          ],
+          [
+            3.0,
+            1.43,
+            1.86
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "38f308d65a9169eea7d67f24d66cdb59098632a9d56e72d8ec6dc22bc695e0c2"
+      }
+    },
+    "nature.rootSystem.rootBridge.s12": {
+      "file": "v4_flora/rootSystem.rootBridge.s12.glb",
+      "bytes": 285144,
+      "dimensions": [
+        12.0,
+        1.98,
+        7.44
+      ],
+      "bounds": [
+        [
+          -6.0,
+          0.0,
+          -3.72
+        ],
+        [
+          6.0,
+          1.98,
+          3.72
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "3a29075b56a7189ba56c310a72927680dca6caa02202d8a8ee45e32db7e359ce",
+      "part": null,
+      "tier": 2,
+      "variant": "rootBridge",
+      "family": "rootSystem",
+      "size": "s12",
+      "triangles": {
+        "lod0": 5872,
+        "lod1": 928
+      },
+      "nominalDimensions": [
+        12,
+        3,
+        12
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.brookBridge",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootBridge.s12.lod1.glb",
+        "bytes": 56952,
+        "dimensions": [
+          12.0,
+          1.98,
+          7.44
+        ],
+        "bounds": [
+          [
+            -6.0,
+            0.0,
+            -3.72
+          ],
+          [
+            6.0,
+            1.98,
+            3.72
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "0278b6982abf1d51025696a08e8564a58351ad50667ad47673f6a0b74bdc1c81"
+      }
+    },
+    "nature.rootSystem.rootMat.s6": {
+      "file": "v4_flora/rootSystem.rootMat.s6.glb",
+      "bytes": 161732,
+      "dimensions": [
+        6.0,
+        1.08,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          1.08,
+          3.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "6155baa10ebda5ab6f51ca79471facd59755b701b0bdf687e125cac24629e2db",
+      "part": null,
+      "tier": 2,
+      "variant": "rootMat",
+      "family": "rootSystem",
+      "size": "s6",
+      "triangles": {
+        "lod0": 2810,
+        "lod1": 500
+      },
+      "nominalDimensions": [
+        6,
+        3,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bankRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootMat.s6.lod1.glb",
+        "bytes": 32064,
+        "dimensions": [
+          6.0,
+          1.08,
+          6.0
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -3.0
+          ],
+          [
+            3.0,
+            1.08,
+            3.0
+          ]
+        ],
+        "materials": [
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "c0ad7349d0f51b3b1da5b79cb53c0d7834ef0073eacff4ec768410c0be0ecc5a"
+      }
+    },
+    "nature.rootSystem.rootMat.s12": {
+      "file": "v4_flora/rootSystem.rootMat.s12.glb",
+      "bytes": 209380,
+      "dimensions": [
+        12.0,
+        1.4,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0,
+          0.0,
+          -6.0
+        ],
+        [
+          6.0,
+          1.4,
+          6.0
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "5324f9a7e0a755b990eb8db36abb2e88f3c99ecae9f4f06114e92da710ec6447",
+      "part": null,
+      "tier": 2,
+      "variant": "rootMat",
+      "family": "rootSystem",
+      "size": "s12",
+      "triangles": {
+        "lod0": 3653,
+        "lod1": 650
+      },
+      "nominalDimensions": [
+        12,
+        3,
+        12
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.bankRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootMat.s12.lod1.glb",
+        "bytes": 40900,
+        "dimensions": [
+          12.0,
+          1.4,
+          12.0
+        ],
+        "bounds": [
+          [
+            -6.0,
+            0.0,
+            -6.0
+          ],
+          [
+            6.0,
+            1.4,
+            6.0
+          ]
+        ],
+        "materials": [
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "08883cc3f2fdf131089879ee24cb24e907fd80bcffca24cb6849005ba5f4c685"
+      }
+    },
+    "nature.rootSystem.rootArch.s6": {
+      "file": "v4_flora/rootSystem.rootArch.s6.glb",
+      "bytes": 209248,
+      "dimensions": [
+        6.0,
+        3.0,
+        2.94
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -1.47
+        ],
+        [
+          3.0,
+          3.0,
+          1.47
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "469c402d75a89441772ace1b66ac7a161f541287161d96856800e2a29b8c9101",
+      "part": null,
+      "tier": 2,
+      "variant": "rootArch",
+      "family": "rootSystem",
+      "size": "s6",
+      "triangles": {
+        "lod0": 3146,
+        "lod1": 516
+      },
+      "nominalDimensions": [
+        6,
+        3,
+        6
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.buttressRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootArch.s6.lod1.glb",
+        "bytes": 42444,
+        "dimensions": [
+          6.0,
+          3.0,
+          2.94
+        ],
+        "bounds": [
+          [
+            -3.0,
+            0.0,
+            -1.47
+          ],
+          [
+            3.0,
+            3.0,
+            1.47
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "29ddb0e257979714fe58cfc5a57cd03d6c65d461cd07be629249e6d355e13ef1"
+      }
+    },
+    "nature.rootSystem.rootArch.s12": {
+      "file": "v4_flora/rootSystem.rootArch.s12.glb",
+      "bytes": 276440,
+      "dimensions": [
+        12.0,
+        3.0,
+        5.88
+      ],
+      "bounds": [
+        [
+          -6.0,
+          0.0,
+          -2.94
+        ],
+        [
+          6.0,
+          3.0,
+          2.94
+        ]
+      ],
+      "materials": [
+        "bark",
+        "moss",
+        "rootBark"
+      ],
+      "sha256": "eb0ccb287a05187cf141cfc176dcfda25274733811db9023b4eadb2ef14c6b33",
+      "part": null,
+      "tier": 2,
+      "variant": "rootArch",
+      "family": "rootSystem",
+      "size": "s12",
+      "triangles": {
+        "lod0": 4160,
+        "lod1": 688
+      },
+      "nominalDimensions": [
+        12,
+        3,
+        12
+      ],
+      "anchor": "ground-center",
+      "collider": "hull",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.buttressRoots",
+      "usedBy": [],
+      "lod1": {
+        "file": "v4_flora/rootSystem.rootArch.s12.lod1.glb",
+        "bytes": 55504,
+        "dimensions": [
+          12.0,
+          3.0,
+          5.88
+        ],
+        "bounds": [
+          [
+            -6.0,
+            0.0,
+            -2.94
+          ],
+          [
+            6.0,
+            3.0,
+            2.94
+          ]
+        ],
+        "materials": [
+          "bark",
+          "moss",
+          "rootBark"
+        ],
+        "sha256": "a8dcb5179777137f26fd5fe393c38ac58ae50486844585613a308aaf1680ebf5"
+      }
+    },
+    "nature.foregroundFrame.hangingBranch": {
+      "file": "v4_flora/foregroundFrame.hangingBranch.glb",
+      "bytes": 109804,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "wood"
+      ],
+      "sha256": "fb90f1c8cdd4021813b117bf816aaddc47800a51b24e2718a7e7f55741619222",
+      "part": null,
+      "tier": 2,
+      "variant": "hangingBranch",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1202
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.frame.branch",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.eaveCorner": {
+      "file": "v4_flora/foregroundFrame.eaveCorner.glb",
+      "bytes": 90816,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "brass",
+        "lacquerRed",
+        "paper",
+        "ropeHemp",
+        "verdigrisCopper",
+        "wood",
+        "yoimiBlackTile"
+      ],
+      "sha256": "92e7b5e158495df8562f085ba92493b37712079200e0f8d7cae7f338fa815b7f",
+      "part": null,
+      "tier": 2,
+      "variant": "eaveCorner",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1356
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.frame.roofEdge",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.archSpandrel": {
+      "file": "v4_flora/foregroundFrame.archSpandrel.glb",
+      "bytes": 99304,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "copingStone",
+        "leaf",
+        "stone",
+        "weatheredStone"
+      ],
+      "sha256": "f7027ae944266a2aaca3e2049977038726352e3319f63067bedcc4c7ed3d99b6",
+      "part": null,
+      "tier": 2,
+      "variant": "archSpandrel",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1070
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.frame.roofEdge",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.canopyEdge": {
+      "file": "v4_flora/foregroundFrame.canopyEdge.glb",
+      "bytes": 128080,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "moss",
+        "wood"
+      ],
+      "sha256": "efddd56399c3b5e45e8a081afc22f861bd64a4348b888227645dd635252ee35e",
+      "part": null,
+      "tier": 2,
+      "variant": "canopyEdge",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1391
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.frame.leaves",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.rockLip": {
+      "file": "v4_flora/foregroundFrame.rockLip.glb",
+      "bytes": 111824,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.5
+        ],
+        [
+          2.0,
+          3.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "grass",
+        "lichenRock",
+        "moss",
+        "stone"
+      ],
+      "sha256": "df153ca8fc943b49edc91fe35369f5814463610c2eb2b6535a8502c85f8efd04",
+      "part": null,
+      "tier": 2,
+      "variant": "rockLip",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1210
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.rock.m",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.icicles": {
+      "file": "v4_flora/foregroundFrame.icicles.glb",
+      "bytes": 53400,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "driftSnow",
+        "frost",
+        "ice"
+      ],
+      "sha256": "0355529c410e613ea597ab53ed2e64ec67814a9d676a05c654a3a2a40a6b7ba1",
+      "part": null,
+      "tier": 2,
+      "variant": "icicles",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1310
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.iceShard",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.reedFront": {
+      "file": "v4_flora/foregroundFrame.reedFront.glb",
+      "bytes": 82332,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.5
+        ],
+        [
+          2.0,
+          3.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "bark",
+        "grass",
+        "leaf",
+        "thatch"
+      ],
+      "sha256": "6a043520ac0d1795867fb874c056756fbf509fc3802117d8c56b7f526f88143e",
+      "part": null,
+      "tier": 2,
+      "variant": "reedFront",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1260
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ground-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.reeds",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    },
+    "nature.foregroundFrame.lanternFront": {
+      "file": "v4_flora/foregroundFrame.lanternFront.glb",
+      "bytes": 97872,
+      "dimensions": [
+        4.0,
+        3.0,
+        1.0
+      ],
+      "bounds": [
+        [
+          -2.0,
+          -3.0,
+          -0.5
+        ],
+        [
+          2.0,
+          0.0,
+          0.5
+        ]
+      ],
+      "materials": [
+        "brass",
+        "lacquerRed",
+        "paper",
+        "ropeHemp",
+        "velvet",
+        "wood"
+      ],
+      "sha256": "2b7ee0133233a1770f61b4164369660a252b861a70b5c764164721f6a47f7186",
+      "part": null,
+      "tier": 2,
+      "variant": "lanternFront",
+      "family": "foregroundFrame",
+      "size": "s",
+      "triangles": {
+        "lod0": 1448
+      },
+      "nominalDimensions": [
+        4,
+        3,
+        1
+      ],
+      "anchor": "ceiling-center",
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "fallback": "nature.frame.roofEdge",
+      "usedBy": [],
+      "noPick": true,
+      "layer": 2
+    }
+  }
+}

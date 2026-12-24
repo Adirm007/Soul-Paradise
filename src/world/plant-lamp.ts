@@ -2,9 +2,9 @@ import { standTogether } from './company.ts';
 import { consume } from './expedition.ts';
 import { litStakeTiles, stake } from './illumination.ts';
 import type { Library } from './library.ts';
-import { axis, clearStep, type Barrier } from './passage.ts';
+import { axis, clearStep, fitsLinks, type Barrier } from './passage.ts';
 import { hasLayout, opposite, routesFrom, sameSceneRef, sceneOf, sceneRef, type SceneRef } from './scene.ts';
-import { landingAt, sectionFits, spaceInteractions, validSpace } from './scene-space.ts';
+import { fitsNeighbors, landingAt, sectionFits, spaceInteractions, validSpace } from './scene-space.ts';
 import { atDeck, board, gate, navigation, onFloor, position, roomPosition, same, spatial,
   type Point, type Side, type Space } from './space.ts';
 import type { State } from './simulation.ts';
@@ -75,6 +75,10 @@ export function planPlant(s:State,kit:Library,request?:Plant,view?:View):Plan {
     if (request && request.to!==to || !tiles.get(start)!.exits.includes(to) || blocked.has(to) ||
         !onFloor(deck,foot) || tiles.get(to)?.deck!==deck.id || !clearStep(front,foot,space.barriers) ||
         !leavesRoute(tiles,start,to)) continue;
+    const nextBarriers=[...(space.barriers??[]),pedestal(foot)];
+    if (!fitsLinks(space.links,nextBarriers)) continue;
+    const trial:Space={...space,barriers:nextBarriers};
+    if (!validSpace(trial) || !fitsNeighbors(s.map,s.at,trial)) continue;
     const name=site.name;
     const litTiles=view?litStakeTiles(space,deck,foot,view.tiles):[];
     const preview:PlantPreview={name,scope:plantScope(name),deck:deck.id,foot,front,facing:opposite[side],...stake,

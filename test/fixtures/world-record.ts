@@ -6,15 +6,15 @@ import { join,resolve,relative,sep } from 'node:path';
 import { chromium } from 'playwright-core';
 import { routeTo } from '../../src/roads.ts';
 import { worldVersion } from '../../src/world/edition.ts';
-import { edition,type WorldGame } from '../../src/world/game.ts';
-import { library,validateLibrary } from '../../src/world/library.ts';
+import { edition,library,startWorld,validateLibrary,type WorldGame } from './generated.ts';
+import { withTravelSupplies } from './world-revisit.ts';
 import { extendContent } from '../../src/world/content-pack.ts';
 import example from '../../examples/潮尺工坊/content-pack.json' with {type:'json'};
 import { covered } from '../../src/world/passage.ts';
 import { located,openingsFor,streamFor } from '../../src/world/scene-surfaces.ts';
 import { navigation,position,type Point } from '../../src/world/space.ts';
+import { fieldRoute } from './wild-route.ts';
 import { generateMap } from '../../src/world/map.ts';
-import { startWorld } from '../../src/world/server.ts';
 import { weatherKit,weatherCycle } from './world-weather.ts';
 
 const [folder,seed='过街与回望',route='town',size='1366',weather='local']=process.argv.slice(2);
@@ -28,7 +28,8 @@ const battle=process.argv.includes('--battle');
 if(battle) assert.equal(route,'field');
 const tide=process.argv.includes('--tide');
 if(tide) assert.equal(weather,'local','换包复核沿用示例包本身的天气表');
-const kit=tide?extendContent(example):weather==='local'?library:weatherKit(cycle?'rain':weather as 'rain'|'snow'|'fog',96);
+const kit=withTravelSupplies(tide?extendContent(example):weather==='local'?library:
+  weatherKit(cycle?'rain':weather as 'rain'|'snow'|'fog',96));
 const map=generateMap(seed,kit);
 const streets=routeTo(map.sites,map.start,id=>map.sites[id]!.district==='bridge',id=>map.sites[id]!.kind==='town')!;
 if(cycle) {
@@ -97,7 +98,6 @@ async function inspectIdle() {
     const img=new Image();
     img.src='/characters/traveler.png';await img.decode();
     const tile=document.createElement('canvas');
-    tile.width=tile.height=48;
     const ctx=tile.getContext('2d',{willReadFrequently:true})!;
     const measures=new Map(),samples:{ms:number;displayMs:number;slot:number;pose:number;foot:string;pixel:number[];
       face:string;role:string;action:string}[]=[];
@@ -105,6 +105,8 @@ async function inspectIdle() {
       const key=face+'/'+pose;
       if(measures.has(key)) return;
       const {x,y,w,h}=rectAt(face,pose);
+      if(tile.width!==w) tile.width=w;
+      if(tile.height!==h) tile.height=h;
       ctx.clearRect(0,0,w,h);ctx.drawImage(img,x,y,w,h,0,0,w,h);
       const pixels=ctx.getImageData(0,0,w,h).data;
       let top=h,bottom=-1;
@@ -164,9 +166,9 @@ async function still(s:Snapshot,name:string) {
   },{openings,deck});
   const {calendar,frame,here,weather,space}=s.scene;
   let landmarkText:string|undefined;
-  if(s.scene.wilderness?.landmark && space.deck?.id!=='creek') {
+  if(s.scene.wilderness?.landmark && space.facts.includes('从这里能望见')) {
     const label=await page.locator('#world').getAttribute('aria-label');
-    const suffix='从这里能望见溪谷边的'+s.scene.wilderness.landmark.name+'。';
+    const suffix='从这里能望见'+s.scene.wilderness.landmark.name+'。';
     assert.ok(label?.startsWith(space.facts+'。') && label.includes(suffix) && !label.includes(suffix+'。'),label??'地图缺失读屏说明');
     landmarkText=suffix;
   }
@@ -434,6 +436,7 @@ async function cycleWalk(s:Snapshot) {
 }
 try {
   let s=await read('open',()=>page.goto(host.url));
+  let field:ReturnType<typeof fieldRoute>|undefined;
   let returnTo:{id:string;exit:string};
   await stream.send('Page.startScreencast',{format:'jpeg',quality:96,everyNthFrame:1});
   const idle=await inspectIdle();
@@ -501,10 +504,11 @@ try {
       returnTo={id:s.scene.here.id,exit:gate.exit};
       s=await exit(s,gate.id,gate.exit);
       await still(s,'wild');
-      for(const deck of ['fork','creek','bank','ridge','peak','summit']) {
+      field=fieldRoute(seed,kit,s.scene.frame.layout);
+      for(const deck of field.main.slice(1)) {
         s=await walk(s,deck);
         await still(s,deck);
-        if(deck==='creek' || deck==='ridge') await turn(s,'marker-'+deck);
+        if(field.views.includes(deck)) await turn(s,'marker-'+deck);
       }
     }
     await page.click('#near');
@@ -521,9 +525,13 @@ try {
     s=resumed;
     await still(s,'resume');
     if(route==='field') {
-      for(const deck of ['peak','ridge','slope','fork','entry']) {
+      assert.ok(field);
+      const back=field.loop.slice(field.main.length);
+      const span=field.bridges.find(b=>back.includes(b.node));
+      assert.ok(span);
+      for(const deck of back) {
         s=await walk(s,deck);
-        if(deck==='slope') await still(s,'long-bridge');
+        if(deck===span.node) await still(s,'long-bridge');
       }
       if(battle) s=await encounter(s);
     } else s=await walk(s,'entry');

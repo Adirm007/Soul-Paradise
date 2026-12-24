@@ -168,7 +168,17 @@ export function applyEstate(d:Desk){
    const until=tenure==='rent'?{until:now+periods*term(p)}:{}
    const paper=contract(d,tenure,p.name+' · '+quote+'厘',until.until?{due:until.until}:{})
    const mods=[...(p.fitted??[])]
-   a.homes[id]={id,tenure,key:false,mods,guests:[],visitors:[],slots:Object.fromEntries(mods.map((mod,i)=>[mod,i+1])),
+   // 初次交付按整件宽度找墙段，读旧档时绝不重排 slots。
+   const room=cityInterior(p),slots:Home['slots']={},taken=new Set<number>()
+   for(const key of mods){
+     const n=r.homeMods.get(key)?.slots??1
+     const seat=room.slots.find(({index})=>roomSpan(room,index,n)&&
+       room.slots.slice(index-1,index-1+n).every(a=>!taken.has(a.index)))
+     check(seat,'随屋家具没有连续装修位')
+     slots[key]=seat.index
+     for(let i=0;i<n;i++)taken.add(seat.index+i)
+   }
+   a.homes[id]={id,tenure,key:false,mods,guests:[],visitors:[],slots,
      storage:{},capacity:p.tier*housing.capacityPerTier,paid:quote,paper:paper.id,condition:housing.fullCondition,proceeds:0,nextTax:now+SEASON,...until}
    delete a.offers[id]
    note(d,p.name+'已公证，请领取钥匙。','rent',{id,contract:paper.id});return
@@ -235,7 +245,7 @@ export function applyEstate(d:Desk){
    for(const k of h.mods.filter(k=>k!==mod.id))for(let i=0;i<(r.homeMods.get(k)?.slots??1);i++)used.add((h.slots[k]??1)+i)
    const room=cityInterior(p)
    const fits=(n:number)=>roomSpan(room,n,mod.slots)&&Array.from({length:mod.slots},(_,i)=>n+i).every(i=>!used.has(i))
-   const slot=pos(o.slot??Array.from({length:p.modSlots},(_,i)=>i+1).find(fits),p.modSlots)
+   const slot=pos(o.slot??room.slots.find(a=>fits(a.index))?.index,p.modSlots)
    check(fits(slot),'需要同一层、同一面墙上连续的空位')
    if(!existing){
      pay(d,mod.cost,'安装'+mod.name);h.mods.push(mod.id);d.duration=mod.ticks
@@ -243,7 +253,10 @@ export function applyEstate(d:Desk){
      if(mod.effect.keepLit)h.lit=upkeep(d,repairs.light,'留灯')
      if(mod.effect.heat)h.heated=upkeep(d,price(d,heatPrice,'heat'),'供暖')
    }
-   h.slots[mod.id]=slot;note(d,mod.name+'安放在第'+slot+'位。');return
+   h.slots[mod.id]=slot
+   const seat=room.slots[slot-1]!
+   note(d,mod.name+'安放在第'+slot+'位。','rent',{id,slot,room:seat.roomId,front:seat.front})
+   return
  }
  if(action==='deposit'||action==='withdraw'){
    const item=ask(o.item),n=pos(o.n??1)*(action==='deposit'?1:-1)

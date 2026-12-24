@@ -9,7 +9,7 @@ export { materials, lightingPreset } from './materials.js'
 export { props } from './props.js'
 export { buildInfill } from './facades.js'
 export const rendersFurniture=true
-// 峡谷的通路仍由共用道路装配。石基、渡口缺口和唯一水面交给本城。
+// v4 地表由 terrainSkin 统一装配。旧场景仍由雾桥自行提供街床。
 export const ownsStreetBed=true
 
 export const cityId='blackwell'
@@ -19,7 +19,8 @@ function register(module,names) {
     const id='mdl.'+cityId+'.'+key
     const room=module===interiors ? interiors.zones[key.split('.').at(-3)] : undefined
     hooks[id]={id,doorZ:room?7:0,zones:room,build(k,ctx={}){
-      module.build(k,{...ctx,cityId,id,hookId:id})
+      const result=module.build(k,{...ctx,cityId,id,hookId:id})
+      if(ctx.room?.planV4||ctx.lot||ctx.districtLayout)return result??true
       return room
     }}
   }
@@ -81,7 +82,8 @@ const details={
 for (const [key,shell] of Object.entries(shells)) {
   const id='mdl.'+cityId+'.'+key+'.i.main'
   hooks[id]={id,shell,doorZ:2,build(k,ctx={}){
-    if(ctx.room) return interiors.build(k,{...ctx,cityId,id,hookId:id})
+    // 壳体与完整内景共用装配入口。仅无房间数据的旧图元陈列走下方样品。
+    if(ctx.room)return interiors.build(k,{...ctx,cityId,id,hookId:id})
     const [w,h,d]=cityPartDimensions[shell]
     const [name,x,y,z,scale]=details[key]
     const p=paint(k,{...ctx,id})

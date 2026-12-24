@@ -6,10 +6,14 @@ import {furnishing,equipment,stakeMark} from './scene-assets/fittings.js';
 import {passageParts} from './scene-assets/travel.js';
 import {bindBuildingMaterials,fittedFloor,fittedWall,foundation,roomDetails,deskDetails,
   roomSteps,roomVisible,roomSlabs} from './scene-assets/building.js';
-import {edgeLots,environmentFor,keyOf,rise,widthOf,depthOf,sides,yawFor,gridFor,stableCode} from './scene-assets/layout.js';
+import {renderWildV4} from './landscape.js';
+import {instantiate,disposeModel,kitRevision} from './scene-assets/models.js';
+import {roomFloorAt,edgeLots,environmentFor,keyOf,rise,widthOf,depthOf,sides,yawFor,gridFor,stableCode} from './scene-assets/layout.js';
 import {groundWorks,skin,disposeSkin} from './scene-assets/fabric.js';
 import {waterfront} from './scene-assets/waterfront.js';
+import {cityShadowRanges} from './scene-assets/city-kit-base.js';
 import {streetHouses} from './scene-assets/streets.js';
+import {mergeGeometries} from './hd2d/vendor/BufferGeometryUtils.js';
 
 bindBuildingMaterials({group,box,rod,cylinder,batch,discardGeometry,fromPieces,skin,disposeSkin});
 export {rise,keyOf};
@@ -136,6 +140,7 @@ function bunk(parent,bed,house,index) {
 }
 
 export function makeDarkPath(root,space,scene,selectable) {
+  const rise=scene.frame?.metre?1:.36;
   const pads=touchSurfaces(space);
   const seat=scene.here.source==='stake' && scene.wilderness?.anchor;
   const lit=new Set(seat?.remaining>0?seat.litTiles:[]);
@@ -166,24 +171,44 @@ export function makeDarkPath(root,space,scene,selectable) {
 }
 
 // 只在本地根中装配。scene.frame 的原点由视图统一施加一次，镜头不参与门洞和桥跨选型。
+function anchorModel(root,anchor,assets,sections,metres) {
+  const holder=stakeMark(root,anchor,assets,sections);
+  if(!metres||!holder) return;
+  const {stake}=holder.userData;
+  holder.position.y=stake.foot.y;
+  holder.userData.wick.y=stake.foot.y+stake.lift;
+  stake.grip.y=stake.foot.y+stake.base+.597*stake.scale;
+}
 export function makeDeck(root,space,angle,scene,selectable,frame,sections) {
   // 楼面与遮雨共用公开投影，路肩缓存由当前画质独立持有。
-  const env={...environmentFor(scene)};
-  const assets=frame.fork(scene.frame?.scene??scene.here.id,scene.frame?.layout??'base',env.section);
+  const rise=scene.frame?.metre?1:.36;
+  const env={...environmentFor(scene),rise};
+  const assets=frame.fork(scene.frame?.scene??scene.here.id,scene.frame?.layout??'base',env.section,
+    scene.frame?.layoutVersion??3,scene.frame?.fingerprint??'');
   frame.environment=env;
   frame.assets=assets;
   const anchor=scene.wilderness?.anchor;
   if (!env.allowed) {
     makeDarkPath(root,space,scene,selectable);
-    if(scene.here.source==='stake' && anchor?.remaining>0) stakeMark(root,anchor,assets.fork(anchor.deck),sections);
+    if(scene.here.source==='stake' && anchor?.remaining>0) anchorModel(root,anchor,assets.fork(anchor.deck),sections,scene.frame?.metre);
     return;
   }
   // 正在桥上、廊中或梯段也要同时保留两岸、上下楼板和地基。
   // 摊位先占地再铺路肩，所有档位共用同一块净空。只排除种植，不向碰撞或天气表加假墙。
-  env.lots=edgeLots(scene,env);
-  groundWorks(root,scene,env,assets,sections);
-  districts(root,scene,env,frame,sections);
-  waterfront(root,env,scene,assets,sections);
+  env.wildV4=scene.frame?.metre&&renderWildV4(root,scene,assets,sections,
+    {T,group,box,rod,batch,rock,instantiate,disposeModel,kitRevision});
+  if(env.wildV4) {
+    root.traverse(o=>{
+      if(o.userData.layer===2||o.userData.layer==='foreground') {
+        o.layers.set(2);o.userData.noPick=true;o.castShadow=false;
+      }
+    });
+  } else {
+    env.lots=edgeLots(scene,env);
+    groundWorks(root,scene,env,assets,sections);
+    districts(root,scene,env,frame,sections);
+    waterfront(root,env,scene,assets,sections);
+  }
   landscape(root,scene,env,assets,sections);
   const distant=scene.wilderness?.landmark;
   if(distant && !space.marks.some(m=>keyOf(m)===keyOf(distant.foot))) {
@@ -193,7 +218,7 @@ export function makeDeck(root,space,angle,scene,selectable,frame,sections) {
   }
   if (!space.deck) {
     // 过阶时同样按公开边线铺露台、接栏。楼上物件仍在实际抵达后装配。
-    for(const d of space.landings??[]) if(d.terrace) {
+    for(const d of space.landings??[]) if(d.terrace&&!env.wildV4) {
       const platform=group(root,d.x,d.y*rise,d.z),edgeArt=assets.fork(d.id);
       const deck={...d,style:'terrace',exits:[]};
       platform.name='台沿/'+d.id;
@@ -212,14 +237,15 @@ export function makeDeck(root,space,angle,scene,selectable,frame,sections) {
   const platform=group(root,d.x,d.y*rise,d.z);
   platform.name='楼面/'+d.id;
   const seed=stableCode([scene.frame?.scene??scene.here.id,d.style].join('/'));
-  floor(platform,d,scene.ground,deckArt,seed,env);
-  sides.forEach((side,i)=>{
+  const attached=!env.wildV4||d.id==='hut';
+  if(attached) floor(platform,d,scene.ground,deckArt,seed,env);
+  if(attached) sides.forEach((side,i)=>{
     const wall=fittedWall(platform,d,side,scene,deckArt,env,seed+i);
     if(wall) {platform.add(wall);sections.push(wall);}
   });
   streetHouses(root,scene,env,deckArt,sections,selectable);
   roomDetails(platform,d,scene,env,deckArt,sections);
-  if(anchor?.deck===d.id) stakeMark(root,anchor,deckArt,sections);
+  if(anchor?.deck===d.id) anchorModel(root,anchor,deckArt,sections,scene.frame?.metre);
   for(const [i,bed] of (scene.shelter?.beds??[]).entries())
     for(const piece of bunk(root,bed,scene.shelter,i)) selectable(piece,{role:'camp',bed:i});
   if (scene.trouble?.foe?.phase!=='active') for (const e of scene.exits) {
@@ -249,7 +275,7 @@ export function makeLinks(root,space,frame) {
   const sections=[];
   const originals=new Set();
   const env=frame.environment,assets=frame.assets??frame;
-  if (env && !env.allowed) return sections;
+  if (env && (!env.allowed||env.wildV4)) return sections;
   for (const link of space.links) {
     // 野地平路由共边地层承托。跨溪段整跨装配，两者都不再叠加旧通廊。
     const bridge=env && link.path.slice(1,-1).some(env.onSpan);
@@ -436,7 +462,7 @@ function wayside(p,art,live) {
 }
 
 export function makeMark(root,mark,scene,selectable,frame) {
-  const p=group(root,mark.x,mark.y*rise,mark.z,Math.atan2(mark.front.x-mark.x,mark.front.z-mark.z));
+  const p=group(root,mark.x,mark.y*(scene.frame?.metre?1:rise),mark.z,Math.atan2(mark.front.x-mark.x,mark.front.z-mark.z));
   shade(p,0,0,1.53,1.3);
   const model=equipment(mark,scene,(frame.assets??frame).fork('mark',keyOf(mark)));
   if (model) p.add(model);
@@ -458,105 +484,65 @@ import {cityChunk,recordCost,discardGeometry,fromPieces} from './scene-assets/li
 import {cityTargets} from './scene-assets/layout.js';
 import {figure,releaseFigures} from './figures.js';
 import {createHD2D,qualityFor} from './hd2d/pipeline.js';
-import {hd2dCamera,frameCamera} from './hd2d/camera.js';
+import {hd2dCamera,frameCamera,streetShot,streetFocus,roomShot,wideShot} from './hd2d/camera.js';
 import {lookFor} from './hd2d/look.js';
-import {createLightRig,fitSun} from './hd2d/lights.js';
-import {adoptWater} from './hd2d/water.js';
+import {createLightRig,lightVisibility,cascadedSun,sunDirection} from './hd2d/lights.js';
+import {adoptWater,isWater} from './hd2d/water.js';
 import {createParticles} from './hd2d/particles.js';
 import {shaftMesh,chainCompile} from './hd2d/volume.js';
 import {litActor,SHADOW_LAYER} from './hd2d/sprite.js';
 
-// 对合批环境在镜头空间作局部让视。只剖开挡在旅人前方的部分，地板、远侧墙体保留。
-// 让视孔按人物精灵在屏幕上的实际轮廓开：片元沿视线投回旅人所在深度面再比较，近景不再随景深膨胀；补丁串接在材质已有的 onBeforeCompile 之后。
-// 街景从近立面过渡到远屋檐。第二个保护点在室内取操作面，在街上取身边可交互的人。
-// canopy 是共享标量，由 draw 每帧切换（室内、俯瞰与战斗为 0），不重编译。
-function sightWindow(root,focus,canopy,section,desk,balcony) {
-  root.traverse(o=>{
-    const m=o.material;
-    if(!m || !m.isMeshStandardMaterial || m.userData.cityWindow===focus) return;
-    m.userData.cityWindow=focus;
-    chainCompile(m,'city-window-v10',shader=>{
-      shader.uniforms.cityFoot={value:focus};
-      shader.uniforms.canopyMode=canopy;
-      shader.uniforms.roomSection={value:section};
-      shader.uniforms.roomDesk={value:desk};
-      shader.uniforms.roomBalcony={value:balcony};
-      shader.fragmentShader='uniform vec3 cityFoot, roomDesk;\nuniform vec4 roomSection, roomBalcony;\nuniform float canopyMode;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
-        #include <clipping_planes_fragment>
-        vec3 delta = -vViewPosition - cityFoot;
-        // 透视方向的深度差还包含脚前铺面。还原世界高度，保护同层路面和接触影。
-        float height = dot(delta, viewMatrix[1].xyz);
-        // 投到旅人深度面的屏幕偏移：精灵面向镜头，身宽约 ±0.5 m，头顶约高 1.6 m。
-        float reach = isOrthographic ? 1. : -cityFoot.z/max(vViewPosition.z, .05);
-        vec2 q = -vViewPosition.xy*reach - cityFoot.xy;
-        // 贴身遮挡也沿头肩轮廓柔化，避免在较低的前景上留下一条方槽。
-        float body = canopyMode>.5 ? 1.-smoothstep(.66,1.,length((q-vec2(0.,.74))/vec2(1.04,1.53))) :
-          (1.-smoothstep(.52,.76,abs(q.x)))*(1.-smoothstep(1.6,1.78,q.y))*smoothstep(-.45,-.15,q.y);
-        // 只切腰胸以上的高墙屋檐：同层座椅、低货摊与栏杆下段完整保留。
-        // 让视孔边缘用交错梯度噪声逐渐稀疏，叠加前景虚化后成为柔和过渡，不留生硬黑圈。
-        float stipple = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
-        float cut = body*smoothstep(.78, 1.35, height)*smoothstep(.55, 1.1, delta.z);
-        vec3 up = viewMatrix[1].xyz;
-        vec3 toward = vec3(0., 0., 1.) - up.z*up;
-        toward /= max(.05,length(toward));
-        float ahead = dot(delta,toward);
-        if(roomSection.x > .5) {
-          // 镜头旋转时按水平前距剖开近墙，保护身后的墙和地面。上梯时
-          // 把开窗下沿抬到脚面以上，脚下踏鼻和相邻的低扶手仍有实体。
-          float shoulder = length((q-vec2(0.,.77))/vec2(roomSection.w,2.28));
-          float facing = smoothstep(.08,.43,ahead)*smoothstep(.17,.52,delta.z);
-          float wall = (1.-smoothstep(.72,.88,shoulder))*smoothstep(.26,.56,height);
-          float nearBody = body*smoothstep(.05,.27,height);
-          cut = max(cut,max(wall,nearBody)*facing);
-          // 夹层面、挂边与上层布置一起隐去。只切投影到当前分室的悬挑部分。
-          float over = length((q-vec2(0.,.73))/vec2(6.4,4.7));
-          vec2 plan = vec2(dot(delta,viewMatrix[0].xyz),dot(delta,viewMatrix[2].xyz));
-          float inside = step(roomBalcony.x-.25,plan.x)*step(plan.x,roomBalcony.y+.25)
-                       * step(roomBalcony.z-.25,plan.y)*step(plan.y,roomBalcony.w+.18);
-          // 上层三面外墙贴着楼板向外伸，正面 z1 仅有栏杆。按墙线和相机方位选近墙，
-          // 连同窗、压顶和壁柱一起收至腰线。侧墙、背墙、梯口与楼板保持完整。
-          if(roomSection.y>2.2 && roomBalcony.y>roomBalcony.x) {
-            vec3 gap=abs(plan.xxy-roomBalcony.xyz);
-            vec3 side=vec3(-viewMatrix[0].z,viewMatrix[0].z,-viewMatrix[2].z);
-            vec3 outer=(1.-smoothstep(vec3(.32),vec3(.57),gap))*smoothstep(vec3(.22),vec3(.57),side);
-            float facade=max(max(outer.x,outer.y),outer.z);
-            float trim=smoothstep(.42,.66,height+roomSection.y-3.);
-            cut=max(cut,facade*trim*facing*smoothstep(2.2,2.95,roomSection.y));
-          }
-          float deck = smoothstep(2.62,2.73,height+roomSection.y)*roomSection.z*inside;
-          float rim = .71+roomSection.x-1.;
-          // 从廊沿进入楼板下方时，剖面扩大到覆盖背厅，退出时原路收拢。
-          float lip = mix(smoothstep(.05,.46,delta.z),1.,smoothstep(.79,1.2,rim));
-          cut = max(cut,deck*lip*(1.-smoothstep(rim,rim+.091,over)));
-          // 第二窗口保护相邻的操作面，起切距离跳过工作物本身。
-          if(roomDesk.z < -.1) {
-            vec3 toDesk = -vViewPosition-roomDesk;
-            vec2 r = -vViewPosition.xy*(-roomDesk.z/max(.05,vViewPosition.z))-roomDesk.xy;
-            float edge = length((r-vec2(0.,.71))/vec2(1.86,1.53));
-            float reveal = smoothstep(.49,1.08,dot(toDesk,toward))*smoothstep(.41,.99,toDesk.z);
-            cut = max(cut,(1.-smoothstep(.53,1.,edge))*reveal*smoothstep(.22,.63,dot(toDesk,up)));
-          }
-        }
-        // 近立面到远屋檐逐渐扩展。前距与视深同时通过才让视，同排侧墙和脚下路面保留。
-        if(canopyMode > .5) {
-          float broad=smoothstep(6.,9.,delta.z)*smoothstep(6.5,8.5,ahead);
-          vec2 radius=mix(vec2(4.85,3.74),vec2(7.4,5.8),broad);
-          float spread=length((q-vec2(0.,mix(.97,1.6,broad)))/radius);
-          float front=smoothstep(1.5,2.18,ahead)*smoothstep(1.5,2.17,delta.z);
-          cut=max(cut,(1.-smoothstep(.62,1.2,spread))*front*smoothstep(1.5,1.97,height));
-          // 以交谈者自身的深度和脚点单独判定，挡在两人之间的树冠也能退让。
-          if(roomDesk.z<-.1) {
-            vec3 deltaNPC=-vViewPosition-roomDesk;
-            vec2 offset=-vViewPosition.xy*(-roomDesk.z/max(.05,vViewPosition.z))-roomDesk.xy;
-            float edge=length((offset-vec2(0.,.9))/vec2(3.22,2.78));
-            float reveal=smoothstep(1.5,2.1,dot(deltaNPC,toward))*smoothstep(1.5,2.1,deltaNPC.z);
-            cut=max(cut,(1.-smoothstep(.54,1.1,edge))*reveal*smoothstep(1.5,1.92,dot(deltaNPC,up)));
-          }
-        }
-        if(cut > stipple) discard;
-      `);
-    });
-  });
+// 仅供旧档中没有 planV4 的整批室内外壳。街区与新版室内不替换材质。
+function legacyRoomSection() {
+  const origin=new T.Vector3(),street=new T.Vector3(),backdrop=new T.Vector3();
+  const variants=[new Map(),new Map()],restore=[];
+  function attach(mesh,back) {
+    const src=mesh.material;
+    if(!src?.isMeshStandardMaterial||isWater(mesh)) return;
+    if(!back&&mesh.userData.model?.startsWith('street.streetLight.')) return;
+    // 不更改共享贴图、投影或独立遮挡件的着色器。
+    const copies=variants[Number(back)];
+    if(!copies.has(src)) {
+      const m=src.clone();
+      m.defines={...src.defines};
+      m.userData={finish:src.userData.finish,kind:src.userData.kind};
+      for(const key of ['hdMacro','hdGrime','hdPuddle','hdSnow']) if(src[key]) m[key]=src[key];
+      m.onBeforeCompile=src.onBeforeCompile.bind(src);
+      m.customProgramCacheKey=src.customProgramCacheKey.bind(src);
+      chainCompile(m,'city-section',shader=>{
+        shader.uniforms.spOrigin={value:origin};
+        shader.uniforms.spPlane={value:back?backdrop:street};
+        shader.fragmentShader='uniform vec3 spOrigin, spPlane;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+          #include <clipping_planes_fragment>
+          vec3 spDelta=-vViewPosition-spOrigin;
+          float spHeight=dot(spDelta,viewMatrix[1].xyz);
+          float spFront=dot(spDelta.yz,vec2(-viewMatrix[1].z,viewMatrix[1].y));
+          if(spFront>spPlane.x && spHeight>spPlane.y+spFront*spPlane.z) discard;
+        `);
+      });
+      copies.set(src,m);
+    }
+    mesh.material=copies.get(src);
+    restore.push(()=>mesh.material=src);
+  }
+  return {
+    attach,
+    update(camera,foot,wide,aim) {
+      origin.copy(wide?aim:foot).applyMatrix4(camera.matrixWorldInverse);
+      // 旧室内俯瞰只剖掉面向相机的外壳。
+      const m=camera.matrixWorld.elements;
+      street.set(wide?1e4:1.35,.47,.73*m[9]/Math.max(.1,m[5]));
+      backdrop.set(.15,wide?-1e4:-.24,0);
+    },
+    dispose() {
+      for(const reset of restore) reset();
+      restore.length=0;
+      for(const copies of variants) {
+        for(const m of copies.values()) m.dispose();
+        copies.clear();
+      }
+    }
+  };
 }
 
 // 楼梯护靴：角色脚点落在楼梯/石阶段包络内时返回深度前移量，平地为 0。
@@ -570,6 +556,7 @@ function flightGeometry(stair) {
 export function stairBias(c,at) {
   if(!c || !at) return 0;
   const flights=c.room?c.room.stairs??[]:[...(c.streetSteps??[]),
+    ...(c.districtLayout?.connections??[]).filter(a=>a.steps).map(a=>({width:a.width,path:a.steps.anchors})),
     ...(c.roads??[]).filter(r=>r.kind==='stairs'||r.kind==='ramp'||r.steps)];
   const point=q=>Array.isArray(q)?{x:q[0],y:q[1],z:q[2]}:q;
   for(const stair of flights) {
@@ -603,10 +590,29 @@ function currentArea(c,at) {
   return c.room.corridors.find(within)??c.room.subRooms.find(within);
 }
 
-// 将镜头跟随量与前瞻量分开。脚点逐帧跟随，不让快速横穿门洞的角色跑出画面。
-// 只平滑分室中心偏移与视野大小，楼梯升降不继承上一层的构图。
+// 同室换层与转向时平滑跟随，换房间时不继承旧屋的世界坐标。
 export function roomFraming(c,at,frame,state,dt) {
   const {room}=c,{angle,w,h,lens,wide,reduced}=frame;
+  if(!wide && room.planV4) {
+    const plan=room.planV4,floor=frame.cityWalk||c.floor==null?roomFloorAt(room,at.y):c.floor;
+    const slabs=plan.slabs.filter(s=>s.floor===floor);
+    const top=Math.max(...room.surfaces.filter(s=>roomVisible(c,s.floor)).map(s=>s.y));
+    const roof=top<=-2.35?Math.min(0,top+3.2):top+3.4;
+    const view=roomShot(plan,room,{angle,w,h,lens,floor,slabs,roof},at,state);
+    const blend=state.id!==room.id||!state.view||reduced||!dt?1:1-Math.exp(-dt*12);
+    state.moving=false;
+    // 跟随脚点的平移立即生效。仅平滑构图偏移、换层和变焦，快速走动时不丢人。
+    if(blend<1) for(const k of ['x','y','z','halfH','pitch']) {
+      const prior=state.view[k]+(k==='halfH'||k==='pitch'?0:at[k]-state.foot[k]);
+      if(Math.abs(view[k]-prior)<.001) continue;
+      state.moving=true;
+      view[k]=T.MathUtils.lerp(prior,view[k],blend);
+    }
+    (state.foot??=new T.Vector3()).copy(at);
+    state.view=view;
+    state.id=room.id;
+    return view;
+  }
   if(wide) {
     const levels=room.surfaces.filter(b=>roomVisible(c,b.floor));
     const bound=(key,op)=>op(...levels.map(b=>b[key]));
@@ -625,7 +631,6 @@ export function roomFraming(c,at,frame,state,dt) {
   const open=area&&['entry','gallery','passage'].includes(area.theme);
   const base=Math.min(13.7,6.32+.131*sw+.126*sd);
   const target=base+Math.min(1.23,(aw+ad)*.046)-(open ? .21 : 0);
-  const factor=(1-lens*.46)*Math.max(1,Math.min(1.68,.94*h/w));
   const reach=Math.min(1,w/h)*target*.21*(1-.76*lens);
   const weight=(open||!area) ? .14 : .36;
   let ox=(sx-at.x)*.39+((cell.x0+cell.x1)/2-at.x)*weight;
@@ -637,13 +642,13 @@ export function roomFraming(c,at,frame,state,dt) {
   state.x=(state.x??0)*(1-blend)+ox*blend;
   state.z=(state.z??0)*(1-blend)+oz*blend;
   state.height=(state.height??0)*(1-blend)+target*blend;
-  return {x:at.x+state.x,y:at.y+1.04,z:at.z+state.z,halfH:state.height*.5*factor};
+  return {x:at.x+state.x,y:at.y+1.04,z:at.z+state.z,halfH:Math.min(4.75,state.height*.5*Math.max(1,.94*h/w))*(1-lens*.32)};
 }
 
 // 与 roomSteps 和 roomSlabs 同源。夹层悬挑仅在本层成为可拾取楼板，
 // 楼上楼下都能命中整座相邻楼梯，包括第一跑背面、踏鼻立面与转台外角。
 export function roomPicker(c) {
-  const {room}=c,level=Math.floor(c.floor??c.at.y/3);
+  const {room}=c,level=c.floor??roomFloorAt(room,c.at.y);
   const stairs=room.stairs.filter(s=>s.from===level||s.to===level)
     .map(s=>({...flightGeometry(s),stair:s}));
   const slabs=room.surfaces.filter(b=>b.floor===level).flatMap(b=>roomSlabs(room,b));
@@ -689,13 +694,463 @@ export function roomPicker(c) {
   };
 }
 
+
+// 先排除视线段外的包围盒，再最小化到线段的距离，避免斜擦盒角时误剖。
+export function capsuleOccludes(box,from,to,radius=1.2) {
+  const delta=new T.Vector3().subVectors(to,from),probe=new T.Vector3();
+  const d=t=>box.distanceToPoint(probe.copy(from).addScaledVector(delta,t));
+  const expanded=box.clone().expandByScalar(radius);
+  if(!expanded.intersectsBox(new T.Box3().setFromPoints([from,to]))) return false;
+  let a=0,b=1;
+  for(let i=0;i<16;i++) {
+    const u=(2*a+b)/3,v=(a+2*b)/3;
+    if(d(u)<d(v)) b=v;else a=u;
+  }
+  return d((a+b)/2)<=radius;
+}
+
+// 使用合批时的真实归属。街角器物、屋檐灯架与独立桥件都可能让视，
+// 紧贴的两件即使顶点恰好相同也绝不能互相认领。
+function streetShadowRanges(root,merged) {
+  const shadows=root.children.find(o=>o.name==='静态投影');
+  if(!shadows) return;
+  for(const batch of shadows.children) {
+    const ranges=cityShadowRanges(batch);
+    if(!ranges) continue;
+    const original=batch.geometry.index.array.slice();
+    const items=ranges.map(({node,start},i)=>({
+      node,indices:original.subarray(start,ranges[i+1]?.start)
+    }));
+    merged.push({batch,items,original});
+  }
+}
+
+// 灯杆和街边小件保留各自的包围盒、灯号和遮挡判定。日照与灯影已经按格合批，
+// 这里只共用静态、不透明的同一材质槽，让视变化时才重写可见实例。
+function batchStreetPieces(root,parts) {
+  const slots=new Map(),batches=[],solids=new Map(),merged=[];
+  streetShadowRanges(root,merged);
+  function shown(node) {
+    for(let p=node;p&&p!==root;p=p.parent) if(!p.visible) return false;
+    return true;
+  }
+  const inverse=root.matrixWorld.clone().invert();
+  const identityMatrix=new T.Matrix4();
+  // 纸灯坂、海商坡的成排町屋和商铺与聚落一样，静止檐墙、门框、窗扇共享材质。
+  // 沿用逐户索引以保留独立让视，电车、招牌和楼内可动件始终留在自己的父组。
+  const rowHouses=root.name.startsWith('gen.')||root.name==='yoimi.d.lantern_slope'||
+    root.name==='ashport.d.merchant_terrace'||root.name==='blackwell.d.span5_bookstreet';
+  for(const {node,kind,owner} of parts) {
+    const house=rowHouses&&!owner&&kind==='lot'&&node.userData.lot;
+    const fixed=house||!owner&&node.userData.staticScenery;
+    if(!house) {
+      if(kind!=='fixture'&&kind!=='lot'&&!(fixed&&kind==='bridge')) continue;
+      if(!node.userData.cityBatch||!fixed&&!node.parent.name.startsWith('terrain-skin/')) continue;
+    }
+    node.traverseVisible(mesh=>{
+      if(house) for(let p=mesh;p!==node;p=p.parent) {
+        if(p.userData.moving||p.userData.cutKind) return;
+      }
+      if(!mesh.isMesh || (!fixed&&(mesh.isInstancedMesh||mesh.castShadow||!mesh.userData.noPick)) ||
+        !mesh.material.isMeshStandardMaterial || mesh.isSkinnedMesh ||
+        mesh.morphTargetInfluences || mesh.material.transparent || mesh.layers.mask!==1) return;
+      const key=[mesh.material.id,mesh.receiveShadow,mesh.castShadow].join('/');
+      const matrix=new T.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
+      if(!mesh.userData.model) {
+        if(!fixed||mesh.isInstancedMesh||!mesh.geometry.index||!mesh.geometry.attributes.color||
+          !mesh.name.startsWith('city/')||!house&&!matrix.equals(identityMatrix)) return;
+        if(!solids.has(key)) solids.set(key,[]);
+        solids.get(key).push({node,mesh,matrix});
+        return;
+      }
+      if(mesh.instanceColor||mesh.morphTexture) return;
+      const modelKey=mesh.geometry.id+'/'+key;
+      if(!slots.has(modelKey)) slots.set(modelKey,[]);
+      const list=slots.get(modelKey);
+      if(mesh.isInstancedMesh) {
+        for(let i=0;i<mesh.count;i++) {
+          const local=new T.Matrix4();
+          mesh.getMatrixAt(i,local);
+          list.push({node,mesh,matrix:local.premultiply(matrix)});
+        }
+      } else list.push({node,mesh,matrix});
+    });
+  }
+  // 柱架与灯串由多种原语组成，不能按同一网格实例化。只合并已经在街区
+  // 坐标系烘焙好的同材质实体，保留各件的完整索引段。原投影代理仍随父件。
+  for(const items of solids.values()) {
+    if(items.length<2) continue;
+    const geometry=mergeGeometries(items.map(({mesh,matrix})=>{
+      if(matrix.equals(identityMatrix)) return mesh.geometry;
+      const part=mesh.geometry.clone().applyMatrix4(matrix);
+      // 各户的根只有平移和水平朝向。合批后墙根与檐口仍使用原来的世界标高。
+      const bands=part.attributes.hdBands,y=matrix.elements[13];
+      if(bands&&y) for(let i=0;i<bands.count;i++) bands.setXY(i,bands.getX(i)+y,bands.getY(i)+y);
+      return part;
+    }));
+    if(!geometry) continue;
+    const {mesh}=items[0],batch=new T.Mesh(geometry,mesh.material);
+    batch.name=mesh.name;
+    batch.castShadow=mesh.castShadow;
+    batch.receiveShadow=mesh.receiveShadow;
+    batch.raycast=()=>{};
+    geometry.computeBoundingSphere();
+    const indices=geometry.index.array.slice();
+    let start=0;
+    for(const item of items) {
+      item.mesh.visible=false;
+      const end=start+item.mesh.geometry.index.count;
+      item.indices=indices.subarray(start,end);
+      start=end;
+    }
+    root.add(batch);
+    merged.push({items,batch});
+  }
+  for(const items of slots.values()) {
+    if(items.length<2||items.every(item=>item.mesh===items[0].mesh)) continue;
+    const {mesh}=items[0];
+    const batch=new T.InstancedMesh(mesh.geometry,mesh.material,items.length);
+    batch.name=mesh.name;
+    batch.userData={...mesh.userData};
+    batch.castShadow=mesh.castShadow;
+    batch.receiveShadow=mesh.receiveShadow;
+    batch.raycast=()=>{};
+    items.forEach(({mesh,matrix},i)=>{
+      batch.setMatrixAt(i,matrix);
+      mesh.visible=false;
+    });
+    batch.computeBoundingSphere();
+    root.add(batch);
+    batches.push({batch,items});
+  }
+  return {
+    update() {
+      for(const {batch,items} of merged) {
+        const geometry=batch.geometry;
+        let count=0;
+        for(const {node,indices} of items) if(shown(node)) {
+          geometry.index.array.set(indices,count);
+          count+=indices.length;
+        }
+        geometry.setDrawRange(0,count);
+        geometry.index.needsUpdate=true;
+      }
+      for(const {batch,items} of batches) {
+        let count=0;
+        for(const {node,matrix} of items) if(shown(node)) batch.setMatrixAt(count++,matrix);
+        batch.count=count;
+        batch.instanceMatrix.needsUpdate=true;
+      }
+    },
+    dispose() {
+      for(const {batch,items,original} of merged) {
+        if(original) {
+          batch.geometry.index.array.set(original);
+          batch.geometry.index.needsUpdate=true;
+          batch.geometry.setDrawRange(0,Infinity);
+          continue;
+        }
+        batch.removeFromParent();
+        batch.geometry.dispose();
+        for(const {mesh} of items) mesh.visible=true;
+      }
+      merged.length=0;
+      for(const {batch,items} of batches) {
+        batch.removeFromParent();
+        batch.dispose();
+        for(const {mesh} of items) mesh.visible=true;
+      }
+      batches.length=0;
+    }
+  };
+}
+
+export function cutawayRig(root,{street=false,room,lod}={}) {
+  root.updateWorldMatrix(true,true);
+  const parts=[],banks=[],section=!street&&room&&!room.planV4?legacyRoomSection():null;
+  const groundAt=street?root.children.find(node=>node.userData.groundAt)?.userData.groundAt:undefined;
+  const hiddenSlabs=new Set(),hiddenLamps=new Set(),fixtures=[],byLamp=new Map();
+  const previous=new T.Vector3().setFromMatrixPosition(root.matrixWorld);
+  const offset=new T.Vector3(),near=new T.Vector3(),chest=new T.Vector3(),other=new T.Vector3();
+  const axis=new T.Vector3(),center=new T.Vector3(),point=new T.Vector3(),view=new T.Box2();
+  const expanded=new T.Box3(),ray=new T.Ray(),contact=new T.Vector3();
+  const slabs=room?.planV4?.slabs??[];
+  const stages=slabs.filter(s=>s.kind==='stage').map(s=>{
+    const center=new T.Vector3();
+    for(const p of s.outline) center.add(point.set(p.x,s.y+1,p.z));
+    return center.divideScalar(s.outline.length);
+  });
+  function collect(node,owner) {
+    // 接岸父组由 overlap() 管理，仍要进入它逐间检查代画岸屋和高台。
+    // 地床、道路和长阶没有标记，连同所有子网格保持原有材质与可见性。
+    const bank=node.name?.startsWith('far-bank/');
+    if(bank) banks.push({node,visible:true});
+    const frame=!owner&&node.layers.mask===4&&!node.userData.terrainShell;
+    const kind=bank?null:node.userData.cutKind??(frame?'frame':null);
+    if(kind) {
+      const bounds=new T.Box3().setFromObject(node);
+      if(!bounds.isEmpty()) {
+        const backdrop=node.userData.layer==='backdrop'||node.layers.mask===8;
+        const id=street&&kind==='fixture'&&node.userData.lightId;
+        const linked=id&&byLamp.get(id);
+        const deck=kind==='bridge'&&(node.name.startsWith('bridge/')||node.name.startsWith('lift-approach/'));
+        const part={node,bounds,kind,owner,backdrop,deck,hidden:false};
+        // 灯杆、托架可能由两处装配。灯号相同且同属一个父件时只作一次决定。
+        if(linked&&linked.owner===owner) {
+          linked.bounds.union(bounds);
+          part.linked=linked;
+        } else if(id) byLamp.set(id,part);
+        owner=part;
+        parts.push(owner);
+      }
+    } else if(section&&!owner&&node.isMesh) {
+      section.attach(node,node.layers.mask===8||node.userData.layer==='backdrop');
+    }
+    for(const child of node.children) collect(child,owner);
+  }
+  collect(root,null);
+  // 扶手和吊索可先于桥板、梯跑装配。先结算承重组，再判附件自身的视线。
+  // 桥跨退场时带走附件，附件退场时保留脚下的桥。
+  const decks=new Map(parts.filter(p=>p.deck).map(p=>[p.node.name,p]));
+  if(decks.size) {
+    for(const part of parts) {
+      const support=part.node.userData.bridgeSupport;
+      if(support) part.support=decks.get('bridge/'+support);
+    }
+    parts.sort((a,b)=>Number(!a.deck)-Number(!b.deck));
+  }
+  // 伸出街面的托梁与桥屋共享显隐。按宅地编号认领，保持原来的逐材质合批。
+  if(street&&parts.some(p=>p.node.userData.lotSupport)) {
+    const houses=new Map(parts.filter(p=>p.node.userData.lot).map(p=>[p.node.userData.lot.owner,p]));
+    for(const part of parts) if(part.node.userData.lotSupport) part.linked=houses.get(part.node.userData.lotSupport);
+    parts.sort((a,b)=>Number(!!a.node.userData.lotSupport)-Number(!!b.node.userData.lotSupport));
+  }
+  // 室内平面只在本栋让视后露出，排在街屋之后结算。
+  if(street&&parts.some(p=>p.kind==='plan')) {
+    const houses=new Map(parts.filter(p=>p.node.userData.lot).map(p=>[p.node.userData.lot.owner,p]));
+    for(const part of parts) if(part.kind==='plan') part.house=houses.get(part.node.userData.planOf);
+    parts.sort((a,b)=>Number(a.kind==='plan')-Number(b.kind==='plan'));
+  }
+  // 坡道护栏沿线分批，短跨可能只有两根横杆，立柱分在相邻两批。
+  // 先结算带柱跨。两端都让开时，横杆随柱退出，避免半空留下两条黑线。
+  if(street) {
+    const rails=new Map();
+    for(const p of parts) if(p.kind==='bridge'&&p.node.name.startsWith('handrail/'))
+      rails.set(p.node.name,p);
+    const hasPost=p=>p.bounds.max.y-p.bounds.min.y>=1.2;
+    let linked=false;
+    for(const [name,p] of rails) {
+      if(hasPost(p)) continue;
+      const i=name.lastIndexOf('/')+1,section=name.slice(0,i),n=Number(name.slice(i));
+      const left=rails.get(section+(n-1)),right=rails.get(section+(n+1));
+      if(left&&right&&hasPost(left)&&hasPost(right)) {
+        p.railEnds=[left,right];
+        linked=true;
+      }
+    }
+    if(linked) parts.sort((a,b)=>Number(!!a.railEnds)-Number(!!b.railEnds));
+  }
+  const pieces=street&&lod!=null?batchStreetPieces(root,parts):null;
+
+  // 投影至 [-1,1]，只累计在屏幕内的包围矩形。跨近裁面的框景保守地整体退场。
+  function coverage(box,camera) {
+    view.makeEmpty();
+    const {min,max}=box;
+    const scale=camera.projectionMatrix.elements[5];
+    let clipped=false;
+    for(let i=0;i<8;i++) {
+      point.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).applyMatrix4(camera.matrixWorldInverse);
+      if(-point.z<camera.near) {clipped=true;continue;}
+      const k=scale/-point.z;
+      point.x*=k/camera.aspect;point.y*=k;
+      view.expandByPoint(point);
+    }
+    if(view.isEmpty()) return 0;
+    if(clipped) return 1;
+    view.min.clampScalar(-1,1);view.max.clampScalar(-1,1);
+    return (view.max.x-view.min.x)*(view.max.y-view.min.y)/4;
+  }
+  const central=(pad=0)=>view.min.x<.54+pad&&view.max.x>-.54-pad&&view.min.y<.53+pad&&view.max.y>-.53-pad;
+  // 两个街区过渡时共用一个额度。用裁到屏幕内的包围矩形上界，重叠也重复计入。
+  function rejectForeground(p,camera,budget) {
+    const area=coverage(p.bounds,camera);
+    if(area<=0) return false;
+    if(central(p.hidden?.06:.02)||budget.area+area>.15) return true;
+    budget.area+=area;
+    return false;
+  }
+  // 精灵按俯角补偿站姿高度（见 litSpriteMaterial）。陡坡、高台也要留出头顶。
+  let head=1.8;
+  function blocksBody(box,eye,body,radius) {
+    expanded.copy(box).expandByVector(point.set(radius,0,radius));
+    expanded.min.y-=head-.9;
+    expanded.max.y+=.84;
+    ray.origin.copy(eye);
+    ray.direction.subVectors(body,eye).normalize();
+    return expanded.containsPoint(eye)||expanded.containsPoint(body)||
+      !!ray.intersectBox(expanded,contact)&&contact.distanceToSquared(eye)<=body.distanceToSquared(eye);
+  }
+  function hide(p,cut) {
+    if(cut) {
+      if(!p.hidden) p.wasVisible=p.node.visible;
+      p.node.visible=false;
+    } else if(p.hidden) p.node.visible=p.wasVisible;
+    p.hidden=cut;
+  }
+  // 按相机是否越过内墙面判断。斜看门口时，两面近墙连同低于脚面的墙裙一起退出。
+  function frontWall(p,eye) {
+    const {min,max}=p.bounds;
+    // 同向墙跨、门楣和房外剪影共用实际墙线，不能随外景进深各自退场。
+    const size=room?.planV4?.size;
+    if(size) {
+      const x=eye.x-previous.x,z=eye.z-previous.z;
+      switch(p.node.userData.wall) {
+        case 'S':return z>=size[1]/2-.35;
+        case 'N':return z<=-size[1]/2+.35;
+        case 'E':return x>=size[0]/2-.35;
+        case 'W':return x<=-size[0]/2+.35;
+      }
+    }
+    switch(p.node.userData.wall) {
+      case 'S':return eye.z>=min.z-.06;
+      case 'N':return eye.z<=max.z+.06;
+      case 'E':return eye.x>=min.x-.06;
+      case 'W':return eye.x<=max.x+.06;
+      default:return capsuleOccludes(p.bounds,chest,eye);
+    }
+  }
+  return {
+    groundAt,
+    cutSpans:new Set([...decks.keys()].filter(name=>name.startsWith('bridge/')).map(name=>name.slice(7))),
+    framing:parts.some(p=>p.kind==='frame'||p.kind==='beam'),
+    update(camera,foot,dt,reduced,wide,target,aim=foot,budget={area:0}) {
+      section?.update(camera,foot,wide,aim);
+      hiddenSlabs.clear();hiddenLamps.clear();fixtures.length=0;
+      chest.copy(foot);chest.y+=.9;
+      if(target) {other.copy(target);other.y+=.92;}
+      axis.setFromMatrixColumn(camera.matrixWorld,2);
+      near.copy(axis);near.y=0;
+      head=Math.max(1.8,1.16/Math.max(.5,near.length()));
+      near.normalize();
+      // 过街时出发区的根会平移一次，沿用原包围盒与同一套遮挡规则。
+      root.getWorldPosition(offset).sub(previous);
+      previous.add(offset);
+      const shifted=offset.lengthSq()>0;
+      // 跨区装卸会让整块代画岸离场，即使镜头和所有剖切组保持不动。
+      let piecesChanged=false;
+      for(const bank of banks) if(bank.node.visible!==bank.visible) {
+        bank.visible=bank.node.visible;
+        piecesChanged=true;
+      }
+      for(const p of parts) {
+        const {kind,bounds,node}=p;
+        if(shifted) bounds.translate(offset);
+        const frame=kind==='frame'||kind==='beam';
+        let cut=false;
+        // 高出脚面的平面会重新挡住下层的人，随整栋一起撤去。
+        if(kind==='plan') cut=wide||!p.house?.hidden||!!p.owner?.hidden||node.userData.base+offset.y>foot.y+.45;
+        else if(p.linked) cut=p.linked.hidden;
+        else if(p.owner?.hidden||p.railEnds?.every(end=>end.hidden)) cut=true;
+        // 登梯时即使上层楼板退出，脚下的折梯仍须保留。
+        else if(p.support?.hidden&&!(p.deck&&node.name==='bridge/'+budget.surface)) cut=true;
+        else if(kind==='roomWall') cut=frontWall(p,camera.position);
+        else if(kind==='ceiling') cut=wide||camera.position.y>=bounds.min.y-.15;
+        else if(frame) cut=wide||rejectForeground(p,camera,budget);
+        else if(street&&wide&&p.backdrop&&kind==='lot') {
+          // 俯瞰井壁、林冠只撤去朝镜头的段落，保留远岸和两翼。
+          bounds.getCenter(center).sub(aim);
+          const side=Math.abs(center.x*near.z-center.z*near.x);
+          cut=near.dot(center)>.84*side&&bounds.max.y>aim.y;
+        } else if(!wide&&street) {
+          const {min,max}=bounds;
+          bounds.getCenter(center).sub(chest);
+          const facing=near.dot(center);
+          const front=(near.x>0?max.x:min.x)*near.x+(near.z>0?max.z:min.z)*near.z-near.dot(chest);
+          // 只豁免承重面与同高接缝。独立挂梁、门拱、桥台不能因紧贴脚点而豁免。
+          const deck=p.deck&&(node.name==='bridge/'+budget.surface||
+            min.y<=foot.y+.15&&max.y<foot.y+1.5||bounds.distanceToPoint(foot)<.2&&
+              (!budget.surface||node.name.startsWith('lift-approach/')||max.y<foot.y+1.65));
+          const pad=p.hidden?.13:0;
+          if(!deck&&max.y>foot.y+.1) {
+            // 异形墙的中心可能在身后，前缘仍然截住头胸。先判视线，再按中心限制虚化带。
+            cut=front>-.08-pad&&blocksBody(bounds,camera.position,chest,(kind==='fixture'?.45:.64)+pad);
+            if(!cut&&target&&front>near.dot(other)-near.dot(chest)+.12&&!bounds.containsPoint(other))
+              cut=blocksBody(bounds,camera.position,other,.46+pad);
+            // 进入近景虚化带的建筑、桥墩和灯架与专用框景共享画面边缘。
+            // 通到脚边的实桥不按前景裁，头顶的桥面仍按视线整跨退出。
+            // 斜对镜头的宅地，近侧墙面可能已进入虚化带，屋心仍在清晰带内。
+            // 从屋心向前缘取四分之一，最多提前一米。不改变脚下桥面和街道。
+            const lead=node.userData.lot?Math.min(1,(front-facing)*.25):0;
+            if(!cut&&facing+lead>1-pad&&(kind!=='bridge'||max.y>foot.y+1.65)) {
+              center.y=Math.max(0,center.y);
+              if(axis.dot(center)+lead*axis.dot(near)>3.1-pad) cut=rejectForeground(p,camera,budget);
+            }
+          }
+          // 坞闸等低矮整件可能仅遮住画底，既不压角色，也未进入虚化带。
+          // 仅处理完全在脚点近侧的非承重组。背向、俯瞰、桥跨及其附件照常保留。
+          if(!cut&&kind==='lot'&&!p.support&&facing>1-pad&&2*facing-front>.36-pad&&
+             coverage(bounds,camera)>(p.hidden?.21:.24)&&view.min.y<-.94&&view.max.x-view.min.x>1.1)
+            cut=true;
+        } else if(!wide&&bounds.max.y>foot.y+.16&&!(p.deck&&bounds.distanceToPoint(foot)<.32)) {
+          const {min,max}=bounds;
+          const front=(near.x>0?max.x:min.x)*near.x+(near.z>0?max.z:min.z)*near.z-near.dot(chest);
+          const pad=p.hidden?.14:0;
+          const radius=(kind==='fixture'?.57:kind==='partition'?.64:1.08)+pad;
+          // 纵深在角色之后的屋子照常绘制。巨物擦过画心时提前整组退出，避免只留下飞檐。
+          cut=front>-.1-pad&&blocksBody(bounds,camera.position,chest,radius);
+          if(kind==='upper'&&!cut) cut=stages.some(p=>p.y<node.userData.levelY&&
+            capsuleOccludes(bounds,p,camera.position,.8));
+          if(!cut&&target&&front>near.dot(other)-near.dot(chest)+.12&&!bounds.containsPoint(other))
+            cut=capsuleOccludes(bounds,other,camera.position,.65);
+          if(!cut&&kind==='lot'&&front>2&&near.dot(bounds.getCenter(point).sub(chest))>1)
+            cut=coverage(bounds,camera)>.18&&central();
+        }
+        if(cut&&kind==='upper'&&node.userData.slab) hiddenSlabs.add(node.userData.slab);
+        if(cut!==p.hidden) piecesChanged=true;
+        if(cut&&node.userData.lightId) hiddenLamps.add(node.userData.lightId);
+        else if(cut&&kind==='fixture') {
+          if(node.name) hiddenLamps.add(node.name);
+          fixtures.push(bounds);
+        }
+        hide(p,cut);
+      }
+      if(piecesChanged) pieces?.update();
+      // 同一块夹层的楼板、栏杆、附属家具与吊具可能分开合批。
+      if(hiddenSlabs.size) {
+        for(const slab of slabs) if(slab.kind==='landing'&&
+          slabs.some(s=>s.floor===slab.floor&&(s.kind==='mezzanine'||s.kind==='stage')&&hiddenSlabs.has(s.id)))
+          hiddenSlabs.add(slab.id);
+        for(const p of parts) if(hiddenSlabs.has(p.node.userData.slab)) hide(p,true);
+      }
+      return false;
+    },
+    floorVisible(floor) {
+      return !slabs.length||!hiddenSlabs.size||slabs.some(s=>s.floor===floor&&!hiddenSlabs.has(s.id));
+    },
+    lightVisible(spec) {
+      if(hiddenLamps.has(spec.id)||hiddenSlabs.has(spec.slab)) return false;
+      for(let node=spec.ownerNode;node;node=node.parent) if(!node.visible) return false;
+      if(spec.point&&fixtures.some(box=>box.distanceToPoint(spec.point)<=.35)) return false;
+      return true;
+    },
+    dispose() {
+      pieces?.dispose();
+      for(const p of parts) hide(p,false);
+      parts.length=fixtures.length=0;hiddenLamps.clear();hiddenSlabs.clear();byLamp.clear();
+      section?.dispose();
+    }
+  };
+}
+
 export function cityView(canvas) {
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
   const camera=hd2dCamera();
-  const scene=new T.Scene(),people=new T.Group(),aim=new T.Vector3(),foot=new T.Vector3();
+  const scene=new T.Scene(),people=new T.Group(),aim=new T.Vector3();
   const sky=new T.HemisphereLight(),sun=new T.DirectionalLight();
   const tracer=new T.Raycaster();
+  tracer.layers.set(0);
   scene.add(sky,sun,sun.target,people);
+  const cascades=cascadedSun(scene,sun),terrainShot={};
   sun.castShadow=true;
   // 精灵阴影代理只在阴影层，主镜头看不到。
   sun.shadow.camera.layers.enable(SHADOW_LAYER);
@@ -704,8 +1159,7 @@ export function cityView(canvas) {
   const actorList=[],projected=new T.Vector3(),carried=new T.Vector3(),heroFocus=new T.Vector3();
   const frustum=new T.Frustum(),viewProjection=new T.Matrix4(),sunAxis=new T.Vector3();
   const waters=new Map(),fx=[],shafts=[];
-  const skyTone=new T.Color(),wideTone=new T.Color(),canopyMode={value:0};
-  const section=new T.Vector4(),balcony=new T.Vector4(),desk=new T.Vector3(),framing={};
+  const skyTone=new T.Color(),wideTone=new T.Color(),framing={};
   let pickRoom;
   let w,h,chunk,departing,saved,revision,targets=[],focus,sceneData,options,battle;
   let hd,rig,quality,look,lastMs;
@@ -749,9 +1203,21 @@ export function cityView(canvas) {
     if(!hd?.supported || waters.has(block)) return;
     waters.set(block,adoptWater(block.root,hd.layers.water,{shared:hd.shared,look}));
   }
-  function drop(block) {
+  // 先摘树并撤掉水面代理，替换帧取得着色器程序引用后再销毁旧材质。
+  // 这样换档或过街时不会反复编译整套 GLB、剖切和级联变体。
+  const retired=[];
+  function detach(block) {
+    block.root.removeFromParent();
+    block.roomShadow?.removeFromParent();
     waters.get(block)?.dispose();waters.delete(block);
-    block.release();
+    retired.push(block);
+  }
+  function releaseRetired() {
+    for(const block of retired) {
+      block.cutaway?.dispose();
+      block.release();
+    }
+    retired.length=0;
   }
   // 粒子、光柱随场景建立。普通街灯只靠 HDR 辉光与地面光池，不套光柱。
   // 光柱只给室内窗光（限制在房间轮廓内）和预设明确标记 shaft 的地标光束（日井天光、灯塔光束等）。
@@ -828,6 +1294,7 @@ export function cityView(canvas) {
       const intensity=(win?look.shafts:Math.min(.1,look.shafts))*roomGain*.8;
       const mesh=shaftMesh({from,to,radiusTop:win?.45:.2,radiusBottom:win?1.25:1.1,color,intensity},hd.shared);
       mesh.userData.shaftY=from.y;
+      mesh.userData.source=s;
       hd.layers.fx.add(mesh);fx.push(mesh);shafts.push(mesh);
     }
   }
@@ -835,8 +1302,8 @@ export function cityView(canvas) {
     const c=snapshot.cityScene,compact=frame.quality==='compact';
     const adaptive=frame.preference==='auto'?frame.level:0;
     const lod=frame.preference==='coarse'||adaptive>=4?0:frame.wide||(compact&&!frame.near)||adaptive>=2?1:2;
-    const tier=qualityFor(frame);
-    if(tier!==quality) {
+    const tier=qualityFor(frame),tierChanged=tier!==quality;
+    if(tierChanged) {
       setQuality(tier);
       if(chunk) {hd.setPreset(look);adopt(chunk);buildFx(sceneData??c);}
     }
@@ -846,36 +1313,65 @@ export function cityView(canvas) {
     // 跨区路径的坐标已经换算到新区。只在横穿街口时保留出发区，收步即释放。
     const from=frame.cityWalk?.from;
     if(departing && (!from || from!==departing.source)) {
-      drop(departing.chunk);departing=null;
+      detach(departing.chunk);departing=null;
     }
     options={scene:c,assets:frame.assets,lod,reduced:frame.reduced};
-    if(next!==chunk) {
+    const replaced=next!==chunk;
+    if(replaced) {
       if(chunk && from && from===sceneData && !departing) {
         departing={source:from,chunk};
         chunk.root.position.set(from.center.x-c.center.x,from.center.y-c.center.y-.018,from.center.z-c.center.z);
-      } else if(chunk) drop(chunk);
+      } else if(chunk) detach(chunk);
       chunk=next;
+      cascades.bind(chunk.root);
+      chunk.cutaway=cutawayRig(chunk.root,{street:!c.room,room:c.room,lod});
+      // 入场前完成所有材质替换。水面代理另挂管线层，原网格仍归街区持有。
       scene.add(chunk.root);
-      sightWindow(chunk.root,foot,canopyMode,section,desk,balcony);
-      renderer.shadowMap.enabled=lod===2;
+      if(chunk.roomShadow) scene.add(chunk.roomShadow);
+      renderer.shadowMap.enabled=lod>0;
       renderer.renderLists.dispose();
       const p=chunk.preset;
-      look=lookFor(p,{room:!!c.room,lit:c.lit,weather:snapshot.statData.time.weather,time:p.id});
+      look=lookFor(p,{room:!!c.room,lit:c.lit,weather:snapshot.statData.time.weather,time:chunk.timeOfDay});
+      const district=c.districtLayout?.id??c.district;
+      const cavern=p.cavern||p.hd2d?.cavern||c.cityId==='mornhall'&&!/(^|\.)surface_fort$/.test(district);
+      const fog=new T.Color().setRGB(...look.fog.color,T.SRGBColorSpace);
+      if(cavern) {
+        // 围岩、远雾、水面反射使用同一暗窟色。旧预设的露天色不应透过洞顶剖面。
+        const peak=Math.max(fog.r,fog.g,fog.b);
+        if(peak>.065) fog.multiplyScalar(.065/peak);
+        look.fog.color=fog.clone().convertLinearToSRGB().toArray();
+        skyTone.copy(fog).lerp(new T.Color(0x09101c),.25);
+        look.sky=skyTone.clone().convertLinearToSRGB().toArray();
+        wideTone.copy(skyTone);
+      } else {
+        skyTone.set(p.sky).lerp(fog,.32);
+        wideTone.set(look.day?0x2b3441:0x0d121d).lerp(fog,look.day?.18:.12);
+      }
+      if(c.room) {
+        // 与外街最远一排屋脊共用本城的暗色。只处理地面尽头的底色，保留原有窗光与雾。
+        const bed=chunk.root.getObjectByName('room-street-bed');
+        const tone=bed?.userData.streetTone??0x393953;
+        skyTone.set(tone).multiplyScalar(look.dark ? .035 : look.phase==='night' ? .065 : .11);
+      }
       hd.setPreset(look);
-      // 室内剖面之外没有天空。沿用本城夜色，在地板边缘留暗部以便看清门槛。雾改由管线的高度雾计算。
-      skyTone.set(c.room?0x0b0e17:p.sky);
-      if(c.room) skyTone.lerp(new T.Color(p.fog),.016);
-      // 俯瞰沙盘外沿不露天色（粉、橙的昏空会成为空底）。夜昏用深青夜空，日间用低饱和深灰蓝，略混本城雾色。
-      wideTone.set(look.day?0x2b3441:0x0d121d).lerp(new T.Color(p.fog),look.day?.18:.12);
       scene.background=skyTone;
       scene.fog=null;
-      sky.color.set(p.ambient);sky.groundColor.set(p.key);
+      sky.color.set(cavern?p.ambient??0x9db6d3:0x9fb4d8);
+      sky.groundColor.set(cavern?0x454156:0x5a4a3a);
+      // 聚落窄巷的背阳木墙主要靠天光和街面的漫反射。保留直射光的方向与窗灯曝光。
+      if(c.generated && !c.room && !cavern && look.day && c.lit==='bright') {
+        const bounce=look.phase==='noon'?1:.42;
+        sky.color.lerp(new T.Color(0xc2d6f7),bounce);
+        sky.groundColor.lerp(new T.Color(0xe7c9a6),bounce);
+        look.ambient*=1+.46*bounce;
+        look.water={...look.water,glint:.065,wave:.76,chroma:.82};
+      }
       // 室内亮度来自灯池与窗光，环境光只做暖色偏移，不再抬强度。
       if(c.room && c.lit==='bright') {
         sky.color.lerp(new T.Color(0xffe4c2),.3);
         sky.groundColor.lerp(new T.Color(0x6a4a30),.3);
       }
-      sun.color.set(p.key);
+      sun.color.set(look.solar.key);
       adopt(chunk);
       buildFx(c);
       Object.assign(canvas.dataset,{lod,lighting:p.id,hooks:chunk.built.join(' '),block:chunk.root.name,hd2d:hd.supported?quality:'direct'});
@@ -907,123 +1403,151 @@ export function cityView(canvas) {
     const seconds=reduced?0:ms/1000;
     const dt=lastMs==null?1/60:Math.min(.25,Math.max(0,(ms-lastMs)/1000));
     lastMs=ms;
-    const street=!c.room&&!battle.length;
     const mode=frame.wide?'wide':battle.length?'battle':c.room?'room':'street';
-    let halfH;
+    let halfH,pitch=0;
     if(c.room&&mode!=='battle') {
       const view=roomFraming(c,focus,frame,framing,dt);
-      halfH=view.halfH;
+      halfH=view.halfH;pitch=view.pitch??0;
       aim.set(view.x,view.y,view.z);
+    } else if(mode==='street') {
+      framing.id=null;
+      const shot=streetShot(terrainShot,data.ground,focus,frame,chunk.cutaway.groundAt,chunk.cutaway.cutSpans);
+      halfH=shot.halfH;pitch=shot.pitch;
+      aim.set(shot.x,shot.y,shot.z);
+    } else if(frame.wide&&data.ground.layout) {
+      const shot=wideShot(data.ground,frame);
+      aim.copy(shot.center);
+      halfH=shot.halfH;
     } else {
       framing.id=null;
-      const depth=street?15:18,dx=Math.abs(Math.cos(angle)),dz=Math.abs(Math.sin(angle));
+      const dx=Math.abs(Math.cos(angle)),dz=Math.abs(Math.sin(angle));
       halfH=frame.wide ? .60*Math.max((dx*c.width+dz*c.depth)*h/w,
-        (dx*c.depth+dz*c.width)*Math.sin(1.01)+16):depth*(1-.48*lens)*.5*Math.max(1,Math.min(1.7,.96*h/w));
+        (dx*c.depth+dz*c.width)*Math.sin(1.01)+16):9*(1-.48*lens)*Math.max(1,Math.min(1.7,.96*h/w));
       if(frame.wide) aim.set(0,focus.y+3.5,0);
       else {
         aim.set(focus.x,focus.y+1.23,focus.z);
-        if(street) aim.y+=1.65*(1-lens);
       }
     }
-    const {elevation}=frameCamera(camera,{mode,angle,lens,aim,halfH,w,h,ms,reduced});
-    foot.set(focus.x,focus.y,focus.z).applyMatrix4(camera.matrixWorldInverse);
-    canopyMode.value=!c.room&&!frame.wide&&!battle.length?1:0;
-    desk.set(0,0,0);
-    const upper=c.room?.surfaces.find(b=>b.floor===1);
-    const lower=upper&&c.floor>=0 ? 1-T.MathUtils.smoothstep(focus.y,.8,2.7) : 0;
-    const below=lower?T.MathUtils.smoothstep(upper.z1-focus.z,-.81,3.1):0;
-    if(upper) balcony.set(upper.x0-focus.x,upper.x1-focus.x,upper.z0-focus.z,upper.z1-focus.z);
-    else balcony.set(0,0,0,0);
-    section.set(c.room?1+below*3.2:0,focus.y,lower,Math.min(4.9,Math.max(2.57,halfH*.65)));
-    // 沿行走轨迹取最近可交互面，避免动画刚开始就剖开终点远墙。
-    if(c.room&&!battle.length) {
+    const {elevation}=frameCamera(camera,{mode,angle,lens,aim,halfH,pitch,w,h,ms,reduced});
+    if(mode==='street') look.dof.sharpNear=streetFocus(camera,focus);
+    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(viewProjection);
+    const upper=c.room?.surfaces.find(b=>b.floor===1&&!c.room.planV4);
+    const under=upper&&c.floor>=0&&focus.y<1.75&&inFootprint(upper,focus.x,focus.z);
+    // 交互面与近旁对话者也按整组让视，目标本身所在的部件保留。
+    let target;
+    if(mode==='room') {
       let nearest=4.7;
       for(const {at,front} of [...c.room.zones,...c.room.slots]) {
         if(Math.abs(at.y-focus.y)>.33) continue;
         const distance=Math.hypot(focus.x-front.x,focus.z-front.z);
-        if(distance>=nearest) continue;
-        nearest=distance;
-        desk.set(at.x,at.y,at.z).applyMatrix4(camera.matrixWorldInverse);
+        if(distance<nearest) {nearest=distance;target=at;}
+      }
+    } else if(mode==='street') {
+      let nearest=3.2*3.2;
+      for(const {mark,unit} of actorList) {
+        if(!mark.person||unit.userData.sprite.userData.noPick) continue;
+        const d2=(mark.x-focus.x)**2+(mark.y-focus.y)**2+(mark.z-focus.z)**2;
+        if(d2<=nearest&&frustum.containsPoint(projected.copy(mark))) {nearest=d2;target=mark;}
       }
     }
-    const under=lower>.5&&inFootprint(upper,focus.x,focus.z);
-    for(const mesh of shafts) mesh.visible=!frame.wide&&(!under||mesh.userData.shaftY<upper.y);
-    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-    frustum.setFromProjectionMatrix(viewProjection);
+    chunk.animate(seconds);
+    departing?.chunk.animate(seconds);
+    const heroSupport=battle.length?undefined:data.ground.walk?.(focus,frame.cityWalk?undefined:data.ground.layer);
+    const foreground={area:0,surface:heroSupport?.surface};
+    chunk.cutaway.update(camera,focus,dt,reduced,frame.wide,target,aim,foreground);
+    departing?.chunk.cutaway.update(camera,focus,dt,reduced,frame.wide,target,aim,foreground);
+    for(const mesh of shafts) mesh.visible=!frame.wide&&(!under||mesh.userData.shaftY<upper.y)
+      &&chunk.cutaway.lightVisible(mesh.userData.source);
     const p=chunk.preset;
     // 私用暗室与停灯室内仍沿用本城色板，明暗随规则投影和旅人实际持灯状态变化。
     const shaded=c.room&&['dark','pitch'].includes(c.lit);
-    // 环境光上限：街景夜 0.45 / 昼 0.9，室内亮 0.35 / 暗 0.12（不再有 1.72、1.36 的过曝补光）。
-    sky.intensity=Math.min(look.ambient,p.ambientIntensity*1.85);
-    // 黄昏、夜间俯瞰：沙盘底色 wideTone 不动，只温和抬升城内屋脊（天光）与街心（灯池）的中间调。
-    const wideLift=frame.wide&&!c.room&&!look.day?1:0;
-    sky.intensity*=1+.4*wideLift;
-    sun.intensity=p.keyIntensity*(shaded?.14:c.room?.6:1.9);
-    sunAxis.fromArray(p.dir).normalize();
+    sky.intensity=look.ambient;
+    sun.intensity=look.solar.intensity*(shaded?.14:c.room?.6:1);
+    sunDirection(p.dir,look.solar.altitude,sunAxis);
     sun.position.copy(aim).addScaledVector(sunAxis,68);
     sun.target.position.copy(aim);
-    fitSun(sun,camera,aim,{ground:focus.y,mapSize:sun.shadow.mapSize.x,dir:sunAxis});
+    cascades.fit(camera,aim,sunAxis);
     const lantern=snapshot.statData.pack.lamp;
     const live=lantern.lit&&lantern.oilTicks>0;
     carried.set(focus.x,focus.y+1.3,focus.z);
-    const activeLights=under?chunk.lights.filter(l=>l.point.y<upper.y):chunk.lights;
-    rig.update(activeLights,aim,{look:{...look,lampGain:look.room?1:look.lampGain*(.6+.35*(p.lampBoost??1))*(1+.2*wideLift)},
+    const activeLights=chunk.lights.filter(l=>(!under||l.point.y<upper.y)&&chunk.cutaway.lightVisible(l));
+    rig.update(activeLights,aim,{look:look.room?look:{...look,lampGain:look.lampGain*(.6+.35*(p.lampBoost??1))},
       holder:live?carried:null,room:!!c.room,shaded,day:c.localHour>=8 && c.localHour<16,
-      seconds,dt,frustum,ground:focus.y,reduced});
+      seconds,dt,frustum,ground:focus.y,reduced,visible:lightVisibility(data.ground,c.room,focus)});
     const sharp=[];
-    let nearestPerson=3.2*3.2;
     for(const {unit,mark,shadows,light} of actorList) {
       const hero=mark===data.hero,at=hero?focus:mark;
+      const floor=c.room&&roomFloorAt(c.room,at.y);
       shadows.visible=unit.visible=hero||!c.room||battle.length>0||
-        (roomVisible(c,Math.floor(at.y/3))&&(!under||at.y<upper.y));
+        (roomVisible(c,floor)&&chunk.cutaway.floorVisible(floor)&&(!under||at.y<upper.y));
       if(!unit.visible) continue;
-      unit.position.set(at.x,at.y+.035,at.z);
-      if(canopyMode.value && !hero && mark.person && !unit.userData.sprite.userData.noPick) {
-        const d2=(at.x-focus.x)**2+(at.y-focus.y)**2+(at.z-focus.z)**2;
-        if(d2<=nearestPerson && frustum.containsPoint(unit.position)) {
-          nearestPerson=d2;
-          desk.set(at.x,at.y,at.z).applyMatrix4(camera.matrixWorldInverse);
-        }
-      }
+      const support=hero?heroSupport:battle.length?undefined:data.ground.walk?.(at);
+      unit.position.set(at.x,(support?.y??at.y)+.035,at.z);
       const walking=hero&&frame.cityWalk;
       const sample=unit.userData.sample({ms,azimuth:angle,yaw:walking?.direction??mark.direction??0,
         id:mark.id,lit:hero&&live,motion:walking?'walk':mark.guard?'guard':'idle',distance:walking?.distance,
         previous:frame.faces.get(mark.id),reduced,still:mark.still});
       frame.faces.set(mark.id,sample.face);
-      light.update({camera,sun,hemi:sky,lights:rig.nearest(unit.position,4),look,occluders:[chunk.root],seconds:ms/1000,elevation});
+      light.update({camera,sun,hemi:sky,support,lights:rig.nearest(unit.position,4),look,occluders:[chunk.root],seconds:ms/1000,elevation});
       light.lit.userData.hd2d.hdDepthBias.value=battle.length?0:stairBias(c,at);
       // 主角与清晰带内的对话对象不受移轴虚化。
       if(hero || unit.position.distanceTo(focus)<6) sharp.push({point:unit.position,height:1.6});
     }
+    const proximity=p=>Math.hypot(p.x-focus.x,p.z-focus.z);
+    const signs=[];
     for(const t of targets) {
-      if(sharp.length>=8) break;
-      if(Math.hypot(t.point.x-focus.x,t.point.z-focus.z)<5) sharp.push({point:t.point,height:1.2});
+      if(proximity(t.point)>18||(!battle.length&&data.ground.obscured?.(t.point,t.layer))) continue;
+      const door=t.cityOp?.action==='enter';
+      signs.push({point:t.point,height:door?2.9:1.45,protectText:door});
     }
-    chunk.animate(seconds);
-    departing?.chunk.animate(seconds);
+    if(!c.room) for(const l of c.districtLayout?.lots??[]) for(const face of l.workface??[])
+      signs.push({point:face.at,height:1.3,protectText:true});
+    for(const t of signs.sort((a,b)=>proximity(a.point)-proximity(b.point))) sharp.push(t);
     for(const water of waters.values()) water.sync();
     const pointScale=(h||1)*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));
     for(const item of fx) item.update?.(seconds,focus,pointScale);
     heroFocus.set(focus.x,focus.y+.9,focus.z);
+    // 初次进城、精模替换和切档时先批量提交着色器，避免逐次绘制才同步等链接。
+    // 使用与主通道一致的线性色域和两级日光，仅编译，不额外绘制。
+    const precompile=(replaced||tierChanged)&&hd.supported;
+    if(precompile) {
+      const previous=renderer.getRenderTarget(),target=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
+      try {
+        renderer.setRenderTarget(target);
+        cascades.render(()=>renderer.compile(scene,camera));
+      } finally {
+        renderer.setRenderTarget(previous);
+        target.dispose();
+      }
+    }
     const lampShadowCalls=rig.prepass(renderer,scene,camera);
-    const stats=hd.render(scene,camera,{seconds:ms/1000,focus:heroFocus,sharp,sun,ground:focus.y,lamps:rig.nearest(aim,8),reduced,wide:!!(frame.wide&&!c.room)});
+    const stats=cascades.render(()=>hd.render(scene,camera,{seconds:ms/1000,focus:mode==='room'&&c.room.planV4?aim:heroFocus,
+      sharp,framing:chunk.cutaway.framing,sun,ground:focus.y,lamps:rig.nearest(aim,8),reduced,wide:!!(frame.wide&&!c.room)}));
+    // compile 也会提交视锥外的材质，连续换档时它们可能在并行链接查询结束前就被释放。
+    // 整批绘制后再完成 Three 的首次链接检查。已绘制程序的 getUniforms 直接返回缓存。
+    if(precompile) for(const program of renderer.info.programs) program.getUniforms();
+    releaseRetired();
     fxReport();
     return recordCost(canvas,{info:{render:stats,memory:renderer.info.memory}},
-      {continuous:chunk.animated||(!reduced&&fx.some(f=>f.points)),blocks:1+Number(!!departing),lod,
+      {continuous:(mode==='room'&&framing.moving)||camera.userData.hd2d.blend<1||
+        (mode==='street'&&(ms-terrainShot.at<600||terrainShot.settling))||chunk.animated||(!reduced&&fx.some(f=>f.points)),blocks:1+Number(!!departing),lod,
         ...(lampShadowCalls?{lampShadowCalls}:{})});
   }
   function pick(x,y) {
     tracer.setFromCamera({x:x*2/w-1,y:1-y*2/h},camera);
-    const hit=tracer.intersectObjects(actorList.filter(a=>a.unit.visible).map(a=>a.unit.userData.sprite),false)
-      .find(({object})=>!object.userData.noPick && object.userData.layer!=='foreground');
-    if(hit) {
-      const {mark}=actorList.find(a=>a.unit.userData.sprite===hit.object);
-      return {citizen:mark.id,name:mark.name,tactical:mark.tactical};
+    const hits=tracer.intersectObjects(actorList.filter(a=>a.unit.visible).map(a=>a.unit.userData.sprite),false);
+    for(const {object} of hits) {
+      if(object.userData.noPick || object.userData.layer==='foreground') continue;
+      const {mark}=actorList.find(a=>a.unit.userData.sprite===object);
+      if(battle.length||!saved.ground.obscured?.(mark))
+        return {citizen:mark.id,name:mark.name,tactical:mark.tactical};
     }
     let best,dist=Infinity;
     for(const target of targets) {
-      if(pickRoom&&!battle.length&&Math.abs(target.point.y-focus.y)>.1) continue;
-      if(target.cityOp?.action==='stairs' && sceneData.at.y!==3*sceneData.floor) continue;
+      if(pickRoom&&!battle.length&&roomFloorAt(sceneData.room,target.point.y)!==roomFloorAt(sceneData.room,focus.y)) continue;
+      if(!sceneData.room?.planV4&&target.cityOp?.action==='stairs' && sceneData.at.y!==3*sceneData.floor) continue;
+      if(!battle.length&&saved.ground.obscured?.(target.point,target.layer)) continue;
       const a=project(target.point),b=project({...target.point,y:target.point.y+1.1});
       const d=Math.hypot(x-a.x,Math.max(0,b.y-y,y-a.y));
       // 路口有快捷操作，但不能用门牌大小的竖直热区挡住脚下的头几级。
@@ -1035,22 +1559,25 @@ export function cityView(canvas) {
     // saved 与 sceneData 同帧更新。只向可走面投射，完全跳过合批网格中的框景和装饰。
     const at=(pickRoom??saved.ground.pick)(tracer.ray.origin,tracer.ray.direction);
     if(at) return {name:'走到这里',cityOp:{op:'city',action:'walk',x:at.x,y:at.y,z:at.z}};
-    if(pickRoom) return;
+    if(pickRoom||saved.ground.layout) return;
     const q=tracer.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-focus.y),new T.Vector3());
     if(q) return {name:'走到这里',cityOp:{op:'city',action:'walk',x:Math.round(q.x),y:focus.y,z:Math.round(q.z)}};
   }
   function suspend() {
     clearFx();
-    if(departing) drop(departing.chunk);
-    if(chunk) drop(chunk);
+    if(departing) detach(departing.chunk);
+    if(chunk) detach(chunk);
+    releaseRetired();
     chunk=departing=saved=sceneData=options=null;targets=[];battle=[];
-    framing.id=pickRoom=null;
+    framing.id=framing.view=framing.fitKey=framing.fit=pickRoom=null;
+    lastMs=null;
+    camera.userData.hd2d={mode:null,from:null,at:0,now:null};
     for(const a of actorList) a.light.dispose();
     actorList.length=0;people.clear();releaseFigures();renderer.renderLists.dispose();
   }
   return {draw,pick,project,suspend,lost:()=>renderer.getContext().isContextLost(),faceZones:()=>[],dispose(){
     suspend();
     rig?.dispose();hd?.dispose();rig=hd=null;quality=undefined;
-    sun.shadow.dispose();renderer.dispose();
+    cascades.dispose();sun.shadow.dispose();renderer.dispose();
   }};
 }

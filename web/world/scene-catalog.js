@@ -158,7 +158,7 @@ export function sceneEdition(batch,id) {
 }
 export const sceneOrders=new Map(Object.entries(acceptedOrders).flatMap(([batch,orders])=>
   orders.map(id=>[id,{batch,version:sceneEdition(batch,id)}])));
-const adapters=['library','fittings','building','travel','layout','fabric','soil','waterfront','streets','city-kit-base'];
+const adapters=['terrain-skin','library','fittings','building','travel','layout','fabric','soil','waterfront','streets','city-kit-base'];
 export const sceneFiles=['scene-catalog.js',...adapters.map(name=>'scene-assets/'+name+'.js'),
   ...Object.values(sceneKits).flatMap(kit=>kit.files)];
 

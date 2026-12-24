@@ -1,5 +1,7 @@
 import { sides, half, kit } from './materials.js'
-import { prop, shrub } from './props.js'
+import { prop, shrub, placed, eaveLights, steam, streetUnit } from './props.js'
+import { yoimiFinish } from './materials.js'
+import { lotFrame } from '../../terrain-skin.js'
 import { irimoya } from './landmarks.js'
 
 // 木町的纸障子和港区的拱楣分开收口。小庇、雨链、风铃按檐口定位。
@@ -715,9 +717,151 @@ export function buildInfill(k,lot,ctx={}) {
   })
 }
 
+// E2 已把门槛移至原点并应用 yaw。这里的 x 是偏门相对屋身的反向位移。
+const shopObjects={
+  post_office:'writingSet',yokocho_izakaya:'sake',harbor_fishcake:'charcoal',
+  pier_customs_shed:'harborRope',seaside_tea_booth:'teaService',brick_bakery_yoimi:'sweets',
+  sake_barrel_shop:'sake',soba_shop:'noodleRack',tea_house:'teaService',
+  umbrella_shop:'kasa',oilpaper_umbrella:'borrowedUmbrella',rain_matcha_house:'sweets',
+  hanafuda_den:'diceCup',kimono_draper:'silkRolls',curio_blackmarket:'oldMirror',
+  antique_appraiser:'judgeScales',incense_booth:'incense',bamboo_smith:'bladeRack',
+  talisman_stationer:'writingSet',slope_bath_stall:'cedarPail',public_sento:'bathStool',
+  torii_amulet_stall:'gohei',step_sweet_tea:'sake',lantern_chandler_yoimi:'bonbori',
+  shrine_treasury:'prayerBoard',moth_hermitage:'withered',ridge_lantern_post:'stoneLight',
+  bamboo_watch_hut:'strawBundle','p.longhouse_room':'cedarPail','p.machiya':'kasa'
+}
+function v4Front(g,key,lot){
+  const {k,b,c,r}=g,{x,w,d,x0,x1}=lotFrame(lot)
+  const west=lot.facade.bays.some(id=>id.includes('BrickWestern'))
+  const theatre=key==='akamaku_theater',moon=key==='ryokan_moon',cedar=key==='ryokan_cedar'
+  const steamBath=moon||cedar||key==='public_sento'||key==='p.onsen_annex'
+  const shop=/shop|stall|booth|izakaya|house|atelier|hanafuda|draper|chandler|fishcake/.test(key)
+  const sacred=/priest|shrine|dojo|torii|hermitage/.test(key)
+  const trim=west?'curb':theatre||sacred?'vermilion':cedar?'cedar':'ink'
+  const skin=west?'yoimiRedBrick':theatre?'wine':cedar||shop?'cedar':'rice'
+  const pitch=west?3.55:moon?3.45:theatre?3.67:cedar?2.95:3.17
+  const h=pitch*lot.stories,reach=moon?1.12:theatre?.85:key==='yokocho_izakaya'?1.2:west?.27:.48
+  // 收进立面组件的背侧，留出挑窗、缘侧、铸铁阳台各自的进深。
+  for(let f=0;f<lot.stories;f++){
+    const y=f*pitch,front=f?reach:0
+    b(skin,x,y+pitch/2,(-d+front)/2,w,pitch,d+front)
+    b(trim,x,y+.14,(-d+front)/2,w+.14,.28,d+front+.18)
+    b(trim,x,y+pitch-.12,(-d+front)/2,w+.14,.22,d+front+.18)
+    for(const u of [x0+.09,x1-.09]){
+      const side=u<x?-1:1
+      b(trim,u,y+pitch/2,front+.05,.2,pitch,.22)
+      const n=Math.max(1,Math.floor(d/2.3))
+      for(let j=0;j<n;j++){
+        const z=-d*(j+.5)/n
+        k.add(west?'glassWindow':'paperWindow',{x:u+side*.12,y:y+.87,z,yaw:side*half,
+          w:Math.min(d/n-.33,1.7),h:1.44,lights:false,remap:west?{light:'daylight'}:{paper:'washiPanel'}})
+        if(!west)b('ink',u+side*.2,y+2.42,z,.47,.12,d/n-.14,0,0,side*.16)
+      }
+    }
+    const back=Math.max(2,Math.floor(w/2.4))
+    for(let j=0;j<back;j++)k.add(west?'glassWindow':'paperWindow',
+      {x:x0+w*(j+.5)/back,y:y+.9,z:-d-.04,yaw:Math.PI,w:Math.min(1.63,w/back-.32),h:1.54,lights:false})
+    // 偏门两边分开切开间，任何楼层都不缩放门宽。
+    for(const [a,end] of (f?[[x0,x1]]:[[x0,-1],[1,x1]])){
+      const count=Math.max(1,Math.round((end-a)/(west?2.75:3.35))),span=(end-a)/count
+      if(span<.78)continue
+      for(let i=0;i<count;i++){
+        const bx=a+span*(i+.5),j=lot.facade.bays.length
+        const id=lot.facade.bays[(i+f+(bx>0?1:0))%j]
+        g.at(bx,y,front,()=>{
+          if(moon&&f===1||key==='tea_house'&&!f&&bx>0)
+            g.at(0,.71,0,()=>marumadoBay(g,Math.min(span-.12,2.35),true))
+          else if(west&&f===0&&span>=2.23)taishoArchedBay(g,true)
+          else g.model(id,{z:.55,w:span-.04,h:pitch-.13,d:.65,remap:yoimiFinish},()=>
+            g.at(0,.68,0,()=>machiyaKoshiBay(g,Math.max(.68,span-.2),f===0)))
+        })
+      }
+    }
+    if(!f)continue
+    const balcony=west||steamBath||theatre||key==='p.machiya'
+    const apron=balcony?.98:.47
+    b(west?'stone':'cedar',x,y-.03,front+.23,w+.28,.17,apron+.45)
+    for(const side of sides)r(trim,[x+side*w*.41,y-.95,0],[x+side*w*.41,y-.09,front+apron*.48],.095)
+    if(balcony){
+      const rail=west?'castIron':theatre?'vermilion':'cedar'
+      for(const dy of [.21,.93])b(rail,x,y+dy,front+.83,w+.05,.09,.089)
+      for(let u=x0;u<=x1;u+=west?.24:.43)b(rail,u,y+.51,front+.83,.052,.94,.076)
+      if(west)for(let u=x0+.3;u<x1-.2;u+=.72)g.t('brass',u,y+.57,front+.86,.26,.03)
+    }
+  }
+  const roofW=w+(sacred?1.34:.73),roofD=d+reach+.84
+  g.model(lot.roof,{x,y:h,z:(reach-d)/2,w:roofW,d:roofD,h:Math.min(3.5,1.06+w*.145),
+    remap:yoimiFinish},()=>k.add('hipRoof',{x,y:h,z:-d/2,w:roofW,d:roofD,mat:'yoimiBlackTile'}))
+  b('yoimiBlackTile',x,h,(-d+reach)/2,roofW,.16,roofD)
+  k.add('doorFrame',{z:.1,w:1.85,h:2.42,lights:false})
+  b('ink',0,1.16,.035,1.67,2.32,.08)
+  for(const s of sides){
+    b(west?'tramGreen':'cedar',s*.38,1.17,.115,.72,2.21,.095)
+    b(west?'glass':'screen',s*.38,1.54,.172,.6,1.06,.036)
+    for(let j=-1;j<=1;j++)b(trim,s*.38+j*.15,1.54,.21,.035,1.1,.046)
+    b('goldLeaf',s*.09,1.04,.24,.05,.24,.038)
+  }
+  if(moon||theatre||sacred&&w>8)karahafu(g,Math.min(8,w),3.55,1.12)
+  else b(west?'verdigrisCopper':'yoimiBlackTile',0,2.86,.39,Math.min(3.5,w),.16,1.71,.15)
+  if(shop||steamBath||theatre){
+    placed(g,'street.signage.noren',0,1.97,.48,0,1,{w:2.48,h:.79,tint:moon?0x58649a:cedar?0xc3af77:0xdb6a4d})
+    placed(g,'street.signage.yoimiBracket',x1-.55,2.14,.59,0,.77)
+  }
+  if(!west&&g.lod)rainChain(g,x0+.17,pitch-.1,.39)
+  if(!west&&g.fine)prop(g,'furin',x1-.43,pitch-.12,.57)
+  const flank=x0+x1>0?x1-.79:x0+.79
+  if(shopObjects[key])prop(g,shopObjects[key],flank,.015,.68,Math.min(.84,w*.107),-.27*Math.sign(flank))
+  if(steamBath){
+    if(cedar||key==='public_sento'){
+      const u=x-w*.33
+      c('yoimiRedBrick',u,h*.72,-d*.73,.46,.73,h*1.44,12)
+      for(const dy of [1.18,1.42])c('castIron',u,h*dy,-d*.73,.58,.58,.22,12)
+      steam(g,u,h*1.45,-d*.73,1.14)
+    }else{
+      eaveLights(g,x0+.46,x1-.46,pitch*2-.15,1.67,7,.71,false)
+      prop(g,'hinokiTub',flank,0,.73,.63)
+      steam(g,flank,.54,.75,.62)
+    }
+  }
+  if(theatre){
+    for(const side of sides){
+      const u=x+side*w*.365
+      b('brocade',u,5.95,2.03,2.22,5.05,.11)
+      for(const dx of [-.99,.99])b('goldLeaf',u+dx,5.9,2.12,.068,5.15,.05)
+      prop(g,'stageFan',u,5.43,2.12,1.08)
+    }
+    eaveLights(g,x0,x1,3.23,1.86,12,.77,true)
+  }else if(key==='lantern_atelier'){
+    for(const z of [-d*.74,-.54])eaveLights(g,x-w*.41,x+w*.41,h+2.69,z,6,.83,z< -1,h)
+    placed(g,'street.tradeSet.lanternRack.m',x0+1.32,.04,.61,0,.67)
+  }else if(key==='western_clockshop'){
+    b('port',x,h+1.43,-d/2,3.12,4.5,3.28)
+    g.model('arch.roofModule.dome.w6',{x,y:h+3.7,z:-d/2,w:3.8,d:4,h:2.4,remap:{slateRoof:'verdigrisCopper'}})
+    for(let i=0;i<4;i++)g.at(x,h+1.08,-d/2,()=>prop(g,'clock',0,0,1.65,1.39),i*half)
+    c('brass',x,h+6,-d/2,.025,.11,2.36,8)
+  }else if(key==='town_council'){
+    for(const u of [x0+.3,x1-.3])b('silk',u,5.78,1.34,.93,4.49,.09)
+    prop(g,'clock',0,7.6,1.18,1.19)
+  }else if(key==='tram_ticket_house')prop(g,'clock',0,3.53,1.22,1.12)
+  else if(key==='p.concession_villa')streetUnit(g,'fixture','villa/lamp',t=>
+    placed(t,'street.streetLight.gasLamp',x1-.37,0,1.05))
+  else if(key==='yokocho_izakaya')eaveLights(g,x0,x1,3.41,1.65,7,.74,true)
+  else if(sacred)prop(g,'sacredRope',0,2.98,.89,.98)
+  else if(key==='bamboo_smith'){
+    const u=x0+1.7
+    g.t('cedar',u,1.59,.59,1.4,.13)
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/6
+      r('ink',[u,1.59,.59],[u+Math.cos(a)*1.4,1.59+Math.sin(a)*1.4,.59],.045)
+      b('cedar',u+Math.cos(a)*1.36,1.59+Math.sin(a)*1.36,.59,.58,.12,.74,0,0,a+half)
+    }
+  }
+}
+
 export function build(k,ctx){
   const key=ctx.key??(ctx.hookId??ctx.id).replace(/^mdl\.yoimi\./,'')
   const g=kit(k,ctx)
+  if(ctx.lot)return v4Front(g,key,ctx.lot)
   g.buildingKey=key
   return models[key](g,ctx)
 }

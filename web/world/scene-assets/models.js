@@ -11,8 +11,38 @@ export const extras=Object.freeze({
   pilgrimSlab:'weatheredStone',reedRoof:'thatch',kilnTile:'tile',splitLog:'bark',
   driftSnow:'snow',laneAlden:'stone',laneAshport:'wetCobble',laneVelk:'granite',
   laneKalmor:'basalt',laneSylvane:'wood',laneBlackwell:'slate',laneMornhall:'granite',
-  laneYoimi:'stone'
+  laneYoimi:'stone',
+  // 保留直接回退键，二级材质缺图时优先使用最近的完整贴图组。
+  retainAshlar:'stone',copingStone:'marble',stairNosing:'stone',mossJoint:'moss',
+  wetLine:'wetCobble',saltCrust:'sandstone',sootStreak:'soot',snowSlush:'snow',
+  strataRock:'granite',lichenRock:'weatheredStone',riverPebble:'cobble',tidalWet:'tidalSand',
+  iceCrack:'ice',sandRipple:'sandstone',rootBark:'bark',slateRoof:'slate',
+  clayRoofTile:'terracotta',cedarShingle:'cedarWood',zincRoof:'iron',plasterLime:'plaster',
+  timberFrame:'darkWood',boardwalk:'wood',washiPanel:'shoji',lacquerRed:'lacquer',
+  verdigrisCopper:'copperPatina',castIron:'iron',rivetSteel:'iron',copperPipe:'copper',
+  frostedGlass:'glass',stainedAmber:'stainedGlass',parquet:'herringbone',terrazzo:'tile',
+  ceramicTile:'tile',glazedTile:'kilnTile',tatami:'shoji',felt:'velvet',leather:'velvet',
+  brocade:'velvet',linen:'paper',bookSpines:'parchment',canvas:'paper',ropeHemp:'thatch',rattan:'bamboo',
+  aldenLoessWall:'sandstone',aldenPlinth:'stone',aldenRoofOchre:'terracotta',aldenFloorSun:'marble',
+  ashportTarGranite:'granite',ashportBarnacle:'tidalSand',ashportRoofZinc:'iron',ashportFloorDeck:'wood',
+  velkIceBrick:'ice',velkRedLacquer:'lacquer',velkRoofSnow:'snowRoof',velkFloorGrate:'iron',
+  kalmorBasaltCol:'basalt',kalmorSlagFoot:'cinder',kalmorRoofIron:'rust',kalmorFloorPlate:'iron',
+  sylvaneCarvedCedar:'cedarWood',sylvaneMossFoot:'moss',sylvaneRoofBark:'bark',sylvaneFloorRing:'wood',
+  blackwellShale:'slate',blackwellDampFoot:'wetCobble',blackwellRoofSlate:'slate',blackwellFloorCheck:'checkerMarble',
+  mornhallCutRock:'granite',mornhallOreVein:'obsidian',mornhallRoofCage:'iron',mornhallFloorShale:'slate',
+  yoimiIshigaki:'granite',yoimiBlackTile:'slate',yoimiRedBrick:'brick',yoimiFloorTatamiEdge:'shoji'
 });
+// 首次加载前程序化图元也需要同一条链的终点。不要在模块初始化时读取循环导入的 cityMaterials。
+const chains=new Map();
+for(const kind of Object.keys(extras)) {
+  const chain=[];
+  for(let key=kind;Object.hasOwn(extras,key);key=extras[key]) {
+    if(chain.includes(extras[key])) throw Error('材质回退成环 '+kind);
+    chain.push(extras[key]);
+  }
+  chains.set(kind,chain);
+}
+export function baseMaterial(kind) {return chains.get(kind)?.at(-1)??kind;}
 const warnings=new Set(),instances=new WeakMap(),materials=new Map();
 let active,pending,revision=0;
 export function kitRevision() {return revision;}
@@ -76,12 +106,37 @@ async function bitmap(file,sha256,srgb,tileMeters) {
     try {image=new Image();image.src=url;await image.decode();}
     finally {URL.revokeObjectURL(url);}
   }
-  return {image,file,srgb,tileMeters,refs:0};
+  const slot={image,file,srgb,tileMeters,refs:0,retired:false};
+  try {globalThis.trackPng?.(image,file);}
+  catch(error) {closeBitmap(slot);throw error;}
+  return slot;
+}
+
+class PngSourceError extends Error {
+  constructor(slot,action) {
+    const {file,image,refs,retired}=slot;
+    super('PNG '+action+'异常 '+file+' '+image.width+'×'+image.height+
+      ' refs='+refs+' retired='+retired+' revision='+revision);
+    this.name='PngSourceError';
+  }
+}
+function checkedImage(slot,action) {
+  const {image}=slot;
+  if(slot.retired || !(image.width>0 && image.height>0)) throw new PngSourceError(slot,action);
+  return image;
+}
+function closeBitmap(slot) {
+  if(slot.refs!==0) throw new PngSourceError(slot,'关闭');
+  slot.retired=true;
+  slot.image.close?.();
 }
 
 function takeTexture(slot) {
-  if(!slot.refs++) {
-    const t=slot.texture=new T.Texture(slot.image);
+  const image=checkedImage(slot,'借用');
+  if(!slot.refs) {
+    const t=new T.Texture(image);
+    // Three 上传前经 texture.image 读取 source.data，克隆纹理也共用这份图源。
+    Object.defineProperty(t.source,'data',{get:()=>checkedImage(slot,'上传')});
     t.name=slot.file;
     t.flipY=false;
     if(slot.srgb) t.colorSpace=T.SRGBColorSpace;
@@ -92,14 +147,43 @@ function takeTexture(slot) {
     t.anisotropy=4;
     t.generateMipmaps=true;
     t.needsUpdate=true;
+    slot.texture=t;
   }
+  slot.refs++;
   return slot.texture;
 }
 function dropTexture(slot) {
+  if(slot.refs<=0) throw new PngSourceError(slot,'归还');
   if(--slot.refs===0) {
     slot.texture.dispose();
     slot.texture=null;
-    if(slot.retired) slot.image.close?.();
+    if(slot.retired) closeBitmap(slot);
+  }
+}
+
+// 城镇溪流只借水面的两张共享图。独立于整城套件，切出野地时不借用将被归还的图源。
+export async function loadStreamMaps() {
+  const {shared}=await read('textures/manifest.json');
+  const results=await Promise.allSettled(['waterNormal','waterFoam'].map(async key=>{
+    const {file,sha256,tileMeters}=shared[key];
+    return bitmap(file,sha256,false,tileMeters);
+  }));
+  const slots=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+  function release() {
+    for(const slot of slots) {
+      slot.retired=true;
+      if(slot.refs) dropTexture(slot);
+      else closeBitmap(slot);
+    }
+    slots.length=0;
+  }
+  try {
+    const failed=results.find(r=>r.status==='rejected');
+    if(failed) throw failed.reason;
+    return {maps:{normal:takeTexture(slots[0]),foam:takeTexture(slots[1])},release};
+  } catch(error) {
+    release();
+    throw error;
   }
 }
 
@@ -108,28 +192,39 @@ export function sharedTexture(name) {
   const slot=active?.shared.get(name);
   if(!slot) return null;
   if(!active.pins.has(slot)) {
-    active.pins.add(slot);
     takeTexture(slot);
+    active.pins.add(slot);
   }
   return slot.texture;
 }
-export function acquireSurface(kind) {
-  const row=active?.textures.get(kind)??active?.textures.get(active.fallbacks.get(kind));
+export function acquireSurface(kind,{albedoOnly=false}={}) {
+  const row=active?.textures.get(kind)??active?.fallbacks.get(kind);
   if(!row) return null;
   const slots=new Set(),shared={},maps={};
   function get(slot) {
     if(!slot) return null;
     if(slots.has(slot)) return slot.texture;
+    const texture=takeTexture(slot);
     slots.add(slot);
-    return takeTexture(slot);
+    return texture;
   }
-  for(const [key,slot] of Object.entries(row.slots)) maps[key]=get(slot);
-  for(const key of ['macro','grime','puddle']) shared[key]=get(active.shared.get(key));
-  shared.snow=get(active.textures.get('snow')?.slots.albedo);
-  return {spec:row.spec,shared,maps,release(){
+  function release() {
     for(const slot of slots) dropTexture(slot);
     slots.clear();
-  }};
+  }
+  try {
+    // 地表混色的辅层只采样底色。整组借用会让上一区的法线、ORM 在离场后仍有引用。
+    if(albedoOnly) maps.albedo=get(row.slots.albedo);
+    else {
+      for(const [key,slot] of Object.entries(row.slots)) maps[key]=get(slot);
+      for(const key of ['macro','grime','puddle']) shared[key]=get(active.shared.get(key));
+      shared.snow=get(active.textures.get('snow')?.slots.albedo);
+    }
+    return {spec:row.spec,shared,maps,release};
+  } catch(error) {
+    release();
+    throw error;
+  }
 }
 
 async function textures(catalog,manifest) {
@@ -140,7 +235,6 @@ async function textures(catalog,manifest) {
   });
   for(const [kind,spec] of Object.entries(all)) {
     if(!cityMaterials.includes(kind) && !Object.hasOwn(extras,kind)) continue;
-    if(Object.hasOwn(extras,kind) && cityMaterials.includes(spec.fallback)) catalog.fallbacks.set(kind,spec.fallback);
     jobs.push(async()=>{
       // 任一通道损坏时整组回退，已经解码成功的兄弟通道也要关闭。
       const names=['albedo','normal','orm'];
@@ -149,7 +243,7 @@ async function textures(catalog,manifest) {
         key==='albedo'||key==='emissive',spec.tileMeters??4)));
       const failed=result.find(r=>r.status==='rejected');
       if(failed) {
-        for(const r of result) r.value?.image.close?.();
+        for(const r of result) if(r.status==='fulfilled') closeBitmap(r.value);
         warn(kind,failed.reason);
         return;
       }
@@ -157,6 +251,15 @@ async function textures(catalog,manifest) {
     });
   }
   await run(jobs,'textures');
+  // 所有解码完成后才选取回退，避免依赖下载顺序。别名只借用通道，不重复持有或释放位图。
+  for(const [kind,chain] of chains) {
+    if(catalog.textures.has(kind)) continue;
+    const source=chain.find(key=>catalog.textures.has(key));
+    if(!source) continue;
+    const {spec,slots}=catalog.textures.get(source);
+    const {finish=spec.finish,transparent=false}=all[kind]??{};
+    catalog.fallbacks.set(kind,{slots,spec:{...spec,finish,transparent}});
+  }
 }
 
 // 在 GLTFLoader 解析前拒绝所有外部缓冲区和嵌图。套件只有几何与裸材质名。
@@ -221,7 +324,7 @@ async function run(jobs,kit) {
 export function loadKits() {
   if(typeof window==='undefined') return Promise.resolve(null);
   if(pending) return pending;
-  const catalog={assets:new Map(),parts:new Map(),textures:new Map(),fallbacks:new Map(Object.entries(extras)),
+  const catalog={assets:new Map(),parts:new Map(),textures:new Map(),fallbacks:new Map(),
     shared:new Map(),pins:new Set()};
   pending=Promise.all(['textures','arch','street','interior','nature'].map(async kit=>{
     try {
@@ -239,7 +342,13 @@ export function loadKits() {
     }
     // 一次性交换，避免每到一件资产就重建整城。
     active=catalog;
-    setWaterTextures({normal:sharedTexture('waterNormal'),foam:sharedTexture('waterFoam')});
+    try {
+      setWaterTextures({normal:sharedTexture('waterNormal'),foam:sharedTexture('waterFoam')});
+    } catch(error) {
+      active=pending=null;
+      releaseCatalog(catalog);
+      throw error;
+    }
     revision++;
     return {models:catalog.assets.size,textures:catalog.textures.size};
   });
@@ -267,7 +376,7 @@ function releaseCatalog(catalog) {
   for(const {slots:maps} of catalog.textures.values()) slots.push(...Object.values(maps));
   for(const slot of slots) {
     slot.retired=true;
-    if(!slot.refs) slot.image.close?.();
+    if(!slot.refs) closeBitmap(slot);
   }
 }
 
@@ -281,8 +390,9 @@ export function modelFor(part,{tier=2,city}={}) {
 }
 export function modelSpec(id) {return active?.assets.get(id)?.spec;}
 
-function takeMaterial(kind,double,tint) {
-  const key=[revision,kind,double,tint].join('/');
+function takeMaterial(kind,double,tint,scope) {
+  // 剖切替换只作用于当前街区。不同街区共享贴图租约，材质随各自的根释放。
+  const key=[scope,revision,kind,double,tint].join('/');
   let entry=materials.get(key);
   if(!entry) {
     const value=hd2dMaterial(kind,{glb:true,bands:true,tint});
@@ -299,12 +409,12 @@ function takeMaterial(kind,double,tint) {
 const surfaceDetails=new Set(['glassWindow','paperWindow','stainedWindow','roseWindow','lantern',
   'arch.quoin','arch.windowBox','street.flowerBox','street.paperLantern','street.lampPost.wall',
   'nature.ivy.wall','nature.reeds','nature.lilypad']);
-export function instantiate(id,lod=0,{tint=0xffffff,remap={},low}={}) {
+export function instantiate(id,lod=0,{tint=0xffffff,remap={},low,scope}={}) {
   const asset=active?.assets.get(id);
   if(!asset) return null;
   const {spec,levels}=asset;
-  const cast=!spec.noPick && !(low??(spec.dimensions?.[1]<.65)) &&
-    !surfaceDetails.has(spec.part) && !surfaceDetails.has(id) && !/^nature\.(grass|flowers)\./.test(id);
+  const cast=!spec.noPick && spec.layer!==3 && !(low??(spec.dimensions?.[1]<.65)) &&
+    !surfaceDetails.has(spec.part) && !surfaceDetails.has(id) && !/^(?:nature\.(?:grass|flowers|foregroundFrame)|street\.(?:signage|streetLight\.doorLamp)|arch\.(?:quoin|windowBox))(?:\.|$)/.test(id);
   const level=levels[lod]??levels[0]??levels[1];
   if(level.released) {
     // 保留 CPU 属性作为模板。离场后再次使用时分配新的 Three 对象编号。
@@ -313,15 +423,17 @@ export function instantiate(id,lod=0,{tint=0xffffff,remap={},low}={}) {
   }
   const group=new T.Group(),refs=[];
   group.name=id;
+  if(spec.layer===2||spec.layer===3) group.layers.set(spec.layer);
   group.userData={model:id,lights:spec.lights??[],pivots:spec.pivots??[],noPick:!!spec.noPick,layer:spec.layer};
   level.refs++;
   instances.set(group,{level,refs});
   try {
     for(const slot of level.slots) {
       const kind=Object.hasOwn(remap,slot.kind)?remap[slot.kind]:slot.kind;
-      const entry=takeMaterial(kind,slot.double,tint);
+      const entry=takeMaterial(kind,slot.double,tint,scope);
       refs.push(entry);
       const mesh=new T.Mesh(slot.geometry,entry.value);
+      mesh.layers.mask=group.layers.mask;
       mesh.name='city/'+kind;
       mesh.applyMatrix4(slot.matrix);
       mesh.castShadow=cast && !entry.value.transparent && !['light','daylight','water'].includes(kind);
@@ -331,7 +443,12 @@ export function instantiate(id,lod=0,{tint=0xffffff,remap={},low}={}) {
       group.add(mesh);
     }
     return group;
-  } catch(error) {disposeModel(group);warn(id,error);return null;}
+  } catch(error) {
+    disposeModel(group);
+    if(error instanceof PngSourceError) throw error;
+    warn(id,error);
+    return null;
+  }
 }
 export function disposeModel(group) {
   const lease=instances.get(group);

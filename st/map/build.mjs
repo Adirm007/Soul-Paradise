@@ -47,10 +47,16 @@ function mapFiles(routes) {
       let contents=await readFile(routes.get(path),'utf8');
       // 立体场景和城市共用材质图集。打成单文件时，两个动态入口经 library 与
       // streets 循环引用，异步模块会互等。让打包器一次展开这一组静态依赖。
-      if(path==='/stage.js') contents=
-        "import * as cardView from './view.js';import * as cardCity from './geometry.js';\n"+
-        contents.replace("import('./view.js')","Promise.resolve(cardView)")
-          .replace("import('./geometry.js')","Promise.resolve(cardCity)");
+      // stage.js 每增一个动态入口都要在这里登记，漏一个就会让地图停在空白页且不报错。
+      if(path==='/stage.js') {
+        const entries={'./view.js':'cardView','./geometry.js':'cardCity','./scene-assets/library.js':'cardLibrary'};
+        for(const [file,name] of Object.entries(entries)) {
+          const call="import('"+file+"')";
+          if(!contents.includes(call)) throw Error('地图动态入口已变更 '+file);
+          contents='import * as '+name+' from '+JSON.stringify(file)+';\n'+contents.replaceAll(call,'Promise.resolve('+name+')');
+        }
+        if(/\bimport\(/.test(contents)) throw Error('stage.js 有未展开的动态入口');
+      }
       // 新目录由 characterImage 在取图时解析动态路径。兼容旧版静态图址，避免二次解析 blob URL。
       if(path==='/characters/catalog.js' && !contents.includes('export const characterImage=')) contents=contents.replace(
         /(['"])(\/characters\/(?:(?:portraits|expanded)\/)?[\w.-]+\.png)\1/g,(_,quote,file)=>'globalThis.__soulMap.asset('+JSON.stringify(file)+')');
@@ -66,6 +72,9 @@ function mapFiles(routes) {
 
 export async function buildMap(root) {
   const routes=routesFor(root);
+  for(const adapter of ['city-kit-base','terrain-skin']) {
+    if(!routes.has('/scene-assets/'+adapter+'.js')) throw Error('地图缺少立体装配模块 '+adapter);
+  }
   const [bundle,html,assets]=await Promise.all([
     build({
       stdin:{contents:"import '/card.js'; import '/app.js';",sourcefile:'world-entry.js'},

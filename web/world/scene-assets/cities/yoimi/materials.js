@@ -11,8 +11,22 @@ export const materials = Object.freeze({
   bath:['water',0xa2f3dc], ripple:['glass',0x98d9de], mirrored:['brass',0xc6a16a],
   lichen:['moss',0x657144], sea:['water',0x256981], ashlar:['weatheredStone',0x777577],
   curb:['granite',0xa09c92], seabed:['basalt',0x232e40], mulberry:['parchment',0xd6ba94],
-  blossom:['velvet',0xeaa6b1], maple:['leaf',0xc24c31], pine:['leaf',0x335648],
+  blossom:['leaf',0xd77c93], maple:['leaf',0xb44a27], pine:['leaf',0x335648],
   hillside:['moss',0x30493e]
+})
+
+// 花瓣和纸灯原来共用 paper 的发光通道。只在树上换材质，保留叶脉法线、
+// 顶点遮蔽和花簇内外两种明度，夜里树只受灯光照射。
+export const foliage={
+  sakura:{remap:{paper:'leaf',velvet:'moss'},tint:materials.blossom[1]},
+  maple:{tint:materials.maple[1]}
+}
+
+// 同一组墨瓦、熟砖和龟甲墙用于门槛、屋架、挡墙与露天汤池。
+export const yoimiFinish=Object.freeze({
+  brick:'yoimiRedBrick',retainAshlar:'yoimiIshigaki',stone:'yoimiIshigaki',
+  slateRoof:'yoimiBlackTile',clayRoofTile:'yoimiBlackTile',slate:'yoimiBlackTile',
+  paper:'washiPanel',lacquer:'lacquerRed',wood:'cedarWood',tatami:'yoimiFloorTatamiEdge'
 })
 
 const phases = {
@@ -26,8 +40,8 @@ const phases = {
     ambientIntensity:.6,keyIntensity:.99,fogFar:70,lampBoost:.94,
     exposure:1.05,bloom:.55,density:.018,falloff:.21,wetness:.62,water:['#0c253b','#326371']},
   night:{sky:0x18223c,fog:0x25354d,ambient:0x445174,key:0x99b8eb,dir:[-.34,.74,-.58],
-    ambientIntensity:.44,keyIntensity:.45,fogFar:54,lampBoost:1.19,
-    exposure:1.15,bloom:.70,density:.030,falloff:.26,wetness:.86,water:['#071622','#1c4954']}
+    ambientIntensity:.33,keyIntensity:.69,fogFar:69,lampBoost:1,
+    exposure:1.13,bloom:.39,density:.013,falloff:.23,wetness:.72,water:['#071622','#1c4954']}
 }
 export function period(time = 'noon') {
   if (typeof time === 'number') {
@@ -50,22 +64,23 @@ export function lightingPreset(timeOfDay, ctx = {}) {
   const night=phase==='night', weather=ctx.weather?.kind??ctx.weather
   const snow=/snow|雪/.test(weather)
   const rain=!snow&&(night||/rain|storm|shower|雨/.test(weather))
-  const ambient=room?(dark?.12:.32):sky.ambientIntensity
+  const ambient=room?(dark?.19:night?.25:.46):sky.ambientIntensity
   const hd2d={
-    exposure:room?(dark?1.14:.96):exposure, ambient,
-    lampGain:room?1:night?.96:phase==='dusk'?.74:phase==='dawn'?.5:.26,
-    wetness:room?0:snow?.18:rain?Math.max(wetness,.82):wetness,
-    bloom:{threshold:1,knee:.55,intensity:room?.49:bloom,tint:night?[1,.74,.48]:[1,.86,.68]},
-    fog:{density:room?.005:rain?Math.max(.024,density):density,falloff:room?0:falloff,baseY:0,inscatter:spring?.43:.33},
-    grade:{shadows:night?[.79,.87,1.18]:[.88,.94,1.09],highlights:[1.08,.99,.87],
-      saturation:room?1.01:1.07,contrast:room?1.04:1.08,vignette:night?.32:.25},
+    exposure:room?(dark?1.14:1):exposure, ambient,
+    lampGain:room?1:night?.94:phase==='dusk'?.68:phase==='dawn'?.43:.13,
+    wetness:room?0:snow?.18:rain?Math.max(wetness,.71):wetness,
+    bloom:{threshold:room?1.43:1.32,knee:.27,intensity:room?.28:bloom,tint:night?[1,.78,.54]:[1,.86,.68]},
+    fog:{density:room?.004:night?density:rain?Math.max(.018,density):density,
+      falloff:room?0:falloff,baseY:0,inscatter:night?.16:spring?.39:.33},
+    grade:{shadows:night?[.88,.94,1.12]:[.88,.94,1.09],highlights:[1.04,.98,.9],
+      saturation:room?1.01:1.05,contrast:room||night?1.02:1.06,vignette:night?.23:.24},
     dof:{focusHalf:room?2.8:4,nearRamp:3.5,farRamp:12,nearCoC:10,farCoC:6,tilt:.6},
     ao:{radius:room?.55:.72,intensity:room?.9:1},
     water:spring?{deep:room?'#153842':'#214f59',shallow:room?'#478380':'#6da49c',
       foam:room?'#79a39e':'#add3c8',flow:[[.035,.016],[-.025,.045]]}
       :{deep:water[0],shallow:water[1],foam:'#e8f1f2',flow:[[.18,.05],[-.07,.13]]},
     particles:room?['dust']:snow?['snow']:rain?['rain']:spring?[]:['dust'],
-    shafts:dark?0:room?.12:night?.055:.035
+    shafts:room?0:night?.024:.035
   }
   return {...getLightingPreset('yoimiRainLantern'),...sky,ambientIntensity:ambient,hd2d}
 }
@@ -113,7 +128,7 @@ export function kit(k, ctx) {
     emit({id:(ctx.hookId??ctx.id)+'/'+position.join('/'),position,color,intensity,distance,
       kind,direction,shaft,drop,pool,...rest})
   }
-  function model(id,options,fallback) {
+  function model(id,options,fallback=()=>{}) {
     if(!k.hasModel(id))return fallback()
     k.addModel(id,{lights:false,...options})
   }

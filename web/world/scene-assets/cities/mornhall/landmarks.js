@@ -1,5 +1,5 @@
 import { half, sides, buildModel, kit } from './materials.js'
-import { prop, rock, geode, bench, board } from './props.js'
+import { foundry, girder, prop, rock, geode, bench, board } from './props.js'
 
 const {sin,cos,PI,atan2,hypot} = Math
 
@@ -340,4 +340,164 @@ export const models = {
   central_station:station, rail_bridge:g=>g.at(0,0,-7,()=>truss(g,18)),
   black_road_arch:arch
 }
-export function build(k,ctx) { return buildModel(models,k,ctx) }
+export function build(k,ctx) {
+  if(!ctx.lot)return buildModel(models,k,ctx)
+  const g=kit(k,ctx)
+  const {lot}=ctx
+  const key=lot.owner.split('.').at(-1)
+  const [a,b,c]=lot.footprint
+  const w=hypot(b.x-a.x,b.z-a.z),d=hypot(c.x-b.x,c.z-b.z)
+  if(lot.door){
+    if(key==='central_station')stationHall(g,w,d)
+    else towerGate(g,key,w,d)
+    return true
+  }
+  // 地标装配原点是 workface.front。把建筑局部坐标还原到区内的结构中心。
+  const p=lot.workface[0].front
+  if(key==='cracked_bell')suspendedBell(g,ctx,-p.z)
+  if(key==='rail_bridge')g.at(-p.x,0,-p.z,()=>trackGirders(g))
+  if(key==='black_road_arch')g.at(0,0,-.5-p.z,()=>nightGate(g),half)
+  if(key==='sourceless_dome')g.at(0,0,-.5-p.z,()=>crystalEye(g))
+  return true
+}
+
+// 警钟底缘处在环街上方 9m，绞链落在池外。旧档警报沿用敲钟摆锤事件。
+function suspendedBell(g,ctx,center){
+  const {b,c,r,t}=g
+  const rim=10.5
+  g.at(0,rim,center,()=>{
+    const profile=[[0,3.25],[.26,3.3],[.58,2.87],[1.1,2.56],[2.4,2.24],[3.8,2.07],[4.7,1.91],[5.14,1.55]]
+    const cracks=[-.15,-.11,.035,-.087,.14,-.02,.08,0]
+    const count=g.fine?32:20
+    for(let j=1;j<profile.length;j++){
+      const [lo,a]=profile[j-1],[hi,u]=profile[j]
+      const rad=(a+u)/2,angle=atan2(u-a,hi-lo)
+      for(let i=0;i<count;i++){
+        const gap=i===0||i===count-1?(1-j/9)*.145:0
+        g.at(0,0,0,()=>b(j===1?'lip':'bell',i===0?gap/2:-gap/2,(lo+hi)/2,rad,
+          2*rad*Math.tan(PI/count)-gap+.015,hypot(u-a,hi-lo)+.02,.23,angle),2*PI*(i+.5)/count)
+      }
+      r('coal',[cracks[j-1],lo,a+.16],[cracks[j],hi,u+.16],.087)
+      r('rivet',[cracks[j-1]+.08,lo,a+.17],[cracks[j]+.08,hi,u+.17],.028)
+      if(j%2===1)t(j===5?'oxide':'lip',0,hi,0,u+.12,.077,half)
+    }
+    g.path('coal',.052,[.14,2.4,2.37],[.69,2.88,2.26],[.82,3.52,2.03])
+    c('oxide',0,5.31,0,.86,1.62,.44,18)
+    for(const s of sides){
+      t('bell',s*.65,5.89,0,.76,.18)
+      girder(g,[-6.2,6.3,s*.56],[6.2,6.3,s*.56],.21)
+      girder(g,[s*9,13,-8],[s*9,13,8],.28)
+      for(const j of sides){
+        const heel=[s*5.4,6.37,j*.6],crown=[s*9,13,j*8]
+        girder(g,heel,crown,.122)
+        b('lip',...heel,.67,.49,.57)
+        b('web',...crown,.97,.74,1.04)
+        r('steel',crown,[s*9,28.5,j*8],.19)
+        b('bedding',s*9,27.81,j*8,3.43,2.53,3.17)
+        girder(g,[s*9,16,j*8],[s*9,13,j*5.2],.13)
+        for(let i=0;i<9;i++){
+          const a=i/8
+          t('oxide',s*(5.4+3.6*a),6.37+6.63*a,j*(.6+7.4*a),.28,.065,0,i%2?half:0)
+        }
+      }
+    }
+  })
+  const clapper=k=>{
+    k.rod('iron',[0,0,0],[0,-5.25,0],.12)
+    k.ball('bronze',0,-5.36,0,.41,.58,.41)
+  }
+  const pivot=[0,rim+4.84,center]
+  if(ctx.motion&&(ctx.alarm||ctx.tags?.includes('alarm'))){
+    ctx.motion({id:'clapper',pivot,draw:clapper,update(group,time){group.rotation.z=.42*sin(time*3.7)}})
+  }else g.at(...pivot,()=>clapper(g.k))
+}
+
+function crystalEye(g){
+  const {c,r,t}=g
+  c('oreSeam',0,-1,0,1.17,1.8,2.85,8)
+  geode(g,0,.37,0,1.63)
+  for(const s of sides){
+    r('oxide',[s*.84,.6,0],[s*1.1,2.2,0],.075)
+    t('bell',0,2.15,0,1.1,.049,half)
+  }
+  for(const [h,w] of [[3.1,.83],[3.5,.52],[4.2,.26]])c('quartz',0,h,0,.04,w,.52,7)
+  // 地质测绘圈沿着石笋投影标定，穹顶本身无灯具。
+  t('lip',0,.47,0,1.31,.06,half)
+  prop(g,'surveyTripod',.55,.43,.93,.65)
+}
+
+function trackGirders(g){
+  rails(g,24,0,.015)
+  for(const s of sides){
+    const z=s*1.94
+    for(const y of [-.28,3.65])g.b('cageSkin',0,y,z,24,.35,.26)
+    for(let i=0;i<=8;i++){
+      const x=-12+i*3
+      if(s<0&&(x===-9||x===9))continue
+      girder(g,[x,-.23,z],[x,3.56,z],.123)
+      if(i<8&&!(s<0&&(x===-12||x===6)))g.r('steel',[x,3.56,z],[x+3,.05,z],.103)
+      if(i%2===0)prop(g,'pitLamp',x,3.81,z,.64)
+    }
+  }
+  for(const x of [-12,-6,0,6,12])g.b('web',x,3.6,0,.26,.24,4.5)
+  prop(g,'signal',-3,0,-1.91,.89)
+}
+
+function nightGate(g){
+  for(const [z,w,h] of [[0,8.8,9],[-4.2,7.2,7.4],[-8,6.1,6.5]]){
+    g.k.add('stoneArchway',{w,h,d:1.3,z,remap:{stone:'mornhallOreVein',granite:'mornhallCutRock'}})
+    for(const s of sides) {
+      g.b('oxide',s*w*.42,h*.44,z+.63,.23,h*.86,.18)
+      if(!z)prop(g,'brokenToken',s*3.3,2.1,z+.81,1.33)
+    }
+  }
+  for(let i=0;i<9;i++)g.b('lip',-2+i*.5,.018,0,.32,.036,.12)
+  prop(g,'axisMark',0,6.4,.79,2)
+}
+
+function towerGate(g,key,w,d){
+  const [id,h,n]={
+    lift_one:['arch.liftShaft.cageTower.h36',21,1],
+    lift_two:['arch.liftShaft.cableWheel.h36',16,2],
+    lift_three:['arch.liftShaft.mineHeadframe.h36',18,3]
+  }[key]
+  foundry(g,id,0,0,-d/2,w,h,d)
+  g.b('cageSkin',0,1.27,-.18,2.36,2.54,.26)
+  g.k.add('doorFrame',{z:.01})
+  g.b('stratum',0,3.29,-.07,w+.12,.67,.83)
+  for(let i=0;i<n;i++)g.b('flame',(i-(n-1)/2)*.39,3.29,.37,.165,.46,.08)
+  // 门房自身的绞车架，滑轮轴和回绳都止在门房内，整栋退场时不留悬索。
+  const height=h+3.45,z=-d/2
+  g.b('web',0,h-.46,z,w*.94,.49,1.36)
+  g.b('cageSkin',0,height,z,w*.85,.36,.7)
+  for(const s of sides){
+    girder(g,[s*(w/2-.17),0,0],[s*(w/2-.17),4.8,0],.15)
+    const x=s*w*.26
+    girder(g,[s*w*.4,h-.46,z],[s*w*.4,height,z],.16)
+    girder(g,[s*w*.4,h-.46,z],[0,height,z],.11)
+    g.b('bell',x,h-.15,z,.78,.48,1.27)
+    g.t('lip',x,height,z,.51,.089,0,half)
+    g.r('steel',[x-.33,height,z],[x+.33,height,z],.122)
+    g.path('steel',.068,[x,h,z-.51],[x,height,z-.51],[x,height+.49,z],[x,height,z+.51],[x,h,z+.51])
+    prop(g,n===3?'oreCrate':'gauge',s*w*.35,.2,.25,.75)
+  }
+  g.light([0,3.04,.55],n===3?0xffab71:0x8fd6ff,.76,6.4,{kind:'crystal'})
+}
+
+function stationHall(g,w,d){
+  g.b('stratum',0,3.6,-d*.5,w,7.2,d-.36)
+  for(const x of [-w*.326,0,w*.326]) {
+    g.k.add('stoneArchway',{x,w:w*.342,h:5.83,d:1.18,remap:{stone:'mornhallCutRock'}})
+    if(x)g.k.add('stainedWindow',{x,y:1,w:2.46,h:3.2,z:.06,lights:false})
+    else g.k.add('doorFrame',{z:.05})
+  }
+  g.b('pitwood',0,1.21,-.08,1.86,2.45,.28)
+  g.b('cageSkin',0,6.45,-d/2,w+.61,.44,d+1)
+  g.k.addModel('arch.roofModule.sawtooth.w12',{y:7.12,z:-d/2,w:w+.66,d:d+.82,remap:{zincRoof:'mornhallRoofCage'}})
+  for(const s of sides){
+    g.b('warning',s*2.18,5.47,.73,.6,3.24,.12)
+    prop(g,'chainLamp',s*4.22,5.14,.8,1.18)
+  }
+  g.k.add('clockFace',{y:6.41,z:.82,r:1.38})
+  g.light([0,3.8,1],0xffc68e,.8,7,{kind:'lamp'})
+}

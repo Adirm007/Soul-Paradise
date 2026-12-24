@@ -1,6 +1,7 @@
-import {assembleCityRoom,commonCityFurniture} from '../../building.js'
+import {bystander} from '../alden/props.js'
+import {assembleCityRoom,commonCityFurniture,roomVisible,taskLamp} from '../../building.js'
 import {studio,sides,tau,slug} from './materials.js'
-import {props} from './props.js'
+import {prop,props} from './props.js'
 
 // 从 atlas → owner → cityInterior 实册抄录的挂点预览。无场景的图鉴只展示各工作面。
 // 每行依次为标签、陈设、分室编号、预览底心和朝向。游戏内仅按分室取陈设，
@@ -496,10 +497,558 @@ function decking(k,ctx,p,a) {
 }
 
 // 缺少实册时仅供挂点图鉴静态检查，避免凭资产分类猜测隔墙和梯线。
+// 每组器物依次对应临街、上层和内室。在实际的群落背沿立架，避免压到工作面和装修槽。
+const tackle={
+  great_lighthouse:['oiler','lens','gauge','scope'],lighthouse_furnace:['valve','counterweight'],
+  customs_tower:['customsPress','ledger','tideClock','flag'],chart_vault:['chart','tubes'],
+  bridge_canteen:['chowder','kettle'],merchant_council:['helm','chart'],
+  drydock_one:['modelBoat','capstan','gauge'],gear_shipworks:['valve','harpoon','counterweight'],
+  fish_hall:['silverCatch','rockCrab','salt'],anchor_tavern:['rum','anchor','deadKnot','cask'],
+  voyage_exchange:['odds','dice','modelBoat'],notary_quay:['ledger','scale','customsPress'],
+  quay_appraiser:['loupes','relic','pearl'],blind_tide_hold:['deadKnot','chain','tarPane'],
+  salvage_divers:['divingBell','buoy','harpoon'],navigation_school:['sextant','chart','scope'],
+  tidewatch_inn:['keys','bell','quilt'],shanty_hall:['concertina','drum','rum','cask'],
+  parish_church:['shrine','bell'],brine_bath:['salt','kettle','tarJar'],
+  rope_mender:['net','deadKnot','coil'],lens_workshop:['lens','gauge','loupes'],
+  tide_press:['ledger','tubes'],jetty_watch:['scope','lamp','flag'],stair_tea_stall:['chowder','silverCatch'],
+  seaman_hospice:['hourglass','quilt'],driftwood_yard:['relic','seachest','buoyRack'],
+  tar_apothecary:['tarJar','scale'],harbor_arms:['harpoon','gauge'],keel_canteen:['rockCrab','chowder'],
+  tide_shrine:['shrine','deadKnot','bell'],watch_house:['flag','ledger','scope'],
+  smugglers_cove:['seachest','deadKnot','harpoon'],bilge_dice:['dice','rum'],post_office:['tubes','ledger'],
+  east_bridge_toll:['customsPress','scale','bell'],east_bridge_oil:['oiler','cask','lamp'],
+  east_bridge_shelter:['kettle','chowder','lamp'],beach_lamp_hut:['lamp','coil','buoy'],
+  rivet_smithy:['valve','gauge','chain'],quayside_chandler:['buoyRack'],bell_bookshop:['tubes'],
+  'p.net_loft':['net','floatLine'],'p.houseboat':['helm','buoy'],'p.cliff_cottage':['scope','quilt'],
+  'p.quay_rowhouse':['seachest','coil','modelBoat'],'p.merchant_villa':['pearl','sextant','helm']
+}
+function shellFinish(name) {
+  if(/watch|council|office|press|toll/.test(name))return 'customs'
+  if(/gear|smith|drydock|lens/.test(name))return 'forge'
+  if(/shrine|church/.test(name))return 'chapel'
+  if(/market|hall|chandler|bookshop/.test(name))return 'market'
+  if(/dice|smugglers|rope/.test(name))return 'hold'
+  if(/canteen|tea|hut|shelter/.test(name))return 'galley'
+  if(/bath|hospice|apothecary/.test(name))return 'foam'
+  return 'dock'
+}
+function lampLevel(ctx,y,drop) {
+  const slab=ctx.room.planV4.slabs.find(s=>s.kind!=='landing'&&s.y===y)
+  return {slab:slab?.id,floor:slab?.floor,drop}
+}
+
+// 透镜的青玻璃、同心棱带、铜框与旋转轴分开。底厅陈列检修镜，塔顶灯室才转动。
+function lanternOptics(k,ctx,group,w,d) {
+  const {c,b,r,o,light}=studio(k,ctx),{x,y,z}=group.at
+  const size=Math.min(w,d)/2.45,lit=ctx.beaconOn!==false&&y>0
+  k.withTransform({scale:size},()=>{
+    c('granitePier',0,.19,0,.88,1.12,.38,12)
+    c('pulley',0,.42,0,.98,.99,.15,16)
+    c('jade',0,.60,0,.66,.72,.32,16)
+    for(let j=0;j<16;j++){
+      const a=j*tau/16
+      b('brasswork',Math.sin(a)*.91,.52,Math.cos(a)*.91,.118,.12,.15,0,a)
+    }
+    o('brasswork',0,.79,0,.93,.083,Math.PI/2)
+    for(const side of sides)r('pulley',[side*1.06,.34,0],[side*.91,.76,0],.072)
+  })
+  function glass(q) {
+    const {b,c,o,s}=studio(q,ctx)
+    q.withTransform({scale:size},()=>{
+      const cy=1.77
+      c('pulley',0,.84,0,.93,.87,.12,16)
+      c('jade',0,2.71,0,.59,.86,.18,16)
+      c('brasswork',0,2.87,0,.12,.27,.18,10)
+      for(const side of sides){
+        b('brasswork',side*.89,cy,0,.112,1.94,.19)
+        for(const y of [1,1.76,2.56])o('brasswork',side*.91,y,0,.105,.04,Math.PI/2)
+      }
+      for(let j=-4;j<=4;j++){
+        const radius=.77-.013*j*j
+        o(j%2?'pane':'jade',0,cy+j*.182,0,radius,.088,Math.PI/2)
+      }
+      for(const side of sides){
+        s('pane',0,cy,side*.64,.79,.8,.21)
+        for(let i=1;i<=5;i++)o(i===5?'brasswork':i%2?'beacon':'pane',0,cy,side*(.89-.015*i),i*.159,.049)
+        s(lit?'beacon':'amber',0,cy,side*.92,.204,.204,.117)
+      }
+    })
+  }
+  if(lit&&ctx.motion&&!ctx.reducedMotion) {
+    ctx.motion({id:group.id+'/optic',pivot:[x,y,z],draw:glass,update(g,t){
+      g.userData.cutKind='partition'
+      g.userData.levelY=y
+      g.userData.slab=ctx.room.planV4.slabs.find(s=>s.y===y&&s.kind!=='landing')?.id
+      g.rotation.y=group.yaw+t*.38
+    }})
+  } else glass(k)
+  light(group.id+'/optic',[x,y+1.82*size,z],0xa3eaff,.74,5,0,1,{kind:'crystal',...lampLevel(ctx,y,1.82*size)})
+}
+
+// 油布铺展平待缝的帆角。包边、补片和铜眼都贴在布上，留出门前搬货道。
+function sailcloth(k,ctx){
+  const {b,o,at}=studio(k,ctx)
+  at(1.12,0,.96,()=>{
+    b('sail',0,.008,0,2.64,.016,2.36)
+    for(const x of [-.68,0,.68])b('hemp',x,.019,0,.024,.009,2.3)
+    for(const s of sides){
+      b('indigo',s*1.25,.021,0,.124,.012,2.34)
+      b('signal',s*1.14,.021,0,.04,.012,2.34)
+      b('hemp',0,.024,s*1.15,2.62,.014,.04)
+      for(const u of sides){
+        b('pitch',s*1.17,.033,u*1.03,.29,.014,.29)
+        o('brasswork',s*1.17,.052,u*1.03,.076,.018,Math.PI/2)
+      }
+    }
+    b('sail',-.38,.03,.44,.44,.015,.34,0,.14)
+    b('indigo',-.35,.043,.46,.46,.013,.12,0,.14)
+  },-.095)
+}
+
+// 放样线和嵌地的量尺属于坞底。胎架整体让视后，仍能读出造船工位占地。
+function loftingFloor(k,group,w,d) {
+  if(group.feature!=='keel')return
+  k.box('darkWood',0,.005,0,w*.956,.01,d*.88)
+  // 枕木、龙骨和肋脚都在膝下，留在坞底。上半截船肋让视后仍是一条正在造的船。
+  k.withTransform({scale:[w/7.6,1,d/2.86]},()=>{
+    for(const s of sides)k.box('wood',0,.09,s*.78,7.1,.17,.3)
+    k.box('cedarWood',0,.5,0,6.56,.35,.26)
+    for(let j=0;j<11;j++){
+      const u=j/10,x=-3.14+6.28*u,beam=.22+Math.sin(Math.PI*u)*.98
+      k.box('wood',x,.26,0,.26,.17,2.62)
+      for(const s of sides){
+        k.rod('cedarWood',[x,.55,0],[x,.75,s*beam*.66],.075)
+        k.rod('cedarWood',[x,.75,s*beam*.66],[x,.94,s*beam*.8],.07)
+      }
+    }
+  })
+  k.box('ashportFloorDeck',0,.011,0,w*.93,.008,d*.80)
+  k.box('brass',0,.017,0,w*.92,.006,.027)
+  for(const s of sides){
+    k.box('rivetSteel',0,.014,s*d*.408,w*.95,.012,.07)
+    let last
+    for(let i=0;i<=20;i++){
+      const t=i/20,x=w*.88*(t-.5),z=s*d*(.05+.295*Math.sin(Math.PI*t))
+      const point=[x,.021,z]
+      if(last)k.rod('copperPatina',last,point,.016)
+      last=point
+      const tick=i%5===0?.106:i%2===0?.069:.036
+      k.box('brass',x,.022,s*d*(.408-tick/2),.029,.007,d*tick)
+    }
+  }
+}
+
+// 胎架长向是工作面横轴。未封板的近舷露出龙骨和成对弯肋，艉部保留两列旧蒙皮。
+function keelFrame(k,ctx,group,w,d) {
+  const {b,r,c,light}=studio(k,ctx),{x,y,z}=group.at
+  k.withTransform({scale:[w/7.6,1,d/2.86]},()=>{
+    for(const side of sides)b('pitch',0,.095,side*.78,7.18,.19,.33)
+    b('caulk',0,.51,0,6.62,.38,.29)
+    for(const side of sides){
+      r('caulk',[side*3.12,.46,0],[side*3.62,2.09,0],.156)
+      r('brasswork',[side*3.42,1.22,0],[side*3.67,2.13,0],.069)
+    }
+    let last
+    for(let j=0;j<11;j++){
+      const u=j/10,t=Math.sin(Math.PI*u),x=-3.14+6.28*u,beam=.22+t*.98,lip=2.06-.39*t
+      b('pitch',x,.27,0,.29,.19,2.69)
+      for(const side of sides) {
+        const knee=[x,.77,side*beam*.67],turn=[x,1.15,side*beam*.92],cap=[x,lip,side*beam]
+        r('deck',[x,.56,0],knee,.084)
+        r('caulk',knee,turn,.079)
+        r('deck',turn,cap,.083)
+        c('pulley',x,lip,side*beam,.097,.097,.133,8)
+        if(j%2===1)r('rusted',[x,.32,side*1.27],turn,.064)
+        if(last){
+          r('caulk',[last.x,last.lip,side*last.beam],cap,.069)
+          if(side===-1||j<4)for(const h of [.88,1.05]){
+            r('jade',[last.x,h,side*last.beam*.86],[x,h,side*beam*.86],.086)
+          }
+        }
+      }
+      last={x,beam,lip}
+    }
+    for(const side of sides) {
+      prop(k,ctx,'chain',side*2.52,.34,-1.18,.76)
+      b('pulley',side*2.52,1.94,-1.04,.16,.16,.61)
+      r('pulley',[side*2.52,.36,-1.21],[side*2.52,1.97,-1.21],.065)
+      prop(k,ctx,'lamp',side*2.52,2.01,-1.08,.28)
+    }
+  })
+  for(const side of sides){
+    const dx=side*w*.332,dz=-d*.32,a=group.yaw
+    light(group.id+'/bench/'+side,[x+dx*Math.cos(a)+dz*Math.sin(a),y+2.15,z-dx*Math.sin(a)+dz*Math.cos(a)],
+      0xffcb8c,.75,4.6,.011,1.6,{kind:'room',...lampLevel(ctx,y,2.15)})
+  }
+}
+
+function lighthouseRail(k,ctx) {
+  for(const [index,stair] of ctx.room.stairs.entries()){
+    const {path,width}=stair
+    if(!roomVisible(ctx,stair.from)||!roomVisible(ctx,stair.to)||!path.some((a,i)=>i&&path[i-1].x!==a.x&&path[i-1].z!==a.z))continue
+    function draw(q){
+      const {r,c,light}=studio(q,ctx)
+      const {x0,x1,z0,z1}=stair.runs[0],cx=(x0+x1)/2,cz=(z0+z1)/2
+      const edge=(p,h)=>{
+        const dx=p.x-cx,dz=p.z-cz,f=1+(width/2-.03)/Math.hypot(dx,dz)
+        return [cx+dx*f,p.y+h,cz+dz*f]
+      }
+      for(let i=1;i<path.length;i++){
+        const a=path[i-1],v=path[i]
+        const exit=path.at(-1)
+        if(Math.abs(a.y-exit.y)<=.65&&Math.hypot(a.x-exit.x,a.z-exit.z)<=.76)continue
+        r('brasswork',edge(a,.97),edge(v,.97),.034)
+        r('jade',edge(a,.32),edge(v,.32),.037)
+        r('pulley',edge(a,-.11),edge(v,-.11),.091)
+        if(i%4)continue
+        const [x,y,z]=edge(a,.98)
+        c('brasswork',x,y,z,.074,.083,.15,8)
+        if(i%12)continue
+        prop(q,ctx,'lamp',x,y+.06,z,.44)
+        light('stair/'+stair.from+'/'+i,[x,y+.31,z],0xffc479,.58,3.7,.012,1.7,
+          {kind:'room',...lampLevel(ctx,path[0].y,1.29)})
+      }
+    }
+    if(ctx.motion)ctx.motion({id:ctx.hookId+'/rail/'+index,pivot:[0,0,0],draw,update(g){
+      g.userData.cutKind='partition'
+    }})
+    else draw(k)
+  }
+}
+
+// 每层选一块已有的工作面做本行业的主件。用房间装配器算好的可用宽深，
+// 随所在楼板一起让视，不给柜台、床铺或已购家具再叠第二件柜子。
+function selectStations(plan,articles) {
+  const stations=new Map()
+  const levels=plan.slabs.filter(s=>s.kind!=='landing').sort((a,b)=>Math.abs(a.y)-Math.abs(b.y))
+  for(const [i,slab] of levels.entries()){
+    const article=articles[i]
+    if(!article||!props[article])continue
+    const groups=plan.clusters.filter(g=>g.at.y===slab.y&&!g.feature&&
+      /storageCluster\.|serviceCluster\.reception$|workCluster\.(draftTable|paperBench|repairBench)$|barCounter\.straight/.test(g.asset))
+    const score=g=>{
+      const [a,,v]=g.solid
+      const w=Math.abs(v.x-a.x),d=Math.abs(v.z-a.z)
+      const counter=/reception|straight/.test(g.asset)
+      const tall=/floatLine|net|buoyRack|harpoon|flag|odds|chain|tideClock|anchor|helm|divingBell|shrine|scope/.test(article)
+      if(Math.max(w,d)<1.26||Math.min(w,d)<.65||(counter&&tall))return -1
+      const preferred=tall?g.kind==='storage':article==='keys'?counter:g.kind==='work'
+      return (preferred?7:0)+(g.workface?3:0)+Math.min(3,w*d)
+    }
+    const best=groups.sort((a,b)=>score(b)-score(a))[0]
+    if(best&&score(best)>0)stations.set(best.id,article)
+  }
+  return stations
+}
+
+function dockStation(k,ctx,group,w,d,article) {
+  if(!article||w<1.15||d<.61)return false
+  const {b,c,r,at}=studio(k,ctx)
+  const put=(item,x,y,z,size=1,yaw=0)=>prop(k,ctx,item,x,y,z,size,yaw)
+  const counter=/reception|barCounter/.test(group.asset)
+  // 小间的帆具架、滑轮和货包仍压在原来的一块储物区内。
+  if(!counter&&/^(net|coil|floatLine|buoyRack|deadKnot|buoy)$/.test(article)){
+    at(0,0,0,()=>{
+      put(article==='buoyRack'||article==='floatLine'?article:'net',0,.13,-.28,.86)
+      b('pitch',0,.065,-.1,2.76,.13,.71)
+      for(const side of sides){
+        b('caulk',side*1.28,.86,-.28,.105,1.68,.16)
+        r('pulley',[side*1.28,.12,.24],[side*1.28,.94,-.28],.047)
+      }
+      b('caulk',0,1.67,-.28,2.75,.13,.19)
+      put(article==='deadKnot'?'deadKnot':'coil',-.74,.14,.09,.49)
+      put(article==='buoy'?'buoy':'cask',.83,.14,.09,.52)
+    },0,[Math.min(w/2.86,1.12),1,Math.min(d/1.1,1)])
+    return true
+  }
+  if(!counter&&/^(seachest|cask|tarJar|quilt)$/.test(article)) {
+    at(0,0,0,()=>{
+      put('seachest',-.43,0,0,.83)
+      put(article==='cask'?'rum':article==='seachest'?'coil':article,-.41,.83,0,.53)
+      put(article==='quilt'?'seachest':'cask',.83,0,.02,article==='quilt'?.47:.79)
+    },0,[Math.min(w/2.7,1.24),1,Math.min(d/1.35,1)])
+    return true
+  }
+  if(!counter&&/^(scope|lens|helm|valve|divingBell|tideClock|chain|harpoon|anchor|shrine|odds|flag|tarPane|capstan)$/.test(article)){
+    if(article==='tideClock'){
+      const size=Math.min(.73,w*.37,d*.78)
+      put('tideClock',0,size*1.38,0,size)
+      for(const side of sides)c('brasswork',side*size*.8,size*.24,0,.066,.096,size*.48,7)
+      return true
+    }
+    if(article==='flag') {
+      put('flag',-w*.31,0,0,Math.min(w*.45,.78))
+      return true
+    }
+    return station(k,ctx,{metal:'pulley'},{w,d,fit:()=>false},article)
+  }
+  // 前台面向操作侧，门匙按格编号。热食摊用铜托和瓷盘，测绘桌下有卷筒槽。
+  const galley=/^(chowder|kettle|silverCatch|rockCrab|salt|rum)$/.test(article)
+  const desk=/^(chart|ledger|tubes|sextant|modelBoat|loupes|pearl|relic|hourglass)$/.test(article)
+  const height=counter?.99:desk?.79:galley?.9:.86
+  at(0,0,0,()=>{
+    b(galley?'salt':desk?'deck':'pitch',0,height-.061,0,2.75,.122,1.23)
+    for(const u of sides){
+      if(counter)b('caulk',0,height*.47,u*.39,2.56,height*.86,.14)
+      b(desk?'caulk':'pitch',u*1.14,(height-.12)*.5,0,.19,height-.12,1.04)
+      b(galley?'jade':'brasswork',u*1.14,.1,0,.22,.16,1.06)
+    }
+    if(article==='keys') {
+      put('keys',-.41,height,-.42,.82)
+      put('bell',.87,height,.23,.41)
+      put('ledger',-.42,height,.22,.51)
+      for(let j=0;j<4;j++)b('deck',.82,height+.14+j*.26,-.32,.79,.052,.41)
+      for(const u of sides)b('caulk',.82+u*.36,height+.52,-.32,.066,1.04,.42)
+      for(let j=0;j<2;j++)b('sail',.83,height+.2+j*.26,-.31,.4,.071,.37)
+    } else if(galley){
+      b('jade',0,height+.021,0,2.57,.044,1.14)
+      put(article,-.48,height+.043,0,.77)
+      put(article==='salt'?'rockCrab':article==='rum'?'dice':'salt',.81,height+.043,-.21,.42)
+      for(let j=0;j<4;j++)c('salt',.79,height+.086+j*.056,.35,.2,.16,.054,10)
+    } else if(desk) {
+      b('caulk',0,.24,0,2.28,.11,.86)
+      for(let j=-1;j<=1;j++)r(j?'sail':'line',[-.96,.41,j*.26],[.92,.41,j*.26],.115)
+      put(article,-.29,height,0,article==='modelBoat'?.52:.76)
+      put(article==='tubes'?'ledger':'tubes',.91,height,-.03,.43)
+    } else {
+      b('pitch',0,.18,0,2.27,.16,1.03)
+      b('pulley',0,.32,-.39,2.4,.1,.09)
+      put(article,0,height,0,.61)
+    }
+  },0,[Math.min(w/2.8,1.31),1,Math.min(d/1.32,1.17)])
+  return true
+}
+
+export function harborRoom(k,ctx,name,palette=shellFinish(name),identity='chart') {
+  const [style,,wall,trim,metal,runner]=finishes[palette]
+  const {room}=ctx,plan=room.planV4
+  const articles=tackle[name]??[identity]
+  const landmark=name==='great_lighthouse'||name==='drydock_one'
+  const stations=landmark?new Map():selectStations(plan,articles)
+  const islands=name==='quayside_chandler'?plan.clusters.filter(g=>g.asset.endsWith('.displayIsland')&&!stations.has(g.id)):[]
+  // 按层选一次工具柜。附饰在原家具局部坐标中装配，遮挡时一起退场。
+  const cabinets=new Map()
+  const levels=plan.slabs.filter(s=>s.kind!=='landing')
+  for(const [i,slab] of levels.entries()) {
+    if(!landmark||!roomVisible(ctx,slab.floor))continue
+    const groups=plan.clusters.filter(g=>g.at.y===slab.y&&!g.feature)
+    const shops=groups.filter(g=>g.workface)
+    const chosen=shops.length?shops:groups
+    const group=chosen[(name.length+i)%chosen.length]
+    if(!group)continue
+    cabinets.set(group.id,articles[i%articles.length])
+  }
+  function cabinet(q,group,width,depth,article){
+    const w=Math.min(width*.88,1.84),z=-depth*.42
+    const tall=/shelf|drawer|rack|organ|jobBoard|hearth|barrel|altar|oddsBoard/i.test(group.asset)
+    const y=tall?1.92:1.33
+    const scale=Math.min(.41,w*.35,depth*.29,article==='floatLine'?.32:.48)
+    q.box('ashportFloorDeck',0,y-.053,z+.135,w,.106,.43)
+    // 盐渍木柜包钢，铜舷窗嵌在柜门正面，两侧短链吊住搁板。
+    q.box('ashportFloorDeck',0,y-.34,z+.16,w*.87,.52,.31)
+    q.box('rivetSteel',0,y-.58,z+.18,w*.91,.065,.33)
+    const radius=Math.min(.164,w*.21)
+    q.ball('copperPatina',0,y-.338,z+.323,radius,radius,.031)
+    q.ring('brass',0,y-.338,z+.347,radius,.032)
+    q.box('rivetSteel',0,y-.338,z+.367,2*radius,.022,.02)
+    if(w>1.04)for(const u of sides){
+      for(let j=0;j<5;j++)q.ring('rivetSteel',u*w*.365,y-.51+.082*j,z+.347,.059,.016,0,j%2*.98)
+    }
+    for(const u of sides) {
+      q.box(trim,u*w*.44,y/2,z,.069,y,.071)
+      q.rod(metal,[u*w*.44,y-.38,z],[u*w*.44,y-.098,z+.3],.034)
+    }
+    prop(q,ctx,article,0,y+(article==='tideClock'?scale:0),z+.15,scale)
+    if(ctx.lod&&w>1.25) {
+      q.box('brass',0,y-.05,z+.36,w,.044,.039)
+      if(article!=='lamp')prop(q,ctx,'lamp',-w*.34,y,z+.13,.19)
+    }
+  }
+  if(name==='great_lighthouse'&&roomVisible(ctx,ctx.room.surfaces.find(s=>!s.y).floor)){
+    const service={...ctx,districtLayout:{id:ctx.room.id,views:[{angle:0}]}}
+    bystander(k,service,-3.02,0,2.42,0x9c6539,0,1.22,-1)
+  }
+  assembleCityRoom(k,ctx,{style,floor:'ashportFloorDeck',wall,trim,metal,runner,
+    clusterBase:loftingFloor,
+    lowFixture(q,group,w,d){
+      // 裁布台面和纸样与矮托同层，长臂灯可以独立让开视线。
+      if(name==='quayside_chandler'&&group.asset.endsWith('.displayIsland')&&group.workface){
+        for(const s of sides){
+          q.box('darkWood',s*w*.395,.346,0,.122,.692,d*.83)
+          q.rod('cedarWood',[s*w*.39,.19,0],[0,.68,0],.059)
+        }
+        q.box('wood',0,.728,0,w,.096,d)
+        q.box('linen',-.072*w,.788,0,.69*w,.022,d*.966)
+        for(const side of sides)q.box('velvet',-.07*w,.808,side*d*.401,w*.66,.018,.062,0,0,0,0x36557a)
+        q.rod('canvas',[.31*w,.877,-d*.48],[.31*w,.877,d*.48],.099)
+        q.box('bronze',-.14*w,.825,0,w*.56,.029,.058,0,.427)
+        return true
+      }
+      if(name==='quayside_chandler'&&group.asset.endsWith('.displayIsland')&&group.at.x===0&&group.at.z===4){
+        // 码放未裁的防水帆布，缝边色与里间长案相呼应。
+        for(const s of sides)q.box('darkWood',s*w*.31,.174,0,.14,.348,d*.924)
+        for(const [i,m] of ['canvas','felt','linen'].entries()){
+          const z=d*(i-1)*.306
+          q.rod(m,[-w*.473,.348+d*.144,z],[w*.473,.348+d*.144,z],d*.144)
+          for(const s of sides)q.ring('ropeHemp',s*w*.283,.348+d*.144,z,d*.147,.023,0,Math.PI/2)
+        }
+        return true
+      }
+      if(name==='great_lighthouse'&&!group.at.y&&group.asset.endsWith('.draftTable')){
+        for(const s of sides)q.box('darkWood',s*w*.38,.331,0,.14,.662,d*.72)
+        q.box('cedarWood',0,.72,0,w,.13,d*.81)
+        q.box('linen',-.127*w,.792,0,w*.59,.014,d*.53)
+        for(let i=0;i<3;i++)q.ring('brass',-.35+i*.347,.825,0,.225,.031,Math.PI/2)
+        return true
+      }
+      if(name==='great_lighthouse'&&!group.at.y&&!group.feature&&group.asset.endsWith('.repairBench')){
+        for(const s of sides)q.box('darkWood',s*w*.39,.37,0,.14,.74,d*.78)
+        q.box('cedarWood',0,.784,0,w,.105,d*.94)
+      }
+    },
+    slabDetail(q,s){
+      if(name==='great_lighthouse'&&!s.y){
+        // 油库入口的滴油格栅沿桶架收边，校准用的铜方位圈环绕透镜。
+        for(let i=0;i<14;i++)q.box('darkWood',-3.49,.013,1.73+i*.193,2.71,.026,.173)
+        for(const x of [-4.33,-2.31])q.box('copperPatina',x,.032,2.98,.08,.019,2.7)
+        const lens=plan.clusters.find(c=>c.feature==='lens'&&!c.at.y)
+        if(lens)q.withTransform(lens.at,()=>{
+          q.cylinder('slate',0,.012,0,1.79,1.79,.024,32)
+          for(const radius of [1.21,1.71])q.ring('brass',0,.031,0,radius,.021,Math.PI/2)
+          for(let i=0;i<32;i++){
+            const a=i*tau/32
+            q.box(i%4?'bronze':'linen',1.49*Math.sin(a),.037,1.49*Math.cos(a),.051,.021,i%4?.153:.352,0,a)
+          }
+        })
+      }
+      if(name==='quayside_chandler'&&s.y===0){
+        sailcloth(q,ctx)
+        // 帆布从卷轴铺到裁案外，地尺与缝线同向，标出实际展开长度。
+        q.withTransform({x:-2.28,z:2.03,yaw:-.087},()=>{
+          for(let i=0;i<4;i++){
+            const span=2.57-i*.382
+            q.box('canvas',(span-2.57)*.5,.014,.78-i*.518,span,.028,.53,0,0,0,0x587e89)
+            q.box('linen',(span-2.57)*.5,.034,.53-i*.518,span,.012,.035)
+            q.ring('brass',span-1.43,.049,.78-i*.518,.072,.022,Math.PI/2)
+          }
+          q.box('linen',-1.18,.034,0,.076,.016,2.06)
+        })
+        q.box('brass',-3.65,.014,2.02,.192,.027,2.72)
+        for(let i=0;i<19;i++)q.box('darkWood',-3.668,.031,.799+i*.132,i%3?.078:.148,.011,.023)
+        for(const [x,z,yaw] of [[-.42,1.9,.17],[-.66,1.58,-.36],[-.57,1.32,1.17],[-.39,1.46,-.11]])
+          q.box('canvas',x,.012,z,.27,.019,.117,0,yaw,0,yaw>0?0xc09166:0x507084)
+      }
+    },
+    clusterDetail:landmark?(q,group,w,d)=>{
+      if(cabinets.has(group.id))cabinet(q,group,w,d,cabinets.get(group.id))
+    }:undefined,
+    feature(q,group,w,d) {
+      if(name==='great_lighthouse'&&!group.at.y&&group.workface&&group.asset.endsWith('.barrelRack')){
+        // 下层油库一端为横桶，另一端是有铜箍、泵柄和放油嘴的立罐。
+        for(const x of [-.344,-.059]){
+          q.box('darkWood',x*w,.109,0,.65,.218,d*.895)
+          for(const y of [.52,1.146]){
+            q.rod('wood',[x*w,y,-.37],[x*w,y,.37],.308)
+            for(const z of [-.245,.245])q.ring('castIron',x*w,y,z,.317,.031)
+            q.ring('bronze',x*w,y,.365,.273,.027)
+            q.cylinder('brass',x*w,y-.111,.395,.049,.044,.094,8)
+          }
+        }
+        const x=.278*w
+        q.cylinder('copperPatina',x,.624,0,.385,.385,1.248,12)
+        for(const h of [.112,.979,1.239])q.ring('brass',x,h,0,.385,.04,Math.PI/2)
+        q.rod('bronze',[x,1.239,0],[x,1.627,0],.071)
+        q.rod('castIron',[x-.204,1.545,0],[x+.287,1.738,0],.048)
+        q.rod('brass',[x,.558,.26],[x,.558,.414],.048)
+        return true
+      }
+      if(name==='great_lighthouse'&&!group.at.y&&group.asset.endsWith('.draftTable')){
+        taskLamp(q,ctx,group,w*.36,-d*.297,1.61,0xffbf76,1.5)
+        return true
+      }
+      if(name==='great_lighthouse'&&!group.at.y&&!group.feature&&group.asset.endsWith('.repairBench')){
+        taskLamp(q,ctx,group,-w*.37,-.18*d,1.84,0xffd692,1.62)
+        for(const x of [-.08,.26]){
+          q.cylinder('brass',w*x,.886,0,.238,.248,.089,12)
+          q.cylinder('copperPatina',w*x,1.087,0,.141,.167,.316,12)
+          q.ring('brass',w*x,1.247,0,.144,.024,Math.PI/2)
+        }
+        return true
+      }
+      if(name==='quayside_chandler'&&group.asset.endsWith('.displayIsland')&&group.at.x===0&&group.at.z===4){
+        // 高尺与板架同时让开，三卷帆布仍压在凳上。
+        q.box('wood',w*.393,.778,-d*.314,.058,1.556,.098)
+        for(let i=0;i<6;i++)q.box('brass',w*.393,.796+i*.124,-d*.31,.071,.025,.109)
+        return true
+      }
+      if(name==='quayside_chandler'&&group.asset.endsWith('.displayIsland')&&group.workface){
+        taskLamp(q,ctx,group,-.437*w,-.36*d,1.54,0xffdfab,1.37)
+        return true
+      }
+      if(name==='p.houseboat'&&!group.at.y&&group.asset.endsWith('.hearthHood')){
+        taskLamp(q,ctx,group,-w*.424,-d*.387,1.48,0xffcd86,1.1)
+        // 船尾炉台带隔热盖，熄炉时在盖上接缆。仍在旧炉台的底座内。
+        q.box('castIron',0,.318,0,w*.924,.636,d*.903)
+        q.box('bronze',0,.349,d*.454,w*.642,.354,.053)
+        q.box('darkWood',0,.716,0,w,.148,d)
+        for(let i=0;i<4;i++)q.ring('ropeHemp',0,.831+i*.073,0,w*.309,.046,Math.PI/2)
+        q.rod('brass',[-.268,1.102,.133],[.278,1.102,-.129],.036)
+        return true
+      }
+      if(name==='p.houseboat'&&!group.at.y&&group.asset.endsWith('.crateStack')){
+        q.box('darkWood',0,.311,0,w*.78,.622,d*.81)
+        q.box('cedarWood',0,.683,0,w,.128,d)
+        for(let i=0;i<5;i++)q.ring('ropeHemp',0,.783+i*.062,0,w*.317,.038,Math.PI/2)
+        for(const s of sides)q.cylinder('bronze',s*w*.389,.894,d*.344,.043,.057,.334,8)
+        return true
+      }
+      if(group.feature==='lens')lanternOptics(q,ctx,group,w,d)
+      else if(group.feature==='keel')keelFrame(q,ctx,group,w,d)
+      else if(name==='navigation_school'&&!group.at.y&&!group.workface&&group.asset.endsWith('.scrollRack')){
+        // 靠门一列只收平放的图筒，远侧留立卷架。
+        if(group.at.z<plan.door.inside.z-1)return false
+        return dockStation(q,ctx,group,w,d,'tubes')
+      }
+      else if(name==='navigation_school'&&!group.workface&&group.asset.endsWith('.draftTable')){
+        return dockStation(q,ctx,group,w,d,group.at.y?'lens':group.at.x<0?'modelBoat':'sextant')
+      }
+      else if(islands.includes(group)){
+        // 进门先看到绳结和浮子，工具、航海图和防潮油布分岛摆放。
+        const stock=['coil','tarJar','sextant','floatLine','chart','seachest']
+        return dockStation(q,ctx,group,w,d,stock[islands.indexOf(group)%stock.length])
+      }
+      else if(name==='anchor_tavern'&&group.asset.endsWith('.barrelRack')&&!group.at.y){
+        // 门边酒桶只放一层，不盖住吧台一侧的客人。
+        for(const u of [-1,0,1])prop(q,ctx,'cask',u*w*.32,0,0,Math.min(.61,w*.24,d*.78))
+      }
+      else if(name==='anchor_tavern'&&group.asset.includes('.barCounter.L.')){
+        // 开敞的出酒台。背后是上层甲板的通路，两面都能看到招募板。
+        const {b,c}=studio(q,ctx)
+        const h=.93
+        b('pitch',0,h*.5,d*.23,w*.96,h,d*.436)
+        b('deck',0,h,d*.23,w,.117,d*.501)
+        b('caulk',-w*.37,h*.5,-d*.242,w*.22,h,d*.48)
+        b('deck',-w*.37,h,-d*.242,w*.26,.117,d*.478)
+        for(const s of sides)b('brasswork',0,h-.092,d*(.23+s*.221),w*.959,.047,.04)
+        prop(q,ctx,'rum',-w*.26,h+.059,d*.23,Math.min(.52,w*.19,d*.29))
+        for(const x of [.03,.15,.27])c('salt',w*x,h+.137,d*.265,.086,.063,.155,9)
+      }
+      else return dockStation(q,ctx,group,w,d,stations.get(group.id))
+      return true
+    },
+    upper:'ashportFloorDeck',window:palette==='chapel'?'stainedWindow':'glassWindow',
+    remap:{granite:'ashportTarGranite',wood:'ashportFloorDeck',zincRoof:'ashportRoofZinc',gold:'brass'}})
+  commonCityFurniture(k,ctx)
+  if(!landmark)return true
+  // 保留灯塔检修柜与干坞工具柜，跟随原有夹层和灯位。
+  if(name==='great_lighthouse')lighthouseRail(k,ctx)
+  return true
+}
+
 export function build(k,ctx) {
   const name=slug(ctx),profile=rooms[name]
   if(!profile)return false
   const {palette,zones}=profile
+  if(ctx.room?.planV4)return harborRoom(k,ctx,name,palette,zones[0]?.item)
   const [style,floor,wall,trim,metal,runner]=finishes[palette]
   const p={name,palette,style,floor,wall,trim,metal,runner,
     upper:palette==='beacon'?'slate':'wood',

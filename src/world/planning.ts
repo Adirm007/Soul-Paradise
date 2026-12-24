@@ -259,11 +259,75 @@ import { block, invariant } from './cities/types.ts'
 import { digest } from './cities/settlement.ts'
 import { axis } from './passage.ts'
 
+import type { Connection, DistrictLayout, Lot, Surface, V3 } from './space3d/types.ts'
+import { compileDistrict } from './space3d/compile.ts'
+import { elevationAt, lerp2 } from './space3d/polygon.ts'
+import { lotAt, stepAnchors, translated } from './space3d/connection.ts'
+
+// 沿原街真实外缘接出新巷。朝向、天井、错台级数和店面宽度由新街编号固定。
+export function extendDistrict(parent:DistrictLayout,id:string,dx:number,dz:number){
+  const seed=parseInt(digest(id).slice(0,6),16)
+  const portals=parent.surfaces.flatMap(s=>s.outline.flatMap((a,i)=>{
+    const b=s.outline[(i+1)%s.outline.length]!
+    return [.5,.25,.75].flatMap(t=>{
+      const p=lerp2(a,b,t),at={...p,y:elevationAt(s,p)}
+      if(parent.lots.some(l=>lotAt(l,at,1.4))||s.edge[i]?.kind==='water')return []
+      const score=p.x*dx+p.z*dz-.2*Math.abs(p.x*dz-p.z*dx)-.1*Math.abs(at.y)
+      return [{surface:s.id,at:translated(at,parent.origin),score}]
+    })
+  })).sort((a,b)=>b.score-a.score)
+  const entrance=portals[0]
+  invariant(entrance,'此侧缺少稳固街口。')
+  const {surface,at}=entrance
+  const offset=(u:number,v:number,y=0)=>({x:dx*u-dz*v,y,z:dz*u+dx*v})
+  const origin=translated(at,offset(21+seed%4,0))
+  const steps=9+seed%5,h=steps/6,turn=(seed%3-1)*1.25
+  const edge=1+steps*.3,end=13+seed%4
+  const slab=(slug:string,layer:number,outline:V3[],y:number):Surface=>({
+    id:id+'.s.'+slug,kind:layer?'terrace':'lane',layer,outline,holes:[],elevation:{kind:'flat',y},
+    material:parent.surfaces[0]!.material,edge:outline.map(()=>({kind:'open'}))})
+  const lower=slab('court',0,[offset(-13,-4),offset(-9,-6),offset(1,-5),offset(1,6),offset(-6,6),offset(-13,4)],0)
+  const upper=slab('rise',1,[offset(edge,-5),offset(end,-6),offset(end,4),offset(end-3,6),offset(edge,5)],h)
+  const a=offset(1,turn),b=offset(edge,turn,h)
+  const lots:Lot[]=[]
+  for(const [u,v,w,y] of [[-9,-1,5,0],[-2,-1,5.5,0],[-6,1,6,0],[edge+3,1,5,h],[end-3,-1,5,h]] as const){
+    const z=v*(3+((seed>>lots.length)&1)*.5)
+    const footprint=[offset(u-w/2,z),offset(u+w/2,z),offset(u+w/2,z+v*5),offset(u-w/2,z+v*5)]
+    lots.push({owner:id+'.infill.'+lots.length,footprint,base:{y,plinth:.4},yaw:Math.atan2(dz*v,-dx*v),
+      stories:1+(seed+lots.length)%3,roof:'gable',facade:{edge:0,bays:[]},hookId:'mdl.'+id})
+  }
+  const layout:DistrictLayout={id,origin,bands:[0,h],surfaces:[lower,upper],lots,connections:[{
+    id:id+'.c.rise',kind:'straight',from:{at:a,surface:lower.id},to:{at:b,surface:upper.id},
+    width:2.4,steps:{riser:1/6,tread:.3,anchors:stepAnchors([a,b],steps)},centerline:[a,b],clearance:3}],
+    backdrop:[],framing:[],spawn:{at:offset(-9,0),surface:lower.id,facing:Math.atan2(dx,dz)},
+    views:[{id:id+'.view',at:offset(-11,0),angle:Math.atan2(dx,dz),note:'沿错落店檐望向高街'}],gates:[]}
+  const to=translated(origin,offset(-13,0))
+  const connection:Connection={id:parent.id+'~'+id,kind:'bridge',from:{surface,at},to:{surface:lower.id,at:to},
+    width:2.4,centerline:[at,to],clearance:3}
+  return {layout,connection}
+}
+
 // 规划阶段只提交街名和方向，承载面由本地从已成立街口推出。
 // 在副本中写增量，重访时与同版资料叠合，不重抽聚落种子。
 export function planStreet(journal:Journal,city:Atlas,name:unknown,side:unknown) {
   invariant(validName(name)&&isFacing(side),'请给出街名与相邻的方向。')
   const from=block(city,journal.visit!.district),[dx,dz]=axis[side]
+  const base=city.compiledV4?.districts[from.id]
+  if(base){
+    invariant(!city.gates.some(g=>g.district===from.id&&g.side===side),'这条通路须留给原城门。')
+    const id=city.id+'.d.new_'+digest(from.id+'/'+name)
+    const {layout,connection}=extendDistrict(base.layout,id,dx,dz)
+    const space=compileDistrict(layout),center=layout.origin
+    const width=space.bounds.max.x-space.bounds.min.x,depth=space.bounds.max.z-space.bounds.min.z
+    invariant(!city.districts.some(d=>sameName(d.name)===sameName(name)||
+      Math.abs(center.x-d.center.x)<(width+d.width)/2&&Math.abs(center.z-d.center.z)<(depth+d.depth)/2),
+      '同名地段或相邻地块已占用。')
+    const delta=journal.changes[city.id]??={streets:[],shops:[]}
+    delta.streets.push({district:{id,name,role:from.name+'延伸出的阶巷',level:from.level,
+      center,width,depth,civic:from.civic,model:true,adj:[from.id],layoutV4:layout},
+      road:{from:from.id,to:id,width:connection.width,kind:'street'},connectionV4:connection})
+    return id
+  }
   const center={x:from.center.x+132*dx,y:from.center.y,z:from.center.z+108*dz}
   invariant(!city.districts.some(d=>sameName(d.name)===sameName(name)||
     Math.abs(center.x-d.center.x)<(96+d.width)/2+12&&Math.abs(center.z-d.center.z)<(48+d.depth)/2+12),

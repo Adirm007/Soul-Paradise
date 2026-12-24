@@ -1848,7 +1848,7 @@ class GLTFMeshGpuInstancing {
 		const extensionDef = nodeDef.extensions[ this.name ];
 		const attributesDef = extensionDef.attributes;
 
-		// @TODO: Can we support InstancedMesh + SkinnedMesh?
+		// Combined InstancedMesh and SkinnedMesh handling is not implemented here.
 
 		const pending = [];
 		const attributes = {};

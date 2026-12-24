@@ -12,7 +12,7 @@ export {buildInfill} from './facades.js'
 export const cityId='alden'
 export const rendersFurniture=true
 export const ownsStreetBed=true
-// 套件和室内识别物使用同一局部变换。门口与 S4 简装内景 z=2 重合。
+// 旧档的手工摆件标记也作为新楼板的行业识别物。旧坐标只供没有楼板计划的场景使用。
 const shells={
   literacy_hall:["shellGuild","slateBoard",-2.03,0,1.25,0.65],
   long_table:["shellTavern","porridge",0,1.13,-1.8,0.82],
@@ -80,7 +80,6 @@ const supplements={
     for(let j=0;j<8;j++)b('bronze',0,2.19,-2.68,2.29,.098,.086,0,0,j*Math.PI/8)
   },
   harvest_stage(k,ctx){
-    k.add('piano',{x:-1.44,y:1.14,z:-1.86,scale:.56})
     for(const x of [-2.28,2.28])prop(k,ctx,'sheaf',x,1.13,-1.91,.67)
   }
 }
@@ -101,7 +100,6 @@ function shellRoom(k,ctx,name,shell,dress) {
       k.add('table',{x:cx,z:cz,scale:[workshop?1.06:1.42,y/.9,.96],tier:2})
       prop(k,ctx,goods,cx,y,cz,size)
       if(name==='harvest_stage') {
-        k.add('piano',{x:-2.56,z:.1,scale:.71})
         for(const u of [-1,1])prop(k,ctx,'sheaf',u*1.87,0,-.91,.74)
       } else supplements[name]?.(k,ctx)
     } else {
@@ -150,7 +148,9 @@ for(const name of Object.keys(buildings.profiles))register(name,buildings.build,
 for(const name of Object.keys(rooms.rooms))register(name+'.i.main',rooms.build,rooms.plan(name))
 for(const [name,[shell,...dress]] of Object.entries(shells)) {
   if(rooms.rooms[name])continue
-  register(name+'.i.main',(k,ctx)=>shellRoom(k,ctx,name,shell,dress),{shell,doorZ:2})
+  register(name+'.i.main',(k,ctx)=>ctx.room?.planV4
+    ? rooms.build(k,ctx,dress[0])
+    : shellRoom(k,ctx,name,shell,dress),{shell,doorZ:2})
 }
 export const hooks=Object.freeze(entries)
 export const zones=Object.freeze(Object.fromEntries(Object.values(hooks).filter(x=>x.zones).map(x=>[x.id,x.zones])))

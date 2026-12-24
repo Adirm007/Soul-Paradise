@@ -53,12 +53,12 @@ export function extract(target:string) {
     assert.deepEqual(fileInfo(root,f.path),f);
   assert.equal(index.cover.original,fileInfo(project,coverFile).sha256);
   assert.equal(cityManifest.cities.length,8);
-  assert.equal(index.scene.cities.length,64);
+  assert.equal(index.scene.cities.length,65); // 八城各八件，另有布莱克韦尔的对岸模块。
   for(const {id} of cityManifest.cities) {
     const prefix='web/world/scene-assets/cities/'+id+'/';
     assert.deepEqual(index.scene.cities.filter((f:{path:string})=>f.path.startsWith(prefix))
       .map((f:{path:string})=>f.path.slice(prefix.length)).sort(),
-      ['districts.js','facades.js','hooks.json','index.js','interiors.js','landmarks.js','materials.js','props.js']);
+      [...(id==='blackwell'?['banks.js']:[]),'districts.js','facades.js','hooks.json','index.js','interiors.js','landmarks.js','materials.js','props.js']);
   }
   const scenery=[...index.scene.adapters,...index.scene.cities,...index.scene.kits,
     ...index.scene.batches.flatMap((b:{files:unknown[]})=>b.files)];

@@ -598,13 +598,12 @@ test('常住只保入口的床和门，空地与山后重建，撤回居民不�
   assert.deepEqual(front().decks[0]!.beds,beds);
   assert.ok(observe(s,kit).here.settled);
   const walk=(zone:string)=>play({type:'walk',to:observe(s,kit).space.connections.find(c=>c.toDeck===zone)!.to});
-  if(observe(s,kit).space.connections.some(c=>c.toDeck==='approach')) walk('approach');
-  walk('fork');
+  walk(s.map.sites[s.at]!.space.semantic!.main[1]!);
+  play({type:'walk',to:position(observe(s,kit).space.deck!)});
   const outside=observe(s,kit);
   assert.equal(outside.here.settled,false);
   assert.equal(outside.here.sky,'eternal');
   play(outside.wilderness!.action!);
-  if(observe(s,kit).space.connections.some(c=>c.toDeck==='approach')) walk('approach');
   walk('entry');
   choose('town/withdraw');
   assert.equal(observe(s,kit).here.settled,false);

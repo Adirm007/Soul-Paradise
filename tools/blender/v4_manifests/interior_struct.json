@@ -1,0 +1,9362 @@
+{
+  "version": 1,
+  "kit": "interior",
+  "up": "+Y",
+  "front": "+Z",
+  "unit": "m",
+  "assets": {
+    "interior.mezzanine.straight.d18": {
+      "file": "v4_struct/mezzanine.straight.d18.glb",
+      "sha256": "a9dbffce904cdf5bc11e67fd742a19c7ed3a264f10fc59da16a41d86d01fedc8",
+      "bytes": 154808,
+      "dimensions": [
+        8.0,
+        1.32,
+        1.8
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -0.9
+        ],
+        [
+          4.0,
+          1.32,
+          0.9
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "mezzanine",
+      "size": "d18",
+      "nominalDimensions": [
+        8,
+        0.35,
+        1.8
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1952,
+        "lod1": 216
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          0.9
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -0.9,
+            0.9
+          ]
+        ]
+      },
+      "lod1": {
+        "file": "v4_struct/mezzanine.straight.d18.lod1.glb",
+        "sha256": "7c4e2d18a41f9e850868682e1a9872e2b38a0d10101c24f3a87503c26f7a3008",
+        "bytes": 20764,
+        "dimensions": [
+          8.0,
+          1.32,
+          1.8
+        ],
+        "bounds": [
+          [
+            -4.0,
+            0.0,
+            -0.9
+          ],
+          [
+            4.0,
+            1.32,
+            0.9
+          ]
+        ],
+        "materials": [
+          "iron",
+          "parquet",
+          "timberFrame",
+          "wood"
+        ]
+      }
+    },
+    "interior.mezzanine.straight.d27": {
+      "file": "v4_struct/mezzanine.straight.d27.glb",
+      "sha256": "304e63154527eaa7ac395aa908d0cae73ca6d466416ebbc6e4a2728fbbce8408",
+      "bytes": 57236,
+      "dimensions": [
+        8.0,
+        1.32,
+        2.7
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -1.35
+        ],
+        [
+          4.0,
+          1.32,
+          1.35
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "mezzanine",
+      "size": "d27",
+      "nominalDimensions": [
+        8,
+        0.35,
+        2.7
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 672
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          1.35
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -1.35,
+            1.35
+          ]
+        ]
+      }
+    },
+    "interior.mezzanine.L.d18": {
+      "file": "v4_struct/mezzanine.L.d18.glb",
+      "sha256": "f80766e7d14ffea0bc2c7e5b7c6e5a7b5d54ce46cb0f1713f2b58902d14d6b79",
+      "bytes": 78292,
+      "dimensions": [
+        8.0,
+        1.32,
+        5.4
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -0.9
+        ],
+        [
+          4.0,
+          1.32,
+          4.5
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "mezzanine",
+      "size": "d18",
+      "nominalDimensions": [
+        8,
+        0.35,
+        1.8
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 948
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          0.9
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -0.9,
+            0.9
+          ],
+          [
+            -4,
+            -2.2,
+            0.9,
+            4.5
+          ]
+        ]
+      }
+    },
+    "interior.mezzanine.L.d27": {
+      "file": "v4_struct/mezzanine.L.d27.glb",
+      "sha256": "4a62c14a5db76b126d503dd186b9474fc7e9b7091d3ce8aa2fa78b429e17dfbd",
+      "bytes": 78328,
+      "dimensions": [
+        8.0,
+        1.32,
+        6.3
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -1.35
+        ],
+        [
+          4.0,
+          1.32,
+          4.95
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "mezzanine",
+      "size": "d27",
+      "nominalDimensions": [
+        8,
+        0.35,
+        2.7
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 948
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          1.35
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -1.35,
+            1.35
+          ],
+          [
+            -4,
+            -1.3,
+            1.35,
+            4.95
+          ]
+        ]
+      }
+    },
+    "interior.mezzanine.U.d18": {
+      "file": "v4_struct/mezzanine.U.d18.glb",
+      "sha256": "b191139d201224b8cabd513e9176b2db5a37e746eeff54453522e7cf21f84720",
+      "bytes": 245724,
+      "dimensions": [
+        8.0,
+        1.32,
+        5.4
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -0.9
+        ],
+        [
+          4.0,
+          1.32,
+          4.5
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "U",
+      "family": "mezzanine",
+      "size": "d18",
+      "nominalDimensions": [
+        8,
+        0.35,
+        1.8
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 3144,
+        "lod1": 432
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          0.9
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -0.9,
+            0.9
+          ],
+          [
+            -4,
+            -2.2,
+            0.9,
+            4.5
+          ],
+          [
+            2.2,
+            4,
+            0.9,
+            4.5
+          ]
+        ]
+      },
+      "lod1": {
+        "file": "v4_struct/mezzanine.U.d18.lod1.glb",
+        "sha256": "92fcf9014cc80b57e68ebef5c487992c403997ea1f7790826a942edfcc557c48",
+        "bytes": 37012,
+        "dimensions": [
+          8.0,
+          1.32,
+          5.4
+        ],
+        "bounds": [
+          [
+            -4.0,
+            0.0,
+            -0.9
+          ],
+          [
+            4.0,
+            1.32,
+            4.5
+          ]
+        ],
+        "materials": [
+          "iron",
+          "parquet",
+          "timberFrame",
+          "wood"
+        ]
+      }
+    },
+    "interior.mezzanine.U.d27": {
+      "file": "v4_struct/mezzanine.U.d27.glb",
+      "sha256": "6b3550a24aef3110728e4342996f36d125f24f777dc50148edeeeff946eeb958",
+      "bytes": 99436,
+      "dimensions": [
+        8.0,
+        1.32,
+        6.3
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -1.35
+        ],
+        [
+          4.0,
+          1.32,
+          4.95
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "U",
+      "family": "mezzanine",
+      "size": "d27",
+      "nominalDimensions": [
+        8,
+        0.35,
+        2.7
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        1.8
+      ],
+      "triangles": {
+        "lod0": 1224
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          1.35
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -1.35,
+            1.35
+          ],
+          [
+            -4,
+            -1.3,
+            1.35,
+            4.95
+          ],
+          [
+            1.3,
+            4,
+            1.35,
+            4.95
+          ]
+        ]
+      }
+    },
+    "interior.mezzanine.ring.d18": {
+      "file": "v4_struct/mezzanine.ring.d18.glb",
+      "sha256": "961a3b44259993bc28e14235c53b55c969f2f7951f3ac7673b8154cff59b640e",
+      "bytes": 295012,
+      "dimensions": [
+        8.0,
+        1.32,
+        7.2
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -0.9
+        ],
+        [
+          4.0,
+          1.32,
+          6.3
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ring",
+      "family": "mezzanine",
+      "size": "d18",
+      "nominalDimensions": [
+        8,
+        0.35,
+        1.8
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        2.7
+      ],
+      "triangles": {
+        "lod0": 3792,
+        "lod1": 588
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          0.9
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -0.9,
+            0.9
+          ],
+          [
+            -4,
+            -2.2,
+            0.9,
+            4.5
+          ],
+          [
+            2.2,
+            4,
+            0.9,
+            4.5
+          ],
+          [
+            -4,
+            4,
+            4.5,
+            6.3
+          ]
+        ]
+      },
+      "lod1": {
+        "file": "v4_struct/mezzanine.ring.d18.lod1.glb",
+        "sha256": "4c6e78ce0a66e6a2f2ee2fcdb078d299ed473f4389e3cd8329b85def0cb1455b",
+        "bytes": 48628,
+        "dimensions": [
+          8.0,
+          1.32,
+          7.2
+        ],
+        "bounds": [
+          [
+            -4.0,
+            0.0,
+            -0.9
+          ],
+          [
+            4.0,
+            1.32,
+            6.3
+          ]
+        ],
+        "materials": [
+          "iron",
+          "parquet",
+          "timberFrame",
+          "wood"
+        ]
+      }
+    },
+    "interior.mezzanine.ring.d27": {
+      "file": "v4_struct/mezzanine.ring.d27.glb",
+      "sha256": "0950490c4625836c14b963c8ebd4f32397d06136119cf97b1279d9430c5a414d",
+      "bytes": 112624,
+      "dimensions": [
+        8.0,
+        1.32,
+        9.0
+      ],
+      "bounds": [
+        [
+          -4.0,
+          0.0,
+          -1.35
+        ],
+        [
+          4.0,
+          1.32,
+          7.65
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "parquet",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ring",
+      "family": "mezzanine",
+      "size": "d27",
+      "nominalDimensions": [
+        8,
+        0.35,
+        2.7
+      ],
+      "anchor": "socket",
+      "centerXZ": [
+        0.0,
+        3.15
+      ],
+      "triangles": {
+        "lod0": 1404
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.mezzanine",
+      "mount": {
+        "deckY": 0.35,
+        "gate": [
+          0,
+          0.35,
+          1.35
+        ],
+        "rects": [
+          [
+            -4,
+            4,
+            -1.35,
+            1.35
+          ],
+          [
+            -4,
+            -1.3,
+            1.35,
+            4.95
+          ],
+          [
+            1.3,
+            4,
+            1.35,
+            4.95
+          ],
+          [
+            -4,
+            4,
+            4.95,
+            7.65
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.rect.h045": {
+      "file": "v4_struct/stageRiser.rect.h045.glb",
+      "sha256": "ae350db20fced8a556b5411fa21a0a025bc6287ffaf06842a59d0a309596cab4",
+      "bytes": 65492,
+      "dimensions": [
+        6.0,
+        0.45,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.45,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "stageRiser",
+      "size": "h045",
+      "nominalDimensions": [
+        6,
+        0.45,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 744
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.45,
+        "outline": [
+          [
+            -3,
+            -0.9
+          ],
+          [
+            3,
+            -0.9
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ]
+        ],
+        "entry": [
+          0,
+          0.45,
+          -0.9
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 3,
+        "width": 1.95,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.rect.h09": {
+      "file": "v4_struct/stageRiser.rect.h09.glb",
+      "sha256": "add12a7a45cf85d835a353697ee0c4be04a163e5d9bcc3bfdb30018f718e6321",
+      "bytes": 85080,
+      "dimensions": [
+        6.0,
+        0.9,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.9,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "stageRiser",
+      "size": "h09",
+      "nominalDimensions": [
+        6,
+        0.9,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 984
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.9,
+        "outline": [
+          [
+            -3,
+            -1.8
+          ],
+          [
+            3,
+            -1.8
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ]
+        ],
+        "entry": [
+          0,
+          0.9,
+          -1.8
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 6,
+        "width": 1.95,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.rect.h12": {
+      "file": "v4_struct/stageRiser.rect.h12.glb",
+      "sha256": "a4c0e6f84d62afd95a8e3c55c5e9a634694f8865bddb037b6304b9d00ab3b008",
+      "bytes": 98136,
+      "dimensions": [
+        6.0,
+        1.2,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          1.2,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "stageRiser",
+      "size": "h12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 1144
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 1.2,
+        "outline": [
+          [
+            -3,
+            -2.4
+          ],
+          [
+            3,
+            -2.4
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ]
+        ],
+        "entry": [
+          0,
+          1.2,
+          -2.4
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.95,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ],
+          [
+            0,
+            1.05,
+            -2.1
+          ],
+          [
+            0,
+            1.2,
+            -2.4
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.apse.h045": {
+      "file": "v4_struct/stageRiser.apse.h045.glb",
+      "sha256": "f67ec56082a21cf3f61c02eb33eb1edde10c25099d1c1c80eae15f4af8228049",
+      "bytes": 65844,
+      "dimensions": [
+        6.0,
+        0.45,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.45,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "checkerMarble",
+        "darkWood",
+        "marble",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "apse",
+      "family": "stageRiser",
+      "size": "h045",
+      "nominalDimensions": [
+        6,
+        0.45,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 800
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.45,
+        "outline": [
+          [
+            -3,
+            -0.9
+          ],
+          [
+            3,
+            -0.9
+          ],
+          [
+            3.0,
+            -1.26
+          ],
+          [
+            2.924784,
+            -1.869707
+          ],
+          [
+            2.702907,
+            -2.448841
+          ],
+          [
+            2.345494,
+            -2.968362
+          ],
+          [
+            1.870469,
+            -3.402218
+          ],
+          [
+            1.301651,
+            -3.728655
+          ],
+          [
+            0.667563,
+            -3.931302
+          ],
+          [
+            0.0,
+            -4.0
+          ],
+          [
+            -0.667563,
+            -3.931302
+          ],
+          [
+            -1.301651,
+            -3.728655
+          ],
+          [
+            -1.870469,
+            -3.402218
+          ],
+          [
+            -2.345494,
+            -2.968362
+          ],
+          [
+            -2.702907,
+            -2.448841
+          ],
+          [
+            -2.924784,
+            -1.869707
+          ],
+          [
+            -3.0,
+            -1.26
+          ]
+        ],
+        "entry": [
+          0,
+          0.45,
+          -0.9
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 3,
+        "width": 2.4,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.apse.h09": {
+      "file": "v4_struct/stageRiser.apse.h09.glb",
+      "sha256": "e0ca604727a2a90a1127ea1587fefc2b25df2124514ae78cf0190f8a65e2f319",
+      "bytes": 85432,
+      "dimensions": [
+        6.0,
+        0.9,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.9,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "checkerMarble",
+        "darkWood",
+        "marble",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "apse",
+      "family": "stageRiser",
+      "size": "h09",
+      "nominalDimensions": [
+        6,
+        0.9,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 1040
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.9,
+        "outline": [
+          [
+            -3,
+            -1.8
+          ],
+          [
+            3,
+            -1.8
+          ],
+          [
+            3.0,
+            -2.16
+          ],
+          [
+            2.924784,
+            -2.569439
+          ],
+          [
+            2.702907,
+            -2.958346
+          ],
+          [
+            2.345494,
+            -3.307221
+          ],
+          [
+            1.870469,
+            -3.59857
+          ],
+          [
+            1.301651,
+            -3.817783
+          ],
+          [
+            0.667563,
+            -3.953867
+          ],
+          [
+            0.0,
+            -4.0
+          ],
+          [
+            -0.667563,
+            -3.953867
+          ],
+          [
+            -1.301651,
+            -3.817783
+          ],
+          [
+            -1.870469,
+            -3.59857
+          ],
+          [
+            -2.345494,
+            -3.307221
+          ],
+          [
+            -2.702907,
+            -2.958346
+          ],
+          [
+            -2.924784,
+            -2.569439
+          ],
+          [
+            -3.0,
+            -2.16
+          ]
+        ],
+        "entry": [
+          0,
+          0.9,
+          -1.8
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 6,
+        "width": 2.4,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.apse.h12": {
+      "file": "v4_struct/stageRiser.apse.h12.glb",
+      "sha256": "3c48112a440eb91a026bb6ad952cbfaacf7a2fc3ded4f46adf95f2618e82eba2",
+      "bytes": 98488,
+      "dimensions": [
+        6.0,
+        1.2,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          1.2,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "checkerMarble",
+        "darkWood",
+        "marble",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "apse",
+      "family": "stageRiser",
+      "size": "h12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 1200
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 1.2,
+        "outline": [
+          [
+            -3,
+            -2.4
+          ],
+          [
+            3,
+            -2.4
+          ],
+          [
+            3.0,
+            -2.76
+          ],
+          [
+            2.924784,
+            -3.035926
+          ],
+          [
+            2.702907,
+            -3.298016
+          ],
+          [
+            2.345494,
+            -3.533127
+          ],
+          [
+            1.870469,
+            -3.729471
+          ],
+          [
+            1.301651,
+            -3.877201
+          ],
+          [
+            0.667563,
+            -3.968911
+          ],
+          [
+            0.0,
+            -4.0
+          ],
+          [
+            -0.667563,
+            -3.968911
+          ],
+          [
+            -1.301651,
+            -3.877201
+          ],
+          [
+            -1.870469,
+            -3.729471
+          ],
+          [
+            -2.345494,
+            -3.533127
+          ],
+          [
+            -2.702907,
+            -3.298016
+          ],
+          [
+            -2.924784,
+            -3.035926
+          ],
+          [
+            -3.0,
+            -2.76
+          ]
+        ],
+        "entry": [
+          0,
+          1.2,
+          -2.4
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 2.4,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ],
+          [
+            0,
+            1.05,
+            -2.1
+          ],
+          [
+            0,
+            1.2,
+            -2.4
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.thrust.h045": {
+      "file": "v4_struct/stageRiser.thrust.h045.glb",
+      "sha256": "fbbf14f1f79659818cbc30be34c24a823b63b68e768fb8f9245f49bcfee8c8c3",
+      "bytes": 33876,
+      "dimensions": [
+        6.0,
+        0.45,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.45,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "thrust",
+      "family": "stageRiser",
+      "size": "h045",
+      "nominalDimensions": [
+        6,
+        0.45,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 384
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.45,
+        "outline": [
+          [
+            -1.42,
+            -0.9
+          ],
+          [
+            1.42,
+            -0.9
+          ],
+          [
+            1.72,
+            -1.2
+          ],
+          [
+            1.72,
+            -1.58
+          ],
+          [
+            3,
+            -1.58
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -1.58
+          ],
+          [
+            -1.72,
+            -1.58
+          ],
+          [
+            -1.72,
+            -1.2
+          ]
+        ],
+        "entry": [
+          0,
+          0.45,
+          -0.9
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 3,
+        "width": 1.56,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.thrust.h09": {
+      "file": "v4_struct/stageRiser.thrust.h09.glb",
+      "sha256": "cb635cf3c6ce06b01434fd3a37c677191f9713e6b5296aab1c368485af44dd6b",
+      "bytes": 53464,
+      "dimensions": [
+        6.0,
+        0.9,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.9,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "thrust",
+      "family": "stageRiser",
+      "size": "h09",
+      "nominalDimensions": [
+        6,
+        0.9,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 624
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.9,
+        "outline": [
+          [
+            -1.42,
+            -1.8
+          ],
+          [
+            1.42,
+            -1.8
+          ],
+          [
+            1.72,
+            -2.1
+          ],
+          [
+            1.72,
+            -2.48
+          ],
+          [
+            3,
+            -2.48
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -2.48
+          ],
+          [
+            -1.72,
+            -2.48
+          ],
+          [
+            -1.72,
+            -2.1
+          ]
+        ],
+        "entry": [
+          0,
+          0.9,
+          -1.8
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 6,
+        "width": 1.56,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.thrust.h12": {
+      "file": "v4_struct/stageRiser.thrust.h12.glb",
+      "sha256": "b52dbc807acb83fdeb884089498bd232f1bf64a7b5328d721313d9d9281c1e8d",
+      "bytes": 66524,
+      "dimensions": [
+        6.0,
+        1.2,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          1.2,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "thrust",
+      "family": "stageRiser",
+      "size": "h12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 784
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 1.2,
+        "outline": [
+          [
+            -1.42,
+            -2.4
+          ],
+          [
+            1.42,
+            -2.4
+          ],
+          [
+            1.72,
+            -2.7
+          ],
+          [
+            1.72,
+            -3.08
+          ],
+          [
+            3,
+            -3.08
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -3.08
+          ],
+          [
+            -1.72,
+            -3.08
+          ],
+          [
+            -1.72,
+            -2.7
+          ]
+        ],
+        "entry": [
+          0,
+          1.2,
+          -2.4
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.56,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ],
+          [
+            0,
+            1.05,
+            -2.1
+          ],
+          [
+            0,
+            1.2,
+            -2.4
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.tiered.h045": {
+      "file": "v4_struct/stageRiser.tiered.h045.glb",
+      "sha256": "7b87fedf97c898cd6011208bdf0cd6cafb42681bd76798e31b1a3737533c3c12",
+      "bytes": 30032,
+      "dimensions": [
+        6.0,
+        0.45,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.45,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "stageRiser",
+      "size": "h045",
+      "nominalDimensions": [
+        6,
+        0.45,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 320
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.45,
+        "outline": [
+          [
+            -2.45,
+            -0.9
+          ],
+          [
+            2.45,
+            -0.9
+          ],
+          [
+            3,
+            -1.36
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -1.36
+          ]
+        ],
+        "entry": [
+          0,
+          0.45,
+          -0.9
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 3,
+        "width": 4.8,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.tiered.h09": {
+      "file": "v4_struct/stageRiser.tiered.h09.glb",
+      "sha256": "91c0bbc96ef8b3e0d741d12b8d29fdc4d3d4349b1ec4ecd7b89d905865f071f6",
+      "bytes": 49624,
+      "dimensions": [
+        6.0,
+        0.9,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          0.9,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "stageRiser",
+      "size": "h09",
+      "nominalDimensions": [
+        6,
+        0.9,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 560
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 0.9,
+        "outline": [
+          [
+            -2.45,
+            -1.8
+          ],
+          [
+            2.45,
+            -1.8
+          ],
+          [
+            3,
+            -2.26
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -2.26
+          ]
+        ],
+        "entry": [
+          0,
+          0.9,
+          -1.8
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 6,
+        "width": 4.8,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ]
+        ]
+      }
+    },
+    "interior.stageRiser.tiered.h12": {
+      "file": "v4_struct/stageRiser.tiered.h12.glb",
+      "sha256": "b99648efe4434960423173b623668e06e59b187f49b1709ecb1aa7d155b57fb1",
+      "bytes": 62680,
+      "dimensions": [
+        6.0,
+        1.2,
+        4.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          0.0,
+          -4.0
+        ],
+        [
+          3.0,
+          1.2,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "marble",
+        "parquet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "stageRiser",
+      "size": "h12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        4
+      ],
+      "anchor": "ground-front-center",
+      "centerXZ": [
+        0.0,
+        -2.0
+      ],
+      "triangles": {
+        "lod0": 720
+      },
+      "collider": "box",
+      "walk": "deck",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.landing",
+      "mount": {
+        "deckY": 1.2,
+        "outline": [
+          [
+            -2.45,
+            -2.4
+          ],
+          [
+            2.45,
+            -2.4
+          ],
+          [
+            3,
+            -2.86
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            -3,
+            -2.86
+          ]
+        ],
+        "entry": [
+          0,
+          1.2,
+          -2.4
+        ]
+      },
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 4.8,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            -0.0
+          ],
+          [
+            0,
+            0.15,
+            -0.3
+          ],
+          [
+            0,
+            0.3,
+            -0.6
+          ],
+          [
+            0,
+            0.45,
+            -0.9
+          ],
+          [
+            0,
+            0.6,
+            -1.2
+          ],
+          [
+            0,
+            0.75,
+            -1.5
+          ],
+          [
+            0,
+            0.9,
+            -1.8
+          ],
+          [
+            0,
+            1.05,
+            -2.1
+          ],
+          [
+            0,
+            1.2,
+            -2.4
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.octagon.d06": {
+      "file": "v4_struct/sunkenPit.octagon.d06.glb",
+      "sha256": "e79cc9782e5b8543bec04503ca080315a73f7b8685a8bbd58a61bf1e279c4c76",
+      "bytes": 50576,
+      "dimensions": [
+        6.0,
+        0.67,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -0.67,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "octagon",
+      "family": "sunkenPit",
+      "size": "d06",
+      "nominalDimensions": [
+        6,
+        0.6,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 608
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 4,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -0.6,
+        "outline": [
+          [
+            1.242641,
+            3.0
+          ],
+          [
+            3.0,
+            1.242641
+          ],
+          [
+            3.0,
+            -1.242641
+          ],
+          [
+            1.242641,
+            -3.0
+          ],
+          [
+            -1.242641,
+            -3.0
+          ],
+          [
+            -3.0,
+            -1.242641
+          ],
+          [
+            -3.0,
+            1.242641
+          ],
+          [
+            -1.242641,
+            3.0
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.octagon.d12": {
+      "file": "v4_struct/sunkenPit.octagon.d12.glb",
+      "sha256": "0bf8b95f29abca69325237c1024d5a9043cf57f5e871a1925ac2108e39b60979",
+      "bytes": 64976,
+      "dimensions": [
+        6.0,
+        1.27,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -1.27,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "octagon",
+      "family": "sunkenPit",
+      "size": "d12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 800
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ],
+          [
+            0,
+            -0.75,
+            1.5
+          ],
+          [
+            0,
+            -0.9,
+            1.2
+          ],
+          [
+            0,
+            -1.05,
+            0.9
+          ],
+          [
+            0,
+            -1.2,
+            0.6
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -1.2,
+        "outline": [
+          [
+            1.242641,
+            3.0
+          ],
+          [
+            3.0,
+            1.242641
+          ],
+          [
+            3.0,
+            -1.242641
+          ],
+          [
+            1.242641,
+            -3.0
+          ],
+          [
+            -1.242641,
+            -3.0
+          ],
+          [
+            -3.0,
+            -1.242641
+          ],
+          [
+            -3.0,
+            1.242641
+          ],
+          [
+            -1.242641,
+            3.0
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.octagon.d24": {
+      "file": "v4_struct/sunkenPit.octagon.d24.glb",
+      "sha256": "117e07f18bf5d69f1a92b4a62f855bf77ba0be43916203fe5f179f1c77db6be2",
+      "bytes": 86580,
+      "dimensions": [
+        6.0,
+        2.47,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -2.47,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "octagon",
+      "family": "sunkenPit",
+      "size": "d24",
+      "nominalDimensions": [
+        6,
+        2.4,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1088
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.171429,
+        "tread": 0.3,
+        "n": 14,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.171429,
+            2.7
+          ],
+          [
+            0,
+            -0.342857,
+            2.4
+          ],
+          [
+            0,
+            -0.514286,
+            2.1
+          ],
+          [
+            0,
+            -0.685714,
+            1.8
+          ],
+          [
+            0,
+            -0.857143,
+            1.5
+          ],
+          [
+            0,
+            -1.028571,
+            1.2
+          ],
+          [
+            0,
+            -1.2,
+            0.9
+          ],
+          [
+            0,
+            -1.371429,
+            0.6
+          ],
+          [
+            0,
+            -1.542857,
+            0.3
+          ],
+          [
+            0,
+            -1.714286,
+            0.0
+          ],
+          [
+            0,
+            -1.885714,
+            -0.3
+          ],
+          [
+            0,
+            -2.057143,
+            -0.6
+          ],
+          [
+            0,
+            -2.228571,
+            -0.9
+          ],
+          [
+            0,
+            -2.4,
+            -1.2
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -2.4,
+        "outline": [
+          [
+            1.242641,
+            3.0
+          ],
+          [
+            3.0,
+            1.242641
+          ],
+          [
+            3.0,
+            -1.242641
+          ],
+          [
+            1.242641,
+            -3.0
+          ],
+          [
+            -1.242641,
+            -3.0
+          ],
+          [
+            -3.0,
+            -1.242641
+          ],
+          [
+            -3.0,
+            1.242641
+          ],
+          [
+            -1.242641,
+            3.0
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.round.d06": {
+      "file": "v4_struct/sunkenPit.round.d06.glb",
+      "sha256": "7071fe4403f9f5149874312b75cad344f3ce7afe9947701748f0348d77ce8cdc",
+      "bytes": 80584,
+      "dimensions": [
+        6.0,
+        0.67,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -0.67,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "round",
+      "family": "sunkenPit",
+      "size": "d06",
+      "nominalDimensions": [
+        6,
+        0.6,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1008
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 4,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            2.892299
+          ],
+          [
+            0,
+            -0.15,
+            2.592299
+          ],
+          [
+            0,
+            -0.3,
+            2.292299
+          ],
+          [
+            0,
+            -0.45,
+            1.992299
+          ],
+          [
+            0,
+            -0.6,
+            1.692299
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -0.6,
+        "outline": [
+          [
+            0.0,
+            3.0
+          ],
+          [
+            0.927051,
+            2.85317
+          ],
+          [
+            1.763356,
+            2.427051
+          ],
+          [
+            2.427051,
+            1.763356
+          ],
+          [
+            2.85317,
+            0.927051
+          ],
+          [
+            3.0,
+            0.0
+          ],
+          [
+            2.85317,
+            -0.927051
+          ],
+          [
+            2.427051,
+            -1.763356
+          ],
+          [
+            1.763356,
+            -2.427051
+          ],
+          [
+            0.927051,
+            -2.85317
+          ],
+          [
+            0.0,
+            -3.0
+          ],
+          [
+            -0.927051,
+            -2.85317
+          ],
+          [
+            -1.763356,
+            -2.427051
+          ],
+          [
+            -2.427051,
+            -1.763356
+          ],
+          [
+            -2.85317,
+            -0.927051
+          ],
+          [
+            -3.0,
+            -0.0
+          ],
+          [
+            -2.85317,
+            0.927051
+          ],
+          [
+            -2.427051,
+            1.763356
+          ],
+          [
+            -1.763356,
+            2.427051
+          ],
+          [
+            -0.927051,
+            2.85317
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.round.d12": {
+      "file": "v4_struct/sunkenPit.round.d12.glb",
+      "sha256": "77fb0c1a54593ed9eac5dd1a67fe3e6fe21db0375a1ffbe128395b67bd7c659d",
+      "bytes": 94984,
+      "dimensions": [
+        6.0,
+        1.27,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -1.27,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "round",
+      "family": "sunkenPit",
+      "size": "d12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1200
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            2.892299
+          ],
+          [
+            0,
+            -0.15,
+            2.592299
+          ],
+          [
+            0,
+            -0.3,
+            2.292299
+          ],
+          [
+            0,
+            -0.45,
+            1.992299
+          ],
+          [
+            0,
+            -0.6,
+            1.692299
+          ],
+          [
+            0,
+            -0.75,
+            1.392299
+          ],
+          [
+            0,
+            -0.9,
+            1.092299
+          ],
+          [
+            0,
+            -1.05,
+            0.792299
+          ],
+          [
+            0,
+            -1.2,
+            0.492299
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -1.2,
+        "outline": [
+          [
+            0.0,
+            3.0
+          ],
+          [
+            0.927051,
+            2.85317
+          ],
+          [
+            1.763356,
+            2.427051
+          ],
+          [
+            2.427051,
+            1.763356
+          ],
+          [
+            2.85317,
+            0.927051
+          ],
+          [
+            3.0,
+            0.0
+          ],
+          [
+            2.85317,
+            -0.927051
+          ],
+          [
+            2.427051,
+            -1.763356
+          ],
+          [
+            1.763356,
+            -2.427051
+          ],
+          [
+            0.927051,
+            -2.85317
+          ],
+          [
+            0.0,
+            -3.0
+          ],
+          [
+            -0.927051,
+            -2.85317
+          ],
+          [
+            -1.763356,
+            -2.427051
+          ],
+          [
+            -2.427051,
+            -1.763356
+          ],
+          [
+            -2.85317,
+            -0.927051
+          ],
+          [
+            -3.0,
+            -0.0
+          ],
+          [
+            -2.85317,
+            0.927051
+          ],
+          [
+            -2.427051,
+            1.763356
+          ],
+          [
+            -1.763356,
+            2.427051
+          ],
+          [
+            -0.927051,
+            2.85317
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.round.d24": {
+      "file": "v4_struct/sunkenPit.round.d24.glb",
+      "sha256": "6e1b40d4081b9f6121fc5c5b1fd274db9bffa98e023f05bc05d5db7e5eca1fbf",
+      "bytes": 116804,
+      "dimensions": [
+        6.0,
+        2.47,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -2.47,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "round",
+      "family": "sunkenPit",
+      "size": "d24",
+      "nominalDimensions": [
+        6,
+        2.4,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1488
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.171429,
+        "tread": 0.3,
+        "n": 14,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            2.892299
+          ],
+          [
+            0,
+            -0.171429,
+            2.592299
+          ],
+          [
+            0,
+            -0.342857,
+            2.292299
+          ],
+          [
+            0,
+            -0.514286,
+            1.992299
+          ],
+          [
+            0,
+            -0.685714,
+            1.692299
+          ],
+          [
+            0,
+            -0.857143,
+            1.392299
+          ],
+          [
+            0,
+            -1.028571,
+            1.092299
+          ],
+          [
+            0,
+            -1.2,
+            0.792299
+          ],
+          [
+            0,
+            -1.371429,
+            0.492299
+          ],
+          [
+            0,
+            -1.542857,
+            0.192299
+          ],
+          [
+            0,
+            -1.714286,
+            -0.107701
+          ],
+          [
+            0,
+            -1.885714,
+            -0.407701
+          ],
+          [
+            0,
+            -2.057143,
+            -0.707701
+          ],
+          [
+            0,
+            -2.228571,
+            -1.007701
+          ],
+          [
+            0,
+            -2.4,
+            -1.307701
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -2.4,
+        "outline": [
+          [
+            0.0,
+            3.0
+          ],
+          [
+            0.927051,
+            2.85317
+          ],
+          [
+            1.763356,
+            2.427051
+          ],
+          [
+            2.427051,
+            1.763356
+          ],
+          [
+            2.85317,
+            0.927051
+          ],
+          [
+            3.0,
+            0.0
+          ],
+          [
+            2.85317,
+            -0.927051
+          ],
+          [
+            2.427051,
+            -1.763356
+          ],
+          [
+            1.763356,
+            -2.427051
+          ],
+          [
+            0.927051,
+            -2.85317
+          ],
+          [
+            0.0,
+            -3.0
+          ],
+          [
+            -0.927051,
+            -2.85317
+          ],
+          [
+            -1.763356,
+            -2.427051
+          ],
+          [
+            -2.427051,
+            -1.763356
+          ],
+          [
+            -2.85317,
+            -0.927051
+          ],
+          [
+            -3.0,
+            -0.0
+          ],
+          [
+            -2.85317,
+            0.927051
+          ],
+          [
+            -2.427051,
+            1.763356
+          ],
+          [
+            -1.763356,
+            2.427051
+          ],
+          [
+            -0.927051,
+            2.85317
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.rect.d06": {
+      "file": "v4_struct/sunkenPit.rect.d06.glb",
+      "sha256": "fcd65a001ad5e5f365b48180f797357b970446882d0fed1cb4f7da06d05007f8",
+      "bytes": 39616,
+      "dimensions": [
+        6.0,
+        0.67,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -0.67,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "sunkenPit",
+      "size": "d06",
+      "nominalDimensions": [
+        6,
+        0.6,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 464
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 4,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -0.6,
+        "outline": [
+          [
+            -3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            -3,
+            -3
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.rect.d12": {
+      "file": "v4_struct/sunkenPit.rect.d12.glb",
+      "sha256": "496cf8548ccbcde0722b769a549dc71ebb63a4a3d78b64f8b5a233abdf3e00fe",
+      "bytes": 54024,
+      "dimensions": [
+        6.0,
+        1.27,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -1.27,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "sunkenPit",
+      "size": "d12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 656
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ],
+          [
+            0,
+            -0.75,
+            1.5
+          ],
+          [
+            0,
+            -0.9,
+            1.2
+          ],
+          [
+            0,
+            -1.05,
+            0.9
+          ],
+          [
+            0,
+            -1.2,
+            0.6
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -1.2,
+        "outline": [
+          [
+            -3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            -3,
+            -3
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.rect.d24": {
+      "file": "v4_struct/sunkenPit.rect.d24.glb",
+      "sha256": "704d897f84f179da1b1b8bb9330e03f0e38e1b87602bf070e7e6c18ae89a163b",
+      "bytes": 75624,
+      "dimensions": [
+        6.0,
+        2.47,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -2.47,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "rect",
+      "family": "sunkenPit",
+      "size": "d24",
+      "nominalDimensions": [
+        6,
+        2.4,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 944
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.171429,
+        "tread": 0.3,
+        "n": 14,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.171429,
+            2.7
+          ],
+          [
+            0,
+            -0.342857,
+            2.4
+          ],
+          [
+            0,
+            -0.514286,
+            2.1
+          ],
+          [
+            0,
+            -0.685714,
+            1.8
+          ],
+          [
+            0,
+            -0.857143,
+            1.5
+          ],
+          [
+            0,
+            -1.028571,
+            1.2
+          ],
+          [
+            0,
+            -1.2,
+            0.9
+          ],
+          [
+            0,
+            -1.371429,
+            0.6
+          ],
+          [
+            0,
+            -1.542857,
+            0.3
+          ],
+          [
+            0,
+            -1.714286,
+            0.0
+          ],
+          [
+            0,
+            -1.885714,
+            -0.3
+          ],
+          [
+            0,
+            -2.057143,
+            -0.6
+          ],
+          [
+            0,
+            -2.228571,
+            -0.9
+          ],
+          [
+            0,
+            -2.4,
+            -1.2
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -2.4,
+        "outline": [
+          [
+            -3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            -3,
+            -3
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.tiered.d06": {
+      "file": "v4_struct/sunkenPit.tiered.d06.glb",
+      "sha256": "06ea2ef13199f7d98f2d012d9fab6fb9e0a9cc304cdde7987e5b78d6cf77dfea",
+      "bytes": 61708,
+      "dimensions": [
+        6.0,
+        0.67,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -0.67,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "sunkenPit",
+      "size": "d06",
+      "nominalDimensions": [
+        6,
+        0.6,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 760
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 4,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -0.6,
+        "outline": [
+          [
+            -2.1,
+            3
+          ],
+          [
+            2.1,
+            3
+          ],
+          [
+            3,
+            2.1
+          ],
+          [
+            3,
+            -2.1
+          ],
+          [
+            2.1,
+            -3
+          ],
+          [
+            -2.1,
+            -3
+          ],
+          [
+            -3,
+            -2.1
+          ],
+          [
+            -3,
+            2.1
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.tiered.d12": {
+      "file": "v4_struct/sunkenPit.tiered.d12.glb",
+      "sha256": "016af6bfd48f6ce888e9ad2d4127beb39c4d9fd90aba4aa8c8919813d5927fb0",
+      "bytes": 76256,
+      "dimensions": [
+        6.0,
+        1.27,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -1.27,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "sunkenPit",
+      "size": "d12",
+      "nominalDimensions": [
+        6,
+        1.2,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 952
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.15,
+        "tread": 0.3,
+        "n": 8,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.15,
+            2.7
+          ],
+          [
+            0,
+            -0.3,
+            2.4
+          ],
+          [
+            0,
+            -0.45,
+            2.1
+          ],
+          [
+            0,
+            -0.6,
+            1.8
+          ],
+          [
+            0,
+            -0.75,
+            1.5
+          ],
+          [
+            0,
+            -0.9,
+            1.2
+          ],
+          [
+            0,
+            -1.05,
+            0.9
+          ],
+          [
+            0,
+            -1.2,
+            0.6
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -1.2,
+        "outline": [
+          [
+            -2.1,
+            3
+          ],
+          [
+            2.1,
+            3
+          ],
+          [
+            3,
+            2.1
+          ],
+          [
+            3,
+            -2.1
+          ],
+          [
+            2.1,
+            -3
+          ],
+          [
+            -2.1,
+            -3
+          ],
+          [
+            -3,
+            -2.1
+          ],
+          [
+            -3,
+            2.1
+          ]
+        ]
+      }
+    },
+    "interior.sunkenPit.tiered.d24": {
+      "file": "v4_struct/sunkenPit.tiered.d24.glb",
+      "sha256": "bd7a615c9cf0c51c799b9885658d3e75e9787753a24e3a1cb5d9dde7560eb954",
+      "bytes": 97568,
+      "dimensions": [
+        6.0,
+        2.47,
+        6.0
+      ],
+      "bounds": [
+        [
+          -3.0,
+          -2.47,
+          -3.0
+        ],
+        [
+          3.0,
+          0.0,
+          3.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "terrazzo",
+        "tile",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "tiered",
+      "family": "sunkenPit",
+      "size": "d24",
+      "nominalDimensions": [
+        6,
+        2.4,
+        6
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1240
+      },
+      "collider": "box",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wellGuard",
+      "steps": {
+        "riser": 0.171429,
+        "tread": 0.3,
+        "n": 14,
+        "width": 1.24,
+        "landings": [],
+        "anchors": [
+          [
+            0,
+            0.0,
+            3.0
+          ],
+          [
+            0,
+            -0.171429,
+            2.7
+          ],
+          [
+            0,
+            -0.342857,
+            2.4
+          ],
+          [
+            0,
+            -0.514286,
+            2.1
+          ],
+          [
+            0,
+            -0.685714,
+            1.8
+          ],
+          [
+            0,
+            -0.857143,
+            1.5
+          ],
+          [
+            0,
+            -1.028571,
+            1.2
+          ],
+          [
+            0,
+            -1.2,
+            0.9
+          ],
+          [
+            0,
+            -1.371429,
+            0.6
+          ],
+          [
+            0,
+            -1.542857,
+            0.3
+          ],
+          [
+            0,
+            -1.714286,
+            0.0
+          ],
+          [
+            0,
+            -1.885714,
+            -0.3
+          ],
+          [
+            0,
+            -2.057143,
+            -0.6
+          ],
+          [
+            0,
+            -2.228571,
+            -0.9
+          ],
+          [
+            0,
+            -2.4,
+            -1.2
+          ]
+        ]
+      },
+      "mount": {
+        "deckY": -2.4,
+        "outline": [
+          [
+            -2.1,
+            3
+          ],
+          [
+            2.1,
+            3
+          ],
+          [
+            3,
+            2.1
+          ],
+          [
+            3,
+            -2.1
+          ],
+          [
+            2.1,
+            -3
+          ],
+          [
+            -2.1,
+            -3
+          ],
+          [
+            -3,
+            -2.1
+          ],
+          [
+            -3,
+            2.1
+          ]
+        ]
+      }
+    },
+    "interior.interiorStair.straight.h30": {
+      "file": "v4_struct/interiorStair.straight.h30.glb",
+      "sha256": "bb61fa18bddd1b6261e41045cf74d32cff350cb2b72c08878d76fd6a5d779c92",
+      "bytes": 160156,
+      "dimensions": [
+        1.34,
+        3.9445,
+        6.74
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -6.74
+        ],
+        [
+          0.67,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.0,
+        -3.37
+      ],
+      "triangles": {
+        "lod0": 1992,
+        "lod1": 516
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.5,
+              -3.37
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.166667,
+            -0.3
+          ],
+          [
+            0.0,
+            0.333333,
+            -0.6
+          ],
+          [
+            0.0,
+            0.5,
+            -0.9
+          ],
+          [
+            0.0,
+            0.666667,
+            -1.2
+          ],
+          [
+            0.0,
+            0.833333,
+            -1.5
+          ],
+          [
+            0.0,
+            1.0,
+            -1.8
+          ],
+          [
+            0.0,
+            1.166667,
+            -2.1
+          ],
+          [
+            0.0,
+            1.333333,
+            -2.4
+          ],
+          [
+            0.0,
+            1.5,
+            -2.7
+          ],
+          [
+            0.0,
+            1.5,
+            -3.37
+          ],
+          [
+            0.0,
+            1.5,
+            -4.04
+          ],
+          [
+            0.0,
+            1.666667,
+            -4.34
+          ],
+          [
+            0.0,
+            1.833333,
+            -4.64
+          ],
+          [
+            0.0,
+            2.0,
+            -4.94
+          ],
+          [
+            0.0,
+            2.166667,
+            -5.24
+          ],
+          [
+            0.0,
+            2.333333,
+            -5.54
+          ],
+          [
+            0.0,
+            2.5,
+            -5.84
+          ],
+          [
+            0.0,
+            2.666667,
+            -6.14
+          ],
+          [
+            0.0,
+            2.833333,
+            -6.44
+          ],
+          [
+            0.0,
+            3.0,
+            -6.74
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          0.0,
+          3,
+          -6.74
+        ],
+        "heading": 0
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.straight.h30.lod1.glb",
+        "sha256": "69121813bbe82aa88b8e6cb509f737bbfd2fb23f4e8cd47c617a7ac673087f01",
+        "bytes": 42228,
+        "dimensions": [
+          1.34,
+          3.9445,
+          6.74
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -6.74
+          ],
+          [
+            0.67,
+            3.9445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.straight.h32": {
+      "file": "v4_struct/interiorStair.straight.h32.glb",
+      "sha256": "89f079ddaf09c714269462f15dc792e44a91f20b7d9a2fcd17c38381fe3cc01a",
+      "bytes": 160156,
+      "dimensions": [
+        1.34,
+        4.1445,
+        6.74
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -6.74
+        ],
+        [
+          0.67,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.0,
+        -3.37
+      ],
+      "triangles": {
+        "lod0": 1992,
+        "lod1": 516
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.6,
+              -3.37
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.177778,
+            -0.3
+          ],
+          [
+            0.0,
+            0.355556,
+            -0.6
+          ],
+          [
+            0.0,
+            0.533333,
+            -0.9
+          ],
+          [
+            0.0,
+            0.711111,
+            -1.2
+          ],
+          [
+            0.0,
+            0.888889,
+            -1.5
+          ],
+          [
+            0.0,
+            1.066667,
+            -1.8
+          ],
+          [
+            0.0,
+            1.244444,
+            -2.1
+          ],
+          [
+            0.0,
+            1.422222,
+            -2.4
+          ],
+          [
+            0.0,
+            1.6,
+            -2.7
+          ],
+          [
+            0.0,
+            1.6,
+            -3.37
+          ],
+          [
+            0.0,
+            1.6,
+            -4.04
+          ],
+          [
+            0.0,
+            1.777778,
+            -4.34
+          ],
+          [
+            0.0,
+            1.955556,
+            -4.64
+          ],
+          [
+            0.0,
+            2.133333,
+            -4.94
+          ],
+          [
+            0.0,
+            2.311111,
+            -5.24
+          ],
+          [
+            0.0,
+            2.488889,
+            -5.54
+          ],
+          [
+            0.0,
+            2.666667,
+            -5.84
+          ],
+          [
+            0.0,
+            2.844444,
+            -6.14
+          ],
+          [
+            0.0,
+            3.022222,
+            -6.44
+          ],
+          [
+            0.0,
+            3.2,
+            -6.74
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          0.0,
+          3.2,
+          -6.74
+        ],
+        "heading": 0
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.straight.h32.lod1.glb",
+        "sha256": "add6cf4e98fe6fc4d986d22d1e8639817c9a9d9a0f44491336a47ee79d9cc13f",
+        "bytes": 42228,
+        "dimensions": [
+          1.34,
+          4.1445,
+          6.74
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -6.74
+          ],
+          [
+            0.67,
+            4.1445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.L.h30": {
+      "file": "v4_struct/interiorStair.L.h30.glb",
+      "sha256": "97971019418393f2d8fb0e3a78fc4aea8d7701855612d305126d4a6b3a3081da",
+      "bytes": 158192,
+      "dimensions": [
+        4.04,
+        3.9445,
+        4.04
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.04
+        ],
+        [
+          3.37,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.35,
+        -2.02
+      ],
+      "triangles": {
+        "lod0": 1968,
+        "lod1": 540
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.5,
+              -3.37
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.166667,
+            -0.3
+          ],
+          [
+            0.0,
+            0.333333,
+            -0.6
+          ],
+          [
+            0.0,
+            0.5,
+            -0.9
+          ],
+          [
+            0.0,
+            0.666667,
+            -1.2
+          ],
+          [
+            0.0,
+            0.833333,
+            -1.5
+          ],
+          [
+            0.0,
+            1.0,
+            -1.8
+          ],
+          [
+            0.0,
+            1.166667,
+            -2.1
+          ],
+          [
+            0.0,
+            1.333333,
+            -2.4
+          ],
+          [
+            0.0,
+            1.5,
+            -2.7
+          ],
+          [
+            0.0,
+            1.5,
+            -3.37
+          ],
+          [
+            0.67,
+            1.5,
+            -3.37
+          ],
+          [
+            0.97,
+            1.666667,
+            -3.37
+          ],
+          [
+            1.27,
+            1.833333,
+            -3.37
+          ],
+          [
+            1.57,
+            2.0,
+            -3.37
+          ],
+          [
+            1.87,
+            2.166667,
+            -3.37
+          ],
+          [
+            2.17,
+            2.333333,
+            -3.37
+          ],
+          [
+            2.47,
+            2.5,
+            -3.37
+          ],
+          [
+            2.77,
+            2.666667,
+            -3.37
+          ],
+          [
+            3.07,
+            2.833333,
+            -3.37
+          ],
+          [
+            3.37,
+            3.0,
+            -3.37
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          3.37,
+          3,
+          -3.37
+        ],
+        "heading": 1.570796
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.L.h30.lod1.glb",
+        "sha256": "2f8a0415ddd7140de1d3f40dbbd40ebc3c1debe9eaa7779a3adc558d263327a1",
+        "bytes": 44084,
+        "dimensions": [
+          4.04,
+          3.9445,
+          4.04
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -4.04
+          ],
+          [
+            3.37,
+            3.9445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.L.h32": {
+      "file": "v4_struct/interiorStair.L.h32.glb",
+      "sha256": "32f2a03e191935f200ae41c571e99c496c6125bb285b5fadde74455978405cb9",
+      "bytes": 158196,
+      "dimensions": [
+        4.04,
+        4.1445,
+        4.04
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.04
+        ],
+        [
+          3.37,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.35,
+        -2.02
+      ],
+      "triangles": {
+        "lod0": 1968,
+        "lod1": 540
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.6,
+              -3.37
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.177778,
+            -0.3
+          ],
+          [
+            0.0,
+            0.355556,
+            -0.6
+          ],
+          [
+            0.0,
+            0.533333,
+            -0.9
+          ],
+          [
+            0.0,
+            0.711111,
+            -1.2
+          ],
+          [
+            0.0,
+            0.888889,
+            -1.5
+          ],
+          [
+            0.0,
+            1.066667,
+            -1.8
+          ],
+          [
+            0.0,
+            1.244444,
+            -2.1
+          ],
+          [
+            0.0,
+            1.422222,
+            -2.4
+          ],
+          [
+            0.0,
+            1.6,
+            -2.7
+          ],
+          [
+            0.0,
+            1.6,
+            -3.37
+          ],
+          [
+            0.67,
+            1.6,
+            -3.37
+          ],
+          [
+            0.97,
+            1.777778,
+            -3.37
+          ],
+          [
+            1.27,
+            1.955556,
+            -3.37
+          ],
+          [
+            1.57,
+            2.133333,
+            -3.37
+          ],
+          [
+            1.87,
+            2.311111,
+            -3.37
+          ],
+          [
+            2.17,
+            2.488889,
+            -3.37
+          ],
+          [
+            2.47,
+            2.666667,
+            -3.37
+          ],
+          [
+            2.77,
+            2.844444,
+            -3.37
+          ],
+          [
+            3.07,
+            3.022222,
+            -3.37
+          ],
+          [
+            3.37,
+            3.2,
+            -3.37
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          3.37,
+          3.2,
+          -3.37
+        ],
+        "heading": 1.570796
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.L.h32.lod1.glb",
+        "sha256": "3fbdcf6470ec7514707da8231232c0c3d3bc45e4c445e4270da04a8d6f8da889",
+        "bytes": 44084,
+        "dimensions": [
+          4.04,
+          4.1445,
+          4.04
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -4.04
+          ],
+          [
+            3.37,
+            4.1445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.U.h30": {
+      "file": "v4_struct/interiorStair.U.h30.glb",
+      "sha256": "3a359dd9fbbb28c2f8e2bc787f7d37a1c6c098c82d68b194f96154999913fa1d",
+      "bytes": 159332,
+      "dimensions": [
+        2.88,
+        3.9445,
+        4.04
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.04
+        ],
+        [
+          2.21,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "U",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.77,
+        -2.02
+      ],
+      "triangles": {
+        "lod0": 1980,
+        "lod1": 552
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.77,
+              1.5,
+              -3.37
+            ],
+            "size": [
+              2.88,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.166667,
+            -0.3
+          ],
+          [
+            0.0,
+            0.333333,
+            -0.6
+          ],
+          [
+            0.0,
+            0.5,
+            -0.9
+          ],
+          [
+            0.0,
+            0.666667,
+            -1.2
+          ],
+          [
+            0.0,
+            0.833333,
+            -1.5
+          ],
+          [
+            0.0,
+            1.0,
+            -1.8
+          ],
+          [
+            0.0,
+            1.166667,
+            -2.1
+          ],
+          [
+            0.0,
+            1.333333,
+            -2.4
+          ],
+          [
+            0.0,
+            1.5,
+            -2.7
+          ],
+          [
+            0.0,
+            1.5,
+            -3.37
+          ],
+          [
+            1.54,
+            1.5,
+            -3.37
+          ],
+          [
+            1.54,
+            1.5,
+            -2.7
+          ],
+          [
+            1.54,
+            1.666667,
+            -2.4
+          ],
+          [
+            1.54,
+            1.833333,
+            -2.1
+          ],
+          [
+            1.54,
+            2.0,
+            -1.8
+          ],
+          [
+            1.54,
+            2.166667,
+            -1.5
+          ],
+          [
+            1.54,
+            2.333333,
+            -1.2
+          ],
+          [
+            1.54,
+            2.5,
+            -0.9
+          ],
+          [
+            1.54,
+            2.666667,
+            -0.6
+          ],
+          [
+            1.54,
+            2.833333,
+            -0.3
+          ],
+          [
+            1.54,
+            3.0,
+            0.0
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          1.54,
+          3,
+          0.0
+        ],
+        "heading": 3.141593
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.U.h30.lod1.glb",
+        "sha256": "be812eba3f095bd4d53bd88d774cd4a0e0fb30d4e9a3c75c8cf41184d4957cb3",
+        "bytes": 45164,
+        "dimensions": [
+          2.88,
+          3.9445,
+          4.04
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -4.04
+          ],
+          [
+            2.21,
+            3.9445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.U.h32": {
+      "file": "v4_struct/interiorStair.U.h32.glb",
+      "sha256": "9bc9db263428ccad752fa0a6bbf693ee3f9c539cbc9c8f46bffc42a87962077f",
+      "bytes": 159332,
+      "dimensions": [
+        2.88,
+        4.1445,
+        4.04
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.04
+        ],
+        [
+          2.21,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "U",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.77,
+        -2.02
+      ],
+      "triangles": {
+        "lod0": 1980,
+        "lod1": 552
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              0.77,
+              1.6,
+              -3.37
+            ],
+            "size": [
+              2.88,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.177778,
+            -0.3
+          ],
+          [
+            0.0,
+            0.355556,
+            -0.6
+          ],
+          [
+            0.0,
+            0.533333,
+            -0.9
+          ],
+          [
+            0.0,
+            0.711111,
+            -1.2
+          ],
+          [
+            0.0,
+            0.888889,
+            -1.5
+          ],
+          [
+            0.0,
+            1.066667,
+            -1.8
+          ],
+          [
+            0.0,
+            1.244444,
+            -2.1
+          ],
+          [
+            0.0,
+            1.422222,
+            -2.4
+          ],
+          [
+            0.0,
+            1.6,
+            -2.7
+          ],
+          [
+            0.0,
+            1.6,
+            -3.37
+          ],
+          [
+            1.54,
+            1.6,
+            -3.37
+          ],
+          [
+            1.54,
+            1.6,
+            -2.7
+          ],
+          [
+            1.54,
+            1.777778,
+            -2.4
+          ],
+          [
+            1.54,
+            1.955556,
+            -2.1
+          ],
+          [
+            1.54,
+            2.133333,
+            -1.8
+          ],
+          [
+            1.54,
+            2.311111,
+            -1.5
+          ],
+          [
+            1.54,
+            2.488889,
+            -1.2
+          ],
+          [
+            1.54,
+            2.666667,
+            -0.9
+          ],
+          [
+            1.54,
+            2.844444,
+            -0.6
+          ],
+          [
+            1.54,
+            3.022222,
+            -0.3
+          ],
+          [
+            1.54,
+            3.2,
+            0.0
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          1.54,
+          3.2,
+          0.0
+        ],
+        "heading": 3.141593
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.U.h32.lod1.glb",
+        "sha256": "fca79e639624c624123a9de13a49d606debb08248574a46854c3c4389b255191",
+        "bytes": 45164,
+        "dimensions": [
+          2.88,
+          4.1445,
+          4.04
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -4.04
+          ],
+          [
+            2.21,
+            4.1445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.curved.h30": {
+      "file": "v4_struct/interiorStair.curved.h30.glb",
+      "sha256": "6335d3e4f1102ff67f248f2b6b42314609cb5aeb33666b45be61a4c978243bd1",
+      "bytes": 240184,
+      "dimensions": [
+        5.05527,
+        3.9445,
+        5.05527
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -5.05527
+        ],
+        [
+          4.38527,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curved",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.857635,
+        -2.527635
+      ],
+      "triangles": {
+        "lod0": 3016,
+        "lod1": 772
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              1.480654,
+              1.5,
+              -2.904616
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.013082,
+            0.166667,
+            -0.299619
+          ],
+          [
+            0.052227,
+            0.333333,
+            -0.596958
+          ],
+          [
+            0.117138,
+            0.5,
+            -0.889754
+          ],
+          [
+            0.207321,
+            0.666667,
+            -1.175779
+          ],
+          [
+            0.32209,
+            0.833333,
+            -1.452855
+          ],
+          [
+            0.460571,
+            1.0,
+            -1.718873
+          ],
+          [
+            0.621709,
+            1.166667,
+            -1.971811
+          ],
+          [
+            0.80428,
+            1.333333,
+            -2.209741
+          ],
+          [
+            1.006893,
+            1.5,
+            -2.430854
+          ],
+          [
+            1.480654,
+            1.5,
+            -2.904616
+          ],
+          [
+            1.954416,
+            1.5,
+            -3.378377
+          ],
+          [
+            2.175529,
+            1.666667,
+            -3.58099
+          ],
+          [
+            2.413459,
+            1.833333,
+            -3.76356
+          ],
+          [
+            2.666396,
+            2.0,
+            -3.924699
+          ],
+          [
+            2.932415,
+            2.166667,
+            -4.06318
+          ],
+          [
+            3.209491,
+            2.333333,
+            -4.177948
+          ],
+          [
+            3.495516,
+            2.5,
+            -4.268131
+          ],
+          [
+            3.788311,
+            2.666667,
+            -4.333043
+          ],
+          [
+            4.08565,
+            2.833333,
+            -4.372188
+          ],
+          [
+            4.38527,
+            3.0,
+            -4.38527
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          4.38527,
+          3,
+          -4.38527
+        ],
+        "heading": 1.570796
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.curved.h30.lod1.glb",
+        "sha256": "2924d6e1040e76f46f8b14ad1cf25fae64654479dcac907e6e4d1caecce12933",
+        "bytes": 62336,
+        "dimensions": [
+          5.05527,
+          3.9445,
+          5.05527
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -5.05527
+          ],
+          [
+            4.38527,
+            3.9445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.curved.h32": {
+      "file": "v4_struct/interiorStair.curved.h32.glb",
+      "sha256": "3c252b2a89e6c319f8eef0a2ca6a52e738e9cc5cfd73f30d4fa39e87c63fb6b3",
+      "bytes": 240184,
+      "dimensions": [
+        5.05527,
+        4.1445,
+        5.05527
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -5.05527
+        ],
+        [
+          4.38527,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curved",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.857635,
+        -2.527635
+      ],
+      "triangles": {
+        "lod0": 3016,
+        "lod1": 772
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              1.480654,
+              1.6,
+              -2.904616
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.013082,
+            0.177778,
+            -0.299619
+          ],
+          [
+            0.052227,
+            0.355556,
+            -0.596958
+          ],
+          [
+            0.117138,
+            0.533333,
+            -0.889754
+          ],
+          [
+            0.207321,
+            0.711111,
+            -1.175779
+          ],
+          [
+            0.32209,
+            0.888889,
+            -1.452855
+          ],
+          [
+            0.460571,
+            1.066667,
+            -1.718873
+          ],
+          [
+            0.621709,
+            1.244444,
+            -1.971811
+          ],
+          [
+            0.80428,
+            1.422222,
+            -2.209741
+          ],
+          [
+            1.006893,
+            1.6,
+            -2.430854
+          ],
+          [
+            1.480654,
+            1.6,
+            -2.904616
+          ],
+          [
+            1.954416,
+            1.6,
+            -3.378377
+          ],
+          [
+            2.175529,
+            1.777778,
+            -3.58099
+          ],
+          [
+            2.413459,
+            1.955556,
+            -3.76356
+          ],
+          [
+            2.666396,
+            2.133333,
+            -3.924699
+          ],
+          [
+            2.932415,
+            2.311111,
+            -4.06318
+          ],
+          [
+            3.209491,
+            2.488889,
+            -4.177948
+          ],
+          [
+            3.495516,
+            2.666667,
+            -4.268131
+          ],
+          [
+            3.788311,
+            2.844444,
+            -4.333043
+          ],
+          [
+            4.08565,
+            3.022222,
+            -4.372188
+          ],
+          [
+            4.38527,
+            3.2,
+            -4.38527
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          4.38527,
+          3.2,
+          -4.38527
+        ],
+        "heading": 1.570796
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.curved.h32.lod1.glb",
+        "sha256": "af54c2ff65456f167775d535677759ef5aa980a684d1f0c590112b315650888e",
+        "bytes": 62336,
+        "dimensions": [
+          5.05527,
+          4.1445,
+          5.05527
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -5.05527
+          ],
+          [
+            4.38527,
+            4.1445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.doubleCurved.h30": {
+      "file": "v4_struct/interiorStair.doubleCurved.h30.glb",
+      "sha256": "d2842d9bf98aad6c09ce373174118d07d39b33ade736cad327268b7b99a51f5b",
+      "bytes": 240156,
+      "dimensions": [
+        6.117747,
+        3.9445,
+        3.437747
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -3.437747
+        ],
+        [
+          5.447747,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "doubleCurved",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        2.388873,
+        -1.718873
+      ],
+      "triangles": {
+        "lod0": 3016,
+        "lod1": 772
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              2.388873,
+              1.5,
+              -1.718873
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.026114,
+            0.166667,
+            -0.298479
+          ],
+          [
+            0.103661,
+            0.333333,
+            -0.587889
+          ],
+          [
+            0.230285,
+            0.5,
+            -0.859437
+          ],
+          [
+            0.40214,
+            0.666667,
+            -1.104871
+          ],
+          [
+            0.614003,
+            0.833333,
+            -1.316733
+          ],
+          [
+            0.859437,
+            1.0,
+            -1.488588
+          ],
+          [
+            1.130984,
+            1.166667,
+            -1.615213
+          ],
+          [
+            1.420394,
+            1.333333,
+            -1.69276
+          ],
+          [
+            1.718873,
+            1.5,
+            -1.718873
+          ],
+          [
+            2.388873,
+            1.5,
+            -1.718873
+          ],
+          [
+            3.058873,
+            1.5,
+            -1.718873
+          ],
+          [
+            3.357353,
+            1.666667,
+            -1.744987
+          ],
+          [
+            3.646763,
+            1.833333,
+            -1.822534
+          ],
+          [
+            3.91831,
+            2.0,
+            -1.949159
+          ],
+          [
+            4.163744,
+            2.166667,
+            -2.121013
+          ],
+          [
+            4.375607,
+            2.333333,
+            -2.332876
+          ],
+          [
+            4.547461,
+            2.5,
+            -2.57831
+          ],
+          [
+            4.674086,
+            2.666667,
+            -2.849857
+          ],
+          [
+            4.751633,
+            2.833333,
+            -3.139268
+          ],
+          [
+            4.777747,
+            3.0,
+            -3.437747
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          4.777747,
+          3,
+          -3.437747
+        ],
+        "heading": -0.0
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.doubleCurved.h30.lod1.glb",
+        "sha256": "d7b765cf59c9994a924f759830d4fb38e89523a0f9d3a4285002671e5e085474",
+        "bytes": 62312,
+        "dimensions": [
+          6.117747,
+          3.9445,
+          3.437747
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -3.437747
+          ],
+          [
+            5.447747,
+            3.9445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.doubleCurved.h32": {
+      "file": "v4_struct/interiorStair.doubleCurved.h32.glb",
+      "sha256": "d1e8d4a29276298a6be6b1c4e09ed9e61b18babd9915adc7a7cd8f96d233311e",
+      "bytes": 240156,
+      "dimensions": [
+        6.117747,
+        4.1445,
+        3.437747
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -3.437747
+        ],
+        [
+          5.447747,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "darkWood",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "doubleCurved",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        2.388873,
+        -1.718873
+      ],
+      "triangles": {
+        "lod0": 3016,
+        "lod1": 772
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              2.388873,
+              1.6,
+              -1.718873
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.026114,
+            0.177778,
+            -0.298479
+          ],
+          [
+            0.103661,
+            0.355556,
+            -0.587889
+          ],
+          [
+            0.230285,
+            0.533333,
+            -0.859437
+          ],
+          [
+            0.40214,
+            0.711111,
+            -1.104871
+          ],
+          [
+            0.614003,
+            0.888889,
+            -1.316733
+          ],
+          [
+            0.859437,
+            1.066667,
+            -1.488588
+          ],
+          [
+            1.130984,
+            1.244444,
+            -1.615213
+          ],
+          [
+            1.420394,
+            1.422222,
+            -1.69276
+          ],
+          [
+            1.718873,
+            1.6,
+            -1.718873
+          ],
+          [
+            2.388873,
+            1.6,
+            -1.718873
+          ],
+          [
+            3.058873,
+            1.6,
+            -1.718873
+          ],
+          [
+            3.357353,
+            1.777778,
+            -1.744987
+          ],
+          [
+            3.646763,
+            1.955556,
+            -1.822534
+          ],
+          [
+            3.91831,
+            2.133333,
+            -1.949159
+          ],
+          [
+            4.163744,
+            2.311111,
+            -2.121013
+          ],
+          [
+            4.375607,
+            2.488889,
+            -2.332876
+          ],
+          [
+            4.547461,
+            2.666667,
+            -2.57831
+          ],
+          [
+            4.674086,
+            2.844444,
+            -2.849857
+          ],
+          [
+            4.751633,
+            3.022222,
+            -3.139268
+          ],
+          [
+            4.777747,
+            3.2,
+            -3.437747
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          4.777747,
+          3.2,
+          -3.437747
+        ],
+        "heading": -0.0
+      },
+      "lod1": {
+        "file": "v4_struct/interiorStair.doubleCurved.h32.lod1.glb",
+        "sha256": "956b8b0d0e0712c13a4efd012027a86ff40876e96b8649f98fa53557e80e1083",
+        "bytes": 62312,
+        "dimensions": [
+          6.117747,
+          4.1445,
+          3.437747
+        ],
+        "bounds": [
+          [
+            -0.67,
+            0.0,
+            -3.437747
+          ],
+          [
+            5.447747,
+            4.1445,
+            -0.0
+          ]
+        ],
+        "materials": [
+          "iron",
+          "wood"
+        ]
+      }
+    },
+    "interior.interiorStair.spiral.h30": {
+      "file": "v4_struct/interiorStair.spiral.h30.glb",
+      "sha256": "a1e92ef0277bde70d43fdec9c587a519fe0c1e0c618e6274e720c4faaef8df0e",
+      "bytes": 111588,
+      "dimensions": [
+        3.612097,
+        3.9445,
+        3.611153
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -1.806206
+        ],
+        [
+          2.942097,
+          3.9445,
+          1.804947
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "spiral",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.136049,
+        -0.00063
+      ],
+      "triangles": {
+        "lod0": 1380
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              2.240804,
+              1.5,
+              -0.267459
+            ],
+            "size": [
+              1.34,
+              1.2
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.039371,
+            0.166667,
+            -0.296527
+          ],
+          [
+            0.154754,
+            0.333333,
+            -0.572508
+          ],
+          [
+            0.338155,
+            0.5,
+            -0.808818
+          ],
+          [
+            0.576866,
+            0.666667,
+            -0.989083
+          ],
+          [
+            0.854346,
+            0.833333,
+            -1.100813
+          ],
+          [
+            1.151367,
+            1.0,
+            -1.136265
+          ],
+          [
+            1.447349,
+            1.166667,
+            -1.092982
+          ],
+          [
+            1.721782,
+            1.333333,
+            -0.973965
+          ],
+          [
+            1.95565,
+            1.5,
+            -0.78746
+          ],
+          [
+            2.132748,
+            1.5,
+            -0.546389
+          ],
+          [
+            2.240804,
+            1.5,
+            -0.267459
+          ],
+          [
+            2.272331,
+            1.5,
+            0.030005
+          ],
+          [
+            2.225145,
+            1.5,
+            0.325389
+          ],
+          [
+            2.102514,
+            1.666667,
+            0.598227
+          ],
+          [
+            1.912937,
+            1.833333,
+            0.829612
+          ],
+          [
+            1.66955,
+            2.0,
+            1.003511
+          ],
+          [
+            1.389217,
+            2.166667,
+            1.107875
+          ],
+          [
+            1.091363,
+            2.333333,
+            1.135472
+          ],
+          [
+            0.796627,
+            2.5,
+            1.08439
+          ],
+          [
+            0.525433,
+            2.666667,
+            0.958168
+          ],
+          [
+            0.296571,
+            2.833333,
+            0.765552
+          ],
+          [
+            0.1259,
+            3.0,
+            0.51989
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          0.1259,
+          3,
+          0.51989
+        ],
+        "heading": 5.808
+      }
+    },
+    "interior.interiorStair.spiral.h32": {
+      "file": "v4_struct/interiorStair.spiral.h32.glb",
+      "sha256": "e56dc5e3c89565668b0fd992b9937a8370113a10cf5d3270d46f5f2aba1781e0",
+      "bytes": 111516,
+      "dimensions": [
+        3.612097,
+        4.1445,
+        3.611153
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -1.806206
+        ],
+        [
+          2.942097,
+          4.1445,
+          1.804947
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "spiral",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        1.136049,
+        -0.00063
+      ],
+      "triangles": {
+        "lod0": 1380
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 1.12,
+        "landings": [
+          {
+            "at": [
+              2.240804,
+              1.6,
+              -0.267459
+            ],
+            "size": [
+              1.34,
+              1.2
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.039371,
+            0.177778,
+            -0.296527
+          ],
+          [
+            0.154754,
+            0.355556,
+            -0.572508
+          ],
+          [
+            0.338155,
+            0.533333,
+            -0.808818
+          ],
+          [
+            0.576866,
+            0.711111,
+            -0.989083
+          ],
+          [
+            0.854346,
+            0.888889,
+            -1.100813
+          ],
+          [
+            1.151367,
+            1.066667,
+            -1.136265
+          ],
+          [
+            1.447349,
+            1.244444,
+            -1.092982
+          ],
+          [
+            1.721782,
+            1.422222,
+            -0.973965
+          ],
+          [
+            1.95565,
+            1.6,
+            -0.78746
+          ],
+          [
+            2.132748,
+            1.6,
+            -0.546389
+          ],
+          [
+            2.240804,
+            1.6,
+            -0.267459
+          ],
+          [
+            2.272331,
+            1.6,
+            0.030005
+          ],
+          [
+            2.225145,
+            1.6,
+            0.325389
+          ],
+          [
+            2.102514,
+            1.777778,
+            0.598227
+          ],
+          [
+            1.912937,
+            1.955556,
+            0.829612
+          ],
+          [
+            1.66955,
+            2.133333,
+            1.003511
+          ],
+          [
+            1.389217,
+            2.311111,
+            1.107875
+          ],
+          [
+            1.091363,
+            2.488889,
+            1.135472
+          ],
+          [
+            0.796627,
+            2.666667,
+            1.08439
+          ],
+          [
+            0.525433,
+            2.844444,
+            0.958168
+          ],
+          [
+            0.296571,
+            3.022222,
+            0.765552
+          ],
+          [
+            0.1259,
+            3.2,
+            0.51989
+          ]
+        ]
+      },
+      "mount": {
+        "exit": [
+          0.1259,
+          3.2,
+          0.51989
+        ],
+        "heading": 5.808
+      }
+    },
+    "interior.interiorStair.ladder.h30": {
+      "file": "v4_struct/interiorStair.ladder.h30.glb",
+      "sha256": "d1816c113e95d30b0cef79cce88a75817a0de9868b86a88a70b414268900b839",
+      "bytes": 108828,
+      "dimensions": [
+        1.34,
+        3.9445,
+        4.19
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.19
+        ],
+        [
+          0.67,
+          3.9445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ladder",
+      "family": "interiorStair",
+      "size": "h30",
+      "nominalDimensions": [
+        1.2,
+        3,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.0,
+        -2.095
+      ],
+      "triangles": {
+        "lod0": 1344
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.166667,
+        "tread": 0.3,
+        "n": 18,
+        "width": 0.92,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.5,
+              -2.02
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.166667,
+            -0.15
+          ],
+          [
+            0.0,
+            0.333333,
+            -0.3
+          ],
+          [
+            0.0,
+            0.5,
+            -0.45
+          ],
+          [
+            0.0,
+            0.666667,
+            -0.6
+          ],
+          [
+            0.0,
+            0.833333,
+            -0.75
+          ],
+          [
+            0.0,
+            1.0,
+            -0.9
+          ],
+          [
+            0.0,
+            1.166667,
+            -1.05
+          ],
+          [
+            0.0,
+            1.333333,
+            -1.2
+          ],
+          [
+            0.0,
+            1.5,
+            -1.35
+          ],
+          [
+            0.0,
+            1.5,
+            -2.02
+          ],
+          [
+            0.0,
+            1.5,
+            -2.69
+          ],
+          [
+            0.0,
+            1.666667,
+            -2.84
+          ],
+          [
+            0.0,
+            1.833333,
+            -2.99
+          ],
+          [
+            0.0,
+            2.0,
+            -3.14
+          ],
+          [
+            0.0,
+            2.166667,
+            -3.29
+          ],
+          [
+            0.0,
+            2.333333,
+            -3.44
+          ],
+          [
+            0.0,
+            2.5,
+            -3.59
+          ],
+          [
+            0.0,
+            2.666667,
+            -3.74
+          ],
+          [
+            0.0,
+            2.833333,
+            -3.89
+          ],
+          [
+            0.0,
+            3.0,
+            -4.04
+          ]
+        ],
+        "alternating": true,
+        "advance": 0.15
+      },
+      "mount": {
+        "exit": [
+          0.0,
+          3,
+          -4.04
+        ],
+        "heading": 0
+      }
+    },
+    "interior.interiorStair.ladder.h32": {
+      "file": "v4_struct/interiorStair.ladder.h32.glb",
+      "sha256": "118dd2e097d1fae6d7ce85ac0c2c8f5ccad3afe9735a750c0d2030971edde7f6",
+      "bytes": 108828,
+      "dimensions": [
+        1.34,
+        4.1445,
+        4.19
+      ],
+      "bounds": [
+        [
+          -0.67,
+          0.0,
+          -4.19
+        ],
+        [
+          0.67,
+          4.1445,
+          -0.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "carpet",
+        "iron",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ladder",
+      "family": "interiorStair",
+      "size": "h32",
+      "nominalDimensions": [
+        1.2,
+        3.2,
+        4
+      ],
+      "anchor": "stair-bottom-center",
+      "centerXZ": [
+        0.0,
+        -2.095
+      ],
+      "triangles": {
+        "lod0": 1344
+      },
+      "collider": "hull",
+      "walk": "steps",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.stair.wing",
+      "steps": {
+        "riser": 0.177778,
+        "tread": 0.3,
+        "n": 18,
+        "width": 0.92,
+        "landings": [
+          {
+            "at": [
+              0.0,
+              1.6,
+              -2.02
+            ],
+            "size": [
+              1.34,
+              1.34
+            ]
+          }
+        ],
+        "anchors": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.0,
+            0.177778,
+            -0.15
+          ],
+          [
+            0.0,
+            0.355556,
+            -0.3
+          ],
+          [
+            0.0,
+            0.533333,
+            -0.45
+          ],
+          [
+            0.0,
+            0.711111,
+            -0.6
+          ],
+          [
+            0.0,
+            0.888889,
+            -0.75
+          ],
+          [
+            0.0,
+            1.066667,
+            -0.9
+          ],
+          [
+            0.0,
+            1.244444,
+            -1.05
+          ],
+          [
+            0.0,
+            1.422222,
+            -1.2
+          ],
+          [
+            0.0,
+            1.6,
+            -1.35
+          ],
+          [
+            0.0,
+            1.6,
+            -2.02
+          ],
+          [
+            0.0,
+            1.6,
+            -2.69
+          ],
+          [
+            0.0,
+            1.777778,
+            -2.84
+          ],
+          [
+            0.0,
+            1.955556,
+            -2.99
+          ],
+          [
+            0.0,
+            2.133333,
+            -3.14
+          ],
+          [
+            0.0,
+            2.311111,
+            -3.29
+          ],
+          [
+            0.0,
+            2.488889,
+            -3.44
+          ],
+          [
+            0.0,
+            2.666667,
+            -3.59
+          ],
+          [
+            0.0,
+            2.844444,
+            -3.74
+          ],
+          [
+            0.0,
+            3.022222,
+            -3.89
+          ],
+          [
+            0.0,
+            3.2,
+            -4.04
+          ]
+        ],
+        "alternating": true,
+        "advance": 0.15
+      },
+      "mount": {
+        "exit": [
+          0.0,
+          3.2,
+          -4.04
+        ],
+        "heading": 0
+      }
+    },
+    "interior.partition.halfWall.w2": {
+      "file": "v4_struct/partition.halfWall.w2.glb",
+      "sha256": "ab55918f04e7bf205940b9a6ec21856ee162046ad77a1822a7f303edf21d8ae0",
+      "bytes": 40308,
+      "dimensions": [
+        2.0,
+        1.12,
+        0.21
+      ],
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.105
+        ],
+        [
+          1.0,
+          1.12,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "plaster",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "halfWall",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 428
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.halfWall.w4": {
+      "file": "v4_struct/partition.halfWall.w4.glb",
+      "sha256": "ab49f654683d2b3219e700ffbff185756e27172241c6ac31106bf02678b1c208",
+      "bytes": 58932,
+      "dimensions": [
+        4.0,
+        1.12,
+        0.21
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.105
+        ],
+        [
+          2.0,
+          1.12,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "plaster",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "halfWall",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 652
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.screenFold.w2": {
+      "file": "v4_struct/partition.screenFold.w2.glb",
+      "sha256": "06910a15be41c24b7dcc7ac823769585518c233fa4514ad84e88033ac08a9d5e",
+      "bytes": 36836,
+      "dimensions": [
+        2.083,
+        1.9275,
+        0.423
+      ],
+      "bounds": [
+        [
+          -1.0415,
+          0.0,
+          -0.2115
+        ],
+        [
+          1.0415,
+          1.9275,
+          0.2115
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "darkWood",
+        "lacquerRed",
+        "paper",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "screenFold",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 408
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.screenFold.w4": {
+      "file": "v4_struct/partition.screenFold.w4.glb",
+      "sha256": "bf8d0f7a7d73732ea77a684b801b1cedf128e4fd419379ea39f7d804a43234a3",
+      "bytes": 55624,
+      "dimensions": [
+        4.083,
+        1.9275,
+        0.423
+      ],
+      "bounds": [
+        [
+          -2.0415,
+          0.0,
+          -0.2115
+        ],
+        [
+          2.0415,
+          1.9275,
+          0.2115
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "darkWood",
+        "lacquerRed",
+        "paper",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "screenFold",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 656
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.archway.w2": {
+      "file": "v4_struct/partition.archway.w2.glb",
+      "sha256": "012e017ef71805c0ed920994274df66077b9837b7310193e28636c287199bfd4",
+      "bytes": 62868,
+      "dimensions": [
+        2.05,
+        2.400064,
+        0.34
+      ],
+      "bounds": [
+        [
+          -1.025,
+          0.0,
+          -0.17
+        ],
+        [
+          1.025,
+          2.400064,
+          0.17
+        ]
+      ],
+      "materials": [
+        "brass",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "archway",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 772
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen",
+      "clearWidth": 1.37
+    },
+    "interior.partition.archway.w4": {
+      "file": "v4_struct/partition.archway.w4.glb",
+      "sha256": "954e65a7adcd90d2092f6a8f86ed828ee10032ce3cd4194abdf8a1fa5b725e53",
+      "bytes": 63088,
+      "dimensions": [
+        4.05,
+        2.400014,
+        0.34
+      ],
+      "bounds": [
+        [
+          -2.025,
+          0.0,
+          -0.17
+        ],
+        [
+          2.025,
+          2.400014,
+          0.17
+        ]
+      ],
+      "materials": [
+        "brass",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "archway",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 772
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen",
+      "clearWidth": 3.37
+    },
+    "interior.partition.colonnade.w2": {
+      "file": "v4_struct/partition.colonnade.w2.glb",
+      "sha256": "fc0eba465b36977b1733aadc0ff3c7fe4b5344ae83168286889e73a16b32e6fc",
+      "bytes": 64564,
+      "dimensions": [
+        2.05,
+        2.459,
+        0.34
+      ],
+      "bounds": [
+        [
+          -1.025,
+          0.0,
+          -0.17
+        ],
+        [
+          1.025,
+          2.459,
+          0.17
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "colonnade",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 784
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen",
+      "clearWidth": 1.37
+    },
+    "interior.partition.colonnade.w4": {
+      "file": "v4_struct/partition.colonnade.w4.glb",
+      "sha256": "83a8eac5ddacfe835595979e2eb3a41e5d0dab5715c3e0930920e223fef9c948",
+      "bytes": 104556,
+      "dimensions": [
+        4.05,
+        2.459,
+        0.34
+      ],
+      "bounds": [
+        [
+          -2.025,
+          0.0,
+          -0.17
+        ],
+        [
+          2.025,
+          2.459,
+          0.17
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "colonnade",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1316
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen",
+      "clearWidth": 1.515
+    },
+    "interior.partition.shoji.w2": {
+      "file": "v4_struct/partition.shoji.w2.glb",
+      "sha256": "21c4cd15b5683e9f965c4b9dcbe47952db7872b224b5705bf6676131b89680ad",
+      "bytes": 50620,
+      "dimensions": [
+        2.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.105
+        ],
+        [
+          1.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "washiPanel",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "shoji",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 564
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.shoji.w4": {
+      "file": "v4_struct/partition.shoji.w4.glb",
+      "sha256": "530cae898d878ad47dea675e2eb7d9b9b64a98a727247446f86ef2ecc5fcf7f5",
+      "bytes": 80640,
+      "dimensions": [
+        4.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.105
+        ],
+        [
+          2.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "cedarWood",
+        "darkWood",
+        "iron",
+        "washiPanel",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "shoji",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 948
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.curtain.w2": {
+      "file": "v4_struct/partition.curtain.w2.glb",
+      "sha256": "1ee7700e3b138d86bd96ac2d108d57c4f9e766177fd72b1dc559817008820df9",
+      "bytes": 53020,
+      "dimensions": [
+        2.004,
+        2.4,
+        0.310417
+      ],
+      "bounds": [
+        [
+          -1.002,
+          0.0,
+          -0.105
+        ],
+        [
+          1.002,
+          2.4,
+          0.205417
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "darkWood",
+        "velvet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curtain",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.050209
+      ],
+      "triangles": {
+        "lod0": 1156
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.curtain.w4": {
+      "file": "v4_struct/partition.curtain.w4.glb",
+      "sha256": "103c2836aa62c80039f937450931815b0115fe5b4b82df05962fc1d130076b4f",
+      "bytes": 53020,
+      "dimensions": [
+        4.008,
+        2.4,
+        0.310417
+      ],
+      "bounds": [
+        [
+          -2.004,
+          0.0,
+          -0.105
+        ],
+        [
+          2.004,
+          2.4,
+          0.205417
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "darkWood",
+        "velvet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curtain",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.050209
+      ],
+      "triangles": {
+        "lod0": 1156
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.beadCurtain.w2": {
+      "file": "v4_struct/partition.beadCurtain.w2.glb",
+      "sha256": "80c20c940d53949bb092b476421146f4896ebaa347e0d16cbf3c17c1f8ae911e",
+      "bytes": 67260,
+      "dimensions": [
+        2.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.105
+        ],
+        [
+          1.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "ropeHemp",
+        "stainedAmber",
+        "velvet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "beadCurtain",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 796
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.beadCurtain.w4": {
+      "file": "v4_struct/partition.beadCurtain.w4.glb",
+      "sha256": "326628c7d86844afc5404538cf1d1308f76f4dc4a1e38876b97458fb30138aaa",
+      "bytes": 117956,
+      "dimensions": [
+        4.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.105
+        ],
+        [
+          2.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "darkWood",
+        "ropeHemp",
+        "stainedAmber",
+        "velvet",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "beadCurtain",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1468
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.grille.w2": {
+      "file": "v4_struct/partition.grille.w2.glb",
+      "sha256": "8a7199ce16ccdcf51155f2fb18c669215c3b15a3c772db4b0c99a8afaa96fb8c",
+      "bytes": 59624,
+      "dimensions": [
+        2.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -1.0,
+          0.0,
+          -0.105
+        ],
+        [
+          1.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "copper",
+        "darkWood",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "grille",
+      "family": "partition",
+      "size": "w2",
+      "nominalDimensions": [
+        2,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 704
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.partition.grille.w4": {
+      "file": "v4_struct/partition.grille.w4.glb",
+      "sha256": "e3836a0df36d1f0b6d6edb840bbaf74ba980512b174b6c7407ef7f4b92ba92ff",
+      "bytes": 99500,
+      "dimensions": [
+        4.0,
+        2.4,
+        0.21
+      ],
+      "bounds": [
+        [
+          -2.0,
+          0.0,
+          -0.105
+        ],
+        [
+          2.0,
+          2.4,
+          0.105
+        ]
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "copper",
+        "darkWood",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "grille",
+      "family": "partition",
+      "size": "w4",
+      "nominalDimensions": [
+        4,
+        2.4,
+        0.2
+      ],
+      "anchor": "ground-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1204
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.screen"
+    },
+    "interior.beamCeiling.timberBeams.w8": {
+      "file": "v4_struct/beamCeiling.timberBeams.w8.glb",
+      "sha256": "6817e6186aed83f72b9f1fa708a7c87ccbb4ca9e116f045ca30592c018a53ad2",
+      "bytes": 71328,
+      "dimensions": [
+        8.0,
+        0.651193,
+        8.0
+      ],
+      "bounds": [
+        [
+          -4.0,
+          -0.651193,
+          -4.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "timberBeams",
+      "family": "beamCeiling",
+      "size": "w8",
+      "nominalDimensions": [
+        8,
+        0.6,
+        8
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 864
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.timberBeams.w12": {
+      "file": "v4_struct/beamCeiling.timberBeams.w12.glb",
+      "sha256": "eb08cad7e63ad5525604cd80f95df83b57eddd97cc6fe024dff525c65c550bec",
+      "bytes": 95664,
+      "dimensions": [
+        12.0,
+        0.651193,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0,
+          -0.651193,
+          -6.0
+        ],
+        [
+          6.0,
+          0.0,
+          6.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "timberFrame",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "timberBeams",
+      "family": "beamCeiling",
+      "size": "w12",
+      "nominalDimensions": [
+        12,
+        0.6,
+        12
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1176
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.ironTruss.w8": {
+      "file": "v4_struct/beamCeiling.ironTruss.w8.glb",
+      "sha256": "80d8a6a11e08cfe3438d8a7fd9a96ce4ea08b7e2c876b3ce15c3a2e6166c2cb5",
+      "bytes": 63776,
+      "dimensions": [
+        8.139,
+        0.588,
+        8.0
+      ],
+      "bounds": [
+        [
+          -4.0695,
+          -0.588,
+          -4.0
+        ],
+        [
+          4.0695,
+          0.0,
+          4.0
+        ]
+      ],
+      "materials": [
+        "castIron",
+        "iron",
+        "rivetSteel",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ironTruss",
+      "family": "beamCeiling",
+      "size": "w8",
+      "nominalDimensions": [
+        8,
+        0.6,
+        8
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 768
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.ironTruss.w12": {
+      "file": "v4_struct/beamCeiling.ironTruss.w12.glb",
+      "sha256": "d3626f1901051d29652ca28a9b357831d95d8cb9333b4c1093ccc32e17e6372a",
+      "bytes": 86244,
+      "dimensions": [
+        12.139,
+        0.588,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0695,
+          -0.588,
+          -6.0
+        ],
+        [
+          6.0695,
+          0.0,
+          6.0
+        ]
+      ],
+      "materials": [
+        "castIron",
+        "iron",
+        "rivetSteel",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ironTruss",
+      "family": "beamCeiling",
+      "size": "w12",
+      "nominalDimensions": [
+        12,
+        0.6,
+        12
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1056
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.vaultRib.w8": {
+      "file": "v4_struct/beamCeiling.vaultRib.w8.glb",
+      "sha256": "242bfdda57baa647ee84c8ee3f553cc500fc779d40bd9bf270095ef6d9f49ba6",
+      "bytes": 98444,
+      "dimensions": [
+        8.116,
+        0.6,
+        8.116
+      ],
+      "bounds": [
+        [
+          -4.058,
+          -0.6,
+          -4.058
+        ],
+        [
+          4.058,
+          0.0,
+          4.058
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "vaultRib",
+      "family": "beamCeiling",
+      "size": "w8",
+      "nominalDimensions": [
+        8,
+        0.6,
+        8
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1220
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.vaultRib.w12": {
+      "file": "v4_struct/beamCeiling.vaultRib.w12.glb",
+      "sha256": "c8409af7278374456585532a40e7be8c0d8c00786ac152f81247bde60d8f5c86",
+      "bytes": 98588,
+      "dimensions": [
+        12.116,
+        0.6,
+        12.116
+      ],
+      "bounds": [
+        [
+          -6.058,
+          -0.6,
+          -6.058
+        ],
+        [
+          6.058,
+          0.0,
+          6.058
+        ]
+      ],
+      "materials": [
+        "brass",
+        "iron",
+        "marble",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "vaultRib",
+      "family": "beamCeiling",
+      "size": "w12",
+      "nominalDimensions": [
+        12,
+        0.6,
+        12
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1220
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.coffered.w8": {
+      "file": "v4_struct/beamCeiling.coffered.w8.glb",
+      "sha256": "4d01fcb251f99d89a43abf7e97faf11b79945a38d1f8943642cff8bd0b36ad08",
+      "bytes": 67556,
+      "dimensions": [
+        8.0,
+        0.451,
+        8.0
+      ],
+      "bounds": [
+        [
+          -4.0,
+          -0.451,
+          -4.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "iron",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "coffered",
+      "family": "beamCeiling",
+      "size": "w8",
+      "nominalDimensions": [
+        8,
+        0.6,
+        8
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 804
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.coffered.w12": {
+      "file": "v4_struct/beamCeiling.coffered.w12.glb",
+      "sha256": "d0bcf69bd96b7e01e39d526b52f75b9a33fa4203eaef8a4b3d01fb32f007cf7d",
+      "bytes": 95632,
+      "dimensions": [
+        12.0,
+        0.451,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0,
+          -0.451,
+          -6.0
+        ],
+        [
+          6.0,
+          0.0,
+          6.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "brocade",
+        "iron",
+        "plaster",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "coffered",
+      "family": "beamCeiling",
+      "size": "w12",
+      "nominalDimensions": [
+        12,
+        0.6,
+        12
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 1164
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.exposedPipe.w8": {
+      "file": "v4_struct/beamCeiling.exposedPipe.w8.glb",
+      "sha256": "73188f70a6838d354fffdcdf595226f480a69d16edd8138bfd715f299372e6c6",
+      "bytes": 62520,
+      "dimensions": [
+        8.0,
+        0.5985,
+        8.0
+      ],
+      "bounds": [
+        [
+          -4.0,
+          -0.5985,
+          -4.0
+        ],
+        [
+          4.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "materials": [
+        "copperPipe",
+        "iron",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "exposedPipe",
+      "family": "beamCeiling",
+      "size": "w8",
+      "nominalDimensions": [
+        8,
+        0.6,
+        8
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 840
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.beamCeiling.exposedPipe.w12": {
+      "file": "v4_struct/beamCeiling.exposedPipe.w12.glb",
+      "sha256": "210f9bc0a4ef66a3fdcb8594ff7ab4641e400bf0032106a968f9e24a1bfab784",
+      "bytes": 62512,
+      "dimensions": [
+        12.0,
+        0.5985,
+        12.0
+      ],
+      "bounds": [
+        [
+          -6.0,
+          -0.5985,
+          -6.0
+        ],
+        [
+          6.0,
+          0.0,
+          6.0
+        ]
+      ],
+      "materials": [
+        "copperPipe",
+        "iron",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "exposedPipe",
+      "family": "beamCeiling",
+      "size": "w12",
+      "nominalDimensions": [
+        12,
+        0.6,
+        12
+      ],
+      "anchor": "ceiling-center",
+      "centerXZ": [
+        0.0,
+        0.0
+      ],
+      "triangles": {
+        "lod0": 840
+      },
+      "collider": "none",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.wall.timber",
+      "noPick": true,
+      "layer": 2
+    },
+    "interior.barCounter.straight.l3": {
+      "file": "v4_struct/barCounter.straight.l3.glb",
+      "sha256": "4684bc5b3e67da65e68aced7da1332d2852b20f5e17e5ad353ae76f23c6cfa19",
+      "bytes": 67140,
+      "dimensions": [
+        3.078,
+        2.32,
+        2.265
+      ],
+      "bounds": [
+        [
+          -1.539,
+          0.0,
+          -0.0
+        ],
+        [
+          1.539,
+          2.32,
+          2.265
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.1325
+      ],
+      "triangles": {
+        "lod0": 772
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.77
+      ]
+    },
+    "interior.barCounter.straight.l6": {
+      "file": "v4_struct/barCounter.straight.l6.glb",
+      "sha256": "ca8a70b9b83716d50c2679787f1e9c3de3f5c412339c4cdb1503bd1cbf258fe0",
+      "bytes": 69952,
+      "dimensions": [
+        6.078,
+        2.32,
+        2.265
+      ],
+      "bounds": [
+        [
+          -3.039,
+          0.0,
+          -0.0
+        ],
+        [
+          3.039,
+          2.32,
+          2.265
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "straight",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.1325
+      ],
+      "triangles": {
+        "lod0": 808
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.77
+      ]
+    },
+    "interior.barCounter.L.l3": {
+      "file": "v4_struct/barCounter.L.l3.glb",
+      "sha256": "b4ea1d5a190e84a89445c5d018ea9cacd9ffde5c7937770cf97912c010c3880f",
+      "bytes": 70164,
+      "dimensions": [
+        3.008577,
+        2.32,
+        2.409577
+      ],
+      "bounds": [
+        [
+          -1.469577,
+          0.0,
+          -0.0
+        ],
+        [
+          1.539,
+          2.32,
+          2.409577
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.034712,
+        1.204789
+      ],
+      "triangles": {
+        "lod0": 812
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.91
+      ]
+    },
+    "interior.barCounter.L.l6": {
+      "file": "v4_struct/barCounter.L.l6.glb",
+      "sha256": "cba957fb5b0b1cc4e5e2baefe31a9b0a2761200a48639dcef569b12bf652f666",
+      "bytes": 72972,
+      "dimensions": [
+        6.008577,
+        2.32,
+        2.409577
+      ],
+      "bounds": [
+        [
+          -2.969577,
+          0.0,
+          -0.0
+        ],
+        [
+          3.039,
+          2.32,
+          2.409577
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "L",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.034711,
+        1.204789
+      ],
+      "triangles": {
+        "lod0": 848
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.91
+      ]
+    },
+    "interior.barCounter.curved.l3": {
+      "file": "v4_struct/barCounter.curved.l3.glb",
+      "sha256": "9235abbf4bd3cffc3ab8ffadd74827e0c632659ab1054787e5ea814af79b527c",
+      "bytes": 107428,
+      "dimensions": [
+        2.7964,
+        2.32,
+        2.605
+      ],
+      "bounds": [
+        [
+          -1.3982,
+          0.0,
+          -0.0
+        ],
+        [
+          1.3982,
+          2.32,
+          2.605
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curved",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.3025
+      ],
+      "triangles": {
+        "lod0": 1320
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        2.11
+      ]
+    },
+    "interior.barCounter.curved.l6": {
+      "file": "v4_struct/barCounter.curved.l6.glb",
+      "sha256": "376c3ce67d7eb5987c113e47b70c3d8b01924b0744222a8f2d7ea93947745e74",
+      "bytes": 107420,
+      "dimensions": [
+        5.7964,
+        2.32,
+        2.605
+      ],
+      "bounds": [
+        [
+          -2.8982,
+          0.0,
+          -0.0
+        ],
+        [
+          2.8982,
+          2.32,
+          2.605
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "curved",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.3025
+      ],
+      "triangles": {
+        "lod0": 1320
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        2.11
+      ]
+    },
+    "interior.barCounter.ringTrunk.l3": {
+      "file": "v4_struct/barCounter.ringTrunk.l3.glb",
+      "sha256": "caa0ac549a05885d182ff7e08d86da7410b5a103092e22064645c8e31cf88d5e",
+      "bytes": 113940,
+      "dimensions": [
+        2.95,
+        2.541215,
+        2.95
+      ],
+      "bounds": [
+        [
+          -1.475,
+          0.0,
+          -0.0
+        ],
+        [
+          1.475,
+          2.541215,
+          2.95
+        ]
+      ],
+      "materials": [
+        "bark",
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ringTrunk",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.475
+      ],
+      "triangles": {
+        "lod0": 1428
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        2.455
+      ]
+    },
+    "interior.barCounter.ringTrunk.l6": {
+      "file": "v4_struct/barCounter.ringTrunk.l6.glb",
+      "sha256": "086b314c19c7a2344b06a01ab1a76e0cd51555eb8a3840fa0c555251bcf2cd85",
+      "bytes": 114872,
+      "dimensions": [
+        5.95,
+        2.541215,
+        5.95
+      ],
+      "bounds": [
+        [
+          -2.975,
+          0.0,
+          -0.0
+        ],
+        [
+          2.975,
+          2.541215,
+          5.95
+        ]
+      ],
+      "materials": [
+        "bark",
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ringTrunk",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        2.975
+      ],
+      "triangles": {
+        "lod0": 1428
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        5.455
+      ]
+    },
+    "interior.barCounter.ringColumn.l3": {
+      "file": "v4_struct/barCounter.ringColumn.l3.glb",
+      "sha256": "2b07e02da02e3c7d5e1f5ac702c0b61a13a94cb88d68f5bb8067938a004c1b34",
+      "bytes": 112060,
+      "dimensions": [
+        2.95,
+        2.5,
+        2.95
+      ],
+      "bounds": [
+        [
+          -1.475,
+          0.0,
+          -0.0
+        ],
+        [
+          1.475,
+          2.5,
+          2.95
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ringColumn",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.475
+      ],
+      "triangles": {
+        "lod0": 1416
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        2.455
+      ]
+    },
+    "interior.barCounter.ringColumn.l6": {
+      "file": "v4_struct/barCounter.ringColumn.l6.glb",
+      "sha256": "b8901c06e97c78fa7b7ff55ba92b4eb413aefc32ff529e7d95655e83d401074d",
+      "bytes": 112992,
+      "dimensions": [
+        5.95,
+        2.5,
+        5.95
+      ],
+      "bounds": [
+        [
+          -2.975,
+          0.0,
+          -0.0
+        ],
+        [
+          2.975,
+          2.5,
+          5.95
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "ringColumn",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        2.975
+      ],
+      "triangles": {
+        "lod0": 1416
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        5.455
+      ]
+    },
+    "interior.barCounter.corner.l3": {
+      "file": "v4_struct/barCounter.corner.l3.glb",
+      "sha256": "a45cfcb7a137e8f35eaf38faef6fd5e0b1e5aa643f1ef5a3dcf8f18b9b2a39f2",
+      "bytes": 74824,
+      "dimensions": [
+        3.078,
+        2.32,
+        2.465
+      ],
+      "bounds": [
+        [
+          -1.539,
+          0.0,
+          -0.0
+        ],
+        [
+          1.539,
+          2.32,
+          2.465
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "corner",
+      "family": "barCounter",
+      "size": "l3",
+      "nominalDimensions": [
+        3,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.2325
+      ],
+      "triangles": {
+        "lod0": 876
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.97
+      ]
+    },
+    "interior.barCounter.corner.l6": {
+      "file": "v4_struct/barCounter.corner.l6.glb",
+      "sha256": "49dcbc53918a9fd090297856704b2ac36ecb732d2f53ee7d827707fd930d136b",
+      "bytes": 77628,
+      "dimensions": [
+        6.078,
+        2.32,
+        2.465
+      ],
+      "bounds": [
+        [
+          -3.039,
+          0.0,
+          -0.0
+        ],
+        [
+          3.039,
+          2.32,
+          2.465
+        ]
+      ],
+      "materials": [
+        "brass",
+        "ceramicTile",
+        "darkWood",
+        "glass",
+        "iron",
+        "marble",
+        "stainedAmber",
+        "wainscot",
+        "wood"
+      ],
+      "part": null,
+      "tier": 2,
+      "variant": "corner",
+      "family": "barCounter",
+      "size": "l6",
+      "nominalDimensions": [
+        6,
+        1.1,
+        0.8
+      ],
+      "anchor": "wall-back-center",
+      "centerXZ": [
+        0.0,
+        1.2325
+      ],
+      "triangles": {
+        "lod0": 912
+      },
+      "collider": "box",
+      "walk": "none",
+      "lights": [],
+      "pivots": [],
+      "usedBy": [],
+      "fallback": "interior.reception",
+      "tabletop": [
+        0,
+        1.1,
+        1.97
+      ]
+    }
+  }
+}

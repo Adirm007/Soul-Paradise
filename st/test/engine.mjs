@@ -68,6 +68,10 @@ test('固定版浏览器引擎 · SQLite 持久化、聊天地图共账、分支
   assert.equal((await request(b,begin)).rev,1);
   const map=await request(b,{op:'open',...ref});
   assert.equal(map.rev,1);
+  assert.equal(map.cityScene.districtLayout.id,map.cityScene.district);
+  assert.ok(map.cityScene.districtLayout.bands.length>=3);
+  assert.ok(map.cityScene.districtLayout.lots.some(lot=>lot.door));
+  assert.ok(map.cityScene.cityOverview.outline[map.cityScene.district].length>=3);
   assert.equal(map.cityScene.name,cities.find(city=>city.id===arrival.statData.where.city).name);
   assert.deepEqual(map.statData,arrival.statData);
   // 13 份深度定义由 esbuild 沿 JSON import 打入引擎，逐桶核对内容，不能只核对桶名。

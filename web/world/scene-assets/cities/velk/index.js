@@ -1,7 +1,7 @@
 import {build as district} from './districts.js'
 import {build as landmark,landmarks} from './landmarks.js'
 import {build as facade,buildInfill} from './facades.js'
-import {build as interior,smallRoom,zonesFor,interiorLayout} from './interiors.js'
+import {build as interior,zonesFor,interiorLayout} from './interiors.js'
 export {materials,lightingPreset} from './materials.js'
 export {props} from './props.js'
 export {interiorLayout,buildInfill}
@@ -133,43 +133,10 @@ for(const slug of interiors){
   const key=slug+'.i.main'
   register(key,interior,{...interiorLayout,zones:zonesFor('mdl.'+cityId+'.'+key)})
 }
-const fixtures={
-  bell_niche:['crackedBell',0,1.43,-2.2,1.13],
-  mirror_works:['silverLens',2,.96,-1.19,1.06],
-  cloak_tailor:['cloak',.23,1.04,-1.13,.83],
-  smokehouse:['jerky',0,1.04,-1.11,1],
-  long_table:['stew',0,1.12,-1.81,.92],
-  hunters_cache:['sled',0,0,-2.34,.81],
-  heatpipe_press:['ticketPress',-1.39,1.6,-1.2,.78],
-  post_relay:['postScale',0,1.12,-1.09,1],
-  snow_armory:['flareCase',.46,1.04,-1.12,1],
-  rim_lookout:['tripod',2.61,0,-.68,1.38],
-  notary_cell:['ledger',.34,1.16,-1.29,.86],
-  sunwell_tea_hall:['tankards',0,1.12,-1.8,1.05],
-  well_oil_booth:['soulRack',0,1.04,-1.12,.72],
-  frost_notary_desk:['rationScale',0,.91,-1.08,.92],
-  valve_foundry:['trainingValve',2,.96,-1.18,.92],
-  stoker_mess:['stew',.35,1.12,-1.8,.94],
-  dried_meat_stall:['jerky',0,1.04,-1.1,.78],
-  copper_pipe_depot:['closedLoop',0,0,-2.25,1.15],
-  trestle_watch:['pickStand',-1.25,0,-2.3,.95],
-  gallery_lantern_shop:['lamp',.18,1.04,-1.1,.95],
-  steam_noodle_bar:['kettle',-.3,1.12,-1.78,1.15],
-  fur_trapper_guild:['pelts',0,1.04,-1.12,.78],
-  ledge_bunkhouse:['heatedCot',1.85,0,-2.15,.85],
-  votive_chandlery:['votive',.15,1.04,-1.1,.88],
-  warm_reading_room:['ledger',0,.91,-1.08,.92],
-  cable_freight_shed:['cableReel',0,0,-2.28,1.05],
-  rope_ticket_booth:['ticketBox',0,.91,-1.08,.72],
-  pulley_smith:['serviceTools',2,.96,-1.18,.95],
-  windbreak_soup:['stew',-.25,1.12,-1.78,.92],
-  ridge_rescue_hut:['triage',0,.91,0,.95],
-  rim_lamp_depot:['flareCase',-.25,1.04,-1.1,.88]
-}
+// 每个房间统一走实尺装配。library 据 rendersFurniture 跳过额外一遍房产陈设。
+export const rendersFurniture=true
 for(const [slug,shell] of Object.entries(shells)) {
-  register(slug+'.i.main',(k,ctx)=>{
-    smallRoom(k,ctx,shell,fixtures[slug])
-  },{shell,doorZ:2})
+  register(slug+'.i.main',interior,{shell,doorZ:2})
 }
 export const hooks=Object.freeze(entries)
 export const zones=Object.freeze(Object.fromEntries(Object.values(hooks)

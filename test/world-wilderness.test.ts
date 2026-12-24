@@ -15,6 +15,7 @@ import { create, here, light, observe, resolve, type Action, type Interval, type
 import { atDeck, board, navigation, position, type Space } from '../src/world/space.ts';
 import { pack, restore } from './fixtures/generated.ts';
 import { facts } from '../src/world/story.ts';
+import {restoreCreek} from './fixtures/wild-route.ts';
 import { solo } from './fixtures/world-journey.ts';
 
 function move(s:State,a:Action,kit:Library=library) {
@@ -61,16 +62,18 @@ test('相同种子和来路在原档与重放中落成相同的路。替换地�
   assert.equal(hut.purpose,undefined);
   assert.ok(hut.layout.items.some(i=>i.id==='chest'));
   assert.ok(validSpace(here(changed).space));
-  hike(changed,'fork',kit);
-  hike(changed,'creek',kit);
-  assert.equal(observe(changed,kit).wilderness?.landmark?.art,'column');
+  const m=here(changed).space.semantic!;
+  for(const node of m.main.slice(1,m.main.indexOf(m.landmark)+1)) hike(changed,node,kit);
+  assert.equal(observe(changed,kit).wilderness?.landmark?.name,here(changed).space.decks.find(d=>d.id===m.landmark)!.marks![0]!.name);
 });
 
-test('林口、桥下、坡顶和回环有连续承载面。半途读档与对峙都不换现场',()=>{
+test('旧档林口、桥下、坡顶和回环有连续承载面。半途读档与对峙都不换现场',()=>{
   const kit=structuredClone(library);
   kit.density.foes=100;
   for (const seed of ['冷泉过桥','风吹旧屋','半道遇雨']) {
-    const s=enter(seed,kit),ref=sceneRef(s),space=here(s).space;
+    const s=enter(seed,kit),ref=sceneRef(s);
+    restoreCreek(s,kit);
+    const space=here(s).space;
     const start=s.ticks;
     assert.ok(validSpace(space) && sectionFits(s.map,s.at));
     assert.equal(observe(s,kit).wilderness?.landmark,null);
@@ -178,7 +181,7 @@ test('在同一地点分出不供光、普通提灯、主动插灯三支。邻�
 test('从附屋进出不换访问号。保留已开箱子，熄灯、休息与随后出入都不收走这块地',()=>{
   const s=enter('溪谷边的存放处'),ref=sceneRef(s),home=s.map.start;
   const source=here(s).space.links.find(l=>l.to==='hut')!.from;
-  const path=['fork','creek','bank','ridge','peak'];
+  const path=here(s).space.semantic!.main.slice(1);
   const approach=path.slice(0,path.indexOf(source)+1);
   for (const deck of approach) hike(s,deck);
   hike(s,'hut');
@@ -191,6 +194,9 @@ test('从附屋进出不换访问号。保留已开箱子，熄灯、休息与�
   hike(s,source);
   assert.deepEqual(sceneRef(s),ref);
   for (const deck of [...approach.slice(0,-1).reverse(),'entry']) hike(s,deck);
+  // 离开曲桥落脚处，站在入口九格对峙区旁，保留整片营地。
+  const entry=atDeck(here(s).space)!;
+  move(s,{type:'walk',at:ref,to:position({...entry,x:entry.x+2})});
   const plan=observe(s,library).wilderness!;
   assert.ok(plan.action && plan.preview);
   const {jug,ticks,fuel}=s,foot=structuredClone(here(s).space.foot);
@@ -219,20 +225,21 @@ test('桥头插灯只照上层，过坡和回城不动整块布局。入口交�
   const s=enter('林中两岸'),home=s.map.start,ref=sceneRef(s);
   here(s).settled=true;
   assert.equal(observe(s,library).wilderness?.action,null);
-  hike(s,'fork');
+  const space=here(s).space,main=space.semantic!.main;
+  hike(s,main[1]!);
   assert.equal(light(s,library).sky,'eternal');
   assert.ok(!observe(s,library).here.settled);
-  hike(s,'slope');
+  hike(s,main[2]!);
   const plan=observe(s,library).wilderness!;
   assert.ok(plan.action && plan.preview);
   const {foot,front}=plan.preview;
-  assert.equal(foot.y,10);
+  assert.equal(foot.y,space.decks.find(d=>d.id===main[2])!.y);
   move(s,plan.action);
   assert.deepEqual(here(s).space.foot,front);
   assert.ok(validSpace(here(s).space));
   move(s,{type:'lamp'});
   assert.equal(light(s,library).source,'stake');
-  hike(s,'fork');
+  hike(s,main[1]!);
   assert.equal(light(s,library).source,null);
   assert.equal(observe(s,library).wilderness?.anchor,null);
   assert.ok(observe(s,library).wilderness?.retained);
@@ -242,7 +249,7 @@ test('桥头插灯只照上层，过坡和回城不动整块布局。入口交�
   move(s,via(s,ref.section));
   assert.deepEqual(sceneRef(s),ref);
   const anchor=sceneOf(s.map,s.at).anchor!;
-  assert.equal(anchor.deck,'slope');
+  assert.equal(anchor.deck,main[2]);
   assert.deepEqual(anchor.foot,foot);
   assert.deepEqual(anchor.front,front);
   assert.equal(sceneOf(s.map,s.at).visits,1);
@@ -250,7 +257,7 @@ test('桥头插灯只照上层，过坡和回城不动整块布局。入口交�
 
 test('出口锁住、对侧落脚被挡、跨日扣费失败都保留当前探索，成功过界才释放',()=>{
   const s=enter('关门前的雾'),home=s.map.start,ref=sceneRef(s);
-  hike(s,'fork');hike(s,'entry');
+  hike(s,here(s).space.semantic!.main[1]!);hike(s,'entry');
   const action=via(s,home),end=routeFor(s.map,s.at,home,action.exit)!;
   const blocked=(reason:string)=>{
     const before=structuredClone(s),forecast:Interval[]=[];

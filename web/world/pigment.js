@@ -25,7 +25,7 @@ export function fieldSurface(source,params,{ground,windGLSL,projectGLSL,surfaceG
   let base=source;
   if(!source.userData.hd2d) {
     if(!(soil || cliff || stake) || !kitRevision()) return;
-    const kind=cliff?(ground==='clay'?'mud':'ash'):
+    const kind=source.userData.wetLine?'wetCobble':cliff?(ground==='clay'?'mud':'ash'):
       ground==='slate'?'granite':ground==='forest'?'moss':'mud';
     base=hd2dMaterial(kind);
     if(!base.userData.hd2d) {disposeCityMaterial(base);return;}
@@ -76,7 +76,7 @@ export function fieldSurface(source,params,{ground,windGLSL,projectGLSL,surfaceG
         outgoingLight+=glow*(diffuseColor.rgb+vec3(.024));
         outgoingLight*=1.-contact.r*.66;
         float fresnel=pow(1.-clamp(dot(spN,spEye),0.,1.),3.);
-        outgoingLight+=spHaze*spWet*(1.-hdFrost)*(.035+.25*fresnel);
+        outgoingLight+=spHaze*hdDamp*(1.-hdFrost)*(.025+.16*fresnel);
         #include <opaque_fragment>`);
     shader.fragmentShader=surfaceGLSL+lampGLSL+head+main;
   };
@@ -182,7 +182,7 @@ const fragment=/* glsl */`
     vec3 shade=soft+spHaze*.15;
     float NoV=clamp(dot(normal,eye),0.,1.);
     float reflection=pow(1.-NoV,4.);
-    float rough=clamp(roughnessFactor,.11,1.);
+    float rough=metalnessFactor>.5?clamp(roughnessFactor,.11,1.):clamp(roughnessFactor,.24,.9);
     vec3 gleam=vec3(.045)*(1.-metalnessFactor)+diffuseColor.rgb*metalnessFactor;
     vec3 polish=gleam*(soft+spHaze)*(.19+.35*reflection)*spGloss.z*(1.-rough*.80);
     #if NUM_DIR_LIGHTS > 0
@@ -242,6 +242,9 @@ export function paintSurfaces({windGLSL,projectGLSL,surfaceGLSL,lampGLSL,coatGLS
     const timber=key==='grain-long-1',planar=key==='grain-planar-1',vessel=key==='B6633-thick-glass';
     if(source.onBeforeCompile!==basic && !timber && !planar && !vessel) return;
     const {color:c,map,bumpMap,roughnessMap,metalnessMap,opacity,alphaTest}=source;
+    if(!source.isSpriteMaterial && map?.generateMipmaps && map.anisotropy<4) {
+      map.anisotropy=4;map.needsUpdate=true;
+    }
     const common={...params,...aperture.uniforms,...lights,
       spAlbedo:slot(new T.Vector4(c.r,c.g,c.b,opacity)),
       spSource:slot(new T.Vector4(+source.vertexColors,timber?2:planar?1:0,+source.flatShading,+vessel)),

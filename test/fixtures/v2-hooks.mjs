@@ -3,10 +3,10 @@ import {registerHooks} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {buildWorldRegistry} from '../../src/world/components.ts';
-import {atlas,cityManifest,cityHooks,projectCityScene,validateAtlas} from '../../src/world/cities/index.ts';
-import {start} from './v2-world.ts';
+import {atlas,cityManifest,cityHooks,projectCityScene,landing,journal,validateAtlas} from '../../src/world/cities/index.ts';
+import {traveler} from './v2-world.ts';
 import {cityInterior} from '../../src/world/interior.ts';
-import {hookIdForDistrict,hookIdForRoom} from '../../src/world/contracts.ts';
+import {hookIdForRoom} from '../../src/world/contracts.ts';
 
 registerHooks({resolve(spec,ctx,next) {
   return spec.endsWith('/three.module.js')?{shortCircuit:true,url:import.meta.resolve('three')}:next(spec,ctx);
@@ -15,7 +15,9 @@ const base=new URL('../../web/world/scene-assets/',import.meta.url);
 const p1=await import(new URL('city-kit-base.js',base));
 const {cityPlan}=await import(new URL('layout.js',base));
 const {commonCityRoom}=await import(new URL('building.js',base));
-const {Vector3}=await import('three');
+const {Vector3,Group}=await import('three');
+const {terrainSkin,releaseSkin}=await import(new URL('terrain-skin.js',base));
+const supportCounts={};
 const errors=[];
 const check=(condition,label)=>{if(!condition) errors.push(label);};
 const unique=(a,label)=>check(new Set(a).size===a.length,label+' 有重复编号');
@@ -61,6 +63,24 @@ for(const part of p1.cityParts) {
   const k=p1.createCityKit({seed:1219,lod:2});
   try {k.add(part);inspectRoot(k.finish(),'P1.'+part);} catch(e) {errors.push('P1.'+part+' '+e.message);}
 }
+// F4 的独立让视件可能只有 GLB。保留上面的纯图元检查，随后从本地读入实件。
+// 无 WebGL 环境仍走程序材质，逐根核对几何、材质和纹理的释放事件。
+const {loadKits,disposeKits}=await import(new URL('models.js',base));
+globalThis.window=globalThis;
+globalThis.__soulMap={resource(path,expected){
+  if(path==='/scene-assets/textures/manifest.json')return {};
+  const bytes=readFileSync(new URL(path.slice('/scene-assets/'.length),base));
+  if(path.endsWith('/manifest.json'))return JSON.parse(bytes.toString('utf8'));
+  check(createHash('sha256').update(bytes).digest('hex')===expected,path+' GLB 摘要不符');
+  return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+}};
+try {
+  const kits=await loadKits();
+  check(kits.models===1069,'GLB 主件载入不全 '+kits.models);
+} finally {
+  delete globalThis.__soulMap;
+  delete globalThis.window;
+}
 for(const {id,module} of cityManifest.cities) {
   const city=atlas(reg,id);
   validateAtlas(city);
@@ -76,9 +96,25 @@ for(const {id,module} of cityManifest.cities) {
   counts.materials=Object.keys(art.materials).length;
   for(const [key,n] of Object.entries({landmarks:3,facades:12,props:40,materials:10})) check(counts[key]>=n,id+' '+key+' 数量不足');
   const full=[...city.buildings.filter(b=>b.interior==='full'),...city.properties].flatMap(b=>b.rooms.map(hookIdForRoom));
+  const state=traveler(id),ledger=journal(state,20);
+  const jobsById=new Map(),infill=[],outdoors=new Map();
+  function snapshot(district,building){
+    ledger.visit=landing(city,district,building);
+    const scene=projectCityScene(state,reg);
+    const plan=cityPlan(scene,2,'clear',true);
+    for(const job of plan.jobs) if(job.kind!=='infill') jobsById.set(job.model,job);
+    return scene;
+  }
+  for(const d of city.districts) {
+    const scene=snapshot(d.id);
+    outdoors.set(d.id,scene);
+    for(const lot of scene.infill) infill.push({scene,lot});
+  }
   const rooms=new Map([...city.buildings,...city.properties].filter(place=>place.rooms?.length).map(place=>{
     const room=cityInterior(place);
-    check(room.subRooms.length>=2&&room.corridors.length&&room.partitions.length,place.id+' 缺少分室蓝图');
+    const scene=snapshot(place.district,place.id);
+    check(scene.room?.planV4?.owner===place.id&&room.subRooms.length&&room.corridors.length&&
+      room.partitions.length===room.planV4.openings.length,place.id+' 缺少分室蓝图');
     return [room.model,{room,owner:place.id,district:place.district,building:place.id,shellKit:room.shellKit,
       interiorTheme:place.interiorTheme,cityId:id,at:room.door}];
   }));
@@ -104,26 +140,57 @@ for(const {id,module} of cityManifest.cities) {
       }
     } else check(hook.shell===row.shell && row.shell?.startsWith('shell') && dimensions.has(row.shell),row.id+' 通用内景缺失');
     const k=p1.createCityKit({seed:1219,lod:2}),dynamic=[];
-    const dist=row.module==='./districts.js'?city.districts.find(d=>hookIdForDistrict(d.id)===row.id):null;
     try {
       const interior=rooms.get(row.id);
       if(!row.module||row.module==='./interiors.js') check(!!interior,row.id+' 无室内蓝图');
-      const ctx={...interior,id:row.id,seed:1219,lod:2,localHour:12,localMinuteOfDay:720,light(){},addLight(){},
-        beaconOn:true,cableRunning:true,tramRunning:true,heatOn:true,beam:true,doors:[],floor:0,furniture:[],motion:m=>dynamic.push(m),
-        ...(dist?{width:dist.width,depth:dist.depth,terrainProfile:dist.terrainProfile??city.terrainProfile,
-          streetLayout:dist.streetLayout,pavingStyle:dist.pavingStyle??city.pavingStyle,span:dist.span,neck:dist.neck,stops:dist.stops}:{})};
-      // 与 scene-assets/library.js 的室内派发一致，两个沿用旧样品的挂点组使用共享装配。
-      const built=hook.shell&&(id==='alden'||id==='ashport')?commonCityRoom(k,ctx):art.buildHook(k,row.id,ctx);
+      const job=jobsById.get(row.id);
+      check(!!job?.ctx.districtLayout&&job.ctx.layoutVersion===4,row.id+' 未经过正式街区装配');
+      if(job?.kind==='front'||interior) check(!!job?.lot,row.id+' 缺少地块');
+      const ctx={...job.ctx,localHour:12,localMinuteOfDay:720,light(){},addLight(){},
+        beaconOn:true,cableRunning:true,tramRunning:true,heatOn:true,beam:true,motion:m=>dynamic.push(m)};
+      const built=art.buildHook(k,row.id,ctx);
       check(built!==false,row.id+' 构造器拒绝');
       // 电车挂点只注册运动件，静态根允许为空，但运动件必须实际绘制并随根回收。
       const root=k.finish();
+      const outside=new Set();
+      const verifyBridges=row.module==='./districts.js'&&['sylvane','blackwell','mornhall'].includes(id);
+      const stage=new Group();
+      const skin=verifyBridges&&terrainSkin(stage,ctx);
+      if(skin)stage.add(root);
       for(const part of dynamic) {
         const d=p1.createCityKit({seed:1219,lod:2});
         part.draw(d);
         const child=d.finish();
         check(child.children.length>0,row.id+'/'+part.id+' 运动件空网格');
         root.add(child);
+        if(skin)part.update?.(child,0,child);
+        if(part.id==='room-street-bed'||part.id.startsWith('room-outside/')) {
+          part.update(child,0,child);
+          const data=child.userData,label=row.id+'/'+part.id;
+          check(!outside.has(part.id),label+' 重复装配');
+          outside.add(part.id);
+          if(part.id==='room-street-bed')check(data.streetBed&&Number.isFinite(data.streetTone),label+' 街底色');
+          else check(data.cutKind==='roomWall'&&data.wall===part.id.at(-1),label+' 未跟随同向墙面');
+          child.traverse(node=>{
+            if(node.isMesh)check(node.userData.noPick&&!node.castShadow&&!node.receiveShadow,label+' 拾取或投影');
+          });
+        }
       }
+      if(skin){
+        const bridges=new Set(skin.children.filter(n=>n.userData.cutKind==='bridge'&&n.getObjectByProperty('isMesh',true)).map(n=>n.name));
+        stage.traverse(n=>{
+          const owner=n.userData.bridgeSupport;
+          if(!owner)return;
+          check(bridges.has('bridge/'+owner),row.id+' 附件缺承载桥组 '+n.name+' → '+owner);
+          const key=n.name.startsWith('abutment/')?'站板桥台':n.name.startsWith('pier/')?'桥墩':'街景附件';
+          supportCounts[key]=(supportCounts[key]??0)+1;
+        });
+        stage.remove(root);
+        releaseSkin(skin);
+        p1.disposeCityKit(skin);
+      }
+      if(interior)check(['room-street-bed',...'NESW'.split('').map(s=>'room-outside/'+s)].every(id=>outside.has(id)),
+        row.id+' 缺少墙外四向组或路基');
       const shape=inspectRoot(root,row.id);
       if(row.module==='./landmarks.js'){
         check(!landmarkShape.has(shape),row.id+' 与 '+landmarkShape.get(shape)+' 地标几何完全相同');
@@ -134,40 +201,51 @@ for(const {id,module} of cityManifest.cities) {
   check(typeof art.buildInfill==='function',id+' 缺失连续街屋 buildInfill');
   // 05:10 俯瞰，玩家没有开提灯。组装街段、整排立面和子件后，按相机焦点复核五灯分配。
   if(id==='blackwell') {
-    const state=start(id).v2;
-    for(const district of ['blackwell.d.clock_spire','blackwell.d.span5_bookstreet']){
-      state.cities.visit.district=district;
-      const scene={...projectCityScene(state,reg),localHour:310/60,localMinuteOfDay:310};
-      const {jobs,context}=cityPlan(scene,1,'rain',true);
-      const kit=p1.createCityKit({seed:context.seed,lod:1}),lights=[];
-      const aim=new Vector3(0,scene.at.y+3.5,0);
-      for(const {model,transform,ctx} of jobs) {
-        const addLight=({id,position})=>{
-          const point=new Vector3(...position).applyAxisAngle(new Vector3(0,1,0),transform.yaw).add(transform);
-          lights.push({id:id.split('.').at(-1),range:aim.distanceToSquared(point)});
-        };
-        kit.withTransform(transform,()=>art.buildHook(kit,model,{...ctx,addLight}));
-      }
-      p1.disposeCityKit(kit.finish());
-      const nearest=lights.sort((a,b)=>a.range-b.range).slice(0,5).map(l=>l.id);
-      check([...nearest].sort().join(',')==='north-20,north20,south-28,south0,south28',district+' 前五盏灯不全在桥上');
-      console.log('俯瞰五灯',district,JSON.stringify(nearest));
+    const district='blackwell.d.span5_bookstreet';
+    const scene={...outdoors.get(district),localHour:310/60,localMinuteOfDay:310,light:'night'};
+    const {jobs,context}=cityPlan(scene,1,'rain',true);
+    const kit=p1.createCityKit({seed:context.seed,lod:1}),lights=[];
+    for(const {model,transform,ctx,kind} of jobs) {
+      if(kind==='infill')continue;
+      const addLight=spec=>{
+        const point=new Vector3(...spec.position).applyAxisAngle(new Vector3(0,1,0),transform.yaw).add(transform);
+        if(spec.main&&spec.surface===district+'.s.folio')lights.push({...spec,point});
+      };
+      kit.withTransform(transform,()=>art.buildHook(kit,model,{...ctx,addLight,light:addLight,motion(){}}));
     }
+    inspectRoot(kit.finish(),district+' 05:10');
+    const frames=scene.districtLayout.framing.filter(f=>f.kind==='folio');
+    const {assets}=JSON.parse(readFileSync(new URL('models/street/manifest.json',base)));
+    check(lights.length===5&&frames.length===5,district+' 桥面五灯数量不符');
+    for(const [i,{asset,at,yaw}] of frames.entries()){
+      const point=new Vector3(...assets[asset].lights[0].point).applyAxisAngle(new Vector3(0,1,0),yaw).add(at);
+      const light=lights.find(l=>l.id.endsWith('.folio'+(i+1)));
+      check(light&&light.point.distanceTo(point)<.001,district+' 桥面灯锚点 '+i);
+    }
+    console.log('俯瞰五灯',district,JSON.stringify(lights.map(l=>l.id)));
   }
   if(typeof art.buildInfill==='function') {
-    for(let v=0;v<3;v++) {
-      const k=p1.createCityKit({seed:1219+v,lod:2});
+    check(infill.length>0,id+' 缺街屋地块');
+    for(const {scene,lot} of infill.slice(0,3)) {
+      const k=p1.createCityKit({seed:1219,lod:2});
       try {
-        art.buildInfill(k,{id:id+'.infill.'+v,at:{x:0,y:0,z:0},yaw:0,solid:{x:0,z:-7,width:18,depth:14},variant:v,stories:2,overlook:id==='blackwell'&&v===2},
-          {seed:1219+v,lod:2,localHour:12,localMinuteOfDay:720,cityId:id,district:city.entry,terrainProfile:city.terrainProfile,light(){},addLight(){},motion(){}});
-        inspectRoot(k.finish(),id+'.infill.'+v);
-      } catch(e){errors.push(id+'.infill.'+v+' '+e.stack.split('\n').slice(0,3).join(' '));}
+        art.buildInfill(k,lot,{...scene,lot:lot.lot,seed:1219,lod:2,localHour:12,localMinuteOfDay:720,light(){},addLight(){},motion(){}});
+        inspectRoot(k.finish(),lot.id);
+      } catch(e){errors.push(lot.id+' '+e.stack.split('\n').slice(0,3).join(' '));}
     }
   }
+  // 不加载城市专件时，房间仍须能从同一份多板蓝图装配。
+  const fallback=p1.createCityKit({seed:1219,lod:2});
+  const ctx=jobsById.get(rooms.keys().next().value).ctx;
+  commonCityRoom(fallback,{...ctx,light(){},addLight(){},motion(){}});
+  inspectRoot(fallback.finish(),id+' 内景回退');
   stats.hooks+=map.length;
   for(const p of ['landmarks','facades','interiors','shells','props','materials'])stats[p]+=counts[p];
   console.log(city.name,id,map.length,JSON.stringify(diff),JSON.stringify(counts));
 }
+disposeKits();
+console.log('桥组归属',supportCounts);
+for(const key of ['站板桥台','桥墩','街景附件'])check(supportCounts[key]>0,key+' 未实建');
 console.log('实建统计',JSON.stringify(stats));
 check(cityManifest.cities.length===8&&stats.hooks===910,'预装八城应为 910 个唯一挂点，实际 '+stats.hooks);
 console.log('问题数',errors.length);

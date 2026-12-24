@@ -1,6 +1,7 @@
-import {assembleCityRoom,commonCityFurniture,furnishingBays,furnishingExclusions} from '../../building.js'
+import {assembleCityRoom,commonCityFurniture,roomVisible,taskLamp,furnishingBays,furnishingExclusions} from '../../building.js'
 import {studio,sides,tau,slug,lamplit} from './materials.js'
-import {props} from './props.js'
+import {props,tradeBadge,prop} from './props.js'
+import {modelSpec} from '../../models.js'
 
 // 从 atlas → owner → cityInterior 实册抄录的挂点预览。无场景的图鉴只展示各工作面。
 // 每行依次为标签、陈设、分室编号、预览底心和朝向。游戏内仅按分室取陈设，
@@ -16,7 +17,7 @@ function address(palette,doorZ,shell,entries) {
 export const rooms={
   'cathedral': address('sun',14,null,[
     ['献烛台','vigil',1,-15,0,0,'E'], ['中殿圣坛','reliquary',0,-3,0,13,'N'],
-    ['圣歌席','piano.t2',4,6,3,-13,'S'], ['东翼抄经廊','archive',2,12,0,-3,'E'],
+    ['圣歌席','codex',4,6,3,-13,'S'], ['东翼抄经廊','archive',2,12,0,-3,'E'],
     ['晨祷礼拜室','altar',3,0,0,-13,'S'], ['钟绳间','chimes',5,-9,3,-13,'S']
   ]),
   'forbidden_vault': address('crypt',13,null,[
@@ -157,7 +158,7 @@ export const rooms={
   ]),
   'harvest_stage': address('malt',10,'shellTavern',[
     ['演艺厅','gramophone',0,-3,0,9,'N'], ['后台','carvedScreen',1,-12,0,-5,'E'],
-    ['楼上正厅','piano.t2',6,5,3,-9,'S'], ['包厢','tankards',2,-12,0,5,'E'],
+    ['楼上正厅','gramophone',6,5,3,-9,'S'], ['包厢','tankards',2,-12,0,5,'E'],
     ['道具间','hat',3,9,0,-4,'E'], ['排演厅','slateBoard',4,9,0,4,'E'],
     ['化妆间','washstand',5,0,0,-9,'S'], ['阁间','crown',7,-7,3,-9,'S']
   ]),
@@ -218,10 +219,10 @@ export const rooms={
     ['前店','lantern',0,-5,0,0,'E'], ['后坊','syrup',1,3,0,0,'E']
   ]),
   'west_gate_stables': address('hunt',10,'shellWarehouse',[
-    ['迎客厅','sheaf',0,0,0,-9,'S'], ['寄存间','folioCase',1,-12,0,-5,'E'],
-    ['上房','daybed',6,-5,3,-9,'S'], ['客房','cot',2,-12,0,5,'E'],
-    ['汤间','washstand',3,9,0,-4,'E'], ['茶室','porridge',4,9,0,4,'E'],
-    ['门厅','bounty',5,-3,0,6,'S'], ['客舍','roll',7,7,3,-9,'S']
+    ['马栏','sheaf',0,0,0,-9,'S'], ['寄存间','folioCase',1,-12,0,-5,'E'],
+    ['草料阁','sheaf',6,-5,3,-9,'S'], ['马具架','hunterRack',2,-12,0,5,'E'],
+    ['饮水槽','washstand',3,9,0,-4,'E'], ['饲料间','flourBag',4,9,0,4,'E'],
+    ['门厅','bounty',5,-3,0,6,'S'], ['毡毯架','roll',7,7,3,-9,'S']
   ]),
   'p.dorm_bunk': address('ink',11,null,[
     ['会客厅','roll',0,-3,0,2,'S'], ['起居间','wash',1,-6,0,-10,'S'],
@@ -680,8 +681,9 @@ function ribs(k,ctx,p,x,z,side) {
 }
 
 // 缺少实册时仅供挂点图鉴静态检查，避免凭资产分类猜测隔墙和梯线。
-export function build(k,ctx) {
+export function build(k,ctx,identity) {
   const name=slug(ctx),profile=rooms[name]
+  if(ctx.room?.planV4)return cityRoom(k,ctx,name,profile,identity)
   if(!profile)return false
   const {palette,zones}=profile
   const [style,floor,wall,trim,metal,runner]=finishes[palette]
@@ -709,6 +711,386 @@ export function build(k,ctx) {
     surface(b){plaques(k,ctx,p,b.floor)},
     decorate(area){decorate(k,ctx,p,area,items.get(area.id))}
   })
+  commonCityFurniture(k,ctx)
+  return true
+}
+
+// 牌匾陈设依职业、房层与实际柜面派生，陈列架不侵占楼梯、门扇或可装修槽。
+const symbols={
+  cathedral:['reliquary','candle','codex','nightBell'],
+  forbidden_vault:['folioCase','quill','codex','seal'],
+  inquisition_office:['seal','deed','folioCase'],
+  solar_academy:['starGlobe','codex','orrery'],
+  church_canteen:['porridge','loaves'],mercy_hospital:['herbs','mortar'],
+  notary_house:['deed','scale'],goldleaf_cafe:['coffee','gateau','grinder'],
+  sheaf_tavern:['tankards','tap','bounty'],wheatlamp_inn:['keys','nightBell','lantern'],
+  rail_station:['tickets','signal','punch'],old_station:['railWheel','grate'],
+  public_bath:['wash','roll'],plow_smithy:['stove','hunterRack'],west_gate_stables:['sheaf','roll'],
+  harvest_stage:['gramophone','hat'],gate_armory:['hunterRack','trap'],copper_bakery:['loaves','flourBag'],
+  hunters_guild:['trap','bounty','hunterRack'],harvest_lottery:['ballots','drawDrum'],
+  manor_card_room:['cards','chips','crown'],
+  'p.dorm_bunk':['roll','wash'],'p.brick_flat':['stove','keys'],
+  'p.mill_cottage':['flourBag','millstone'],'p.bread_rowhouse':['loaves','roll','sheaf'],
+  'p.manor_house':['crown','gramophone','cards']
+}
+const trades={
+  sun:'sun_scriptorium',sky:'literacy_hall scholar_teahouse',law:'brass_scrivener manor_council',
+  mint:'counting_house public_bath',cafe:'oldrecipe_patisserie silk_tailor',ink:'wheat_morning_press lamp_chandler',
+  wheat:'copper_bakery field_teahouse wheat_granary long_table',malt:'harvest_stage millers_taproom',
+  rail:'post_office freight_office drain_watchhouse old_oil_kiosk',hunt:'gate_armory plow_smithy west_gate_stables',
+  mill:'grain_weighhouse canvas_sailmaker steam_flourmill great_windmill'
+}
+// 同一枚麦穗浮雕按工种镶进柜门、经台和马栏。刻纹始终向操作侧，不铺上楼板。
+function relief(art,x,y,z,size,stone=false){
+  const {at,r,b}=art
+  at(x,y,z,()=>{
+    b(stone?'oatStone':'dado',0,0,0,.56,.63,.046)
+    const metal=stone?'bronze':'brasswork'
+    r(metal,[0,-.26,.032],[0,.24,.032],.019)
+    for(let i=0;i<3;i++)for(const u of sides)
+      r(metal,[0,i*.126-.18,.033],[u*(.16-i*.026),i*.126-.042,.033],.039)
+  },0,size)
+}
+
+// 石铺和排水沟嵌在厩舍地板上。围栏、鞍毯、草捆与料槽仍同组退让。
+function stallFloor(k,c,w,d){
+  if(c.feature!=='stable')return
+  k.box('weatheredStone',0,.009,0,w,.018,d)
+  k.box('castIron',0,.022,d*.38,w*.96,.017,d*.12)
+  for(let i=-12;i<=12;i++)k.box('iron',w*i*.038,.037,d*.38,.046,.02,d*.13)
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*w*.232
+    k.box('thatch',x,.027,-d*.08,w*(i===2?.158:.195),.025,d*(i===1?.53:.63),0,.028*(i-1))
+    for(let j=0;j<7;j++){
+      const u=x+w*.088*Math.cos(3*j+i)
+      k.box('ropeHemp',u,.042,d*(.18+.088*Math.sin(i+4*j)),.021,.016,.26,0,1.7*j+i)
+    }
+  }
+}
+
+function stalls(k,ctx,w,d){
+  const art=studio(k,ctx),{b,c,r,o,at}=art
+  // 四格马栏共用侧柱，后墙挂缰绳和鞍毯，前栏一侧为饮水槽。
+  at(0,0,0,()=>{
+    b('sunFoot',0,.092,0,5.29,.184,2.55)
+    b('oak',0,1.05,-1.14,5.23,1.85,.135)
+    b('ink',0,2.05,-1.14,5.31,.19,.26)
+    for(let j=-2;j<=2;j++){
+      const x=j*1.26
+      for(const u of sides){
+        const h=u>0?1.35:2.05
+        b('cask',x,h/2,u*.94,.17,h,.19)
+        c('brasswork',x,h,u*.94,.07,.13,.13,8)
+      }
+      for(const h of [.56,.98,1.27])b('oak',x,h,0,.128,.143,1.95)
+    }
+    for(let j=0;j<4;j++){
+      const x=(j-1.5)*1.26
+      b('corn',x,.216,-.17,1.11,.146,1.47)
+      b('ink',x,.465,.77,1.13,.31,.67)
+      for(const u of sides)b('oak',x,.635,.78+u*.302,1.12,.29,.093)
+      for(const u of sides)b('cask',x+u*.526,.636,.78,.083,.31,.62)
+      r('ironwork',[x,1.78,-1.06],[x,1.78,-.81],.05)
+      if(j%2){
+        o('ropeHemp',x,1.49,-.89,.297,.042)
+        o('brasswork',x,1.16,-.87,.097,.029)
+      }else{
+        b(j?'wine':'saffron',x,1.46,-.99,.85,.69,.11)
+        b('twill',x,1.18,-.922,.85,.097,.05)
+      }
+      if(j===3){
+        b('canalBed',x,.669,.78,.94,.089,.45)
+        b('water',x,.723,.78,.95,.024,.47)
+      }else{
+        for(let i=-2;i<=2;i++)
+          b('harvest',x+.16*i,.765,.78,.176,.27+.14*Math.cos(i+j),.45,0,0,i*-.14)
+        prop(k,ctx,'sheaf',x,.267,-.26,j===1?.83:.66,j*.78)
+      }
+    }
+    relief(art,-.63,.558,1.136,.69)
+  },0,[w/5.4,1,d/2.64])
+}
+
+function reception(k,ctx,w,d){
+  const art=studio(k,ctx),{at,b,r}=art
+  at(0,0,0,()=>{
+    b('sunFoot',0,.145,0,3.02,.29,1.19)
+    b('cask',0,.62,0,2.9,.78,1.1)
+    for(let i=-1;i<=1;i++)relief(art,i*.91,.6,.565,.86)
+    b('brasswork',0,.984,0,3.02,.084,1.22)
+    b('oak',0,1.08,0,3.08,.123,1.28)
+    prop(k,ctx,'keys',-.5,1.14,-.48,.68)
+    b('oak',-.5,2.128,-.48,1.6,.121,.24)
+    for(const u of sides){
+      b('ink',-.5+u*.68,1.626,-.48,.102,1.02,.21)
+      r('brasswork',[-.5+u*.68,1.87,-.43],[-.5+u*.48,2.08,-.43],.047)
+    }
+    prop(k,ctx,'nightBell',.93,1.14,.214,.63)
+    prop(k,ctx,'codex',-.19,1.14,.14,.57,-.13)
+    prop(k,ctx,'lantern',1.06,1.14,-.39,.4)
+  },0,[w/3.1,1,d/1.35])
+}
+
+function stoneDesk(k,ctx,w,d,altar){
+  const art=studio(k,ctx),{b,at}=art
+  at(0,0,0,()=>{
+    b('sunFoot',0,.11,0,2.31,.22,1.21)
+    b('limestone',0,.55,0,2.08,.81,.99)
+    b('gilt',0,.94,0,2.27,.071,1.16)
+    b('ivory',0,1.057,0,2.36,.168,1.24)
+    for(const u of sides){
+      relief(art,u*.69,.56,.501,.9,true)
+      prop(k,ctx,'candle',u*.91,1.141,-.24,altar?.66:.4)
+    }
+    b('wine',0,.735,.526,.612,.78,.044)
+    b('gilt',0,.399,.551,.62,.061,.024)
+    prop(k,ctx,altar?'reliquary':'codex',0,1.141,.084,.76)
+  },0,[w/2.4,1,d/1.3])
+}
+
+// 同类簇可能出现在同一楼层多次。按服务位分配礼器或钥匙柜，副台用作候客、抄谱或储藏。
+// 不改存档里的工作面和碰撞占地。旧房间随机补位留下的矮桌按本层用途换成陈列或坐席。
+const servicePieces={
+  wheatlamp_inn:['luggage','roll','wash'],west_gate_stables:['sheaf','luggage','roll'],
+  solar_academy:['orrery','slateBoard','copybooks'],literacy_hall:['slateBoard','quill'],
+  scholar_teahouse:['copybooks','codex'],field_teahouse:['porridge','loaves'],
+  church_canteen:['porridge','cauldron'],long_table:['loaves','porridge'],
+  goldleaf_cafe:['grinder','gateau'],sheaf_tavern:['tap','tankards','cards'],
+  public_bath:['roll','wash'],mercy_hospital:['herbs','roll','wash'],
+  harvest_lottery:['drawDrum','ballots','tickets'],harvest_stage:['gramophone','hat'],
+  rail_station:['luggage','punch','tickets'],old_station:['railWheel','switchLever'],
+  manor_card_room:['cards','chips'],manor_council:['ballots','deed'],
+  'p.manor_house':['deed','cards','folioCase'],'p.dorm_bunk':['wash','roll'],
+  'p.mill_cottage':['millstone','flourBag'],'p.bread_rowhouse':['loaves','roll'],
+  'p.brick_flat':['wash','roll']
+}
+function equipment(plan,name,identity){
+  const uses=new Map(),counts=new Map()
+  const high=Math.max(...plan.slabs.filter(s=>s.y<2.35).map(s=>s.y))
+  const extras=servicePieces[name]??[identity,...(symbols[name]??[])].filter(id=>displays[id])
+  const music=c=>/\.(organ|piano)(\.t[12])?$/.test(c.asset)
+  const tea=c=>c.asset.endsWith('.lowTable')||c.decor?.some(id=>id.endsWith('.teaSet'))
+  const parlor=name==='p.manor_house'?plan.clusters.filter(c=>c.at.y===.6&&!c.feature):[]
+  const salon=parlor.find(music)??parlor.find(tea)??parlor.find(c=>c.kind==='dining'&&!c.workface)
+  let index=0,teaKept=false
+  for(const c of plan.clusters){
+    const type=c.asset.split('.').at(-1)
+    const n=counts.get(type)??0
+    counts.set(type,n+1)
+    if(c.feature){
+      if(c.feature==='stable')uses.set(c,'stalls')
+      continue
+    }
+    if(c===salon){
+      // 新布局已有成套钢琴。只在旧占位或模型缺失时补手作立式琴。
+      uses.set(c,c.asset==='interior.piano.t2'?'piano':'upright')
+      continue
+    }
+    if((music(c)&&name!=='cathedral')||tea(c)){
+      if(name==='scholar_teahouse'&&tea(c)&&!teaKept){
+        teaKept=true
+        continue
+      }
+      const choices=extras.length?extras:['folioCase','quill']
+      uses.set(c,choices[index++%choices.length])
+      continue
+    }
+    if(name==='solar_academy'&&type==='draftTable'&&n%3!==0)
+      uses.set(c,c.at.y===.45?'slateBoard':n===1?'orrery':n%3===1?'quill':'copybooks')
+    if(name==='sheaf_tavern'&&type==='jobBoard'&&n>0)
+      uses.set(c,c.at.y>2?'gramophone':c.at.y?'tap':'tankards')
+    if(name==='wheatlamp_inn'&&type==='reception'&&c.at.y===0)
+      uses.set(c,n===0?'reception':n%2?'luggage':'roll')
+    if(name!=='cathedral')continue
+    if(type==='altar')uses.set(c,c.workface&&c.at.y===high?'altar':c.workface?'stoneDesk':n===1?'vigil':'strongbox')
+    if(type==='lectern'||music(c)){
+      const choir=['copybooks','chimes','quill','folioCase','candle','codex']
+      uses.set(c,c.workface?'stoneDesk':choir[n%choir.length])
+    }
+  }
+  return uses
+}
+
+// 庄园半层客厅的一架立式琴。漆箱、谱架、铜踏板与琴凳都缩在同一家具占地里。
+function upright(k,ctx,w,d){
+  const {b,at}=studio(k,ctx)
+  at(0,0,0,()=>{
+    b('ink',0,.73,-.37,2.15,1.46,.53)
+    b('brasswork',0,1.41,-.36,2.18,.035,.6)
+    b('cask',0,1.5,-.36,2.23,.1,.68)
+    b('dado',0,.81,.02,2.18,.16,.49)
+    b('ivory',0,.91,.078,1.94,.048,.35)
+    for(let i=-13;i<=13;i++)if(![2,6].includes((i+14)%7))
+      b('ink',i*.067,.95,.012,.039,.047,.21)
+    for(const u of sides){
+      b('cask',u*.98,.38,.13,.12,.76,.16)
+      b('gilt',u*.11,.083,.08,.1,.064,.41)
+      b('linen',u*.193,1.18,-.022,.36,.43,.035,-.24,u*.13)
+      b('oak',u*.39,.22,.57,.11,.44,.39)
+    }
+    b('wine',0,.48,.57,1.04,.14,.42)
+  },0,[Math.min(1,w/2.25),1,Math.min(1,d/1.6)])
+}
+
+function luggage(k,ctx,w,d){
+  const art=studio(k,ctx),{b,at}=art
+  at(0,0,0,()=>{
+    for(const u of sides){
+      b('cask',u*1.18,.57,0,.14,1.14,.91)
+      b('brasswork',u*1.18,1.13,0,.19,.08,.93)
+    }
+    for(const h of [.12,.64])b('oak',0,h,0,2.44,.116,.97)
+    prop(k,ctx,'roll',-.45,.178,0,.79)
+    prop(k,ctx,'folioCase',-.34,.698,0,.78)
+    prop(k,ctx,'hat',.71,.698,0,.51)
+  },0,[w/2.62,1,d/1.12])
+}
+
+function cityRoom(k,ctx,name,profile,identity) {
+  const plan=ctx.room.planV4
+  const palette=profile?.palette??Object.keys(trades).find(key=>trades[key].split(' ').includes(name))??'wheat'
+  const [style,floor,wall,trim,metal,runner]=finishes[palette]
+  const stone=style==='stone',sacred=palette==='sun'||palette==='sky'
+  const uses=equipment(plan,name,identity)
+  const opts={style,floor,clusterBase:stallFloor,feature(kit,c,w,d,p){
+      if(name==='p.manor_house'&&!c.at.y&&c.asset.endsWith('.glassCase')&&c.at.x<0&&c.at.z>6){
+        // 文件柜上的阅契灯照向入口，避开织锦与纸叠。
+        taskLamp(kit,ctx,c,.79,-.21,1.51,0xffce88,1.72)
+        // 矮柜斜向门内，旋转后的角仍收在旧架范围内。
+        kit.withTransform({yaw:-.27},()=>{
+          kit.box('darkWood',0,.34,0,1.94,.68,.91)
+          kit.box('wood',0,.734,0,2.03,.119,.988)
+          for(const x of [-.607,0,.607]){
+            kit.box('cedarWood',x,.39,.461,.555,.444,.053)
+            kit.ball('brass',x,.459,.502,.055,.055,.05)
+          }
+          kit.box('brocade',-.293,.815,0,.796,.04,.916,0,0,0,0x86483a)
+          for(let i=0;i<4;i++)kit.box('parchment',.52,.818+i*.043,0,.44,.042,.38,0,.12*i)
+        })
+        return true
+      }
+      if(name==='west_gate_stables'&&!c.at.y&&c.asset.endsWith('.barrelRack')){
+        if(c.at.x<plan.door.inside.x){
+          taskLamp(kit,ctx,c,w*.417,-d*.27,1.54,0xffde9c,1.18)
+          for(const s of sides){
+            kit.box('darkWood',s*w*.366,.286,0,.118,.57,d*.77)
+            kit.rod('wood',[s*w*.366,.19,0],[0,.59,0],.055)
+          }
+          kit.box('wood',0,.618,0,w,.094,d*.94)
+          kit.ball('darkWood',.11*w,.818,0,.569,.283,.358)
+          for(const s of sides){
+            kit.box('velvet',.11*w,.728,s*d*.377,.849,.444,.065,0,0,0,0x874435)
+            kit.ring('brass',.093*w,.53,s*d*.437,.134,.023)
+          }
+          for(let i=0;i<2;i++){
+            kit.box('ropeHemp',-.326*w,.714,(i-.5)*.26,.374,.099,.164)
+            kit.box('cedarWood',-.326*w,.793,(i-.5)*.26,.413,.064,.159)
+          }
+          return true
+        }
+        // 另一侧保留矮料槽。
+        kit.box('cedarWood',0,.167,0,w,.334,d*.91)
+        for(const s of sides)kit.box('brass',s*w*.36,.19,0,.053,.372,d*.94)
+        for(const j of [-1,0,1]){
+          kit.ball('linen',j*w*.276,.375,0,w*.142,.116,d*.35)
+          if(j)kit.box('ropeHemp',j*w*.276,.449,0,.051,.094,d*.72)
+        }
+        return true
+      }
+      if(name==='cathedral'&&!c.at.y&&c.workface&&c.asset.endsWith('.candleRack')){
+        // 双面献烛台只到腰际，回望时还能看清献烛者。蜡盘贴着原操作面。
+        kit.box('aldenPlinth',0,.124,0,w,.248,d)
+        kit.box('aldenPlinth',0,.44,0,w*.9,.42,d*.74)
+        kit.box('brass',0,.666,0,w*.97,.064,d*.96)
+        for(let j=0;j<7;j++){
+          const x=w*(j-3)/7.6,h=.117+(j%3)*.042,z=(j%2-.5)*d*.36
+          kit.cylinder('brass',x,.72,z,.112,.094,.05,10)
+          kit.cylinder('linen',x,.745+h/2,z,.056,.066,h,10)
+          kit.ball('light',x,.787+h,z,.029,.058,.029)
+        }
+        return true
+      }
+      const use=uses.get(c)
+      if(!use)return false
+      if(use==='stalls')stalls(kit,ctx,w,d)
+      else if(use==='piano'&&kit.hasModel(c.asset))return false
+      else if(use==='upright'||use==='piano')upright(kit,ctx,w,d)
+      else if(use==='luggage')luggage(kit,ctx,w,d)
+      else if(use==='reception')reception(kit,ctx,w,d)
+      else if(use==='altar'||use==='stoneDesk')stoneDesk(kit,ctx,w,d,use==='altar')
+      else return station(kit,ctx,{...p,palette},{w,d,fit:()=>false},use)
+      return true
+    },
+    wall:wall==='sandstone'||stone&&wall==='plaster'?'aldenLoessWall':wall,
+    trim:trim==='sandstone'?'aldenPlinth':trim,metal,runner,
+    upper:palette==='crypt'?'slate':'parquet',window:sacred?'stainedWindow':'glassWindow',
+    remap:{sandstone:'aldenLoessWall',stone:'aldenPlinth',...(lamplit(ctx)?{daylight:'stainedAmber'}:{})}}
+  // 行业标记和台面共用同一家具组。柜台、楼板切退时不再把铜托和陈列品留在空中。
+  const badges=new Map()
+  const signature=symbols[name]??[identity,...(profile?.zones.map(z=>z.item)??[])].filter(item=>props[item])
+  const active=ctx.room.surfaces.find(s=>s.floor===ctx.floor)??ctx.room.surfaces.find(s=>s.y===ctx.at?.y)??ctx.room.surfaces[0]
+  const levels=[...new Set(plan.slabs.map(s=>s.y))]
+  for(const [index,y] of levels.entries()){
+    const slab=plan.slabs.find(s=>s.y===y&&s.kind!=='landing')
+    if(!slab||!roomVisible(ctx,slab.floor)||y>=2.35&&y>active.y)continue
+    if(plan.clusters.some(c=>c.at.y===y&&uses.has(c)))continue
+    const clusters=plan.clusters.filter(c=>c.at.y===y&&!c.feature)
+    const priority=c=>(modelSpec(c.asset)?.tabletop?5:0)+(c.workface?3:0)+
+      (/desk|altar|lectern|bar|table|counter|hearth|grille/i.test(c.asset)?2:0)
+    const c=clusters.sort((a,b)=>priority(b)-priority(a))[0]
+    if(!c)continue
+    if(!signature.length)continue
+    badges.set(c,signature[index%signature.length])
+  }
+  if(name==='west_gate_stables')opts.slabDetail=(kit,s)=>{
+    if(s.y)return
+    // 马具架前的防滑麻编条，缝里夹着刷下的碎草。
+    for(let j=0;j<11;j++){
+      const z=.71+j*.235
+      kit.box('rattan',-3,.016,z,4.54,.031,.224,0,0,0,0xad875a)
+      for(const x of [-4.93,-1.07])kit.box('darkWood',x,.034,z,.087,.012,.224)
+      for(let i=0;i<3;i++)kit.box('ropeHemp',-5+(j*7+i*19)%39*.1,.043,z-i*.022,.147,.014,.023,0,i+j)
+    }
+  }
+  if(name==='forbidden_vault'){
+    opts.bays={N:'A..n.',E:'n..',S:'A.A.',W:'n..'}
+    opts.slabDetail=(kit,s)=>{
+      if(s.y)return
+      kit.box('felt',0,.014,-5.18,4.05,.025,3.26,0,0,0,0x425562)
+      for(const side of sides){
+        kit.box('linen',side*1.87,.032,-5.18,.054,.011,3.11,0,0,0,0xc1955c)
+        kit.box('linen',0,.032,-5.18+side*1.51,3.74,.011,.059,0,0,0,0xc1955c)
+        for(let i=0;i<3;i++)kit.box('brocade',side*(1.51-i*.294),.044,-3.95,.196,.013,.196,0,.785)
+      }
+    }
+  }
+  if(name==='p.manor_house')opts.entryShade='cage'
+  opts.clusterDetail=(kit,c,w,d)=>{
+    if(name==='p.manor_house'&&!c.at.y&&c.asset.endsWith('.hearthHood'))
+      taskLamp(kit,ctx,c,w*.4,d*.19,1.79,0xffb66c,1.72)
+    const item=badges.get(c)
+    if(!item)return
+    const spec=modelSpec(c.asset),table=spec?.tabletop
+    const art=studio(kit,ctx)
+    let cx,cz,height
+    const scale=Math.min(1,w*.57,d*.89)
+    if(table){
+      const [sw,sh,sd]=spec.dimensions,[mx,mz]=spec.centerXZ??[0,0]
+      cx=(table[0]-mx)*w/sw+Math.min(.46,w*.27)
+      cz=(table[2]-mz)*d/sd
+      height=table[1]*Math.min(1,2.18/sh)
+    }else{
+      cx=w*.28;cz=d*.27
+      height=Math.min(1.44,Math.max(.84,(spec?.dimensions?.[1]??.98)+.07))
+      art.b(trim,cx,height/2,cz,.106,height,.106)
+      art.r(metal,[cx,height-.26,cz],[cx-.14*scale,height,cz],.028)
+    }
+    kit.withTransform({x:cx,y:height,z:cz},()=>{
+      tradeBadge(kit,ctx,item,scale)
+      relief(art,0,-.076,.249*scale,.39*scale,stone)
+    })
+  }
+  assembleCityRoom(k,ctx,opts)
   commonCityFurniture(k,ctx)
   return true
 }

@@ -1,25 +1,17 @@
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
-import {unzipSync} from 'fflate';
+import {valid,validVersion,mapIndex} from './fixed.mjs';
 
 // 首发清单直接随卡。后续版本必须是同仓库 GitHub 不可变正式 Release，清单摘要取自附件记录。
 const bundled=__SOUL_FIXED__;
 const repo='Adirm007/Soul-Paradise', doc=window.parent.document;
 const digest=bytes=>bytesToHex(sha256(bytes));
-const validVersion=v=>typeof v==='string'&&/^(?:0|[1-9]\d{0,6})(?:\.(?:0|[1-9]\d{0,6})){2}$/.test(v);
 function compare(a,b){
   const parts=b.split('.');
   return a.split('.').reduce((n,x,i)=>n||Number(x)-Number(parts[i]),0);
 }
 const canonical=m=>JSON.stringify(m,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
   ?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
-function valid(m){
-  return m?.schema===1&&m.repo===repo&&validVersion(m.version)&&
-    ['engine.js','engine.wasm','runtime.js','map.bin'].every(k=>Object.hasOwn(m.files??{},k))&&
-    Object.entries(m.files).every(([k,f])=>/^(?:engine\.js|engine\.wasm|runtime\.js|map\.bin|art-[a-f0-9]{64}\.png)$/.test(k)&&
-      /^[0-9a-f]{64}$/.test(f.sha256)&&Number.isSafeInteger(f.bytes)&&f.bytes>0&&
-      (!k.startsWith('art-')||/^map\/[\w./-]+\.png$/.test(f.target)));
-}
 function openCache(){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('SoulParadise.Fixed',1);
@@ -97,15 +89,15 @@ async function fixed(version,name,hash,size){
   for(const url of ['https://raw.githubusercontent.com/'+repo+'/'+tag,
     'https://cdn.jsdelivr.net/gh/'+repo+'@'+tag,'https://fastly.jsdelivr.net/gh/'+repo+'@'+tag]){
     try {
-      const data=await download(url,size);
+      const data=await download(url,size,Math.max(30000,Math.ceil(size/131072)*1000));
       if(data.byteLength===size && digest(data)===hash) return data;
     } catch {signal.throwIfAborted();}
   }
   throw Error('v'+version+' 的 '+name.slice(0,18)+' 下载或校验失败。请检查网络后重试。');
 }
-async function getFiles(m){
+async function getFiles(m,checkOnly=false){
   if(!valid(m)) throw Error('固定版本清单无效。');
-  const files=Object.create(null),queue=Object.entries(m.files);
+  const {finish,add}=mapIndex(checkOnly),queue=Object.entries(m.files);
   const total=queue.reduce((n,[,f])=>n+f.bytes,0);
   let done=0,failed;
   function progress(){
@@ -121,16 +113,14 @@ async function getFiles(m){
           data=await fixed(m.version,name,f.sha256,f.bytes);
           await transaction(db,f.sha256,data);
         }
-        files[f.target??name]=data;
+        add(name,f,data);
         done+=data.length;progress();
       } catch(error) {failed=error;}
     }
   }
   progress();await Promise.all(Array.from({length:5},worker));
   if(failed) throw failed;
-  Object.assign(files,unzipSync(files['map.bin']));
-  delete files['map.bin'];
-  return files;
+  return finish();
 }
 const decode=bytes=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 const selection='installed:'+bundled.version;
@@ -157,7 +147,7 @@ async function checkUpdates(current){
     }
     if(!await dialog('发现完整内容更新\nv'+current.version+' → v'+version+'\n确认后下载并校验资源。下次打开本卡生效。','下载更新')) return;
     try {
-      await getFiles(m);
+      await getFiles(m,true);
       signal.throwIfAborted();
       await transaction(db,selection,m);
     } finally {panel.remove();}

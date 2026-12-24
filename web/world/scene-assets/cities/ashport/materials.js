@@ -9,7 +9,10 @@ export const materials = Object.freeze({
   jade:['copperPatina',0x72d8ce], beacon:['light',0xccefff], pane:['copperPatina',0x73a9ae],
   bluewater:['water',0x8eadbf], brasswork:['brass',0xfed794], reef:['plaster',0xb8cfdb],
   cod:['marble',0xa4ccd6], shingle:['slate',0x6b9ab4], amber:['light',0xfbb976],
-  kelp:['moss',0x67a380], coral:['velvet',0xf28561]
+  kelp:['moss',0x67a380], coral:['velvet',0xf28561],
+  spume:['ashportBarnacle',0xa2b4ab], granitePier:['weatheredStone',0x879fb5],
+  zinc:['ashportRoofZinc',0x91b2ce], caulk:['ashportFloorDeck',0xdab98d],
+  pulley:['rivetSteel',0x8fa2ae], line:['ropeHemp',0xe3c99e], tarpaulin:['canvas',0xfaf1dc]
 })
 const phases = {
   dawn:['dawn',{sky:0xd3ac92,key:0xffdbab,dir:[.8,.24,.52],fog:0xa3aeb2,fogNear:12,fogFar:82}],
@@ -37,10 +40,11 @@ export function lightingPreset(timeOfDay,ctx={}) {
   }[base]
   const hd2d={
     ambient:room?(dark?.11:.29):ambient, lampGain:room?(dark?.48:.82):gain,
-    exposure:room?(dark?1.12:.97):exposure, wetness:room?0:rain?.95:fog?.77:.58,
+    // 海雾只在石缝和船架上凝潮。低于积水阈值保留表面法线，降雨才形成水洼。
+    exposure:room?(dark?1.12:.97):exposure, wetness:room?0:rain?.48:fog?.19:.13,
     shafts:.12, particles:room?['dust']:rain?['spray','rain']:fog?['spray','dust']:['spray'],
     fog:{density:room?.005:Math.max(density,fog?.034:rain?.026:0),falloff:room?0:.24,baseY:-.8},
-    bloom:{threshold:1.04,knee:.56,intensity:room?.5:bloom,tint:[1,.82,.59],mix:.5,haze:room?.24:.34},
+    bloom:{threshold:1.04,knee:.56,intensity:room?.5:rain?bloom*.77:bloom,tint:[1,.82,.59],mix:.5,haze:room?.24:.34},
     water:{deep,shallow,foam:'#e1f3f3',flow:[[.17,.06],[-.08,.14]]},
     grade:{shadows:[.83,.95,1.1],highlights:[1.1,1,.88],contrast:1.08,saturation:1.03}
   }
@@ -50,7 +54,10 @@ export function lightingPreset(timeOfDay,ctx={}) {
 export const sides=[-1,1], tau=2*Math.PI
 export function studio(k,ctx={}) {
   const lod=ctx.lod??k.lod??2
-  const base=m=>materials[m]?.[0]??m, dye=m=>materials[m]?.[1]??0xffffff
+  const port=ctx.lot||ctx.districtLayout||ctx.room?.planV4
+  // 藤壶只用于明确指定的桩脚和水位线，岸上用冷灰粗石。
+  const aliases=port?{cliff:'granitePier',deck:'caulk',quay:'granitePier',shingle:'zinc',rivet:'pulley',hemp:'line',sail:'tarpaulin'}:{}
+  const base=m=>materials[aliases[m]??m]?.[0]??m, dye=m=>materials[aliases[m]??m]?.[1]??0xffffff
   const b=(m,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>k.box(base(m),x,y,z,w,h,d,rx,ry,rz,dye(m))
   const c=(m,x,y,z,t,a,h,n=12)=>k.cylinder(base(m),x,y,z,t,a,h,n,dye(m))
   const s=(m,x,y,z,w,h=w,d=w)=>k.ball(base(m),x,y,z,w,h,d,dye(m))

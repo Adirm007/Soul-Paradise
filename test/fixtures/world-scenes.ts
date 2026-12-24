@@ -3,8 +3,8 @@ import { existsSync,mkdirSync,writeFileSync } from 'node:fs';
 import { join, relative,resolve,sep } from 'node:path';
 import { worldVersion } from '../../src/world/edition.ts';
 import { chromium, type Page } from 'playwright-core';
-import { startWorld } from '../../src/world/server.ts';
-import type { WorldGame } from '../../src/world/game.ts';
+import { library, startWorld, type WorldGame } from './generated.ts';
+import { withTravelSupplies } from './world-revisit.ts';
 import { mockModel } from './world-model.ts';
 import { filmPage } from './world-film.ts';
 import { clickReturnFlight, reader, studio, askStudio, waitForSceneRelease } from './world-talk.ts';
@@ -12,6 +12,7 @@ import { lightPlay } from './world-light-play.ts';
 import {clearDoor,findLoft,findPassage,roomReply} from './world-annex-play.ts';
 import { sceneOrders,sceneKits,sceneUses } from '../../web/world/scene-catalog.js';
 
+const kit=withTravelSupplies(library);
 const out=resolve(process.argv[2]??'docs/world-draft13');
 const oldPath=relative(resolve('docs/world-draft12'),out);
 assert.ok(oldPath.startsWith('..'+sep) || oldPath==='..' || resolve(oldPath)===oldPath,'不得覆盖 draft.12 取景');
@@ -126,7 +127,8 @@ async function readyForShot(p:Page,name:string,width:number,seed:string,snapshot
       pixel,w:stage.clientWidth,h:stage.clientHeight,
       pose:{actors,faces,directions,scale,viewWidth,opening,active,origin},
       sight:d.sight,light:d.light,cutaway:d.cutaway,version:document.querySelector('main')!.dataset.version,
-      sites:(ledger?.sites??[]) as {site:string;orders:string[]}[],components:ledger?.components??[],resources:ledger?.resources??[],
+      sites:(ledger?.sites??[]) as {site:string;orders:string[];world:{lo:number[];hi:number[]}|null}[],
+      components:ledger?.components??[],resources:ledger?.resources??[],
       title:document.querySelector('#site')?.textContent,
       state:d.artState,issues:d.artErrors,orders:d.artOrders?.split(' ').filter(Boolean)??[],
       kits:d.artKits?.split(' ').filter(Boolean)??[],cost:d.artCost?JSON.parse(d.artCost):null};
@@ -162,12 +164,24 @@ async function readyForShot(p:Page,name:string,width:number,seed:string,snapshot
     if(name.startsWith('shaft-')) {
       for(const id of ['WAY-05@2','WAY-06@2','WAY-13@1','WAY-14@1']) assert.ok(info.orders.includes(id),id);
     }
-    if(name==='wild') assert.ok(info.detail==='battle' && info.orders.some(id=>id.startsWith('GEO-')));
+    if(name==='wild') {
+      assert.equal(info.detail,'battle');
+      const {wilderness}=snapshot.scene;
+      if(wilderness && 'terrainV4' in wilderness && wilderness.terrainV4) {
+        assert.ok(frame.metre,'V4 野地未使用米制坐标');
+        // V4 地表和 field/* 静态模型不记旧地块工单。核对「勘查6」实装的远景、地标和灯具。
+        for(const [prefix,order] of [['horizon/','FAR-03@2'],['landmark/cairn','MRK-04@1'],['device/light','LIT-01@1']] as const) {
+          assert.ok(info.sites.some(({site,orders,world})=>site.startsWith(prefix) && orders.includes(order) &&
+            world && world.lo.length===3 && world.hi.length===3 && world.lo.every(Number.isFinite) &&
+            world.hi.every(Number.isFinite)),'野地缺实物挂点 '+prefix+' '+order);
+        }
+      } else assert.ok(info.orders.some(id=>id.startsWith('GEO-')));
+    }
     if(name==='store') assert.ok(info.orders.includes('OBJ-04@1'));
   }
 }
 async function scene(seed:string,width:number,run:(p:Page,shoot:(name:string)=>Promise<void>)=>Promise<void>,model?:{url:string;model:string}) {
-  const host=await startWorld({port:0,seed,file:':memory:',...(model?{model}:{})});
+  const host=await startWorld({port:0,seed,file:':memory:',kit,...(model?{model}:{})});
   const small=width<760;
   const p=await browser.newPage({viewport:{width,height:small?844:800},locale:'zh-CN',isMobile:small,hasTouch:small,reducedMotion:'reduce'});
   const cdp=await p.context().newCDPSession(p);

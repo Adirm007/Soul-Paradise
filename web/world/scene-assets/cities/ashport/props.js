@@ -1,3 +1,4 @@
+import {MeshBasicMaterial} from '../../../three.module.js'
 import {studio,sides,tau} from './materials.js'
 const {sin,cos,PI}=Math
 const flat=PI/2
@@ -343,8 +344,116 @@ export const props={
     b('rusted',0,.63,.55,.36,.42,.074);
     o('brasswork',0,.42,.64,.134,.04)
   },
+  // 水位尺的铜钉和白漆以米分节，零刻度落在当地潮面。
+  tideGauge({b,r,lod}) {
+    b('pitch',0,1.64,0,.31,3.86,.24)
+    b('tarpaulin',0,1.52,.13,.23,3.04,.026)
+    for(let j=0;j<=30;j++) {
+      if(!lod&&j%5)continue
+      b(j%10?'indigo':'signal',-.036,j*.1,.16,j%5?.078:.18,.035,.036)
+    }
+    r('pulley',[-.18,3.24,.03],[.18,3.24,.03],.044)
+    b('amber',0,3.73,0,.18,.35,.16)
+    b('zinc',0,3.96,0,.42,.12,.42)
+  },
+  // 外海浮球和收网木叉共一根绳，贴在船帮或挑楼的横梁下。
+  floatLine({c,b,r,s,o,lod}) {
+    b('caulk',0,1.88,0,3.12,.14,.16)
+    for(const side of sides)c('pitch',1.41*side,.98,0,.067,.098,1.96,7)
+    for(let i=-4;i<=4;i++) {
+      const x=i*.29,y=.42+i*i*.042
+      r('line',[x,1.86,0],[x,y,.08],.021)
+      s(i%3?'signal':'sail',x,y,.08,.123,.165,.126)
+      if(lod)o('brasswork',x,1.84,0,.108,.022,0,flat)
+      if(i<4)r('line',[x,y,.08],[x+.29,.42+(i+1)**2*.042,.08],.02)
+    }
+  },
+  tideClock({b,c,o,r,lod}) {
+    o('brasswork',0,0,0,.98,.124)
+    b('indigo',0,0,-.13,1.97,1.97,.21)
+    for(let j=0;j<12;j++) {
+      const t=j*PI/6,x=cos(t),y=sin(t)
+      b('sail',x*.77,y*.77,.04,j%3?.1:.24,.073,.07,0,0,t)
+      if(lod)r('rusted',[x*1.12,y*1.12,-.13],[x*1.3,y*1.3,-.13],.057)
+    }
+    for(const [x,y] of [[.43,.24],[-.3,.57]])r('brasswork',[0,0,.09],[x,y,.09],.056)
+    c('brasswork',0,0,.13,.097,.097,.16)
+  },
   conch({b,s}) {
     for(let j=0;j<11;j++){const t=j*.72,d=.58-j*.044;s(j%3?'coral':'sail',cos(t)*d,.73+sin(t)*d,j*.02,.24-j*.011,.23-j*.012,.32-j*.011)};
     b('jade',0,.06,0,1.31,.12,.76)
   }
+}
+
+// 水手帽、皮围裙与水靴的环境剪影。单面像素列只供远看，不注册交谈或战斗目标。
+const dockHands={
+  sailor:[0x306389,0x77c4d6,0x223153,0xf2eee1],
+  porter:[0x915033,0xd78a49,0x553438,0xe0ccac],
+  rigger:[0x316963,0x70ada3,0x2c3644,0xe79b39],
+  diver:[0xb38742,0xf2c767,0x6e4b36,0x93bfbe],
+  pilot:[0x7d3133,0xc45143,0x412639,0xffdc96]
+}
+const shoreCrew=[
+  '       #######',
+  '     ##lllllld#',
+  '    #llllddddd#',
+  '    #CCCCCCCCC#',
+  '   #HHHHCCCCDDD#',
+  '    #BBsswwwwB#',
+  '    #Bs#ssw#sB#',
+  '    #Bs#sss#sB#',
+  '     #wsssssB#',
+  '     #BwwwwB#',
+  '    #llBBBDD#',
+  '   #llClldCdC#',
+  '  #lHlCCdldCCD#',
+  '  #ll#HHHdc#cd#',
+  '  #dd#CCCdD#dd#',
+  '  #sw#CCDdD#ww#',
+  '  #ww#BBBll#ww#',
+  '   ##CCCCDDD##',
+  '    #HHHCCCCD#',
+  '    #CCCD#DDD#',
+  '    #DDD# #DD#',
+  '    #BBB# #BB#',
+  '    #BBD# #DB#',
+  '   #dBB#  #BBd#',
+  '   #####  #####'
+]
+export function dockHand(k,ctx,role,x,y,z,flip=false,support) {
+  if(!ctx.motion||!k.lod)return
+  const [C,H,D,l]=dockHands[role],ink={'#':0x211923,C,H,D,l,d:0xa47956,B:0x4d3031,s:0xffdda9,w:0xd18259,c:0xce975a}
+  const rows=shoreCrew.slice()
+  if(role==='diver'||role==='rigger'){
+    rows.splice(0,5,'      ######','    ##HHHCCC##','   #HHHHCCCCCD#','   #CCCDDDDDDD#',' ##HHHHHHCCCCCDD##')
+  }else if(role==='porter'){
+    rows.splice(0,5,'        ###','      ##BBB##','     #BBdBBBB#','    #BBBddddBB#','    #BBdBBBBBB#')
+    rows.splice(12,6,'  #llClCCCCCCl#',' #llddddddddddl#',' #swdHHdCCCdCdw#',' #wwdCCdCCCdCds#','  #wdCCdCCCdCdw#','   #dddddddddd#')
+  }
+  const px=(role==='porter'?.97:.92)/rows.length
+  k.contact(x,y+.02,z,.76,.53)
+  ctx.motion({id:ctx.id+'/hands/'+x+'/'+z,pivot:[x,y+.023,z],draw(q){
+    for(const [j,row] of rows.entries())for(const run of row.matchAll(/([^ ])\1*/g)){
+      const n=run[0].length
+      q.box('marble',(run.index+n/2-9)*px*(flip?-1:1),(rows.length-j-.5)*px,0,
+        n*px,px,.003,0,0,0,ink[run[1]])
+    }
+  },update(group,t){
+    group.scale.y=1+.012*sin(t*2.2+x*.68)
+    if(group.userData.cutKind)return
+    group.userData.cutKind='lot'
+    if(support)group.userData.bridgeSupport=support
+    for(const mesh of group.children){
+      const paper=new MeshBasicMaterial({vertexColors:!mesh.isInstancedMesh,
+        color:ctx.localHour>=18||ctx.localHour<6?0x706780:0x93868d})
+      mesh.material=paper
+      mesh.geometry.addEventListener('dispose',()=>paper.dispose())
+      mesh.castShadow=false
+      mesh.onBeforeRender=function(renderer,scene,camera){
+        const m=camera.matrixWorld.elements
+        this.matrixWorld.makeRotationY(Math.atan2(m[8],m[10]))
+        this.matrixWorld.scale(group.scale).copyPosition(group.matrixWorld)
+      }
+    }
+  }})
 }

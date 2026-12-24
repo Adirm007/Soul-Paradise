@@ -4,6 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
+import {valid,mapIndex} from './fixed.mjs';
 import {readPicture} from '../src/guest-png.ts';
 
 const repo='Adirm007/Soul-Paradise',files=['release/st/Soul-Paradise.png','fixed/manifest.json'];
@@ -23,6 +24,9 @@ assert.match(tag,/^v\d+\.\d+\.\d+$/);
 const card=JSON.parse(Buffer.from(readPicture(contents[0],true).card,'base64').toString('utf8'));
 assert.equal(card.data.character_version,manifest.version);
 assert.equal(manifest.repo,repo);
+assert.ok(valid(manifest),'固定清单、分卷名称或容量不符');
+assert.equal(manifest.version,JSON.parse(await readFile('package.json')).stVersion);
+const index=mapIndex(true);
 assert.equal(git('status','--porcelain','--untracked-files=no'),'','请先提交发行输入');
 const head=git('rev-parse','HEAD');
 assert.deepEqual((await readdir('fixed')).sort(),[...Object.keys(manifest.files),'manifest.json','NOTICE.txt'].sort(),
@@ -30,9 +34,13 @@ assert.deepEqual((await readdir('fixed')).sort(),[...Object.keys(manifest.files)
 for(const [name,info] of Object.entries(manifest.files)){
   const path='fixed/'+name;
   assert.equal(git('rev-parse','HEAD:'+path),git('hash-object',path));
-  assert.equal(digest(await readFile(path)),info.sha256);
+  const data=await readFile(path);
+  assert.equal(data.length,info.bytes,path);
+  assert.equal(digest(data),info.sha256,path);
+  index.add(name,info,data);
   assert.ok(card.data.extensions.tavern_helper.scripts[0].content.includes(info.sha256));
 }
+index.finish();
 assert.equal(git('rev-parse','HEAD:fixed/manifest.json'),git('hash-object','fixed/manifest.json'));
 assert.equal((await get('immutable-releases')).enabled,true);
 // 只读分支指针。首次提交的完整 diff 可能超过子进程输出缓冲区。

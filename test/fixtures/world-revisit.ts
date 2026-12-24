@@ -1,27 +1,35 @@
 import assert from 'node:assert/strict';
-import { library } from '../../src/world/library.ts';
+import { library as generated, type Library } from './generated.ts';
+import world from '../../content/world.json' with {type:'json'};
 import { options } from '../../src/world/objects.ts';
 import { plan } from '../../src/world/planning.ts';
 import { sceneOf, sceneRef } from '../../src/world/scene.ts';
 import { sectionFits, validSpace, worldPoint } from '../../src/world/scene-space.ts';
-import { lift } from '../../src/world/passage.ts';
 import { create, here, observe, resolve, type Action, type State } from '../../src/world/simulation.ts';
 import { atDeck, navigation, spatial, validDeck, type Point } from '../../src/world/space.ts';
 
-const count=Number(process.argv[2]??360),prefix=process.argv[3]??'又见面了';
-assert.ok(Number.isSafeInteger(count) && count>0,'请输入正整数委托数量。');
+// 旧生成资料只有四种委托物品。另带上现行补给与插灯费用，保留换包和天气表。
+export function withTravelSupplies(kit:Library):Library {
+  const supplies:Library['items']=[];
+  for(const id of ['itm.hot_meal','itm.flare','itm.stake']) {
+    if(kit.items.some(item=>item.id===id)) continue;
+    const item=world.items.find(item=>item.id===id);
+    assert.ok(item,id);
+    supplies.push(item);
+  }
+  return {...kit,items:[...supplies,...kit.items],
+    opening:{...kit.opening,start:'generated',stock:'full',plant:kit.opening.plant??world.opening.plant}};
+}
+const library=withTravelSupplies(generated);
 const ways=['up','down','east','west','north','south'];
 const templates=library.places.filter(p=>p.kind==='room');
 const directions=new Set<string>(),parts=new Set<string>(),names=new Set<string>(),motives=new Set<string>();
 const delivered=new Set<string>(),signs=new Set<string>();
 let steps=0,away=0,sameDeck=0,rotated=0,checkedFirst=0,checkedLater=0,byItem=0,detours=0,indoor=0;
 
-// Q 在统一取景时可将同机位的正常视宽（格）作为第四个命令行参数。未测时只输出实距。
-const width=process.argv[4]===undefined?null:Number(process.argv[4]);
-assert.ok(width===null || Number.isFinite(width) && width>0);
 const fieldErrors:string[]=[];
 let simpleHuts=0,matchingTerrain=0;
-function traverse(s:State) {
+function traverse(s:State,width:number|null) {
   const home=s.at;
   let boundaries=0,insideChanges=0;
   const move=(a:Action)=>{
@@ -41,7 +49,7 @@ function traverse(s:State) {
   assert.ok(validSpace(space) && sectionFits(s.map,s.at));
   const hut=space.decks.find(d=>d.id==='hut')!;
   assert.ok(hut.layout.items.some(i=>i.id==='chest'));
-  const simpleHut=!hut.purpose;
+  const simpleHut=!hut.purpose && (space.semantic?.roles.hut!=='refuge' || hut.layout.items.length<=1);
   const firstRoute=JSON.stringify(space.links);
   const entered=s.ticks,tiles=[...navigation(space)!.values()];
   const span=(points:Point[],axis:'x'|'z')=>{
@@ -49,8 +57,8 @@ function traverse(s:State) {
     return Math.max(...values)-Math.min(...values);
   };
   const X=span(tiles,'x'),Z=span(tiles,'z');
-  const approach=space.decks.some(d=>d.id==='approach')?['approach']:[];
-  const path=['entry',...approach,'fork','creek','bank','ridge','peak','ridge','slope','fork',...approach,'entry'];
+  const main=space.semantic!.main;
+  const path=[...main,...main.slice(0,-1).reverse()];
   const route:Point[]=[worldPoint(s.map,s.at,space.foot)],decks=['entry'];
   let distance=0;
   const reach=(id:string)=>{
@@ -62,7 +70,7 @@ function traverse(s:State) {
     assert.ok(!turn.crossing && turn.scenePath?.length);
     for (const step of turn.scenePath) {
       const prev=route.at(-1)!;
-      distance+=Math.hypot(step.x-prev.x,(step.y-prev.y)*lift,step.z-prev.z);
+      distance+=Math.hypot(step.x-prev.x,step.y-prev.y,step.z-prev.z);
       route.push(step);
     }
     decks.push(id);
@@ -99,10 +107,10 @@ function traverse(s:State) {
     walked:route.length-1,distance,loop:decks,insideChanges,boundaries};
 }
 
-for (let i=0;i<count;i++) {
+function revisit(i:number,prefix:string,width:number|null) {
   const seed=prefix+i,way=ways[i%ways.length]!,group=Math.floor(i/ways.length);
   const state=create(seed,library),start=state.at;
-  try { console.log(JSON.stringify({wild:traverse(structuredClone(state))})); }
+  try { console.log(JSON.stringify({wild:traverse(structuredClone(state),width)})); }
   catch (error) { fieldErrors.push(seed);console.error(seed,error); }
   const at=()=>observe(state,library);
   function apply(a:Action) {
@@ -120,8 +128,10 @@ for (let i=0;i<count;i++) {
   const spec=library.errands[Math.floor(group/12)%library.errands.length]!;
   // 附层由算法挑选物件。部分房间另有一条指向附层的入口记号，两条线索都要保留。
   const reverse=speaker==='next' && Math.floor(group/6)%3!==2;
-  const entryPart=template.furniture![i%template.furniture!.length]!;
+  const furniture=template.furniture!,entryPart=furniture[i%furniture.length]!;
   const idea={name:'铺面'+i,template:template.id,event:'clue',
+    // 晾网夹层和油料间没有默认木箱，寄存委托在原有陈设之外申请一只。
+    ...(!furniture.includes('chest')?{layout:{furniture:[...furniture,'chest'],rules:[]}}:{}),
     zones:[{id:'next',name:'里间'+i,from:'entry',way,style:way==='down'?'stone':'timber'}],
     ...(reverse?{clues:[{on:entryPart,leads:'next',sign:library.signs[i%library.signs.length]!.id}]}:{})};
   const {action,fallback}=plan(state,library,idea,true,true);
@@ -252,6 +262,14 @@ for (let i=0;i<count;i++) {
   if (job.inside.speaker!=='entry') away++;
   if (job.inside.speaker===job.inside.zone) sameDeck++;
 }
-console.log({prefix,count,fieldErrors,simpleHuts,matchingTerrain,away,sameDeck,rotated,checkedFirst,checkedLater,byItem,detours,indoor,steps,parts:parts.size,
-  names:names.size,motives:motives.size,directions:directions.size,signs:signs.size,delivered:delivered.size});
-assert.deepEqual(fieldErrors,[],'野地失败种子');
+if(import.meta.main) {
+  const count=Number(process.argv[2]??360),prefix=process.argv[3]??'又见面了';
+  assert.ok(Number.isSafeInteger(count) && count>0,'请输入正整数委托数量。');
+  // 统一取景时可传入同机位的正常视宽（格）。未测时只输出实距。
+  const width=process.argv[4]===undefined?null:Number(process.argv[4]);
+  assert.ok(width===null || Number.isFinite(width) && width>0);
+  for(let i=0;i<count;i++) revisit(i,prefix,width);
+  console.log({prefix,count,fieldErrors,simpleHuts,matchingTerrain,away,sameDeck,rotated,checkedFirst,checkedLater,byItem,detours,indoor,steps,parts:parts.size,
+    names:names.size,motives:motives.size,directions:directions.size,signs:signs.size,delivered:delivered.size});
+  assert.deepEqual(fieldErrors,[],'野地失败种子');
+}

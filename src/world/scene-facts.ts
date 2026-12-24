@@ -129,8 +129,9 @@ export function syncWildFacts(s:SceneWork['s']) {
   if (a) {
     const deck=atDeck(site.space)?.id;
     if (deck && deck!==v.delveDeck) {
-      const room=deck==='entry'?a.plan.stairs.up:deck==='peak'?a.plan.rooms.find(x=>x.kind==='boss')?.id:
-        deck==='summit'?a.plan.stairs.down:seats.find(x=>x.deck===deck)?.room;
+      const dungeon=site.space.semantic?.dungeon;
+      const room=deck==='entry'?a.plan.stairs.up:deck===(dungeon?.boss??'peak')?a.plan.rooms.find(x=>x.kind==='boss')?.id:
+        deck===(dungeon?.down??'summit')?a.plan.stairs.down:seats.find(x=>x.deck===deck)?.room;
       if (room) a.room=room;
       v.delveDeck=deck;
     }
@@ -300,12 +301,43 @@ function place(work:SceneWork,site:Site,t:Trouble,stage:number):Placement|undefi
   return placed;
 }
 
+// 无灯重建时，用语义落点接回独立账目，未保留的支路只保用途。灯锚和未离开的现场不改编号。
+function reseat(work:SceneWork,site:Site,t:Trouble){
+  const {space}=site,m=space.semantic,s=work.s;
+  if(!m||work.scene.anchor)return;
+  const keys=new Set(space.decks.map(d=>d.id));
+  const zone=(id:string)=>{
+    if(keys.has(id))return id;
+    const legacy=m.legacy as Record<string,string>;
+    if(Object.hasOwn(legacy,id))return legacy[id]!;
+    const step=Number(id.split('-')[1]);
+    return Number.isInteger(step)?m.main[Math.min(m.main.length-1,1+Math.abs(step-1))]!:m.legacy.fork;
+  };
+  for(const r of t.absent?.rooms??[]){
+    const to=zone(r.zone);
+    if(to!==r.zone){
+      const prev=site.id+'/'+r.zone,next=site.id+'/'+to;
+      if(s.expedition.light[prev]){
+        s.expedition.light[next]=Math.max(s.expedition.light[prev]!,s.expedition.light[next]??0);
+        delete s.expedition.light[prev];
+      }
+      r.zone=to;
+    }
+    for(const clue of r.clues??[])clue.leads=zone(clue.leads);
+  }
+  for(const p of [...Object.values(s.company.members),...Object.values(s.company.bonds),...s.expedition.remains])
+    if(atSite(work,site,p)&&p.zone)p.zone=zone(p.zone);
+  for(const l of s.travel.letters)if(l.to===s.map.area.id)
+    for(const stop of l.stops)if(stop.site===site.id&&stop.zone)stop.zone=zone(stop.zone);
+}
+
 export function restoreSceneFacts(work:SceneWork):boolean {
   const pending:{site:Site;t:Trouble;placed:Placement;retries:number}[]=[];
   for(const site of [...work.sites].sort(byId)) {
     const current=work.s.troubles[site.id];
     if(!current) return false;
     const t=structuredClone(current);
+    reseat(work,site,t);
     encounter(work,site,t);
     // 原样、扩充、精简、换种布局。各次试排都从同一张刚生成的底图出发。
     let placed:Placement|undefined;

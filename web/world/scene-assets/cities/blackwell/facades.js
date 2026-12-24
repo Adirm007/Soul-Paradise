@@ -1,5 +1,5 @@
-import { paint, repeat, sides, slug } from './materials.js'
-import { prop } from './props.js'
+import { bridgePalette, materials, dimensions, paint, repeat, sides, slug } from './materials.js'
+import { corbels, prop, bookBay, ticketBooth } from './props.js'
 import { vault } from './landmarks.js'
 import { quayWaterY } from './districts.js'
 const {PI,sin,cos}=Math
@@ -678,6 +678,7 @@ function steps(p) {
 }
 export function build(k,ctx) {
   const p=paint(k,ctx),id=slug(ctx)
+  if(ctx.lot)return streetHouse(p,id)
   if(id==='river_steps')return steps(p)
   const [w,d,n,wall,type,sign]=fronts[id],h=3.6*n
   const {window:bay,roof}=frontage(type)
@@ -868,4 +869,116 @@ export function buildInfill(k,lot,ctx={}) {
 
   const wall=['brick','arch','brick','pier','brick','coal'][v%6]
   townhouse(p,0,w,d,baseStories,wall,v)
+}
+// 以门槛中心为原点，橱窗切回墙内。侧街、背街同样配格窗与明沟。
+function streetHouse(p,id){
+  if(id==='river_steps')return ticketBooth(p,id)
+  const {ctx,k,box}=p,{lot}=ctx,{w,h,d}=dimensions(lot)
+  const [,,,wall,type,sign]=fronts[id]
+  const red=/marquee|wineBar|manor|cards|lancet|costume/.test(type)
+  const books=/books|row|glass|press/.test(type)
+  const industrial=/rail|mains|oilStore|boathouse|cutler|utility/.test(type)
+  const stone=type==='ward'?'plaster':wall==='brick'?'sootBrick':wall==='pier'?'shale':wall
+  const remap={...bridgePalette(p),plaster:materials[stone]?.base??stone}
+  const face=frontage(type).window
+  const pitch=(w-2.06)/2
+  box(stone,0,h/2,-d/2-.06,w,h,d-.12)
+  box('damp',0,.29,-d/2,w+.14,.56,d+.09)
+  mouldings(p,w,h,d,-.09,lot.stories)
+  if(lot.base.y>=0)corbels(p,w,d,Math.min(d*.8,3.6),industrial||books)
+  for(let floor=0;floor<lot.stories;floor++){
+    const y=floor*3.35,n=Math.max(1,Math.floor(d/2.05))
+    for(const s of sides){
+      const x=s*(1.03+pitch/2)
+      box('key',s*(w/2-.094),y+1.61,-.089,.25,3.28,.28)
+      if(!floor&&books){
+        p.place(x,.58,.23,()=>bookBay(p,pitch-.35,1.83,s<0?2:4))
+        box('penny',x,2.55,.03,pitch-.12,.15,.65,.17)
+      }else if(!floor||industrial&&floor===1){
+        k.addModel(lot.facade.bays[0],{x,y,z:.24,w:pitch-.16,d:.36,h:3.12,lights:false,remap})
+      }else if(books&&floor===1||red&&floor===lot.stories-1){
+        k.addModel(books?'arch.facadeBayRegional.blackwellBookFront.w45':'arch.facadeBayRegional.blackwellVelvetDoor.w45',
+          {x,y,z:.32,w:pitch-.15,d:.38,h:3.15,lights:false,remap})
+      }else p.place(x,y+.51,.036,()=>face(p,Math.min(1.8,pitch-.24),2,p.phase.lit&&s>0?'gas':'pane'))
+      if(p.lod)repeat(n,j=>sash(p,s*(w/2+.015),y+.74,-d*(j+.5)/n,Math.min(1.36,d/n-.4),
+        1.73,p.phase.lit&&(j+floor)%3===1,s*PI/2))
+    }
+    if(floor) {
+      k.add(red?'stainedWindow':industrial?'glassWindow':'roseWindow',{y:y+.81,z:.047,w:1.53,h:1.77,d:.26,lights:false})
+      if(!books&&(!industrial||floor>1)&&floor%2)
+        ironBalcony(p,0,y+.26,0,Math.min(4.6,w-.46),red?1.04:.78)
+    }
+    if(p.lod)for(let x=1.2;x<w-.62;x+=2.06)sash(p,x-w/2,y+.67,-d-.04,1.04,1.78,false,PI)
+    box('shale',0,y+3.22,-d/2,w+.29,.19,d+.26)
+    box(red?'penny':'key',0,y+3.3,.068,w+.42,.08,.33)
+  }
+  const roof={y:h,z:-d/2,w:w+.43,d:d+.44,h:type==='parish'?4.1:Math.min(3.25,w*.32),remap}
+  if(k.hasModel(lot.roof))k.addModel(lot.roof,roof)
+  else k.add(industrial?'pitchedRoof':'hipRoof',{...roof,mat:'blackwellRoofSlate'})
+  k.add('doorFrame',{z:.019,h:2.64,w:1.98,d:.32})
+  box('ink',0,1.13,-.036,1.45,2.27,.14)
+  for(const s of sides){
+    box(red?'claret':'walnut',s*.36,1.1,.048,.61,1.91,.09)
+    p.ball('penny',s*.13,1.11,.122,.06,.082,.079)
+    if(p.lod)box('penny',s*.59,1.1,.1,.022,1.76,.038)
+  }
+  if(!industrial)k.addModel('street.signage.blackwellBracket',{x:w*.365,y:2.49,z:.22,scale:.83})
+  if(sign!=='gasLamp'&&sign!=='coatRack'&&p.lod) {
+    box('panel',1.61,.58,.26,.84,1.16,.32)
+    box('penny',1.61,1.17,.22,.93,.071,.48)
+    prop(p,sign,1.61,1.21,.28,.33)
+  }
+  if(books){
+    if(p.lod)for(const s of sides)prop(p,'rareBooks',s*(w*.5-.49),.04,.285,.55)
+    if(type==='glass')p.ring('gilt',0,3.86,.39,.76,.061)
+    if(type==='books')k.addModel('street.tradeSet.bookStall',{x:-w*.34,z:.28,w:2.58,d:.72,h:1.34,lights:false})
+  }
+  if(industrial){
+    for(let j=0;j<(type==='rail'?3:2);j++){
+      const x=-w/2+.38+j*.44
+      p.cyl(j?'shaft':'penny',x,h*.59,-d*.68,.16,.16,h*1.18,9)
+      p.cyl('coal',x,h*1.18,-d*.68,.32,.2,.48,8)
+      if(p.lod)p.ring('penny',x,h*1.17,-d*.68,.241,.041,PI/2)
+    }
+    if(type==='rail'){
+      k.add('clockFace',{y:h-1.5,z:.65,w:2.6,h:2.6,d:.43})
+      for(const s of sides)box('pane',s*w*.25,3.19,.67,w/2,.115,1.72,.21)
+    }else if(type==='boathouse'){
+      p.rod('walnut',[0,4.41,0],[0,4.41,1.81],.17)
+      p.ring('shaft',0,4.05,1.64,.28,.074)
+      p.rod('calf',[0,4.12,1.64],[0,2.65,1.64],.041)
+    }else prop(p,'valve',-w*.33,.44,.39,.64)
+  }
+  if(red) {
+    for(const s of sides){
+      box('plush',s*1.26,1.66,.27,.42,3.32,.22,0,0,s*.084)
+      box('penny',s*1.26,1.29,.36,.57,.112,.12)
+    }
+    if(type==='marquee'){
+      box('claret',0,3.21,.81,w*.93,.61,2.51)
+      repeat(19,j=>p.ball(p.phase.lit?'gas':'penny',(j-9)*w*.048,3.21,2.087,.094,.094,.074))
+      prop(p,'goldLyre',0,3.47,1.75,1.1)
+      p.light('foyer',[0,2.96,1.45],0xff7745,1.26,5.55)
+    }
+  }
+  if(type==='ward'){
+    for(let i=-3;i<=3;i++){
+      const x=i*1.68
+      box('linen',x,h-2,.48,1.64,2.76+.19*sin(i),.12,.17,0,.032*sin(i))
+      box('shaft',x,h-.45,.31,1.75,.13,.51)
+    }
+  }
+  if(type==='court'||type==='chambers'){
+    for(const s of sides)for(const delta of [1.53,w*.44])
+      k.add('column',{x:s*delta,z:.34,h:h*.65,r:.18,mat:'blackwellShale'})
+    const y=h*.65
+    box('lintel',0,y,.26,w+.25,.33,.77)
+    prop(p,'scales',0,y+.22,.46,1.28)
+    for(const s of sides)box('penny',s*w*.244,y+1.11,.41,w*.596,.136,.48,0,0,-s*.36)
+  }
+  if(type==='parish'||type==='lancet'){
+    for(const s of sides)turret(p,s*(w/2-.52),h-.25,-1.16,.69,3.6)
+    if(type==='parish')k.add('spire',{y:h+1,z:-d*.64,h:5,w:2.7,d:2.72})
+  }
+  if(p.lod&&!industrial&&d>4.5)chimneyCluster(p,-w*.29,h+.9,-d*.76)
 }

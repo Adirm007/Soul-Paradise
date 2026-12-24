@@ -1,6 +1,8 @@
-import {assembleCityRoom, commonCityFurniture} from '../../building.js'
+import {assembleCityRoom, commonCityFurniture, roomVisible} from '../../building.js'
+import {onSurface} from '../../layout.js'
 import {kit, sides, half} from './materials.js'
 import {prop, steam} from './props.js'
+import {car} from './landmarks.js'
 
 // 蓝图分室顺序。@ 为室内套件，+ 为案上小物。独立包间有各自的茶食或伎艺。
 const fittings={
@@ -392,7 +394,467 @@ function shrineCanopy(g,room) {
   })
 }
 
+// 总站第一跨是检车线。横停的检修车按车窗分段，端部留出枕木、止挡和检修铃。
+// 簇的 +Z 朝操作位，轨距按车轮接地点缩放；车顶取电弓收起，给 2.6 米夹层让高。
+const tramModel='street.transitProp.tram'
+const tramWidth=d=>Math.min(2.02,d*.87)
+function inspectionTrack(k,c,w,d,ctx){
+  if(c.feature!=='tram')return
+  const g=kit(k,ctx),{b,r}=g
+  const rail=tramWidth(d)*(ctx.motion||k.hasModel(tramModel)?1.154/2.598:.83/3.12)
+  b('basalt',0,.022,0,w,.044,d)
+  const count=Math.ceil(w/.43)
+  for(let i=0;i<count;i++){
+    const x=w*((i+.5)/count-.5)
+    b('ink',x,.068,0,.156,.056,d*.94)
+    if(g.fine)for(const side of sides)b('iron',x,.111,side*rail,.14,.042,.19)
+  }
+  for(const side of sides){
+    const z=side*rail
+    b('castIron',0,.127,z,w,.074,.093)
+    b('mirrored',0,.166,z,w,.02,.09)
+    b('curb',0,.067,side*d*.476,w,.127,.045*d)
+    const end=-w*.5+.34
+    r('castIron',[end-.21,.164,z],[end+.17,.61,z],.06)
+    r('castIron',[end+.51,.164,z],[end+.17,.61,z],.06)
+  }
+  b('wine',-w*.5+.52,.572,0,.15,.21,d*.87)
+  for(const z of [-.27,0,.27])b('rice',-w*.5+.604,.57,z*d,.034,.13,.18)
+  // 轨间的检修沟独立于车体。枕木上加分段脚踏、工具托盘和扳杆。
+  const gap=rail-.11
+  // 静态预览沿用带轮的整车。实景用纵梁连接两副轮对，留出检修沟。
+  const bogie=2
+  if(ctx.motion)for(const side of sides){
+    const x=side*bogie
+    for(const i of sides){
+      const axle=x+i*.536
+      r('castIron',[axle,.427,-rail-.128],[axle,.427,rail+.128],.092)
+      for(const s of sides){
+        const z=rail*s
+        r('castIron',[axle,.427,z-.081],[axle,.427,z+.081],.251)
+        r('brass',[axle,.427,z-.099],[axle,.427,z+.099],.143)
+      }
+      b('wine',x,.494,i*gap*.592,1.34,.177,.191)
+      for(const j of sides)b('brass',x+j*.389,.483,i*gap*.592,.059,.237,.218)
+    }
+    b('castIron',x,.617,0,.884,.092,gap*1.549)
+    b('castIron',0,.714,side*gap*.67,5.85,.105,.136)
+    for(const i of sides)b('brass',x+i*.361,.666,0,.039,.023,gap*1.477)
+  }
+  for(let i=-3;i<=3;i++){
+    const x=i*.674
+    b('castIron',x,.127,0,.65,.042,gap*2)
+    for(const s of sides)b('brass',x,.159,s*gap*.914,.63,.025,.043)
+    if(i===-1||i===2){
+      b('wine',x,.163,0,.532,.029,gap*1.55)
+      for(const s of sides)r('brass',[x+s*.116,.184,-gap*.572],[x+s*.116,.184,gap*.535],.025)
+    }else for(let j=-2;j<=2;j++)b('cedarWood',x+.121*j,.161,0,.106,.024,gap*1.51)
+  }
+  if(!ctx.motion)return
+  // 双端动力车之间拆开地板检修。两端各自让视，驾驶窗与受电弓随车体进退。
+  for(const end of sides){
+    roomUnit(g,c.id+'.coach.'+end,c.at,raw=>{
+      const q=kit(raw,ctx)
+      q.at(c.at.x,c.at.y,c.at.z,()=>q.at(bogie*end,0,0,()=>coachSection(q,-end),0,[1,1,.83]),c.yaw)
+    })
+  }
+}
+
+function coachSection(g,end){
+  const {b,r,t,o}=g
+  const span=2.09
+  b('ink',0,.822,0,span,.116,1.87)
+  b('tramGreen',0,1.089,0,span,.42,1.842)
+  b('rice',0,1.589,0,span,.58,1.803)
+  b('wine',0,1.927,0,span,.102,2.025)
+  b('sumi',0,2.022,0,span,.096,1.745)
+  for(const s of sides){
+    for(const y of [1.021,1.274,1.886])b('mirrored',0,y,s*.928,span,.036,.038)
+    for(const j of [-1,0,1]){
+      const u=j*span/3,z=s*.926
+      if(j===-end){
+        b('wine',u,1.381,z,.625,.984,.064)
+        b('screen',u,1.597,s*.968,.461,.428,.036)
+        b('mirrored',u,.877,s*.993,.636,.043,.192)
+        r('brass',[u+.245,1.12,s*.976],[u+.245,1.431,s*.976],.021)
+      }else{
+        b('ink',u,1.589,z,.595,.535,.053)
+        b('screen',u,1.59,s*.957,.517,.465,.03)
+        b('tramGreen',u,1.72,s*.977,.546,.034,.025)
+      }
+    }
+  }
+  b('ink',-end*span*.5,1.577,0,.068,.53,1.728)
+  for(const j of [-1,0,1])b('screen',-end*(span*.5+.042),1.59,j*.555,.033,.462,.48)
+  const x=end*span*.5
+  b('ink',x,.845,0,.211,.136,1.97)
+  for(const j of [-1,0,1]){
+    b('tramGreen',x,1.585,j*.561,.078,.574,.559)
+    b('screen',x+end*.041,1.592,j*.561,.042,.474,.467)
+  }
+  b('mirrored',x,1.276,0,.075,.049,1.853)
+  for(const s of sides){
+    r('ink',[x+end*.065,1.294,s*.393],[x+end*.065,1.608,s*.695],.015)
+    b('wine',x+end*.024,1.101,s*.632,.065,.184,.184,Math.PI/4)
+  }
+  b('brass',x+end*.025,1.104,0,.079,.25,.25)
+  t('brass',x+end*.064,1.106,0,.141,.028,0,half)
+  o('candle',x+end*.065,1.106,0,.089,.121,.121)
+  b('ink',x,1.969,0,.089,.205,.711)
+  b('screen',x+end*.052,1.969,0,.024,.135,.615)
+  b('mirrored',0,2.102,0,1.16,.068,.819)
+  for(const s of sides){
+    r('castIron',[0,2.127,0],[s*.57,2.247,0],.041)
+    r('castIron',[s*.57,2.247,0],[0,2.366,0],.041)
+  }
+  b('mirrored',0,2.366,0,.091,.049,.922)
+}
+
+function tramBay(k,c,w,d,ctx){
+  if(c.feature!=='tram')return false
+  const g=kit(k,{}),{b,r,t}=g
+  const width=tramWidth(d),length=Math.min(5.16,w*.68),height=Math.min(1.89,width*.99)
+  const axle=.176,center=w*.045
+  if(!ctx.motion&&k.hasModel(tramModel)){
+    g.model(tramModel,{x:center,y:axle,z:0,yaw:half,w:width,h:height,d:length,
+      remap:{timberFrame:'cedarWood',stainedAmber:'washiPanel'}})
+    const top=height+axle
+    for(const s of sides){
+      r('castIron',[center,top,0],[center+s*.58,top+.13,0],.026)
+      r('castIron',[center+s*.58,top+.13,0],[center,top+.26,0],.026)
+    }
+    b('mirrored',center,top+.26,0,.078,.039,.65)
+  }else if(!ctx.motion){
+    const sy=(height+.21)/5.18
+    g.at(center,axle-.161*sy,0,()=>car(g,false),0,[length/8.36,sy,width/3.12])
+  }
+  const x=w*.5-.26,z=-d*.34
+  g.c('castIron',x,.9,z,.05,.086,1.68,8)
+  b('tramGreen',x,1.58,z,.4,.5,.14)
+  for(const s of sides){
+    t('brass',x,1.58+s*.115,z+.085,.083,.018)
+    g.o(s>0?'lantern':'jade',x,1.58+s*.115,z+.085,.076,.076,.03)
+  }
+  return true
+}
+
+// 挂点自己绘制的门侧、横楣与吊饰各自跟随所在楼板退场。
+function roomUnit(g,id,p,draw){
+  const {ctx}=g
+  if(!ctx.motion)return draw(g.k)
+  const slab=ctx.room.planV4.slabs.find(s=>s.y===p.y&&s.kind!=='landing')
+  ctx.motion({
+    id:ctx.room.id+'.'+id,pivot:[0,0,0],draw,
+    update(group){
+      Object.assign(group.userData,{cutKind:'partition',slab:slab?.id,levelY:p.y})
+    }
+  })
+}
+
+// 町屋的障子格收在内门两侧，通行宽度和投影都沿用隔断的实体。
+// 门楣细带在浴场换靛蓝、祭室换朱漆，洋馆以铸铁嵌条收口。
+function roomRails(g,room,visible,western,accent){
+  const trim=western?'castIron':'cedarWood'
+  for(const [i,opening] of room.planV4.openings.entries()){
+    const wall=room.partitions[i],{at,width}=opening
+    if(!wall||!visible(at))continue
+    const along=wall.axis==='x',coord=along?at.x:at.z
+    const yaw=along?0:-half
+    for(const side of sides){
+      const edge=coord+side*width/2
+      const span=Math.min(.64,side>0?wall.end-edge:edge-wall.start)
+      if(span<.35)continue
+      const x=side*(width+span)*.5
+      const draw=k=>k.withTransform({...at,yaw},()=>{
+        const frame=kit(k,g.ctx)
+        frame.b(trim,x+side*span/2,1.11,0,.059,2.22,.19)
+        frame.b(trim,x,.1,0,span,.19,.17)
+        for(const face of sides){
+          const z=face*.095
+          if(!western)frame.b('linen',x,1.38,z,span,.99,.032)
+          for(let j=0;j<=3;j++)frame.b(trim,x+(j/3-.5)*span,1.38,z*1.27,.032,1.07,.032)
+          for(const h of western?[.86,1.9]:[.86,1.18,1.48,1.71,1.9])
+            frame.b(trim,x,h,z*1.3,span+.04,.036,.037)
+          frame.b(accent,x,.797,z*1.22,span,.07,.03)
+        }
+      })
+      roomUnit(g,'koshi.'+i+'.'+side,at,draw)
+    }
+    roomUnit(g,'lintel.'+i,at,k=>k.withTransform({...at,yaw},()=>{
+      const t=kit(k,g.ctx)
+      for(const face of sides)t.b(accent,0,2.29,.114*face,width+.19,.083,.035)
+    }))
+  }
+}
+
+// 桌席在共享装配器分配的局部范围内绘制，+Z 留给工作面。
+// 占地已扣过斜放余量，坐垫、长凳和托盘随所在楼层一起退场。
+function parlour(g,key,w,d){
+  const {b,c,t}=g
+  const pad=(x,z,tone,size=.56)=>{
+    const l=Math.min(size,w*.29,d*.242)
+    b('ink',x,.067,z,l,.07,l)
+    b(tone,x,.125,z,l+.008,.081,l+.008)
+    for(const sign of sides)b('goldLeaf',x+sign*l*.39,.168,z,l*.023,.008,l*.78)
+  }
+  if(key==='rain_matcha_house'){
+    // 雨巷：一人点茶，一人候茶。方炉嵌在竹席边的小板内。
+    const r=Math.min(.3,w*.136,d*.14)
+    b('cedar',0,.094,0,w*.86,.114,d*.52)
+    b('ink',-w*.213,.167,0,r*2.34,.046,r*2.34)
+    c('iron',-w*.213,.22,0,r,r*.7,.096,10)
+    g.o('castIron',-w*.213,.337,0,r*.81,.165,r*.81)
+    c('mirrored',-w*.213,.503,0,r*.54,r*.77,.046,12)
+    t('ink',-w*.213,.453,0,r*.68,.018)
+    b('bamboo',w*.18,.168,0,w*.36,.034,d*.38)
+    for(const s of sides){
+      c('rice',w*.18+s*w*.077,.243,0,.088,.061,.116,10)
+      c('pine',w*.18+s*w*.077,.304,0,.077,.077,.008,10)
+      pad(-s*w*.16,d*.372*s,s>0?'jade':'silk')
+    }
+    return
+  }
+  if(key==='step_sweet_tea'||key==='ryokan_cedar'){
+    // 甘酒棚为赤毡长凳，杉汤旅舍为靠墙格栅背凳，空出放木桶的一端。
+    const sweet=key==='step_sweet_tea',span=w*.9,z=-d*.18
+    const depth=Math.min(.68,d*.45)
+    for(const s of sides)b('ink',s*w*.34,.24,z,.13,.48,depth*.78)
+    b('cedarWood',0,.472,z,span,.112,depth)
+    if(sweet){
+      b('wine',-w*.129,.552,z,span*.67,.054,depth+.032)
+      prop(g,'sweets',w*.283,.53,z,Math.min(w*.23,depth*.93))
+      if(d>1.46)pad(-w*.21,d*.251,'reed')
+    }else{
+      for(let j=-3;j<=3;j++)b('cedar',j*w*.129,.72,z-depth*.42,.061,.57,.082)
+      b('ink',0,1.003,z-depth*.42,span,.103,.12)
+      for(const s of sides)b('linen',s*w*.2,.585,z+.05,w*.32,.114,depth*.64)
+      prop(g,'cedarPail',w*.31,.04,d*.28,Math.min(1.1,d*.53))
+    }
+    return
+  }
+  if(key==='ryokan_moon'){
+    const radius=Math.min(w*.31,d*.243)
+    c('ink',0,.247,0,radius*.18,radius*.6,.44,8)
+    c('goldLeaf',0,.433,0,radius,radius*.99,.04,20)
+    c('lacquer',0,.476,0,radius,radius,.054,20)
+    prop(g,'sweets',0,.503,0,radius*1.13,-.23)
+    pad(w*.23,d*.308,'petal')
+    pad(-w*.321,-d*.17,'silk')
+    return
+  }
+  if(key==='p.onsen_annex'){
+    b('cedarWood',0,.33,-d*.163,w*.73,.61,d*.45)
+    b('ink',0,.662,-d*.163,w*.8,.072,d*.49)
+    const scale=Math.min(.77,w*.32,d*.39)
+    prop(g,'oldMirror',-w*.113,.698,-d*.24,scale)
+    prop(g,'combStand',w*.199,.698,-d*.139,scale*.62)
+    pad(-w*.113,d*.212,'jade')
+    return
+  }
+  const tea=key==='tea_house',a=w*.73,depth=d*.47
+  if(tea)lowDesk(g,.43,a,depth)
+  else{
+    b('cedarWood',0,.487,0,a,.105,depth)
+    for(const s of sides)b('ink',s*w*.268,.229,0,.108,.45,depth*.96)
+  }
+  prop(g,tea?'teaService':'writingSet',-a*.08,tea?.43:.54,0,Math.min(.83,a*.58,depth*.78))
+  pad(w*.08,d*.364,tea?'wine':'silk')
+  if(tea)pad(-w*.15,-d*.364,'jade')
+}
+
+function roomPiece(key,clusters,ctx){
+  const instrument=c=>/\.organ$|\.piano\./.test(c.asset)
+  const solo=clusters.find(instrument)
+  const tea=clusters.find(c=>c.asset.endsWith('.lowTable'))
+  return (k,c,w,d)=>{
+    if(c.feature)return tramBay(k,c,w,d,ctx)
+    const g=kit(k,{})
+    // 长屋坡卖桶茶，沿原池槽的实体占地摆小木桶和出茶案。
+    if(key==='slope_bath_stall'&&c.kind==='bath'){
+      const tray=c.asset.endsWith('.cascadePool')
+      const r=Math.min(w*.43,d*(tray?.28:.416))
+      const z=tray?-d*.14:0
+      k.cylinder('cedarWood',0,.322,z,r,r*.91,.637,16)
+      for(const y of [.116,.51,.64])k.cylinder(y===.64?'wood':'bronze',0,y,z,r+.025,r+.025,.048,16)
+      k.cylinder('water',0,.67,z,r*.89,r*.89,.014,16,0x9dcabe)
+      if(tray){
+        const depth=d*.218
+        k.box('darkWood',0,.231,d*.345,w*.82,.452,depth)
+        k.box('lacquerRed',0,.49,d*.345,w*.89,.072,depth+.032)
+        prop(g,'teaService',0,.53,d*.345,Math.min(.77,w*.49,depth))
+        for(const sign of sides){
+          k.box('linen',sign*w*.338,.562,d*.345,w*.14,.067,depth*.78,0,sign*.1,0,0xffe1ad)
+        }
+      }else{
+        k.rod('bamboo',[-r*.88,.71,z-r*.54],[r*.21,.739,z+r*.73],.031)
+        k.cylinder('cedarWood',r*.24,.756,z+r*.71,.108,.09,.136,9)
+      }
+      return true
+    }
+    if(key==='grand_shrine'&&c.asset.endsWith('.offeringBox')){
+      if(c.workface&&!c.at.y){
+        prop(g,'handBasin',0,0,0,Math.min(1,w/1.97,d/1.28))
+        return true
+      }
+      if(!c.workface){
+        if(c.at.y>0||c.at.x<0)prop(g,'prayerBoard',0,0,0,Math.min(1,w/2.57,d/.48))
+        else{
+          g.b('cedarWood',0,.287,0,w*.92,.57,d*.82)
+          g.b('ink',0,.597,0,w,.073,d)
+          prop(g,'incense',0,.638,0,Math.min(.57,w*.46,d*.71))
+        }
+        return true
+      }
+    }
+    if(instrument(c)){
+      // 歌舞伎用三味线与扇架。兼容仍保存了多架琴的旧房间。
+      if(c===solo&&key==='akamaku_theater'){
+        g.b('ink',0,.11,0,w*.88,.22,d*.77)
+        const scale=Math.min(.85,d*.62,w*.31)
+        g.b('wine',-w*.19,.22+scale*.43,-.14*scale,.14,.86*scale,.115)
+        prop(g,'shamisen',-w*.19,.22,0,scale)
+        prop(g,'stageFan',w*.17,.22,0,scale*.77)
+        return true
+      }
+      if(c===solo&&/shrine|priest|torii/.test(key))return false
+      g.b('cedar',0,.487,0,w*.85,.97,d*.75)
+      g.b('ink',0,.999,0,w*.93,.086,d*.81)
+      for(const s of sides){
+        g.b('darkWood',s*w*.205,.51,d*.383,w*.392,.79,.054)
+        g.b('brass',s*w*.074,.51,d*.412,.058,.181,.052)
+      }
+      prop(g,/ryokan|sento/.test(key)?'combStand':'writingSet',0,1.042,0,Math.min(.8,w*.65,d*.68))
+      return true
+    }
+    if(c.asset.endsWith('.lowTable')){
+      if(c===tea)parlour(g,key,w,d)
+      else{
+        // 旧布局中的其余茶位改为等候座与寄物架。
+        g.b('cedarWood',0,.278,-d*.13,w*.91,.48,d*.52)
+        g.b('silk',-w*.16,.549,-d*.13,w*.51,.07,d*.51)
+        prop(g,'strawBundle',w*.272,.52,-d*.13,Math.min(.49,w*.29,d*.44))
+      }
+      return true
+    }
+    if(key==='soba_shop'&&c.asset.endsWith('.square4')&&Math.min(w,d)>1.45){
+      const top=.78
+      g.b('cedarWood',0,top-.066,0,w*.72,.132,d*.55)
+      for(const s of sides){
+        g.b('ink',w*.27*s,top*.46,0,.096,top*.92,d*.49)
+        g.b('cedar',0,.221,s*d*.396,w*.7,.443,d*.174)
+        prop(g,'soba',s*w*.16,top,0,Math.min(.65,w*.26,d*.4),s*.24)
+      }
+      return true
+    }
+    return false
+  }
+}
+
+function tatamiSeat(g,group,brocade,bath){
+  const xs=group.solid.map(q=>q.x),zs=group.solid.map(q=>q.z)
+  const w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs)
+  const {x,y,z}=group.at,hem=brocade?'wine':bath?'jade':'silk'
+  const turn=w>d
+  const across=turn?d:w,depth=turn?w:d,count=Math.max(1,Math.round(across/.88))
+  const step=(across-.09)/count
+  g.at(x,y,z,()=>{
+    g.b('cedarWood',0,.011,0,across,.017,depth)
+    for(let j=0;j<count;j++){
+      const u=(j-(count-1)/2)*step
+      g.b('tatami',u,.024,0,step-.012,.011,depth-.096)
+      for(const sign of sides)g.b(hem,u+sign*(step*.5-.029),.033,0,.034,.009,depth-.096)
+    }
+  },turn?half:0)
+}
+
+// 装修槽和遮挡由共享装配器处理。城市小件系在玄关、已有群落和楼板坐标上，
+// 避开上层剖切后会消失的家具，保留玄关内外两侧的通行净宽。
+function planRoom(k,ctx,key) {
+  const {room}=ctx,{slabs,door,clusters}=room.planV4
+  const shrine=/shrine|priest|dojo|torii|hermitage/.test(key)
+  const west=/western|villa|brick|tram|ocean|press|council|post_office/.test(key)
+  const bath=/ryokan|onsen|bath_stall|sento/.test(key)
+  const brocade=/theater|den|kimono|moon|matcha|tea_house/.test(key)
+  const g=kit(k,ctx)
+  assembleCityRoom(k,ctx,{
+    feature:roomPiece(key,clusters,ctx),
+    clusterBase:(raw,c,w,d)=>inspectionTrack(raw,c,w,d,ctx),
+    slabDetail(raw,surface){
+      if(key==='tram_line'&&!surface.y){
+        // 车体让视时，独立的试铃架仍固定在检修槽的止轮器内侧。
+        const pit=clusters.find(c=>c.feature==='tram')
+        const draw=raw=>raw.withTransform({...pit.at,yaw:pit.yaw},()=>{
+          const x=-(pit.solid[2].x-pit.solid[0].x)*.5+.54
+          raw.box('castIron',x,.149,0,.683,.167,1.49)
+          for(const s of sides){
+            raw.box('lacquerRed',x,.846,s*.598,.098,1.447,.104)
+            raw.rod('brass',[x,.25,s*.598],[x,.688,s*.296],.038)
+          }
+          raw.box('darkWood',x,1.604,0,.139,.142,1.416)
+          raw.cylinder('brass',x,1.31,0,.119,.327,.481,12)
+          raw.ring('bronze',x,1.082,0,.328,.049,Math.PI/2)
+          raw.ball('castIron',x,1.032,0,.088,.103,.088)
+          raw.rod('ropeHemp',[x,1.035,0],[x,.497,-.31],.025)
+        })
+        if(pit&&ctx.motion)ctx.motion({id:pit.id+'.testBell',pivot:[0,0,0],draw,update(group){
+          Object.assign(group.userData,{cutKind:'partition',slab:surface.slabId,levelY:surface.y})
+        }})
+        else if(pit)draw(raw)
+      }
+      if(west||!g.lod)return
+      const slab=slabs.find(s=>s.id===surface.slabId)
+      if(!slab)return
+      const deck=kit(raw,ctx)
+      for(const group of clusters){
+        if(group.at.y!==surface.y||group.feature||!group.solid.length)continue
+        if((group.kind==='sleep'||group.asset.endsWith('.lowTable'))&&onSurface(slab,group.at))
+          tatamiSeat(deck,group,brocade,bath)
+      }
+    },
+    style:west?'timber':'shoji',wall:west?'plasterLime':'washiPanel',
+    trim:shrine?'lacquerRed':west?'darkWood':brocade?'lacquer':'cedarWood',
+    floor:key==='tram_line'?'terrazzo':west?'parquet':bath?'boardwalk':'yoimiFloorTatamiEdge',
+    upper:west?'parquet':bath?'cedarWood':'tatami',
+    metal:shrine||brocade?'gold':west?'castIron':'bronze',window:west?'glassWindow':'paperWindow',
+    runner:shrine?0xaa3628:brocade?0x883451:bath?0x337772:west?0x644a56:0x354965
+  })
+  commonCityFurniture(k,ctx)
+  const visible=p=>slabs.some(s=>s.y===p.y&&roomVisible(ctx,s.floor)&&
+    (s.y<2.35||s.floor===ctx.floor))
+  if(g.lod)roomRails(g,room,visible,west,west?'brass':shrine?'vermilion':bath?'silk':brocade?'wine':'ink')
+  if(visible(door.inside)) {
+    const {x,y,z}=door.inside
+    g.at(x,y,z,()=>{
+      g.b(west?'terrazzo':bath?'boardwalk':'yoimiFloorTatamiEdge',0,.009,-.05,1.32,.016,.79)
+      for(const a of sides){
+        g.b(west?'brass':shrine?'vermilion':'ink',0,.023,a*.35-.05,1.36,.012,.038)
+        if(bath)for(let j=0;j<3;j++)g.b('cedar',a*(.11+j*.208),.034,-.05,.156,.028,.65)
+      }
+    },door.facing)
+    if(!west&&g.lod)roomUnit(g,'furin',door.inside,k=>{
+      const t=kit(k,ctx)
+      t.at(x,y,z,()=>prop(t,'furin',.68,2.53,-.36,.56),door.facing)
+    })
+  }
+  for(const group of clusters){
+    const {at:p,yaw,kind}=group
+    if(!visible(p)||group.feature)continue
+    if(kind==='bath'&&bath)steam(g,p.x,p.y+.67,p.z,key==='ryokan_moon'?1.21:.65)
+    if(!g.lod)continue
+    if(key==='grand_shrine'&&group.workface&&group.asset.endsWith('offeringBox')){
+      roomUnit(g,'purification.'+group.id,p,k=>k.withTransform({...p,yaw},()=>{
+        const t=kit(k,ctx)
+        t.b('vermilion',0,2.81,0,2.39,.14,.24)
+        for(const side of sides)t.c('wine',side*1.07,1.42,0,.07,.097,2.85,8)
+        prop(t,'sacredRope',0,2.79,.15,.73)
+        t.c('goldLeaf',0,2.1,0,.09,.2,.31)
+        t.r('reed',[0,2.78,0],[0,2.22,0],.027)
+      }))
+    }
+  }
+}
 function furnish(raw,ctx,key) {
+  if(ctx.room?.planV4)return planRoom(raw,ctx,key)
   const g=kit(raw,ctx),{room}=ctx,items=fittings[key].split(' ')
   if(!room) {
     if(!station(g,items[0],()=>false)) prop(g,'writingSet',0,0,0)

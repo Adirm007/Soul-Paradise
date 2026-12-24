@@ -65,6 +65,11 @@ h1.long{font-size:22px}
 #near,#mapMode{min-height:34px;width:68px;padding:4px}
 #near svg{width:15px}
 .walks{grid-row:1/2;bottom:24px;left:2%;right:2%;text-align:center;pointer-events:none}
+/* 营具可从四面点选，通路自占一行，转镜时不覆盖铺头或铺尾。 */
+@media(min-width:761px){
+  #stage[data-camp]+.walks{position:static;grid-row:2;padding:0 2% 10px}
+  .field:has(>#stage[data-camp]){grid-template-rows:minmax(0,1fr) auto auto}
+}
 #crossing{pointer-events:auto;color:var(--white);font-family:var(--display);border-color:var(--line);background:#0d101be8;gap:12px;max-width:94%}
 #crossing:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px var(--gold)}
 #crossing:after{content:"跳过";color:var(--blue);font:12px "Microsoft YaHei UI",sans-serif;white-space:nowrap}

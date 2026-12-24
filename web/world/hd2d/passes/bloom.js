@@ -2,20 +2,26 @@ import * as T from '../../three.module.js';
 import {passMaterial,target} from './quad.js';
 
 // Dual-Kawase 辉光。从 1/2 分辨率开始逐级下采样，再逐级上采样叠回。
-// 最低两级作为大范围雾晕，权重压到 0.35。
+// 最低两级作为大范围雾晕，haze 控制低分辨率一侧的权重。
 const prefilter=/* glsl */`
   uniform sampler2D tColor;
   uniform vec2 texel;
   uniform float threshold,knee;
   varying vec2 vUv;
-  vec3 pick(vec2 uv) { return min(texture2D(tColor,uv).rgb,vec3(48.0)); }
-  void main() {
-    vec3 c=(pick(vUv+texel*vec2(-1,-1))+pick(vUv+texel*vec2(1,-1))+pick(vUv+texel*vec2(-1,1))+pick(vUv+texel*vec2(1,1)))*0.25;
-    float br=max(c.r,max(c.g,c.b));
+  // 每个源像素先提取高光再降采样，单枚高亮灯芯至多贡献 1.6 的线性光晕。
+  vec3 pick(vec2 uv) {
+    vec3 c=max(texture2D(tColor,uv).rgb,vec3(0.));
+    float peak=max(c.r,max(c.g,c.b));
+    float br=mix(peak,dot(c,vec3(.2126,.7152,.0722)),.32);
     float soft=clamp(br-threshold+knee,0.0,2.0*knee);
     soft=soft*soft/(4.0*knee+1e-4);
-    float k=max(soft,br-threshold)/max(br,1e-4);
-    gl_FragColor=vec4(c*k,1.0);
+    float glow=max(soft,br-threshold);
+    return c*(glow/(1.+glow/1.6))/max(peak,1e-4);
+  }
+  void main() {
+    vec3 c=pick(vUv+texel*vec2(-1,-1))+pick(vUv+texel*vec2(1,-1))
+          +pick(vUv+texel*vec2(-1,1))+pick(vUv+texel*vec2(1,1));
+    gl_FragColor=vec4(c*.25,1.0);
   }
 `;
 const down=/* glsl */`
@@ -46,7 +52,7 @@ const up=/* glsl */`
     c+=texture2D(tLow,vUv+texel*vec2(1,-1)).rgb*2.0;
     c+=texture2D(tLow,vUv+texel*vec2(-1,1)).rgb*2.0;
     c+=texture2D(tLow,vUv+texel*vec2(1,1)).rgb*2.0;
-    gl_FragColor=vec4((c/12.0+texture2D(tHigh,vUv).rgb*weight)/(1.0+weight),1.0);
+    gl_FragColor=vec4((c*(weight/12.0)+texture2D(tHigh,vUv).rgb)/(1.0+weight),1.0);
   }
 `;
 
@@ -84,8 +90,7 @@ export function createBloom(quality) {
         upm.uniforms.tLow.value=low.texture;
         upm.uniforms.tHigh.value=downs[i].texture;
         upm.uniforms.texel.value.set(.5/low.width,.5/low.height);
-        // 最低两级（最大的晕）权重 0.35，其余等权。
-        upm.uniforms.weight.value=i>=levels-2?(settings?.haze??.35):1;
+        upm.uniforms.weight.value=i>=levels-3?(settings?.haze??.26):.8;
         quad.render(renderer,upm,ups[i]);
         low=ups[i];
       }

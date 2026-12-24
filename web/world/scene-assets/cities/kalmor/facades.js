@@ -1,5 +1,6 @@
+import {lotFrame} from '../../terrain-skin.js'
 import {detail,emitLight,studio,sides,tau} from './materials.js'
-import {put,gear,flume,heat} from './props.js'
+import {put,gear,flume,heat,chain,steam} from './props.js'
 
 // 门洞两侧并非镜像商标。左橱窗陈列成品，右侧展示其生产或服务设施。
 const elevations={
@@ -294,6 +295,7 @@ function ribbedDome(k,x,y,z,r,height) {
 export function build(raw,ctx) {
   const k=studio(raw,ctx)
   const id=ctx.id.split('.').at(-1)
+  if(ctx.lot)return streetFront(k,ctx,id)
   const [w,n,wall,style,item,tool]=elevations[id]
   const bay=windowFor(id,style)
   const sideBay=id==='gun_foundry'?gunsmithSlitBay:
@@ -545,5 +547,246 @@ export function buildInfill(raw,lot,ctx={}) {
     k.cylinder('hotCrust',bx+.36,1.04,front+.5,.18,.31,.24,7)
     // 右侧工坊五金/矿材堆件
     put(k,wares[v%wares.length],w*.37,0,front+.52,.78)
+  }
+}
+
+// 地块的局部 Z=0 正好经过门槛。墙厚全部吃进室内，门轴前留出通行净距。
+function streetFront(k,ctx,id){
+  const {lot}=ctx,{w,d,z}=lotFrame(lot)
+  const [,,wall,style,stock,tool]=elevations[id]
+  const h=lot.stories*3.35,bays=lot.facade.bays
+  const industrial=['saw','freight','rail','drain'].includes(style)
+  const open=['ash_blackmarket','cinder_ironmonger','ember_armory_booth','basalt_lamp_stall','gate_coal_canteen'].includes(id)
+  const civic=['seven','observatory','rose','dome'].includes(style)
+  const awning=open||style==='arcade'||style==='terrace'
+  const front=open?-.87:-.22
+  k.box(wall,0,h/2,z+front*.5,w,h,d+front)
+  k.box('scree',0,.26,z+front*.5,w+.05,.52,d+front+.09)
+  k.box('plate',0,h-.04,z,w+.24,.24,d+.18)
+  k.contact(0,0,z,w+.42,d+.34)
+  if(!open)cornice(k,w,h,front)
+  for(const s of sides){
+    const x=s*(w/2-.14)
+    k.box('cast',x,h/2,front,.27,h,.31)
+    k.box('pipe',x,.6,front,.43,1.2,.43)
+    if(industrial||style==='screen')flume(k,[x,.57,front+.19],[x,h+.42,front+.19],.088)
+    const bay=windowFor(id,style)
+    // 转角和背街同样有窗，作坊高窗和居民凸窗各有朝向。
+    if(k.lod)for(let i=0;i<lot.stories;i++){
+      const y=i*3.35+1.79
+      for(let j=0;j<(d>6.8?2:1);j++){
+        const rz=d>6.8?-d*(.32+.38*j):z
+        k.at(s*w/2,y,rz,()=>bay(k,1.39,1.75,(j+i)%2===0),s*tau/4)
+      }
+      k.at(s*w*.24,y,-d,()=>bay(k,1.45,1.6,i!==0),tau/2)
+    }
+    if(!open){
+      const span=(w-2.49)/2,cx=s*(1.12+span*.5)
+      k.addModel(s<0?bays[0]:bays.at(-1),{x:cx,z:.06,w:span-.08,h:3.23,d:.58,lights:false})
+      if(k.lod){
+        k.box('cast',cx,.61,.16,span*.81,.12,.47)
+        put(k,s<0?stock:tool,cx,.675,.2,Math.min(.59,span*.31))
+      }
+    }else{
+      k.box('resin',s*w*.31,.45,-.33,w*.34,.9,1.12)
+      put(k,s<0?stock:tool,s*w*.31,.915,-.33,.76)
+    }
+  }
+  for(let i=1;i<lot.stories;i++){
+    const y=i*3.35
+    k.box('axle',0,y,front,w+.17,.16,.52)
+    if(style==='seven')continue
+    for(const [j,asset] of bays.entries()){
+      k.addModel(asset,{x:(j+.5-bays.length/2)*w/bays.length,y,z:front+.29,
+        w:w/bays.length-.12,h:3.26,d:.61,lights:false})
+    }
+  }
+  k.box('resin',0,1.26,front+.042,1.79,2.52,.13)
+  k.add('doorFrame',{z:-.02,w:2.24,d:.36,h:2.79,remap:{stone:'kalmorBasaltCol',wood:'kalmorRoofIron'}})
+  k.box('axle',0,2.72,0,2.54,.18,.36)
+  if(k.lod){
+    k.addModel('street.signage.kalmorBracket',{x:1.33,y:2.37,z:.17,lights:false})
+    for(const s of sides)k.ring('cog',s*.18,1.19,front+.13,.089,.021)
+  }
+  if(awning){
+    const span=w*.49
+    k.box(open?'wine':'roof',0,2.98,.19,w+.4,.16,1.97,.14)
+    for(const s of sides){
+      k.cylinder('cast',s*span,1.45,.82,.075,.13,2.9,8)
+      k.rod('axle',[s*span,2.04,.81],[s*(span-.63),2.83,.81],.072)
+    }
+    for(let j=0;j<Math.floor(w/.45);j++)k.box(j%2?'axle':'wine',-span+.22+j*.45,2.71,1.16,.44,.25,.07)
+  }
+  if(style!=='arena'&&style!=='seven')k.addModel(lot.roof,{y:h,z,w:w+.49,h:open?.83:civic?2.3:1.6,d:d+.51,
+    remap:{slateRoof:'kalmorRoofIron',clayRoofTile:'kalmorRoofIron',wood:industrial?'castIron':'darkWood'}})
+  if(industrial||id==='smoke_tavern'){
+    const bundle=id==='lamp_works'||id==='smoke_tavern'?'arch.chimneyStack.ironTriple.h12':'arch.chimneyStack.pipeBundle.h12'
+    const repair=id==='spring_repair_shop'
+    k.addModel(bundle,{x:(repair?.29:-.29)*w,y:h-.14,z:-d*.69,w:w*.29,h:repair?2.58:3.9+w*.26,d:1.83})
+    if(industrial)heat(ctx,'vent',-w*.27,1.57,.69,2.6,1.04)
+  }
+
+  switch(style){
+    case 'seven':{
+      // 七个厂席对应七组不同齿数的卷扬轮。底层挑檐在门前收住。
+      k.box('lavaRock',0,3.28,.22,w+.5,.39,1.46)
+      for(let i=-3;i<=3;i++){
+        const x=i*w/7
+        k.cylinder('lavaRock',x,5,.51,.24,.33,3.51,6)
+        gear(k,x,5.34,.85,.6,11+Math.abs(i)*2,i*.26,i%2?'axle':'cog')
+        if(i)k.box('wine',x,4.09,.79,.68,1.28,.07)
+      }
+      for(let i=0;i<5;i++)k.box(i===1?'axle':'lavaRock',0,h+i*.39,z+.35,w+.61-i*w*.152,.46,d+.95)
+      gear(k,0,h+.48,.97,1.6,24)
+      k.addModel('arch.chimneyStack.brickTall.h12',{x:w*.29,y:h,z:-d*.73,w:1.52,h:6,d:1.61})
+      break
+    }
+    case 'observatory':{
+      const r=Math.min(w,d)*.31
+      k.cylinder('flue',0,h+1,z,r,r+.18,2.22,12)
+      ribbedDome(k,0,h+2,z,r,r*.83)
+      k.rod('axle',[0,h+2.5,z],[r,h+5.2,z+r*1.22],.31)
+      k.rod('opal',[r,h+5.2,z+r*1.22],[r+.1,h+5.3,z+r*1.32],.31)
+      gear(k,0,2.99,.21,.68,14)
+      break
+    }
+    case 'arena':
+      for(const s of sides){
+        k.cylinder('lavaRock',s*w*.34,h/2,z,w*.17,w*.19,h+.91,10)
+        k.box('wine',s*w*.31,4.91,.16,1.39,2.58,.11)
+        put(k,'gloves',s*w*.31,4.38,.3,1.03)
+      }
+      arch(k,0,3.74,.25,w*.31,'cast')
+      put(k,'gong',0,3.38,.34,1.32)
+      break
+    case 'rail':
+      for(const s of sides){
+        k.box('cast',s*w*.47,2.15,.85,.23,4.3,.25)
+        k.rod('axle',[s*w*.47,2.5,.85],[s*w*.32,4.19,.85],.13)
+      }
+      k.box('patina',0,4.22,.41,w+.36,.22,2.65,.12)
+      arch(k,0,4.37,.47,2.71,'cast')
+      k.add('clockFace',{y:5.49,z:.62,scale:1.09})
+      break
+    case 'tower':
+      k.cylinder('kiln',w*.31,h+.4,z,1.53,1.67,6.4,8)
+      k.cylinder('roof',w*.31,h+4.4,z,.29,1.88,1.97,8)
+      k.add('clockFace',{x:w*.31,y:h+2,z:z+1.55,scale:.91})
+      break
+    case 'dome':
+      for(const s of sides)ribbedDome(k,s*w*.285,h+1,z,w*.155,2.45)
+      if(id==='lava_baths')k.addModel('arch.chimneyStack.coolingTower.h12',{x:0,z:-d*.75,y:h,w:2,h:5,d:2})
+      break
+    case 'rose':
+      k.add('roseWindow',{y:h-1.67,z:.19,scale:1.47,lights:false})
+      k.cylinder('flue',0,h+2.75,z,.05,.43,4.32,8)
+      break
+    case 'screen':
+    case 'drain':
+      for(const s of sides)for(let i=0;i<6;i++)k.box('resin',s*w*.31,1+i*.26,.09,w*.24,.13,.14,.39)
+      break
+    case 'bow':
+      gear(k,0,2.85,.29,.44,11)
+      if(k.lod)for(const s of sides)k.box('opal',s*w*.31,1.35,.38,w*.25,1.49,.06)
+      break
+  }
+  tradeDetails(k,ctx,id,w,d,h)
+  return true
+}
+
+// 街口以上的轮廓按行业定形，避免配件落在门外操作点上。
+function tradeDetails(k,ctx,id,w,d,h){
+  const z=-d*.5
+  switch(id){
+    case 'steam_rest_inn':
+      k.box('patina',-w*.31,h+.87,z,1.9,2.64,2.26)
+      for(const s of sides){
+        flume(k,[-w*.31+s*.53,h+.76,z],[-w*.31+s*.53,h+2.79,z],.18)
+        k.box('patina',s*w*.23,3.3,.36,w*.47,.24,1.51)
+        k.add('railing',{x:s*w*.23,y:3.42,z:1.02,w:w*.42,mat:'iron'})
+      }
+      steam(k,ctx,'vent',-w*.31,h+2.8,z,1.27)
+      break
+    case 'ember_inn':
+      for(const s of sides){
+        chain(k,s*1.56,5.72,.42,1.64)
+        k.box('cast',s*1.56,5.75,.1,.16,.14,1.14)
+        k.add('lantern',{x:s*1.56,y:3.72,z:.42,scale:1.41,lights:false})
+      }
+      k.box('wine',0,3.36,.45,4.27,.21,1.34,.14)
+      heat(ctx,'ember',1.56,3.65,.67,2.43,1.19)
+      break
+    case 'seal_mint':
+    case 'ash_survey_post':{
+      const east=id==='ash_survey_post'
+      k.box('plate',0,h+1.51,z,w*.91,.27,d*.78)
+      for(const s of sides)k.add('railing',{w:w*.91,y:h+1.61,z:z+s*d*.38,mat:'iron'})
+      if(east){
+        k.cylinder('cast',0,h+3.21,z,.18,.32,3.32,8)
+        k.rod('axle',[-1.41,h+3,z-.46],[1.74,h+3.85,z+.58],.28)
+        k.rod('opal',[1.74,h+3.85,z+.58],[1.81,h+3.875,z+.6],.24)
+        put(k,'beacon',-w*.29,h+1.62,z,1.08)
+      }else{
+        k.cylinder('kiln',0,h+3.49,z,1.56,1.91,3.96,8)
+        k.cylinder('patina',0,h+6.63,z,.16,2.1,2.51,8)
+        gear(k,0,h+3.57,z+1.74,1.01,21)
+        for(const s of sides)k.box('wine',s*1.91,h-1.9,.18,.63,3.31,.1)
+      }
+      break
+    }
+    case 'lamp_works':
+      k.box('axle',0,3.1,.31,w,.15,.79)
+      for(let i=-3;i<=3;i++){
+        const x=w*i/8
+        k.cylinder('cast',x,3.58,.51,.063,.11,.88,8)
+        k.ball(i%2?'amber':'opal',x,4.08,.51,.19,.32,.19)
+      }
+      break
+    case 'rail_dispatch_box':
+    case 'ore_office':
+    case 'freight_post':
+      for(const s of sides){
+        const x=s*w*.34
+        k.box('cast',x,h+.96,z,.23,1.96,1.81)
+        k.rod('cast',[x,h+.84,z],[x,h+2.37,.63],.17)
+      }
+      k.box('axle',0,h+2.3,.63,w*.84,.31,.33)
+      if(id==='rail_dispatch_box'){
+        put(k,'railSignal',0,h+2.42,.63,1.54)
+      }else{
+        gear(k,0,h+2.32,.83,.54,12)
+        chain(k,w*.22,h+2.16,.69,2.55)
+        k.ring('cog',w*.22,h-.49,.69,.16,.036)
+      }
+      break
+    case 'worker_row':
+      for(const s of sides){
+        k.box('resin',s*1.84,3.31,.14,3.15,.21,1.34)
+        k.add('railing',{x:s*1.84,y:3.42,z:.74,w:3.1,mat:'iron'})
+        k.box('wine',s*1.65,4,.86,.67,1.07,.044)
+        k.box('kiln',s*2.51,h+.56,z,.76,3.24,.76)
+      }
+      break
+    case 'artisan_loft':
+      k.box('cast',0,h-3.21,.38,w+.24,.31,1.56)
+      for(const s of sides)k.rod('axle',[s*w*.4,h-4.34,0],[s*w*.4,h-3.27,1.12],.095)
+      k.add('railing',{y:h-3.1,z:1,w:w-.14,mat:'iron'})
+      break
+    case 'basalt_mansion':
+      for(const s of sides){
+        k.cylinder('lavaRock',s*2.1,3.28,.4,.36,.46,6.56,6)
+        k.box('cog',s*2.1,6.52,.4,.84,.18,.9)
+      }
+      arch(k,0,6.55,.47,2.12,'axle')
+      gear(k,0,7.72,.62,.88,18)
+      break
+    case 'quiet_tea_cellar':
+    case 'smoke_tavern':
+    case 'bellows_tavern':
+      k.rod('axle',[-w*.39,2.96,.43],[w*.39,2.96,.43],.071)
+      for(const s of sides)k.box(id==='quiet_tea_cellar'?'patina':'wine',s*w*.288,2.62,.46,w*.19,.68,.05)
+      if(id==='bellows_tavern')put(k,'anvil',0,3.12,.16,.78)
+      if(id==='smoke_tavern')gear(k,0,3.81,.42,.74,18)
+      break
   }
 }

@@ -6,7 +6,7 @@ import {createBloom} from './passes/bloom.js';
 import {createGrade} from './passes/grade.js';
 import {fogFragment} from './volume.js';
 import {tanHalf} from './camera.js';
-import {lookFor} from './look.js';
+import {lookFor,dofModes} from './look.js';
 import {setSurfaceWeather} from './surface.js';
 
 /*
@@ -79,15 +79,51 @@ export function createHD2D(renderer,{quality='high'}={}) {
     {depthTest:true,depthWrite:true,depthFunc:T.AlwaysDepth});
   const fogUniforms={tLinear:shared.tLinear,tanHalf:shared.tanHalf,camWorld:shared.camWorld,far:shared.far,
     camPos:{value:new T.Vector3()},fogColor:{value:new T.Color()},sunDir:{value:new T.Vector3(0,1,0)},sunColor:{value:new T.Color()},
-    density:{value:.022},falloff:{value:.3},baseY:{value:0},inscatter:{value:.35},start:{value:0}};
+    density:{value:.022},falloff:{value:.3},baseY:{value:0},inscatter:{value:.35},start:{value:0},
+    nightField:{value:0},skyColor:{value:new T.Color()}};
   const fogMat=passMaterial(fogFragment,fogUniforms,{transparent:true,blending:T.NormalBlending});
+  const frameMat=new T.ShaderMaterial({
+    uniforms:{tLinear:shared.tLinear,size:shared.resolution},side:T.DoubleSide,
+    vertexShader:`varying float z;
+      void main(){
+        vec4 p=vec4(position,1.);
+        #ifdef USE_INSTANCING
+          p=instanceMatrix*p;
+        #endif
+        p=modelViewMatrix*p;
+        z=-p.z;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`varying float z; uniform sampler2D tLinear; uniform vec2 size;
+      void main(){
+        if(abs(texture2D(tLinear,gl_FragCoord.xy/size).r-z)>.04) discard;
+        gl_FragColor=vec4(1.);
+      }`
+  });
+  let frameRT,previousFog,inTransition,lastMode,lastLook;
+  function framingMask(scene,camera) {
+    const mask=camera.layers.mask,bg=scene.background,override=scene.overrideMaterial;
+    const clear=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha();
+    try {
+      camera.layers.set(2);
+      scene.background=null;scene.overrideMaterial=frameMat;
+      renderer.setRenderTarget(frameRT);
+      renderer.setClearColor(0,0);renderer.clear();
+      renderer.render(scene,camera);
+      return frameRT.texture;
+    } finally {
+      camera.layers.mask=mask;
+      scene.background=bg;scene.overrideMaterial=override;
+      renderer.setClearColor(clear,alpha);
+    }
+  }
   let sceneRT,compRT,linearRT,postRT,width=0,height=0,look=lookFor({id:'cityNight'},{}),focus=null,lastSeconds=null;
   const stats={calls:0,triangles:0,passes:0};
   const v=new T.Vector3();
 
   function free() {
-    for(const rt of [sceneRT,compRT,linearRT,postRT]) if(rt) {rt.depthTexture?.dispose();rt.dispose();}
-    sceneRT=compRT=linearRT=postRT=null;
+    for(const rt of [frameRT,sceneRT,compRT,linearRT,postRT]) if(rt) {rt.depthTexture?.dispose();rt.dispose();}
+    frameRT=sceneRT=compRT=linearRT=postRT=null;
   }
   function resize(w,h,ratio=1) {
     renderer.setPixelRatio(ratio);
@@ -96,6 +132,7 @@ export function createHD2D(renderer,{quality='high'}={}) {
     if(!supported || (size.x===width && size.y===height && sceneRT)) return;
     width=size.x;height=size.y;
     free();
+    frameRT=target(width,height,{type:T.UnsignedByteType,format:T.RedFormat,name:'hd2d.framing'});
     sceneRT=target(width,height,{depth:true,samples:spec.samples,name:'hd2d.scene'});
     sceneRT.depthTexture=new T.DepthTexture(width,height,T.UnsignedIntType);
     compRT=target(width,height,{depth:true,name:'hd2d.comp'});
@@ -171,14 +208,25 @@ export function createHD2D(renderer,{quality='high'}={}) {
       passes+=2;
     }
     // 6 高度雾
+    const {mode,blend=1}=camera.userData.hd2d??{};
     const fog=look.fog;
+    if(lastLook!==look.id || !fog.density) {
+      previousFog=fog.density;
+      lastLook=look.id;
+      lastMode=mode;
+    } else if(mode!==lastMode) {
+      previousFog=fogUniforms.density.value;
+      lastMode=mode;
+    }
     if(fog.density>0) {
       fogUniforms.camPos.value.copy(camera.position);
       fogUniforms.fogColor.value.setRGB(...fog.color,T.SRGBColorSpace);
-      fogUniforms.density.value=fog.density;fogUniforms.falloff.value=fog.falloff;
+      fogUniforms.nightField.value=look.wild?1:0;
+      fogUniforms.skyColor.value.setRGB(...look.sky,T.SRGBColorSpace);
+      fogUniforms.density.value=T.MathUtils.lerp(previousFog??fog.density,fog.density,blend);fogUniforms.falloff.value=fog.falloff;
       fogUniforms.baseY.value=(frame.ground??0)-1.5+(fog.baseY??0);
       fogUniforms.inscatter.value=fog.inscatter??.35;
-      fogUniforms.start.value=fog.start??camera.position.distanceTo(frame.focus??camera.position)*.7;
+      fogUniforms.start.value=fog.start??camera.position.distanceTo(frame.focus??camera.position)+(fog.startOffset??8);
       if(frame.sun) {
         fogUniforms.sunDir.value.copy(frame.sun.position).sub(frame.sun.target.position).normalize();
         fogUniforms.sunColor.value.copy(frame.sun.color).multiplyScalar(Math.min(1,frame.sun.intensity)*.25);
@@ -194,29 +242,39 @@ export function createHD2D(renderer,{quality='high'}={}) {
     v.copy(at).applyMatrix4(camera.matrixWorldInverse);
     const target=Math.max(camera.near,-v.z);
     // 0.2 s 平滑；首帧、减少动态、静帧重绘或跳变（换场景）时直接对焦。
-    focus=focus==null||frame.reduced||!(dt>0)||Math.abs(target-focus)>6?target:focus+(target-focus)*(1-Math.exp(-dt/.2));
-    const heroY=v.copy(at).project(camera).y*.5+.5;
+    focus=blend<1||inTransition||focus==null||frame.reduced||!(dt>0)||Math.abs(target-focus)>6?target:focus+(target-focus)*(1-Math.exp(-dt/.2));
+    inTransition=blend<1;
     const sharp=[];
-    for(const s of (frame.sharp??[]).slice(0,8)) {
+    for(const s of frame.sharp??[]) {
+      if(sharp.length>=16) break;
       const a=v.copy(s.point).project(camera);
+      if(Math.abs(a.x)>1.1 || Math.abs(a.y)>1.2 || a.z>1) continue;
       const ax=a.x*.5+.5,ay=a.y*.5+.5;
       const b=v.copy(s.point);b.y+=s.height??1.4;b.project(camera);
       const ry=Math.max(.02,Math.abs(b.y*.5+.5-ay))*1.1;
-      sharp.push(new T.Vector4(ax,ay+ry*.4,ry*.7*height/width,ry));
+      sharp.push(new T.Vector4(ax,ay+ry*.4,ry*(s.protectText?1.4:.7)*height/width,ry));
     }
-    dof.render(renderer,quad,{color:compRT.texture,linear:linearRT.texture,focus,heroY,settings:look.dof,
-      scale:height/1080,sharp,output:postRT,wide:!!frame.wide});
-    // 9 辉光 → 10 调色输出
-    const glow=bloom.render(renderer,quad,{color:postRT.texture,width,height,settings:look.bloom});
-    grade.render(renderer,quad,{color:postRT.texture,bloom:glow,look,width,height,time:seconds});
+    const enabled=frame.dof!==false && renderer.domElement.dataset?.dof!=='off' &&
+      new URLSearchParams(globalThis.location?.search).get('dof')!=='0';
+    if(enabled) {
+      const frameMask=frame.framing && !look.room && mode!=='wide'?framingMask(scene,camera):null;
+      if(frameMask) passes++;
+      const settings=mode==='battle'||mode==='wide'?dofModes[mode]:look.dof;
+      dof.render(renderer,quad,{color:compRT.texture,linear:linearRT.texture,focus,frameMask,
+        settings,scale:height/1080,sharp,output:postRT});
+    }
+    const color=enabled?postRT.texture:compRT.texture;
+    // 光晕与景深分别取同一张原片，避免二次扩散已经虚化的灯芯。
+    const glow=bloom.render(renderer,quad,{color:compRT.texture,width,height,settings:look.bloom});
+    grade.render(renderer,quad,{color,bloom:glow,look,width,height,time:seconds});
     renderer.autoClear=autoClear;
-    stats.passes=passes+8+bloom.levels*2;
+    stats.passes=passes+(enabled?8:4)+bloom.levels*2;
     return stats;
   }
   function dispose() {
     free();
     gtao.dispose();dof.dispose();bloom.dispose();grade.dispose();
-    linearMat.dispose();composeMat.dispose();fogMat.dispose();quad.dispose();
+    frameMat.dispose();linearMat.dispose();composeMat.dispose();fogMat.dispose();quad.dispose();
     for(const s of Object.values(layers)) s.clear();
     renderer.setRenderTarget(null);
   }

@@ -1,3 +1,4 @@
+// v4 集成入口    node tools/capture-hd2d-preview.mjs v4 [archive-pre-f4|all|resume|ids|water|streets|settlements|interiors|wild|gallery|boards|package|offline|verify] [机位正则]
 // 从仓库根目录依次运行 node tools/capture-hd2d-preview.mjs [pack|models|fx|first|street|wings|city|wild|walk|html|verify] [镜头正则]
 // 可分组复拍。HTML 和表格只读取已记录的帧，不依赖服务器、远端字体或 fetch。
 import assert from 'node:assert/strict';
@@ -20,6 +21,11 @@ import {observeCity,readArt} from '../test/fixtures/v2-observer.mjs';
 import {Route,inspectConsole} from '../test/fixtures/v2-browser.ts';
 import {installTavern,peek} from '../test/fixtures/v2-tavern.mjs';
 
+// v4 单独使用当前注册表、渲染器与拍摄清单。旧专题保留 pass5 的冻结摘要。
+if(process.argv[2]==='v4'){
+  const {runReview}=await import('../docs/v3-visual-review/run-review.mjs');
+  await runReview(process.argv.slice(3));
+}else{
 const root=fileURLToPath(new URL('../',import.meta.url)),out=join(root,'docs/HD2D-预览');
 const asset=join(root,'web/world/scene-assets');
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -2262,4 +2268,4 @@ function verifyDelivery(){
   console.log('VERIFIED',poses.length,'poses',locked.length,'protected',gpu.under10,'/ 720 below 10 ms');
 }
 await main();
-
+}

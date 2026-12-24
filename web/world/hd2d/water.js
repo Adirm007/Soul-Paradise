@@ -2,7 +2,7 @@ import * as T from '../three.module.js';
 
 /*
  * 水体着色器（3.7 节）。在管线的水面层渲染，读取第 1 步的线性视深副本求水厚。
- * 深浅吸收、双层像素法线、菲涅尔天光、两级量化岸边白沫 + 0.05–0.17 m 随纹理起伏的接触岸线、
+ * 深浅吸收、双层像素法线、菲涅尔天光、沿岸水深变化驱动的白沫与接触岸线、
  * 最近 8 盏点光的竖向拉长倒影、雨滴涟漪。禁止任何石、泥贴图上水面。
  */
 const vertex=/* glsl */`
@@ -38,7 +38,7 @@ const vertex=/* glsl */`
 const fragment=/* glsl */`
   uniform sampler2D tLinear,normalMap,foamMap;
   uniform vec2 resolution;
-  uniform float time,normalScale,rain,foamLevel,dyeMix,far,lampGain;
+  uniform float time,normalScale,rain,foamLevel,dyeMix,far,lampGain,chroma,glintGain;
   uniform vec3 deep,shallow,foamColor,skyTop,skyHorizon;
   uniform vec2 flowA,flowB;
   uniform vec3 sunDir,sunColor;
@@ -74,13 +74,15 @@ const fragment=/* glsl */`
     float t=scene>=far*0.98?50.0:max(0.0,scene-vViewZ);
     vec3 dyeTone=mix(vec3(1.0),vDye/max(0.001,max(vDye.r,max(vDye.g,vDye.b))),dyeMix);
     vec3 body=mix(shallow,deep,1.0-exp(-t*0.9))*dyeTone;
+    float luminance=dot(body,vec3(.2126,.7152,.0722));
+    body=mix(vec3(luminance),body,chroma);
     float fres=0.02+0.98*pow(1.0-max(dot(N,V),0.0),5.0);
     vec3 R=reflect(-V,N);
     vec3 sky=mix(skyHorizon,skyTop,clamp(R.y,0.0,1.0));
     vec3 color=mix(body,sky,fres);
-    // 日光、月光在像素法线上的硬边闪点。
-    float glint=pow(max(dot(R,sunDir),0.0),220.0);
-    color+=sunColor*step(0.35,glint)*0.9;
+    // 保留顺光的零星闪点，浅水的平缓波纹不整片截成白色。
+    float glint=pow(max(dot(R,sunDir),0.0),310.0);
+    color+=sunColor*smoothstep(.54,.97,glint)*glintGain;
     // 灯影：沿视线与横向两轴重投到局部起伏法线的切平面并正交化，半程向量的两个分子随波纹偏转，
     // 竖向光带被像素法线切成断续的亮片，暗水间隙保留；倒影仍落在灯的正下方延长线上。
     vec3 Nr=normalize(vec3(tilt.x*0.7,1.0,tilt.y*0.7));
@@ -101,17 +103,32 @@ const fragment=/* glsl */`
       // 保色压顶：单灯倒影最亮通道限到 2.4，亮芯留灯色而不烧成实白。
       color+=glow*min(1.0,2.4/max(1e-3,max(glow.r,max(glow.g,glow.b))));
     }
+    // 下方三个语句也是野地 water.js 接入岸雾、抗锯齿和流向的锚点。
     float foam=0.0;
     float f=texture2D(foamMap,px/3.0+flowA*time*0.1).r;
-    if(t<0.45) {
-      float thr=0.55-0.3*(1.0-t/0.45)+0.08*sin(time*1.3);
+    if(t<0.24) {
+      float thr=0.59+0.26*t/0.24+0.04*sin(time*1.3);
       foam=step(thr,f);
     }
-    // 接触白边：0.05 m 内连续，外缘随白沫纹理在 0.05–0.17 m 之间起伏，不再围成等宽死白硬边。
     float g=texture2D(foamMap,px/1.7-flowB*time*0.05+0.37).r;
-    float rim=0.05+0.12*clamp(0.65*f+0.55*g-0.2,0.0,1.0);
+    float rim=0.018+0.058*clamp(0.65*f+0.55*g-0.2,0.0,1.0);
     if(t<rim) foam=1.0;
-    color=mix(color,foamColor*foamLevel,foam);
+    // 平底浅渠也会整片满足浅水阈值。用垂直水厚的空间变化辨别岸脚，
+    // 与水面像素的世界尺寸相比，避免镜头拉远时每一块礁石都被描白。
+    float depthChange=fwidth(t*max(V.y,0.));
+    float footprint=max(.001,length(fwidth(vWorld.xz)));
+    float shore=smoothstep(.035,.45,depthChange/footprint);
+    foam*=mix(.06,1.,shore)*(1.-smoothstep(.08,.24,t));
+    foam*=.36+.54*smoothstep(.30,.83,.54*f+.46*g);
+    // 岸脚仍有断续的浅色回水。两层浪纹偏转天光，在平缓水面保留大片明暗。
+    float crest=smoothstep(.12,.73,.38*f+.62*g);
+    float washLight=shore*(1.-smoothstep(.025,.19,t))*(.045+.24*crest);
+    foam=max(foam,washLight);
+    float swell=dot(n1.xy+n2.xy,vec2(.64,-.77));
+    color*=1.+.18*clamp(swell,-1.,1.);
+    float wetLine=1.0-smoothstep(rim,rim+.22,t);
+    color*=1.0-.13*wetLine;
+    color=mix(color,foamColor*foamLevel,foam*(.34+.22*g));
     float alpha=max(foam,mix(0.62,1.0,clamp(t/1.2,0.0,1.0)));
     gl_FragColor=vec4(color,alpha);
   }
@@ -163,12 +180,12 @@ export function setWaterTextures(maps) {
 const linear=hex=>new T.Color(hex);
 
 /**
- * @param {{deep?:string,shallow?:string,foam?:string,flow?:number[][],shared?:object,vertexColors?:boolean,rain?:number,day?:boolean}} opts
+ * @param {{deep?:string,shallow?:string,foam?:string,flow?:number[][],wave?:number,chroma?:number,shared?:object,maps?:object|null,vertexColors?:boolean,rain?:number,day?:boolean}} opts
  */
 export function waterMaterial(opts={}) {
   if(!fallback) fallback=proceduralMaps();
   users++;
-  const maps=external??fallback;
+  const maps=(opts.maps===undefined?external:opts.maps)??fallback;
   const shared=opts.shared??{};
   const material=new T.ShaderMaterial({
     vertexShader:vertex,fragmentShader:fragment,
@@ -176,7 +193,8 @@ export function waterMaterial(opts={}) {
       tLinear:shared.tLinear??{value:null},resolution:shared.resolution??{value:new T.Vector2(1,1)},
       time:shared.time??{value:0},far:shared.far??{value:260},
       normalMap:{value:maps.normal},foamMap:{value:maps.foam??fallback.foam},
-      normalScale:{value:.35},rain:{value:opts.rain??0},foamLevel:{value:opts.day?1:.55},lampGain:{value:opts.day?.3:1},dyeMix:{value:.25},
+      chroma:{value:opts.chroma??1},glintGain:{value:opts.glint??.32},normalScale:{value:(opts.rain?.46:.31)*(opts.wave??1)},
+      rain:{value:opts.rain??0},foamLevel:{value:opts.day?1:.55},lampGain:{value:opts.day?.3:1},dyeMix:{value:.25},
       deep:{value:linear(opts.deep??'#071420')},shallow:{value:linear(opts.shallow??'#1b4652')},
       foamColor:{value:linear(opts.foam??'#e8f1f2')},
       skyTop:{value:new T.Color(0x1a2236)},skyHorizon:{value:new T.Color(0x2a3550)},
@@ -207,12 +225,12 @@ export function isWater(mesh) {
  * 为场景树中的水面建立水体代理：共用原网格几何与实例矩阵，原网格隐藏但保留在原批次中，
  * 释放仍由原批次负责。返回 {meshes,update(look),dispose()}。
  */
-export function adoptWater(root,layer,{shared,look}={}) {
+export function adoptWater(root,layer,{shared,look,maps}={}) {
   const proxies=[];
   root.traverse(o=>{
     if(!isWater(o) || o.userData.hd2dProxy) return;
     const box=(o.geometry.boundingBox??(o.geometry.computeBoundingBox(),o.geometry.boundingBox));
-    const material=waterMaterial({...look?.water,shared,vertexColors:!!o.geometry.attributes.color && !o.isInstancedMesh,
+    const material=waterMaterial({...look?.water,shared,maps,vertexColors:!!o.geometry.attributes.color && !o.isInstancedMesh,
       rain:look?.particles?.includes('rain')?1:0,day:look?.day});
     material.uniforms.skyTop.value.setRGB(...(look?.sky??[.1,.13,.2]),T.SRGBColorSpace);
     material.uniforms.skyHorizon.value.setRGB(...(look?.fog?.color??[.15,.2,.3]),T.SRGBColorSpace);
@@ -230,32 +248,36 @@ export function adoptWater(root,layer,{shared,look}={}) {
       if(o.isInstancedMesh) proxy.morphTexture=o.morphTexture;
     }
     proxy.name='hd2d.water';
+    proxy.layers.mask=o.layers.mask;
+    proxy.userData.noPick=true;proxy.raycast=()=>{};
     proxy.matrixAutoUpdate=false;
     proxy.userData.hd2dOwned=true;
     proxy.frustumCulled=o.frustumCulled;
     o.userData.hd2dProxy=proxy;
-    proxies.push({source:o,proxy,box});
+    proxies.push({source:o,proxy,box,visible:o.visible});
     layer.add(proxy);
     o.visible=false;
   });
   return {
     count:proxies.length,
     sync() {
-      for(const {source,proxy} of proxies) {
+      for(const {source,proxy,visible} of proxies) {
         source.updateWorldMatrix(true,false);
         proxy.matrix.copy(source.matrixWorld);proxy.matrixWorld.copy(source.matrixWorld);
-        let v=source.parent,shown=true;
+        let v=source.parent,shown=visible;
         while(v) {if(!v.visible && v.parent) {shown=false;break;} v=v.parent;}
         proxy.visible=shown;
       }
     },
     dispose() {
-      for(const {source,proxy} of proxies) {
+      for(const {source,proxy,visible} of proxies) {
         proxy.removeFromParent();
+        // 释放代理自己的 WebGL 绑定。实例矩阵、颜色和变形纹理由源批次持有，
+        // 不能调用会连带 dispose 这些对象的 InstancedMesh.dispose()。
+        T.Object3D.prototype.dispose.call(proxy);
         proxy.material.dispose();
-        // 共享几何与实例缓冲属于原批次，这里不释放。
         delete source.userData.hd2dProxy;
-        source.visible=true;
+        source.visible=visible;
       }
       proxies.length=0;
     }

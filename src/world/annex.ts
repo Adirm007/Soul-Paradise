@@ -183,6 +183,51 @@ import { digest, settlementData, shopAt } from './cities/settlement.ts'
 import { cityFronts } from './doors.ts'
 import { validName } from './planning.ts'
 
+import { hookIdForBuilding, primaryRoomId } from './contracts.ts'
+import type { DistrictLayout, Lot, V3 } from './space3d/types.ts'
+import { compileDistrict } from './space3d/compile.ts'
+import { elevationAt, lerp2, onSurface, overlap, planar } from './space3d/polygon.ts'
+import { lotAt } from './space3d/connection.ts'
+
+// 优先启用既存街屋，空地新建时从可走面的边缘向外生长，保留已有门位和梯口。
+export function addShopLot(d:DistrictLayout,id:string,saved?:Lot):DistrictLayout{
+  const append=(lot:Lot,old?:Lot)=>({...d,lots:[...d.lots.filter(l=>l!==old),lot]})
+  if(saved)return append(saved,d.lots.find(l=>l.owner.includes('.infill.')&&overlap(l.footprint,saved.footprint)))
+  function offer(threshold:V3,yaw:number,old?:Lot){
+    const dx=Math.sin(yaw),dz=Math.cos(yaw)
+    const outside={x:threshold.x+dx*1.1,z:threshold.z+dz*1.1,y:threshold.y}
+    const s=d.surfaces.find(s=>onSurface(s,outside)&&Math.abs(elevationAt(s,outside)-outside.y)<.45)
+    if(!s||d.lots.some(l=>l!==old&&lotAt(l,outside,.3)))return
+    outside.y=elevationAt(s,outside)
+    const offset=(w:number,z:number)=>({x:threshold.x+w*dz-z*dx,z:threshold.z-w*dx-z*dz})
+    const footprint=old?.footprint??[offset(-2,0),offset(2,0),offset(2,4),offset(-2,4)]
+    if(d.lots.some(l=>l!==old&&Math.abs(l.base.y-threshold.y)<3&&overlap(footprint,l.footprint)))return
+    const lot:Lot={...old,owner:id,footprint,yaw,hookId:hookIdForBuilding(id),base:old?.base??{y:outside.y,plinth:.4},
+      facade:old?.facade??{edge:0,bays:[]},stories:old?.stories||2,roof:old?.roof??'gable',
+      door:{threshold,outside,facing:yaw,surface:s.id,room:primaryRoomId(id)}}
+    const next=append(lot,old)
+    try{compileDistrict(next);return next}catch{return}
+  }
+  for(const l of d.lots){
+    if(!l.owner.includes('.infill.')||l.subHooks?.length)continue
+    const a=l.footprint[l.facade.edge]!,b=l.footprint[(l.facade.edge+1)%l.footprint.length]!
+    if(!a||!b)continue
+    for(const t of [.5,.35,.65]){
+      const next=offer({...lerp2(a,b,t),y:l.base.y},l.yaw,l)
+      if(next)return next
+    }
+  }
+  for(const s of d.surfaces)for(const [i,a] of s.outline.entries()){
+    const b=s.outline[(i+1)%s.outline.length]!,length=planar(a,b)
+    if(length<4||s.edge[i]?.kind==='water')continue
+    for(let j=2;j<=length-2;j+=2)for(const sign of [1,-1]){
+      const p=lerp2(a,b,j/length)
+      const next=offer({...p,y:elevationAt(s,p)},Math.atan2((a.z-b.z)*sign,(b.x-a.x)*sign))
+      if(next)return next
+    }
+  }
+  throw Error('现有街屋与临街空地已用尽，请先增辟街口。')
+}
 export function annexShop(journal:Journal,city:Atlas,name:unknown,template:unknown) {
   const district=block(city,journal.visit!.district)
   const p=settlementData.prototypes.find(t=>t.id===template)
@@ -191,6 +236,13 @@ export function annexShop(journal:Journal,city:Atlas,name:unknown,template:unkno
     '此处须保持河道通畅，店名也需与其他门牌区分。')
   const id='gen.b.'+digest(district.id+'/'+name)
   const shop={...shopAt(p,id,district.id,name),addition:true}
+  const base=city.compiledV4?.districts[district.id]
+  if(base){
+    const lotV4=addShopLot(base.layout,id).lots.at(-1)!
+    const delta=journal.changes[city.id]??={streets:[],shops:[]}
+    delta.shops.push({...shop,lotV4})
+    return id
+  }
   cityFronts({...city,buildings:[...city.buildings,shop]},district)
   ;(journal.changes[city.id]??={streets:[],shops:[]}).shops.push(shop)
   return id

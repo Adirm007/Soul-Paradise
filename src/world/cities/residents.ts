@@ -5,6 +5,8 @@ import type { Atlas, Block, Ledger, Owner } from './types.ts'
 import type { Housing } from '../estate.ts'
 import { foot, minuteOf, owner, wrap } from './types.ts'
 import { cityInterior, roomSlab, roomStandingMargin } from '../interior.ts'
+import { distance } from '../space3d/connection.ts'
+import { bounds2, contains, boundaryDistance } from '../space3d/polygon.ts'
 import { cityFronts } from '../doors.ts'
 import { streetSteps, type TownAtlas } from '../town-layout.ts'
 
@@ -160,52 +162,79 @@ export function cityResidents(city:Atlas,reg:WorldRegistry):Citizen[]{
 }
 type Spot=ReturnType<typeof foot>
 
+// 只缓存静态候选位。排班、租客和主角避让仍由当前账本决定。
+const standing=new WeakMap<ReturnType<typeof cityInterior>,Spot[]>()
+function roomCandidates(place:Owner,room:ReturnType<typeof cityInterior>){
+  const cached=standing.get(room)
+  if(cached)return cached
+  const fronts=[...room.zones,...room.slots].map(p=>p.front)
+  const stairs=room.stairs.flatMap(l=>[l.path[0]!,l.path.at(-1)!])
+  const roll=randomFrom('gather/'+place.id),margin=roomStandingMargin(place)
+  const {slabs}=room.planV4
+  const choices:{p:Spot;order:number}[]=[]
+  for(const slab of slabs){
+    if(slab.kind==='landing')continue
+    const {y,outline,holes}=slab,{x0,x1,z0,z1}=bounds2(outline)
+    const overhead=slabs.filter(s=>s.y>y&&s.y-y<room.clearance)
+    for(let x=Math.ceil((x0+margin)*2)/2;x<=x1-margin;x+=.5)
+      for(let z=Math.ceil((z0+margin)*2)/2;z<=z1-margin;z+=.5){
+        const p=foot(x,y,z)
+        // 不把外接框当楼面，也不让低台、悬挑楼板和梯口下方同时站人。
+        if(!contains(p,outline,holes)||boundaryDistance(p,outline)<margin||
+          holes.some(h=>boundaryDistance(p,h)<margin)||overhead.some(s=>contains(p,s.outline,s.holes)))continue
+        if(stairs.some(q=>q.y===y&&Math.abs(x-q.x)<=1&&Math.abs(z-q.z)<=1))continue
+        if(fronts.some(q=>q.y===y&&Math.hypot(x-q.x,z-q.z)<.7))continue
+        // 门厅沿实际门向布置。保留两边门柱、内侧转身位和通向整格路网的落脚点。
+        if(room.corridors.some(c=>c.y===y&&x>=c.x0-margin&&x<=c.x1+margin&&z>=c.z0-margin&&z<=c.z1+margin))continue
+        if(!roomSlab(room,p,margin))continue
+        // 靠板边的半格可能向外舍入，朝内侧的整格仍可通行。
+        if(![Math.floor(x),Math.ceil(x)].some(u=>[Math.floor(z),Math.ceil(z)].some(v=>
+          roomSlab(room,foot(u,y,v)))))continue
+        const tier=y===room.door.y?0:Math.abs(y-room.door.y)<2.35?1:2
+        const half=Number(!Number.isInteger(x)||!Number.isInteger(z))
+        choices.push({p,order:roll(1000)+tier*2000+half*1000})
+      }
+  }
+  const ordered=choices.sort((a,b)=>a.order-b.order).map(c=>c.p)
+  standing.set(room,ordered)
+  return ordered
+}
+
 function roomSpots(place:Owner,count:number){
-  const room=cityInterior(place),floor=room.surfaces[0]!
-  const fronts=[...room.zones,...room.slots].map(p=>p.front).filter(p=>p.y===floor.y)
-  const stairs=room.stairs.flatMap(l=>[l.path[0]!,l.path.at(-1)!]).filter(p=>p.y===floor.y)
-  const roll=randomFrom('gather/'+place.id)
-  const margin=roomStandingMargin(place)
+  const room=cityInterior(place),choices=roomCandidates(place,room)
   const spots:Spot[]=[]
-  // 剖切墙内留出靴沿和半身宽。小开间的半格也要重新检查门柱、家具和操作面。
-  function available(p:Spot){
-    if(p.x<floor.x0+.75||p.x>floor.x1-.75||p.z<floor.z0+.75||p.z>floor.z1-.75)return false
-    const offset=Math.abs(p.x-room.door.x)
-    if(offset<.75||offset<1.6&&p.z>=room.door.z-1.6)return false
-    if(fronts.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<.7))return false
-    if(stairs.some(q=>Math.abs(p.x-q.x)<=1&&Math.abs(p.z-q.z)<=1))return false
-    return roomSlab(room,p,margin)
-  }
-  // 月之宿低案北侧的干板与脚点等高，西侧榻榻米会盖住接触影。
-  if(place.id==='yoimi.b.ryokan_moon'){
-    const boards=foot(3,0,1)
-    if(available(boards))spots.push(boards)
-  }
-  function fill(step:number,inset:number,spacing:number[]){
-    const points:{p:Spot;order:number}[]=[]
-    for(let x=floor.x0+inset;x<floor.x1;x+=step)for(let z=floor.z0+inset;z<floor.z1;z+=step){
-      const p=foot(x,floor.y,z)
-      if(!available(p))continue
-      // 靠后墙有高柜，小屋优先使用服务台两旁的开阔地。
-      points.push({p,order:roll(1000)+(z<Math.min(0,floor.z0+4)?1200:0)})
-    }
-    points.sort((a,b)=>a.order-b.order)
-    for(const gap of spacing)for(const {p} of points){
-      if(spots.length>=count)return
-      if(spots.some(q=>Math.hypot(p.x-q.x,(p.z-q.z)*.67)<gap))continue
-      spots.push(p)
-    }
-  }
-  fill(1,1,[2.4,1.48,.97,.66])
-  if(spots.length<count){
-    // 整格与内缩后的半格只差四分之一米，混排会重合。高峰时整间改用同一套半格。
-    spots.length=0
-    fill(.5,.75,[1.48,.97,.6,.48,.33])
+  // 先分散在门厅与可见错层，拥挤时才用半格和远层；楼上楼下的同投影互不挤占。
+  for(const gap of [2.1,1.35,.97,.7,.5])for(const p of choices){
+    if(spots.some(q=>Math.abs(p.y-q.y)<room.clearance&&Math.hypot(p.x-q.x,p.z-q.z)<gap))continue
+    spots.push(p)
+    if(spots.length===count)return spots
   }
   return spots
 }
 
-function streetSpots(city:Atlas,d:Block,count:number){
+function streetSpots(city:Atlas,d:Block,count:number,at:Spot){
+  const space=city.compiledV4?.districts[d.id]
+  if(space){
+    const {lots,gates,connections,surfaces}=space.layout
+    const here=space.nav.nodes.reduce((a,b)=>distance(a.at,at)<=distance(b.at,at)?a:b)
+    const stairs=connections.flatMap(c=>[c.from.at,c.to.at])
+    const roads=city.compiledV4!.roads.flatMap(c=>[c.from,c.to]).filter(e=>surfaces.some(s=>s.id===e.surface))
+      .map(({at:p})=>foot(p.x-d.center.x,p.y-d.center.y,p.z-d.center.z))
+    const portals=[...stairs,...roads,...gates.map(g=>g.at)]
+    const doors=lots.flatMap(l=>[...(l.door?[l.door.outside]:[]),...(l.extraDoors??[]).map(e=>e.outside)])
+    const work=lots.flatMap(l=>(l.workface??[]).map(w=>w.front))
+    const roll=randomFrom('street/'+d.id+'/'+here.layer)
+    const choices=space.nav.nodes.filter(n=>n.layer===here.layer&&surfaces.some(s=>s.id===n.surface)&&
+      !space.occupied(n.at,.4,n.layer)&&!portals.some(p=>distance(p,n.at)<1.5)&&
+      !doors.some(p=>distance(p,n.at)<1.2)&&!work.some(p=>distance(p,n.at)<.9))
+      .map(n=>({p:n.at,order:roll(1000)+(here.surface===n.surface?0:200)})).sort((a,b)=>a.order-b.order)
+    const spots:Spot[]=[]
+    for(const gap of [2.8,1.5,.75])for(const {p} of choices){
+      if(spots.length>=count)return spots
+      if(spots.every(q=>distance(p,q)>=gap))spots.push(p)
+    }
+    return spots
+  }
   const {doors,infill}=cityFronts(city,d)
   const fronts=doors.map(b=>b.door?.outside??b.at)
   const solids=[...doors,...infill].map(b=>b.solid)
@@ -271,12 +300,20 @@ export function presentAt(city:Atlas,reg:WorldRegistry,s:Ledger){
   const d=city.districts.find(d=>d.id===visit.district)!
   const place=owner(city,visit.owner)
   const count=people.length
-  const spots=place?roomSpots(place,count+3):streetSpots(city,d,count+3)
+  const spots=place?roomSpots(place,count+3):streetSpots(city,d,count+3,visit.at)
+  if(!spots.length)return []
   // 只把紧贴主角或挡住其身前的人移到备用位，其余人保持原位。
-  const clear=(p:Spot)=>p.y!==visit.at.y||Math.abs(p.x-visit.at.x)>=1.5||
+  const clear=(p:Spot)=>Math.abs(p.y-visit.at.y)>.45||Math.abs(p.x-visit.at.x)>=1.5||
     p.z<visit.at.z-1||p.z>visit.at.z+(place?1.5:3)
-  const spare=spots.slice(count).filter(clear)
-  return people.map((person,i)=>{
+  const reserve=spots.slice(count),spare=reserve.filter(clear)
+  // 人多时优先为与主角重合的人让位，再处理仅在镜头前方的遮挡。
+  if(place){
+    const nearby=reserve.filter(p=>!clear(p)&&distance(p,visit.at)>=.5)
+    for(let i=0;i<Math.min(count,spots.length);i++){
+      if(distance(spots[i]!,visit.at)<.5)spots[i]=spare.shift()??nearby.shift()??spots[i]!
+    }
+  }
+  return (city.compiledV4||place?people.slice(0,spots.length):people).map((person,i)=>{
     const p=spots[i%spots.length]!
     return {...person,at:clear(p)?p:spare.shift()??p}
   })

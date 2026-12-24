@@ -37,11 +37,12 @@ registerTree(base+'models/',/^(?:manifest\.json|.+\.glb)$/);
 // 与旧委托的 sceneFiles 独立，供独立复制、发行包内容核对共用。
 export const hd2dFiles=Object.freeze(kitFiles);
 for(const file of hd2dFiles) resources.set(file.slice('web/world'.length),file);
-const assets=['index.js','materials.js','districts.js','facades.js','interiors.js','landmarks.js','props.js','hooks.json'];
+const assets=['index.js','materials.js','districts.js','facades.js','interiors.js','landmarks.js','props.js','hooks.json','banks.js'];
 function cityFile(route:string) {
   const match=/^\/scene-assets\/cities\/([a-z][a-z0-9_.]*)\/([a-z]+\.(?:js|json))$/.exec(route);
   if (!match || !assets.includes(match[2]!) || route.includes('..')) return;
   const city=match[1]!;
+  if(match[2]==='banks.js'&&city!=='blackwell')return;
   const path=base+'cities/'+city+'/';
   const blueprint=worldRegistry().cities.get(city);
   const entry=cityManifest.cities.find(row=>row.id===city);

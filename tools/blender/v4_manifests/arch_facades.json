@@ -1,0 +1,6542 @@
+{
+ "version": 1,
+ "kit": "arch",
+ "up": "+Y",
+ "front": "+Z",
+ "assets": {
+  "arch.bridgeSpan.covered.l12": {
+   "file": "v4_facades/bridgeSpan.covered.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "bronze",
+    "cedarShingle",
+    "darkWood",
+    "lacquer",
+    "timberFrame"
+   ],
+   "bytes": 374044,
+   "sha256": "9140ce5f25bdfad33ec385114f0ba4b48e654e373384e09443a08634f8cc9ac3",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.69,
+    "axis": "X",
+    "clearWidth": 4.66,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "covered",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 4656,
+    "lod1": 408
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.covered.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "cedarShingle",
+     "timberFrame"
+    ],
+    "bytes": 34596,
+    "sha256": "a8b6b0af5e49efeba20cec09d0212576d84087d19e67b71e755754b24f2ddf07"
+   }
+  },
+  "arch.bridgeSpan.covered.l24": {
+   "file": "v4_facades/bridgeSpan.covered.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "bronze",
+    "cedarShingle",
+    "darkWood",
+    "lacquer",
+    "timberFrame"
+   ],
+   "bytes": 697640,
+   "sha256": "482ea94c959e3fd100db78ff0b7880922562230f6dcea2dc6e4f08df99d8061c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.69,
+    "axis": "X",
+    "clearWidth": 4.66,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "covered",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 8760,
+    "lod1": 600
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.covered.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "cedarShingle",
+     "timberFrame"
+    ],
+    "bytes": 49580,
+    "sha256": "ec23693fb3fbf272e9b954776101432571a351e3b381876eee012f47417cf5c1"
+   }
+  },
+  "arch.bridgeSpan.threeArch.l12": {
+   "file": "v4_facades/bridgeSpan.threeArch.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "bronze",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 637472,
+   "sha256": "64492b8c2c8623700fad15bbf465ec0a509994ba22833ff2489242a3fb03e866",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.84,
+    "axis": "X",
+    "clearWidth": 5.16,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "threeArch",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 8168,
+    "lod1": 348
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.threeArch.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "brick",
+     "copingStone",
+     "stone",
+     "wetCobble"
+    ],
+    "bytes": 29476,
+    "sha256": "40350c48eccb3ebaa86589a1b9c648a929a64ea220f00a135248b860c81c7007"
+   }
+  },
+  "arch.bridgeSpan.threeArch.l24": {
+   "file": "v4_facades/bridgeSpan.threeArch.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "bronze",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 999912,
+   "sha256": "5ecf1cad7d31a47b663aeff2c3c8db622eb2f3eac8499d8b75723576cee75d21",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.84,
+    "axis": "X",
+    "clearWidth": 5.16,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "threeArch",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 12808,
+    "lod1": 444
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.threeArch.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "brick",
+     "copingStone",
+     "stone",
+     "wetCobble"
+    ],
+    "bytes": 36964,
+    "sha256": "4496d7ac388a2c94938c3fd9c95a3da6c9ad47e1c8bac97d66b286169fc2fb29"
+   }
+  },
+  "arch.bridgeSpan.steelCurtain.l12": {
+   "file": "v4_facades/bridgeSpan.steelCurtain.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "copper",
+    "rivetSteel",
+    "velkFloorGrate"
+   ],
+   "bytes": 391132,
+   "sha256": "168f72323fa74a8e7c29dca2adf43d6b1b629396424b2829d8b596a0a856f6a7",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.92,
+    "axis": "X",
+    "clearWidth": 4.68,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "steelCurtain",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 4836,
+    "lod1": 496
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.steelCurtain.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "rivetSteel",
+     "velkFloorGrate"
+    ],
+    "bytes": 41692,
+    "sha256": "5f875f373ec4d45ae82ba5e079baf2c1987a4c125f3e41776404eca572920b69"
+   }
+  },
+  "arch.bridgeSpan.steelCurtain.l24": {
+   "file": "v4_facades/bridgeSpan.steelCurtain.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "copper",
+    "rivetSteel",
+    "velkFloorGrate"
+   ],
+   "bytes": 713084,
+   "sha256": "8d778e0f2d08d296738dbe2eade131290cd2a6feeec2c9a7331e8206a08f9461",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.92,
+    "axis": "X",
+    "clearWidth": 4.68,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "steelCurtain",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 8908,
+    "lod1": 816
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.steelCurtain.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "rivetSteel",
+     "velkFloorGrate"
+    ],
+    "bytes": 66664,
+    "sha256": "dbba0c8a604867cde582fff7b4646fdbd2494801967fe16f6862187656d80111"
+   }
+  },
+  "arch.bridgeSpan.towerGate.l12": {
+   "file": "v4_facades/bridgeSpan.towerGate.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "brass",
+    "brick",
+    "bronze",
+    "castIron",
+    "copingStone",
+    "granite",
+    "slateRoof",
+    "stainedAmber",
+    "stone",
+    "velkFloorGrate"
+   ],
+   "bytes": 362704,
+   "sha256": "5df552eb6f5832e818f3be52b516370fa3d8613d117aa30d742fe16a17da6278",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.638,
+    "axis": "X",
+    "clearWidth": 3.46,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "towerGate",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 4412,
+    "lod1": 360
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.towerGate.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "brick",
+     "castIron",
+     "slateRoof",
+     "velkFloorGrate"
+    ],
+    "bytes": 32888,
+    "sha256": "d0e40242090fd6de00004b98ffcb97eea9bb71c5468b373c7f67744b46565f59"
+   }
+  },
+  "arch.bridgeSpan.towerGate.l24": {
+   "file": "v4_facades/bridgeSpan.towerGate.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "brass",
+    "brick",
+    "bronze",
+    "castIron",
+    "copingStone",
+    "granite",
+    "slateRoof",
+    "stainedAmber",
+    "stone",
+    "velkFloorGrate"
+   ],
+   "bytes": 577608,
+   "sha256": "491a7ff29309b6ed1b34fbbe7b0fd727840bb95f7940730713cc4e43566edf2c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.638,
+    "axis": "X",
+    "clearWidth": 3.46,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "towerGate",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 7108,
+    "lod1": 456
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.towerGate.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "brick",
+     "castIron",
+     "slateRoof",
+     "velkFloorGrate"
+    ],
+    "bytes": 40376,
+    "sha256": "e098ea22e3d8d14909587fa74983b31b664de8f5b324db9b3b1fc15770139b78"
+   }
+  },
+  "arch.bridgeSpan.rowhouseDeck.l12": {
+   "file": "v4_facades/bridgeSpan.rowhouseDeck.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "boardwalk",
+    "brick",
+    "bronze",
+    "darkWood",
+    "glass",
+    "lacquer",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "timberFrame"
+   ],
+   "bytes": 291832,
+   "sha256": "6ff4225f517a501cf151b726c02fce2d3778a806f9935ac15fdde3dc2cff8930",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.672,
+    "axis": "X",
+    "clearWidth": 2.39,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "rowhouseDeck",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 3604,
+    "lod1": 232
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.rowhouseDeck.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "boardwalk",
+     "brick",
+     "plasterLime",
+     "slateRoof",
+     "timberFrame"
+    ],
+    "bytes": 24100,
+    "sha256": "a5d9c94d8ff10b76e8981480a2d7d01ecd8a5d1d0488ca50595d56f39d995a7f"
+   }
+  },
+  "arch.bridgeSpan.rowhouseDeck.l24": {
+   "file": "v4_facades/bridgeSpan.rowhouseDeck.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "boardwalk",
+    "brick",
+    "bronze",
+    "darkWood",
+    "glass",
+    "lacquer",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "timberFrame"
+   ],
+   "bytes": 560988,
+   "sha256": "c709e730323ce71fead4f848572193fe5f3db0ab8d26eff265f81205a1363e72",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.672,
+    "axis": "X",
+    "clearWidth": 2.39,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "rowhouseDeck",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 7052,
+    "lod1": 392
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.rowhouseDeck.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "boardwalk",
+     "brick",
+     "plasterLime",
+     "slateRoof",
+     "timberFrame"
+    ],
+    "bytes": 36756,
+    "sha256": "903d61a64e395d5bd6a2a1c64a8ee1a3adb065020b9e583e0da3df87f56327bd"
+   }
+  },
+  "arch.bridgeSpan.doubleDeck.l12": {
+   "file": "v4_facades/bridgeSpan.doubleDeck.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "iron",
+    "rivetSteel",
+    "rust",
+    "stone",
+    "velkFloorGrate"
+   ],
+   "bytes": 291056,
+   "sha256": "5dcacd9ceebdf96a0925a67ffb3d9c83141a61605d53e6787aff96c0fa0b3d46",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 3.012,
+    "axis": "X",
+    "clearWidth": 4.92,
+    "clearHeight": 2.1,
+    "lowerDeckY": 0.414,
+    "lowerClearHeight": 2.272
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "doubleDeck",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 3616,
+    "lod1": 360
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.doubleDeck.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "iron",
+     "rivetSteel",
+     "stone",
+     "velkFloorGrate"
+    ],
+    "bytes": 32800,
+    "sha256": "ce116fc5334c85d78953dadc608b4561992e32bc26224e641cbe27ab3991e64c"
+   }
+  },
+  "arch.bridgeSpan.doubleDeck.l24": {
+   "file": "v4_facades/bridgeSpan.doubleDeck.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "iron",
+    "rivetSteel",
+    "rust",
+    "stone",
+    "velkFloorGrate"
+   ],
+   "bytes": 541824,
+   "sha256": "5bbb21df5d8f47786683c6f84eed1cca53b6bfc41d9e336a8eeb2526c6106762",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 3.012,
+    "axis": "X",
+    "clearWidth": 4.92,
+    "clearHeight": 2.1,
+    "lowerDeckY": 0.414,
+    "lowerClearHeight": 2.272
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "doubleDeck",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 6816,
+    "lod1": 552
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.doubleDeck.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "iron",
+     "rivetSteel",
+     "stone",
+     "velkFloorGrate"
+    ],
+    "bytes": 47780,
+    "sha256": "80950c7d1ce2368ef927ee01ff59761623522f05b8912a5a056cc3821c2420b8"
+   }
+  },
+  "arch.bridgeSpan.suspension.l12": {
+   "file": "v4_facades/bridgeSpan.suspension.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "bronze",
+    "castIron",
+    "copper",
+    "darkWood",
+    "iron",
+    "timberFrame"
+   ],
+   "bytes": 392600,
+   "sha256": "1da1adce6b452d5c43fe0b50c58d563488c3948f7f4c8162c950299791c9d949",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.787,
+    "axis": "X",
+    "clearWidth": 4.68,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "suspension",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 4868,
+    "lod1": 520
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.suspension.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "castIron",
+     "iron",
+     "timberFrame"
+    ],
+    "bytes": 44036,
+    "sha256": "d70abab7aa0034ccacaaff12143f5eae9e8dac095cff0ed22c86d87098ba31dc"
+   }
+  },
+  "arch.bridgeSpan.suspension.l24": {
+   "file": "v4_facades/bridgeSpan.suspension.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "bronze",
+    "castIron",
+    "copper",
+    "darkWood",
+    "iron",
+    "timberFrame"
+   ],
+   "bytes": 713360,
+   "sha256": "717a3ee91737446ef25732b384243791f6bf4bffb22dfb180281ba66f91256d2",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.787,
+    "axis": "X",
+    "clearWidth": 4.68,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "suspension",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 8956,
+    "lod1": 872
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.suspension.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "castIron",
+     "iron",
+     "timberFrame"
+    ],
+    "bytes": 70928,
+    "sha256": "76e84dbba1a65dbde1ae5f7413f5c809ad89db8a855a2b0c10adfc30ac42da39"
+   }
+  },
+  "arch.bridgeSpan.marketTimber.l12": {
+   "file": "v4_facades/bridgeSpan.marketTimber.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "brocade",
+    "bronze",
+    "canvas",
+    "darkWood",
+    "glazedTile",
+    "linen",
+    "terracotta",
+    "timberFrame",
+    "velvet",
+    "wood"
+   ],
+   "bytes": 471836,
+   "sha256": "2e03a6d323305fc523a27fefe02c808a7203da256f8ebfd2e2172269ace3647d",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.836,
+    "axis": "X",
+    "clearWidth": 2.776,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "marketTimber",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 5956,
+    "lod1": 624
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.marketTimber.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "brocade",
+     "canvas",
+     "timberFrame",
+     "velvet",
+     "wood"
+    ],
+    "bytes": 53964,
+    "sha256": "edf54c5f5733777fa7ff2dad052546c10b6829d6400e65b16affbd0c90c71b6a"
+   }
+  },
+  "arch.bridgeSpan.marketTimber.l24": {
+   "file": "v4_facades/bridgeSpan.marketTimber.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "brass",
+    "brocade",
+    "bronze",
+    "canvas",
+    "darkWood",
+    "glazedTile",
+    "linen",
+    "terracotta",
+    "timberFrame",
+    "velvet",
+    "wood"
+   ],
+   "bytes": 869740,
+   "sha256": "83b5739c715cdc21c6fb295a4578dfbfd036d7032c72f7f998efd88bbbb826ca",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 0.836,
+    "axis": "X",
+    "clearWidth": 2.776,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "marketTimber",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 11104,
+    "lod1": 1040
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.marketTimber.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "brocade",
+     "canvas",
+     "linen",
+     "timberFrame",
+     "velvet",
+     "wood"
+    ],
+    "bytes": 86988,
+    "sha256": "9c188dc29e7e2ae254ba25e971f2d3c7bea5f79d3009a05631980b701aad1b91"
+   }
+  },
+  "arch.bridgeSpan.fiveArchOld.l12": {
+   "file": "v4_facades/bridgeSpan.fiveArchOld.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "bronze",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "weatheredStone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 793612,
+   "sha256": "c2dbdb028030fd4c4a516ea901491cd7c7c28a16db16117bab93098bc1ad9446",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.94,
+    "axis": "X",
+    "clearWidth": 5.07,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "fiveArchOld",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 10232,
+    "lod1": 452
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.fiveArchOld.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "copingStone",
+     "stone",
+     "weatheredStone",
+     "wetCobble"
+    ],
+    "bytes": 36584,
+    "sha256": "032070b9186622dec245a59baf04fec8d446b06d4f97bc85cb573171cb5e1e63"
+   }
+  },
+  "arch.bridgeSpan.fiveArchOld.l24": {
+   "file": "v4_facades/bridgeSpan.fiveArchOld.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "bronze",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "weatheredStone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 1154408,
+   "sha256": "36c8a37158b32cdc784a1571258509d5da3eb6c369cd0d378000e766d1a09b08",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.94,
+    "axis": "X",
+    "clearWidth": 5.07,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "fiveArchOld",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 14872,
+    "lod1": 548
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.fiveArchOld.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "copingStone",
+     "stone",
+     "weatheredStone",
+     "wetCobble"
+    ],
+    "bytes": 44076,
+    "sha256": "fe64de4bdd8264e5d0fd4f7403c8842ceabfe47abd4daa64a867592e8b1c8793"
+   }
+  },
+  "arch.bridgeSpan.truss.l12": {
+   "file": "v4_facades/bridgeSpan.truss.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "rivetSteel",
+    "rust",
+    "velkFloorGrate"
+   ],
+   "bytes": 419156,
+   "sha256": "03b7f5822a96bf934c97a996a4208d998c77d5645d17a6a59469846ce87e4485",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 1.149,
+    "axis": "X",
+    "clearWidth": 4.754,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "truss",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 5240,
+    "lod1": 480
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.truss.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "rivetSteel",
+     "velkFloorGrate"
+    ],
+    "bytes": 40396,
+    "sha256": "dfabda2a21bd68d549a20be84ecee5a135b30beafffe239d0a929e030c25781f"
+   }
+  },
+  "arch.bridgeSpan.truss.l24": {
+   "file": "v4_facades/bridgeSpan.truss.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "castIron",
+    "rivetSteel",
+    "rust",
+    "velkFloorGrate"
+   ],
+   "bytes": 768944,
+   "sha256": "35ba285600b6e92babdd51b208cf31016874fd89d574b693d9532381a9d122d8",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 1.149,
+    "axis": "X",
+    "clearWidth": 4.754,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "truss",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 9680,
+    "lod1": 768
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.truss.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "castIron",
+     "rivetSteel",
+     "velkFloorGrate"
+    ],
+    "bytes": 62864,
+    "sha256": "6ef2735cfcd0486faae9a25932a49499ac6061f155c761f6847f5c8e285d1af8"
+   }
+  },
+  "arch.bridgeSpan.footArch.l12": {
+   "file": "v4_facades/bridgeSpan.footArch.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "brass",
+    "bronze",
+    "castIron",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 360072,
+   "sha256": "42e25e88421979888b047c7baf0ebaebf9c0b13a21cb4405aef55e5630152c85",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.971,
+    "axis": "X",
+    "clearWidth": 4.851,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "footArch",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 4424,
+    "lod1": 244
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.footArch.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "castIron",
+     "wetCobble"
+    ],
+    "bytes": 21488,
+    "sha256": "082064bb6991493c3fda47b4af0e4d41f4e299701d8ce05c06fb6cae81055891"
+   }
+  },
+  "arch.bridgeSpan.footArch.l24": {
+   "file": "v4_facades/bridgeSpan.footArch.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "blackwellShale",
+    "brass",
+    "bronze",
+    "castIron",
+    "copingStone",
+    "granite",
+    "mortar",
+    "stone",
+    "wetCobble",
+    "wetLine"
+   ],
+   "bytes": 577288,
+   "sha256": "8466e0bc3a059f17ea9ee757f5e69a2c90718127d47f867e53bd6eaa7b89cfb0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.971,
+    "axis": "X",
+    "clearWidth": 4.851,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "footArch",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 7144,
+    "lod1": 340
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.footArch.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "blackwellShale",
+     "castIron",
+     "wetCobble"
+    ],
+    "bytes": 28976,
+    "sha256": "0e491e989e4f5167fea2d731e2028378afd6df5b4f49f71b9c9840a88f2b871b"
+   }
+  },
+  "arch.bridgeSpan.zigzagPlank.l12": {
+   "file": "v4_facades/bridgeSpan.zigzagPlank.l12.glb",
+   "dimensions": [
+    12,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     12,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "cedarWood",
+    "ropeHemp",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 233488,
+   "sha256": "4101db2597189a6ac4e8da501532f0d7898ec40922f9453bdbd5940685b5bf1b",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.86,
+    "axis": "X",
+    "clearWidth": 2.291,
+    "clearHeight": 2.1,
+    "centerline": [
+     [
+      0,
+      2.86,
+      0
+     ],
+     [
+      3,
+      2.86,
+      0.756
+     ],
+     [
+      6,
+      2.86,
+      0
+     ],
+     [
+      9,
+      2.86,
+      -0.756
+     ],
+     [
+      12,
+      2.86,
+      0
+     ]
+    ]
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "zigzagPlank",
+   "size": "l12",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 3172,
+    "lod1": 620
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.zigzagPlank.l12.lod1.glb",
+    "dimensions": [
+     12,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      12,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "timberFrame"
+    ],
+    "bytes": 48944,
+    "sha256": "84c9729c8121821416db44136bf66ff9ecb7f8ffe273cfffa55d12b3738efcb0"
+   }
+  },
+  "arch.bridgeSpan.zigzagPlank.l24": {
+   "file": "v4_facades/bridgeSpan.zigzagPlank.l24.glb",
+   "dimensions": [
+    24,
+    4,
+    6
+   ],
+   "bounds": [
+    [
+     0,
+     0,
+     -3.0
+    ],
+    [
+     24,
+     4,
+     3.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "cedarWood",
+    "ropeHemp",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 443940,
+   "sha256": "01003865c129457380e80326203869f700423e90d1a6153bbe1ae3400288e536",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "deckY": 2.86,
+    "axis": "X",
+    "clearWidth": 2.291,
+    "clearHeight": 2.1,
+    "centerline": [
+     [
+      0,
+      2.86,
+      0
+     ],
+     [
+      3,
+      2.86,
+      0.756
+     ],
+     [
+      6,
+      2.86,
+      0
+     ],
+     [
+      9,
+      2.86,
+      -0.756
+     ],
+     [
+      12,
+      2.86,
+      0
+     ],
+     [
+      15,
+      2.86,
+      0.756
+     ],
+     [
+      18,
+      2.86,
+      0
+     ],
+     [
+      21,
+      2.86,
+      -0.756
+     ],
+     [
+      24,
+      2.86,
+      0
+     ]
+    ]
+   },
+   "fallback": "arch.archBridge.t2",
+   "usedBy": [],
+   "family": "bridgeSpan",
+   "variant": "zigzagPlank",
+   "size": "l24",
+   "anchor": "span-start",
+   "walk": "deck",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 6084,
+    "lod1": 1164
+   },
+   "lod1": {
+    "file": "v4_facades/bridgeSpan.zigzagPlank.l24.lod1.glb",
+    "dimensions": [
+     24,
+     4,
+     6
+    ],
+    "bounds": [
+     [
+      0,
+      0,
+      -3.0
+     ],
+     [
+      24,
+      4,
+      3.0
+     ]
+    ],
+    "materials": [
+     "boardwalk",
+     "timberFrame"
+    ],
+    "bytes": 90088,
+    "sha256": "cf46412ae766f8eb5f15f0bb4bda41f5f3e81a50313dce433b34b1f5927f796c"
+   }
+  },
+  "arch.passageArch.single.w4": {
+   "file": "v4_facades/passageArch.single.w4.glb",
+   "dimensions": [
+    4,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -2.0,
+     0,
+     -6
+    ],
+    [
+     2.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 108900,
+   "sha256": "7b7fb910d649e9918cf8711e4e9d01f79aea959027f0452f07498045bb3ab325",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 2.716,
+    "clearHeight": 2.39
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "single",
+   "size": "w4",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1372
+   }
+  },
+  "arch.passageArch.single.w6": {
+   "file": "v4_facades/passageArch.single.w6.glb",
+   "dimensions": [
+    6,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -6
+    ],
+    [
+     3.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 109548,
+   "sha256": "a50019588f4d05099ecccced9222faa03caa1a6642d958db4934be8c659b4bc2",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 4.716,
+    "clearHeight": 2.39
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "single",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1372
+   }
+  },
+  "arch.passageArch.triple.w4": {
+   "file": "v4_facades/passageArch.triple.w4.glb",
+   "dimensions": [
+    4,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -2.0,
+     0,
+     -6
+    ],
+    [
+     2.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 114616,
+   "sha256": "6153bcc9ba9f446ed69ebb6fe29d7cf21bea72d9704a25b02f9172a50f01fc6c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 1.656,
+    "clearHeight": 2.56
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "triple",
+   "size": "w4",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1472
+   }
+  },
+  "arch.passageArch.triple.w6": {
+   "file": "v4_facades/passageArch.triple.w6.glb",
+   "dimensions": [
+    6,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -6
+    ],
+    [
+     3.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 115480,
+   "sha256": "ee9feb467a3224233a8bb90c507683a68d71e5a6e91e9cd38886bef64c43da8c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 2.516,
+    "clearHeight": 2.56
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "triple",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1472
+   }
+  },
+  "arch.passageArch.arcadeBay.w4": {
+   "file": "v4_facades/passageArch.arcadeBay.w4.glb",
+   "dimensions": [
+    4,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -2.0,
+     0,
+     -6
+    ],
+    [
+     2.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "marble",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 86300,
+   "sha256": "4291ed21f7d7b1a3171991fbe38c785055f8f959e4306d43be4c4d538ce528c1",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 2.976,
+    "clearHeight": 2.39
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "arcadeBay",
+   "size": "w4",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1084
+   }
+  },
+  "arch.passageArch.arcadeBay.w6": {
+   "file": "v4_facades/passageArch.arcadeBay.w6.glb",
+   "dimensions": [
+    6,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -6
+    ],
+    [
+     3.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "marble",
+    "mortar",
+    "stone"
+   ],
+   "bytes": 88028,
+   "sha256": "f2994ae3728024573d354aef12d66bd02255e1dd105dd3cc92278b1fec457890",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 4.976,
+    "clearHeight": 2.39
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "arcadeBay",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1084
+   }
+  },
+  "arch.passageArch.embankment.w4": {
+   "file": "v4_facades/passageArch.embankment.w4.glb",
+   "dimensions": [
+    4,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -2.0,
+     0,
+     -6
+    ],
+    [
+     2.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "granite",
+    "mortar",
+    "retainAshlar",
+    "stone",
+    "wetLine"
+   ],
+   "bytes": 107148,
+   "sha256": "730f21d848a3d6016ea91d47bf85acc8260f5820de16698d7d009995fa6b6983",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 2.256,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "embankment",
+   "size": "w4",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1324
+   }
+  },
+  "arch.passageArch.embankment.w6": {
+   "file": "v4_facades/passageArch.embankment.w6.glb",
+   "dimensions": [
+    6,
+    5,
+    6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -6
+    ],
+    [
+     3.0,
+     5,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "granite",
+    "mortar",
+    "retainAshlar",
+    "stone",
+    "wetLine"
+   ],
+   "bytes": 107368,
+   "sha256": "ee68f2a0d52c1c7001a034189dbc3c50c90dd7264b6b3b8b85178497a42f350a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "axis": "-Z",
+    "clearWidth": 4.256,
+    "clearHeight": 2.1
+   },
+   "fallback": "arch.stoneArchway.t2",
+   "usedBy": [],
+   "family": "passageArch",
+   "variant": "embankment",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "hull",
+   "triangles": {
+    "lod0": 1324
+   }
+  },
+  "arch.facadeBay.shopfront.w3": {
+   "file": "v4_facades/facadeBay.shopfront.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "brocade",
+    "canvas",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "lacquer",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 59864,
+   "sha256": "93e5065a55f6915444dc23e78735cd3496f40e63de94b178432414347ef1d0e1",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "shopfront",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 624
+   }
+  },
+  "arch.facadeBay.shopfront.w45": {
+   "file": "v4_facades/facadeBay.shopfront.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "brocade",
+    "canvas",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "lacquer",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 66724,
+   "sha256": "32731d3e16e586a74e221382d3171fd229783efeb9d4291c272c365c87cc4126",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "shopfront",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 716
+   }
+  },
+  "arch.facadeBay.shopfront.w6": {
+   "file": "v4_facades/facadeBay.shopfront.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "brocade",
+    "canvas",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "lacquer",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 73288,
+   "sha256": "ec9522c91e7340a8164f57b5bde4e65e7907bd745476c715201db50525d3b030",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "shopfront",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 804
+   }
+  },
+  "arch.facadeBay.door.w3": {
+   "file": "v4_facades/facadeBay.door.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "copingStone",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "stone",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 55556,
+   "sha256": "974488f438fd8a202fb0bd01d9fd5b83f02ecf5fafa9fc2ace37bdc0a6edb8ed",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "door",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 608
+   }
+  },
+  "arch.facadeBay.door.w45": {
+   "file": "v4_facades/facadeBay.door.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 78080,
+   "sha256": "8ae29c08d847b0d40168339e8a50c44215776537f94c45f312867def4e05e93d",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "door",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 872
+   }
+  },
+  "arch.facadeBay.door.w6": {
+   "file": "v4_facades/facadeBay.door.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 78068,
+   "sha256": "a7cd00ce9973bd6c18cd8c0fbaf7b81cfa9d2dafff8c983107b6845727f1ae56",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "door",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 872
+   }
+  },
+  "arch.facadeBay.window2.w3": {
+   "file": "v4_facades/facadeBay.window2.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "stainedGlass",
+    "timberFrame"
+   ],
+   "bytes": 64160,
+   "sha256": "9e72709ddf96186d8bdf3dbeb5ffe281958501b99f5c72d6fb442e81f3b249dd",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "window2",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 724
+   }
+  },
+  "arch.facadeBay.window2.w45": {
+   "file": "v4_facades/facadeBay.window2.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "stainedGlass",
+    "timberFrame"
+   ],
+   "bytes": 74472,
+   "sha256": "430f3acd87ead75cc225c185025d76777ab6ccd07529e914423c269e873f386a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "window2",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 868
+   }
+  },
+  "arch.facadeBay.window2.w6": {
+   "file": "v4_facades/facadeBay.window2.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "stainedAmber",
+    "stainedGlass",
+    "timberFrame"
+   ],
+   "bytes": 74388,
+   "sha256": "8537fa9c6a215adcdbf960ec22b69aa77c5295ae27e96f4f0ed72409113ebc70",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "window2",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 868
+   }
+  },
+  "arch.facadeBay.bayWindow.w3": {
+   "file": "v4_facades/facadeBay.bayWindow.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "plasterLime",
+    "slate",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 37464,
+   "sha256": "f2b140e985aeee774bf740022aeedb37e4697b794149b1b5650a8d93b69e0e49",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "bayWindow",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 384
+   }
+  },
+  "arch.facadeBay.bayWindow.w45": {
+   "file": "v4_facades/facadeBay.bayWindow.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "plasterLime",
+    "slate",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 38412,
+   "sha256": "0b00eb972ce3db7885322758fff5fc0527552ccf32a7155edc0253469f93d372",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "bayWindow",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 396
+   }
+  },
+  "arch.facadeBay.bayWindow.w6": {
+   "file": "v4_facades/facadeBay.bayWindow.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "plasterLime",
+    "slate",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 40268,
+   "sha256": "260c411892e55ce425496b9e3c9896eb688c814e9ef570b0cf867e37c8b7800d",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "bayWindow",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 420
+   }
+  },
+  "arch.facadeBay.balcony.w3": {
+   "file": "v4_facades/facadeBay.balcony.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 65152,
+   "sha256": "852ae8544c150e68cc1ede3c233914076b44de357d57197f7edf3241c57b7381",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "balcony",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 744
+   }
+  },
+  "arch.facadeBay.balcony.w45": {
+   "file": "v4_facades/facadeBay.balcony.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 78296,
+   "sha256": "091e8e2fb723c72aea195bd04803db8d071e724ec684ec6759de70b3cd8b66c0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "balcony",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 916
+   }
+  },
+  "arch.facadeBay.balcony.w6": {
+   "file": "v4_facades/facadeBay.balcony.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 97508,
+   "sha256": "2ea4971c95b291fe0c930171969d2398fe1c3863e8dd28a82703fe8625ff9b7b",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "balcony",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1168
+   }
+  },
+  "arch.facadeBay.arcade.w3": {
+   "file": "v4_facades/facadeBay.arcade.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 36808,
+   "sha256": "83aae17d8f076539bd3c23accff5251ba1dc1e20e789a334fdf3e0b05e8ef3f4",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "arcade",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 424
+   }
+  },
+  "arch.facadeBay.arcade.w45": {
+   "file": "v4_facades/facadeBay.arcade.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 36956,
+   "sha256": "086dfba9d2cb775fd6be6d9a4fafaeee72446a92408659e0256daeddfd810e8b",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "arcade",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 424
+   }
+  },
+  "arch.facadeBay.arcade.w6": {
+   "file": "v4_facades/facadeBay.arcade.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 56608,
+   "sha256": "47e67e0fc4a6eb7e02b71fb87be85a79661717dbae3a91e63d024498fa128326",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "arcade",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 688
+   }
+  },
+  "arch.facadeBay.loggia.w3": {
+   "file": "v4_facades/facadeBay.loggia.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "bronze",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 67196,
+   "sha256": "31cfe0277e24b05cbc96d8989efb804abce5a42a8d07a4cbcf0f04e4a48fec0a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "loggia",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 820
+   }
+  },
+  "arch.facadeBay.loggia.w45": {
+   "file": "v4_facades/facadeBay.loggia.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "bronze",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 92124,
+   "sha256": "711989c94dc51d5c3c9b2d012ecf3073b78e339a2fb2dd64042609702fd3d442",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "loggia",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1144
+   }
+  },
+  "arch.facadeBay.loggia.w6": {
+   "file": "v4_facades/facadeBay.loggia.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "bronze",
+    "copingStone",
+    "marble",
+    "slateRoof",
+    "timberFrame"
+   ],
+   "bytes": 115820,
+   "sha256": "946baa667b069bcee87ab52dd059ff98f460acd5fcba26635aa7dbeea9c8c1b2",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "loggia",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1468
+   }
+  },
+  "arch.facadeBay.jetty.w3": {
+   "file": "v4_facades/facadeBay.jetty.w3.glb",
+   "dimensions": [
+    3,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -1.5,
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "washiPanel"
+   ],
+   "bytes": 51452,
+   "sha256": "da261e5f8eee520e8fddc5903198bccba740febba41c34ea7dd8a311d36ccd93",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "jetty",
+   "size": "w3",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 560
+   }
+  },
+  "arch.facadeBay.jetty.w45": {
+   "file": "v4_facades/facadeBay.jetty.w45.glb",
+   "dimensions": [
+    4.5,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.6
+    ],
+    [
+     2.25,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "washiPanel"
+   ],
+   "bytes": 53344,
+   "sha256": "03617061355e9a39992ce9caaae09afbf03277e0a43c7cd4a3a8e078bbe52f85",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "jetty",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 584
+   }
+  },
+  "arch.facadeBay.jetty.w6": {
+   "file": "v4_facades/facadeBay.jetty.w6.glb",
+   "dimensions": [
+    6,
+    3.2,
+    0.6
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -0.6
+    ],
+    [
+     3.0,
+     3.2,
+     0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "plasterLime",
+    "slateRoof",
+    "timberFrame",
+    "washiPanel"
+   ],
+   "bytes": 57072,
+   "sha256": "43cefced42a0d3c9affb80b86bb1467b71106e6ca31308306d3d16d75098e8e8",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.gallery.t2",
+   "usedBy": [],
+   "family": "facadeBay",
+   "variant": "jetty",
+   "size": "w6",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 632
+   }
+  },
+  "arch.facadeBayRegional.aldenSunArch.w45": {
+   "file": "v4_facades/facadeBayRegional.aldenSunArch.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "aldenLoessWall",
+    "aldenPlinth",
+    "aldenRoofOchre",
+    "brass",
+    "copingStone",
+    "darkWood",
+    "gold",
+    "marble",
+    "stainedAmber"
+   ],
+   "bytes": 85056,
+   "sha256": "f7635b498045e5b28ff5c4917f265df7d3442dcac08f2e899d9677083dbaf0e6",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "aldenSunArch",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1000
+   }
+  },
+  "arch.facadeBayRegional.aldenMillLoft.w45": {
+   "file": "v4_facades/facadeBayRegional.aldenMillLoft.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "aldenLoessWall",
+    "aldenPlinth",
+    "aldenRoofOchre",
+    "boardwalk",
+    "brass",
+    "bronze",
+    "copingStone",
+    "darkWood",
+    "daylight",
+    "marble",
+    "ropeHemp",
+    "timberFrame"
+   ],
+   "bytes": 70336,
+   "sha256": "b0f81ae0d007bfc6f6e43f42352be3bca8f2e98a326dd734b5cc263bb8524760",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "aldenMillLoft",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 760
+   }
+  },
+  "arch.facadeBayRegional.aldenColonnade.w45": {
+   "file": "v4_facades/facadeBayRegional.aldenColonnade.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "aldenLoessWall",
+    "aldenPlinth",
+    "aldenRoofOchre",
+    "bronze",
+    "copingStone",
+    "darkWood",
+    "marble",
+    "sandstone",
+    "stainedGlass"
+   ],
+   "bytes": 107860,
+   "sha256": "507ec99446edfcc99ddb5176af76bb172017d310c2859a3e55ec2f987e91717e",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "aldenColonnade",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1284
+   }
+  },
+  "arch.facadeBayRegional.aldenRoseDoor.w45": {
+   "file": "v4_facades/facadeBayRegional.aldenRoseDoor.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "aldenLoessWall",
+    "aldenPlinth",
+    "aldenRoofOchre",
+    "brass",
+    "copingStone",
+    "darkWood",
+    "lacquer",
+    "marble",
+    "stainedGlass"
+   ],
+   "bytes": 81128,
+   "sha256": "fdd059c78b73f4c10d99467ce10ebb0d8b6f8ffb978563efbb41a2ddd620e523",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "aldenRoseDoor",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 964
+   }
+  },
+  "arch.facadeBayRegional.ashportTarWharf.w45": {
+   "file": "v4_facades/facadeBayRegional.ashportTarWharf.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "ashportBarnacle",
+    "ashportRoofZinc",
+    "ashportTarGranite",
+    "boardwalk",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "ropeHemp",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 66504,
+   "sha256": "62e3474b83e5055dfcd0c6df59bc63b2a423f75a3b3c83b5d2443e76cecf2b1c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "ashportTarWharf",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 752
+   }
+  },
+  "arch.facadeBayRegional.ashportIronLantern.w45": {
+   "file": "v4_facades/facadeBayRegional.ashportIronLantern.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "ashportBarnacle",
+    "ashportRoofZinc",
+    "ashportTarGranite",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "light",
+    "rust",
+    "timberFrame"
+   ],
+   "bytes": 77596,
+   "sha256": "d6671909c55d8132eef5c7a65c8828c36473195d7f107742c30da78e4c40c551",
+   "part": null,
+   "tier": 2,
+   "lights": [
+    {
+     "point": [
+      -1.195,
+      1.98,
+      -0.015
+     ],
+     "at": [
+      -1.195,
+      1.98,
+      -0.015
+     ],
+     "kind": "wall",
+     "color": "#ffdfa0",
+     "distance": 4.8,
+     "intensity": 1.4,
+     "pool": 2.1
+    }
+   ],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "ashportIronLantern",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 908
+   }
+  },
+  "arch.facadeBayRegional.ashportNetLoft.w45": {
+   "file": "v4_facades/facadeBayRegional.ashportNetLoft.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "ashportBarnacle",
+    "ashportRoofZinc",
+    "ashportTarGranite",
+    "copingStone",
+    "darkWood",
+    "daylight",
+    "ropeHemp",
+    "rust",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 90684,
+   "sha256": "341aa3c35a02f2d2029cb1246baca6456b754580473d21c4695437909e520837",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "ashportNetLoft",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1072
+   }
+  },
+  "arch.facadeBayRegional.ashportCustomsArch.w45": {
+   "file": "v4_facades/facadeBayRegional.ashportCustomsArch.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "ashportBarnacle",
+    "ashportRoofZinc",
+    "ashportTarGranite",
+    "boardwalk",
+    "brass",
+    "castIron",
+    "granite",
+    "stainedAmber",
+    "timberFrame"
+   ],
+   "bytes": 88976,
+   "sha256": "f47664d1c95589e561d3a3c6651612a93dca667de3584250cb69c8f0236b963f",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "ashportCustomsArch",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1052
+   }
+  },
+  "arch.facadeBayRegional.velkRedTimber.w45": {
+   "file": "v4_facades/facadeBayRegional.velkRedTimber.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "copper",
+    "darkWood",
+    "frostedGlass",
+    "granite",
+    "snow",
+    "velkIceBrick",
+    "velkRedLacquer",
+    "velkRoofSnow"
+   ],
+   "bytes": 57200,
+   "sha256": "e382d32e20b0b1ff6e69ac3d10f53d9dfd6328fdc0267186bf2b939ac6f3eee0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "velkRedTimber",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 616
+   }
+  },
+  "arch.facadeBayRegional.velkCopperPipe.w45": {
+   "file": "v4_facades/facadeBayRegional.velkCopperPipe.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "bronze",
+    "copingStone",
+    "copperPipe",
+    "darkWood",
+    "glass",
+    "granite",
+    "velkFloorGrate",
+    "velkIceBrick",
+    "velkRedLacquer",
+    "velkRoofSnow"
+   ],
+   "bytes": 59452,
+   "sha256": "1b0e3dc42898cf5f21eddf2624f07c21442d10632084d6ac48394783fc62a8d0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "velkCopperPipe",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 692
+   }
+  },
+  "arch.facadeBayRegional.velkIceWindow.w45": {
+   "file": "v4_facades/facadeBayRegional.velkIceWindow.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "darkWood",
+    "frost",
+    "frostedGlass",
+    "granite",
+    "ice",
+    "snow",
+    "velkIceBrick",
+    "velkRedLacquer",
+    "velkRoofSnow"
+   ],
+   "bytes": 62648,
+   "sha256": "cbccaca36140b3e0815cd48d4b822caf53ee18c2b030a873da057869681172b5",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "velkIceWindow",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 688
+   }
+  },
+  "arch.facadeBayRegional.velkWindDoor.w45": {
+   "file": "v4_facades/facadeBayRegional.velkWindDoor.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "copingStone",
+    "copper",
+    "darkWood",
+    "frostedGlass",
+    "granite",
+    "snowRoof",
+    "velkIceBrick",
+    "velkRedLacquer",
+    "velkRoofSnow"
+   ],
+   "bytes": 69312,
+   "sha256": "b15c16cffe1bcb7c1fcc5f33f87c035a75c0c1fe6c1b069c5f902798ad4c0ef2",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "velkWindDoor",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 756
+   }
+  },
+  "arch.facadeBayRegional.kalmorBasaltBay.w45": {
+   "file": "v4_facades/facadeBayRegional.kalmorBasaltBay.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "copper",
+    "darkWood",
+    "kalmorBasaltCol",
+    "kalmorRoofIron",
+    "kalmorSlagFoot",
+    "rivetSteel",
+    "stainedAmber"
+   ],
+   "bytes": 80952,
+   "sha256": "86e725a348dbd5deb2739fe60152c9569215030af702eb7430ff314781a93f55",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "kalmorBasaltBay",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 984
+   }
+  },
+  "arch.facadeBayRegional.kalmorGlassKiln.w45": {
+   "file": "v4_facades/facadeBayRegional.kalmorGlassKiln.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "cinder",
+    "copingStone",
+    "copperPipe",
+    "darkWood",
+    "glass",
+    "kalmorBasaltCol",
+    "kalmorRoofIron",
+    "kalmorSlagFoot",
+    "rivetSteel",
+    "stainedAmber",
+    "stainedGlass"
+   ],
+   "bytes": 100564,
+   "sha256": "f73b210db1c3b812ebfe776aecede34cc592a0b58685a6b170cf5a90d35705c2",
+   "part": null,
+   "tier": 2,
+   "lights": [
+    {
+     "point": [
+      0,
+      1.384,
+      -0.248
+     ],
+     "at": [
+      0,
+      1.384,
+      -0.248
+     ],
+     "kind": "furnace",
+     "color": "#ff8a3a",
+     "distance": 6.4,
+     "intensity": 2.2,
+     "pool": 2.8
+    }
+   ],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "kalmorGlassKiln",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1192
+   }
+  },
+  "arch.facadeBayRegional.kalmorIronArcade.w45": {
+   "file": "v4_facades/facadeBayRegional.kalmorIronArcade.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "castIron",
+    "copingStone",
+    "copper",
+    "darkWood",
+    "glass",
+    "kalmorBasaltCol",
+    "kalmorRoofIron",
+    "kalmorSlagFoot",
+    "rivetSteel",
+    "stainedAmber"
+   ],
+   "bytes": 110112,
+   "sha256": "e4e2c2035a7920cbdca30f8a60e0f41fc5d5edcd1558781a2646ff43f2710f96",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "kalmorIronArcade",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1304
+   }
+  },
+  "arch.facadeBayRegional.kalmorSmokeDoor.w45": {
+   "file": "v4_facades/facadeBayRegional.kalmorSmokeDoor.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "castIron",
+    "kalmorBasaltCol",
+    "kalmorRoofIron",
+    "kalmorSlagFoot",
+    "rivetSteel",
+    "rust"
+   ],
+   "bytes": 70860,
+   "sha256": "512cb19d8f4d9b5aadae05afa23f35c34c08325153809b59afb03e125ed04547",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "kalmorSmokeDoor",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 852
+   }
+  },
+  "arch.facadeBayRegional.sylvaneCarvedRail.w45": {
+   "file": "v4_facades/facadeBayRegional.sylvaneCarvedRail.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "rootBark",
+    "sylvaneCarvedCedar",
+    "sylvaneMossFoot",
+    "sylvaneRoofBark",
+    "washiPanel"
+   ],
+   "bytes": 111552,
+   "sha256": "4a3b72f0681e4923e4024b0efd81a11dbb71c9a8c30541596f9a2ed6f010d2f7",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "sylvaneCarvedRail",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1348
+   }
+  },
+  "arch.facadeBayRegional.sylvaneHangHouse.w45": {
+   "file": "v4_facades/facadeBayRegional.sylvaneHangHouse.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "darkWood",
+    "daylight",
+    "rattan",
+    "rootBark",
+    "ropeHemp",
+    "sylvaneCarvedCedar",
+    "sylvaneMossFoot",
+    "sylvaneRoofBark"
+   ],
+   "bytes": 50796,
+   "sha256": "03f57e3e71e8238efeaec2621dc28a1c330b2903b7ebb6109802154eb96fb14f",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "sylvaneHangHouse",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 556
+   }
+  },
+  "arch.facadeBayRegional.sylvaneRootDoor.w45": {
+   "file": "v4_facades/facadeBayRegional.sylvaneRootDoor.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "bark",
+    "brass",
+    "cedarWood",
+    "rootBark",
+    "stainedAmber",
+    "sylvaneCarvedCedar",
+    "sylvaneMossFoot",
+    "sylvaneRoofBark",
+    "timberFrame",
+    "wood"
+   ],
+   "bytes": 80852,
+   "sha256": "6ded48f632669a65851f24a8bd4a9b89499c8e1d518ca408154288c7b290f673",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "sylvaneRootDoor",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 956
+   }
+  },
+  "arch.facadeBayRegional.sylvaneLeafScreen.w45": {
+   "file": "v4_facades/facadeBayRegional.sylvaneLeafScreen.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "bamboo",
+    "copingStone",
+    "darkWood",
+    "leaf",
+    "moss",
+    "rootBark",
+    "sylvaneCarvedCedar",
+    "sylvaneMossFoot",
+    "sylvaneRoofBark",
+    "washiPanel"
+   ],
+   "bytes": 63804,
+   "sha256": "5033440fbfd2bd1a77aa708aae6643b7be8bfcb777ba69b4f9835cd4fb41496a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "sylvaneLeafScreen",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 692
+   }
+  },
+  "arch.facadeBayRegional.blackwellSlateBay.w45": {
+   "file": "v4_facades/facadeBayRegional.blackwellSlateBay.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "blackwellDampFoot",
+    "blackwellRoofSlate",
+    "blackwellShale",
+    "brick",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "glass"
+   ],
+   "bytes": 59128,
+   "sha256": "a63ce5c190a8b154ecff026489a2061c8daf50760d1b60a1e25a0906cbca7523",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "blackwellSlateBay",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 656
+   }
+  },
+  "arch.facadeBayRegional.blackwellGasLamp.w45": {
+   "file": "v4_facades/facadeBayRegional.blackwellGasLamp.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "blackwellDampFoot",
+    "blackwellRoofSlate",
+    "blackwellShale",
+    "brass",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "light",
+    "stainedAmber",
+    "verdigrisCopper"
+   ],
+   "bytes": 80828,
+   "sha256": "903154725064d448cee713da56fc47f3b3703350dc5b0799045b429d799a2a78",
+   "part": null,
+   "tier": 2,
+   "lights": [
+    {
+     "point": [
+      1.36,
+      1.98,
+      -0.015
+     ],
+     "at": [
+      1.36,
+      1.98,
+      -0.015
+     ],
+     "kind": "wall",
+     "color": "#ffdfa0",
+     "distance": 4.8,
+     "intensity": 1.4,
+     "pool": 2.1
+    }
+   ],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "blackwellGasLamp",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 932
+   }
+  },
+  "arch.facadeBayRegional.blackwellBookFront.w45": {
+   "file": "v4_facades/facadeBayRegional.blackwellBookFront.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "blackwellDampFoot",
+    "blackwellRoofSlate",
+    "blackwellShale",
+    "bookSpines",
+    "brass",
+    "castIron",
+    "copingStone",
+    "darkWood",
+    "glass",
+    "timberFrame"
+   ],
+   "bytes": 75920,
+   "sha256": "4e18d663249588a7318999420b986fbd342029e8d9ea0c4ded8788213d0fdddc",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "blackwellBookFront",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 844
+   }
+  },
+  "arch.facadeBayRegional.blackwellVelvetDoor.w45": {
+   "file": "v4_facades/facadeBayRegional.blackwellVelvetDoor.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "blackwellDampFoot",
+    "blackwellRoofSlate",
+    "blackwellShale",
+    "brass",
+    "bronze",
+    "castIron",
+    "darkWood",
+    "gold",
+    "velvet"
+   ],
+   "bytes": 58272,
+   "sha256": "6646555a1f1f846ea8982bc39abe378416ad402e0ffdbecec78163e28febeaee",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "blackwellVelvetDoor",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 988
+   }
+  },
+  "arch.facadeBayRegional.mornhallStoneWindow.w45": {
+   "file": "v4_facades/facadeBayRegional.mornhallStoneWindow.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "basalt",
+    "copingStone",
+    "darkWood",
+    "frostedGlass",
+    "granite",
+    "mornhallCutRock",
+    "mornhallOreVein",
+    "mornhallRoofCage"
+   ],
+   "bytes": 64764,
+   "sha256": "0e2845072743dfca508a2f6f2970b2951dcae5b4c46715e64c2472df816c1fd7",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "mornhallStoneWindow",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 728
+   }
+  },
+  "arch.facadeBayRegional.mornhallCageGate.w45": {
+   "file": "v4_facades/facadeBayRegional.mornhallCageGate.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "basalt",
+    "bronze",
+    "castIron",
+    "iron",
+    "mornhallCutRock",
+    "mornhallOreVein",
+    "mornhallRoofCage",
+    "rivetSteel",
+    "soot"
+   ],
+   "bytes": 43180,
+   "sha256": "e554d47aef90c39ac135b305b824b4c7ac9e7a7db562ac2e1c9f55de6cf3620a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "mornhallCageGate",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 440
+   }
+  },
+  "arch.facadeBayRegional.mornhallOreFront.w45": {
+   "file": "v4_facades/facadeBayRegional.mornhallOreFront.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "basalt",
+    "crystal",
+    "mornhallCutRock",
+    "mornhallOreVein",
+    "mornhallRoofCage",
+    "timberFrame"
+   ],
+   "bytes": 48152,
+   "sha256": "4f04ed44681a120f398a982681961c9618885b42990c14d82bf38e479ac466da",
+   "part": null,
+   "tier": 2,
+   "lights": [
+    {
+     "point": [
+      0,
+      1.673,
+      -0.082
+     ],
+     "at": [
+      0,
+      1.673,
+      -0.082
+     ],
+     "kind": "cold",
+     "color": "#8fd6ff",
+     "distance": 6.4,
+     "intensity": 1.2,
+     "pool": 2.4
+    }
+   ],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "mornhallOreFront",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 552
+   }
+  },
+  "arch.facadeBayRegional.mornhallBellArch.w45": {
+   "file": "v4_facades/facadeBayRegional.mornhallBellArch.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "basalt",
+    "brass",
+    "bronze",
+    "castIron",
+    "darkWood",
+    "mornhallCutRock",
+    "mornhallOreVein",
+    "mornhallRoofCage"
+   ],
+   "bytes": 80428,
+   "sha256": "884c190b7ca3bca651496cda847f5c071daa052b8e8c377e9cb23592c28c1ae0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "mornhallBellArch",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 968
+   }
+  },
+  "arch.facadeBayRegional.yoimiKoshi.w45": {
+   "file": "v4_facades/facadeBayRegional.yoimiKoshi.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "darkWood",
+    "lacquerRed",
+    "timberFrame",
+    "washiPanel",
+    "yoimiBlackTile",
+    "yoimiIshigaki"
+   ],
+   "bytes": 66596,
+   "sha256": "2a3af372893a2aede48ecbce926f5af708e9e278ecac26a86a6f139a8a8049ce",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "yoimiKoshi",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 764
+   }
+  },
+  "arch.facadeBayRegional.yoimiNoren.w45": {
+   "file": "v4_facades/facadeBayRegional.yoimiNoren.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "bamboo",
+    "brocade",
+    "copingStone",
+    "darkWood",
+    "lacquerRed",
+    "linen",
+    "timberFrame",
+    "washiPanel",
+    "yoimiBlackTile",
+    "yoimiIshigaki"
+   ],
+   "bytes": 64628,
+   "sha256": "9c95ec4be75860ed6a9507a078568871589b58659b96558f318d8f7c393e8cd4",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "yoimiNoren",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 936
+   }
+  },
+  "arch.facadeBayRegional.yoimiBrickWestern.w45": {
+   "file": "v4_facades/facadeBayRegional.yoimiBrickWestern.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "copingStone",
+    "darkWood",
+    "glass",
+    "stainedAmber",
+    "timberFrame",
+    "wood",
+    "yoimiBlackTile",
+    "yoimiIshigaki",
+    "yoimiRedBrick"
+   ],
+   "bytes": 113304,
+   "sha256": "9f3ca3e2289eba9039123eeaac17c3f7726385fd9583afb5305770f08883dbe5",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "yoimiBrickWestern",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 1364
+   }
+  },
+  "arch.facadeBayRegional.yoimiEngawa.w45": {
+   "file": "v4_facades/facadeBayRegional.yoimiEngawa.w45.glb",
+   "dimensions": [
+    4.5,
+    3.4,
+    0.8
+   ],
+   "bounds": [
+    [
+     -2.25,
+     0,
+     -0.8
+    ],
+    [
+     2.25,
+     3.4,
+     0
+    ]
+   ],
+   "materials": [
+    "bamboo",
+    "cedarWood",
+    "copingStone",
+    "darkWood",
+    "lacquerRed",
+    "timberFrame",
+    "washiPanel",
+    "yoimiBlackTile",
+    "yoimiIshigaki"
+   ],
+   "bytes": 67528,
+   "sha256": "26ad695cb0e769aeac5531f4151a55e95ccedf6bb00e59fa904c6f17cc96a0ca",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {},
+   "fallback": "arch.redBrick.t2",
+   "usedBy": [],
+   "family": "facadeBayRegional",
+   "variant": "yoimiEngawa",
+   "size": "w45",
+   "anchor": "ground-front-center",
+   "walk": "none",
+   "collider": "box",
+   "triangles": {
+    "lod0": 756
+   }
+  },
+  "arch.roofModule.gable.w6": {
+   "file": "v4_facades/roofModule.gable.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "clayRoofTile",
+    "plasterLime",
+    "terracotta",
+    "timberFrame"
+   ],
+   "bytes": 57096,
+   "sha256": "13ac093a30f318a6ec508e9a4af2cb8a2d8dcf38500b12f6ede630c73d557f19",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "gable",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 696
+   }
+  },
+  "arch.roofModule.gable.w9": {
+   "file": "v4_facades/roofModule.gable.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "clayRoofTile",
+    "plasterLime",
+    "terracotta",
+    "timberFrame"
+   ],
+   "bytes": 75916,
+   "sha256": "3e9fe17add341a4452b7de2ddec135ec63d9a479a72c16543e1e3509fe424bd3",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "gable",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 952
+   }
+  },
+  "arch.roofModule.gable.w12": {
+   "file": "v4_facades/roofModule.gable.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "clayRoofTile",
+    "plasterLime",
+    "terracotta",
+    "timberFrame"
+   ],
+   "bytes": 94736,
+   "sha256": "0c6953c7e40351e69bf6253921d87eeee6844b3f7ee04a51ba97d5eb3b2ded7f",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "gable",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1208
+   }
+  },
+  "arch.roofModule.hip.w6": {
+   "file": "v4_facades/roofModule.hip.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarShingle",
+    "cedarWood",
+    "slateRoof",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 30076,
+   "sha256": "0b8db8a364f8584cee7d0cc2919e9a9450a23e66c9a9b5a49253aad7ada483db",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "hip",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 328
+   }
+  },
+  "arch.roofModule.hip.w9": {
+   "file": "v4_facades/roofModule.hip.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarShingle",
+    "cedarWood",
+    "slateRoof",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 33816,
+   "sha256": "624049b9c3cf335398e19fd183d174432617c0e4502d27ac3884e407c4d6fe53",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "hip",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 376
+   }
+  },
+  "arch.roofModule.hip.w12": {
+   "file": "v4_facades/roofModule.hip.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarShingle",
+    "cedarWood",
+    "slateRoof",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 37564,
+   "sha256": "d889cd7be0f587ca7026b710d2fbdfc2fe47ecfcbf260a96a8bf8e86b3343614",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "hip",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 424
+   }
+  },
+  "arch.roofModule.irimoya.w6": {
+   "file": "v4_facades/roofModule.irimoya.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "lacquerRed",
+    "plasterLime",
+    "slate",
+    "timberFrame",
+    "yoimiBlackTile"
+   ],
+   "bytes": 87672,
+   "sha256": "ef4f3d582a750e8ebed0714986d1b062afb7ed051378f5b5d89ccdfad011764f",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "irimoya",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1092
+   }
+  },
+  "arch.roofModule.irimoya.w9": {
+   "file": "v4_facades/roofModule.irimoya.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "lacquerRed",
+    "plasterLime",
+    "slate",
+    "timberFrame",
+    "yoimiBlackTile"
+   ],
+   "bytes": 87668,
+   "sha256": "e57817470d359c6900ff9b70031fe3743c5c2041e9caa275e73b3f4b1a7b0115",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "irimoya",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1092
+   }
+  },
+  "arch.roofModule.irimoya.w12": {
+   "file": "v4_facades/roofModule.irimoya.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "lacquerRed",
+    "plasterLime",
+    "slate",
+    "timberFrame",
+    "yoimiBlackTile"
+   ],
+   "bytes": 87668,
+   "sha256": "6206d8da3c0edb8ac8d7e308459d45d9c48dd635668575da34af0cef26ca1c4f",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "irimoya",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1092
+   }
+  },
+  "arch.roofModule.shed.w6": {
+   "file": "v4_facades/roofModule.shed.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 38220,
+   "sha256": "904efc5924b44a2be03fbf30ebffa0c9826148ece30835b60d66150760612fd2",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "shed",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 404
+   }
+  },
+  "arch.roofModule.shed.w9": {
+   "file": "v4_facades/roofModule.shed.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 47584,
+   "sha256": "a9bb6c3ac5eb6c2e6b50f15aa5363f4fc84bd29226e96873862d7b1c7b7342ec",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "shed",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 524
+   }
+  },
+  "arch.roofModule.shed.w12": {
+   "file": "v4_facades/roofModule.shed.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "boardwalk",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 59768,
+   "sha256": "a451adb71bbd5a9c859f5d4724fab385f95280d4535cf4832b0d9b47f2245a55",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "shed",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 680
+   }
+  },
+  "arch.roofModule.mansard.w6": {
+   "file": "v4_facades/roofModule.mansard.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "glass",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 52528,
+   "sha256": "d8c7fdad8f776a8b37a6423f482597266920bca1c98cf9f3fc6594b523bd7d95",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "mansard",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 608
+   }
+  },
+  "arch.roofModule.mansard.w9": {
+   "file": "v4_facades/roofModule.mansard.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "glass",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 67036,
+   "sha256": "43268404196a95fa18040a2f399ea14b72c37a1efd1cbeacc16eb0362ff7f7f0",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "mansard",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 792
+   }
+  },
+  "arch.roofModule.mansard.w12": {
+   "file": "v4_facades/roofModule.mansard.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "cedarWood",
+    "glass",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper",
+    "zincRoof"
+   ],
+   "bytes": 81536,
+   "sha256": "a439256588745a088015016eed576fa54c6ebc228b36e0dda008f244ff16f7f1",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "mansard",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 976
+   }
+  },
+  "arch.roofModule.flatTerrace.w6": {
+   "file": "v4_facades/roofModule.flatTerrace.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "cedarWood",
+    "ceramicTile",
+    "clayRoofTile",
+    "copingStone",
+    "plasterLime",
+    "sandstone",
+    "timberFrame"
+   ],
+   "bytes": 60868,
+   "sha256": "2e47e589c5e1eae5b156ebd432a903b0d80ac6dbbb08d6e7d6c357b175002b2a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "flatTerrace",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 664
+   }
+  },
+  "arch.roofModule.flatTerrace.w9": {
+   "file": "v4_facades/roofModule.flatTerrace.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "cedarWood",
+    "ceramicTile",
+    "clayRoofTile",
+    "copingStone",
+    "plasterLime",
+    "sandstone",
+    "timberFrame"
+   ],
+   "bytes": 60864,
+   "sha256": "07d577782afd542e5baf778fc151ed4e6da01de6cb460bde95723d1b9ccb7730",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "flatTerrace",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 664
+   }
+  },
+  "arch.roofModule.flatTerrace.w12": {
+   "file": "v4_facades/roofModule.flatTerrace.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "brick",
+    "cedarWood",
+    "ceramicTile",
+    "clayRoofTile",
+    "copingStone",
+    "plasterLime",
+    "sandstone",
+    "timberFrame"
+   ],
+   "bytes": 60864,
+   "sha256": "1da7f4a67f9103c511295af45c07c536e169d699d3e6c3621e875959f83c7f31",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "flatTerrace",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 664
+   }
+  },
+  "arch.roofModule.dome.w6": {
+   "file": "v4_facades/roofModule.dome.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "cedarWood",
+    "gold",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper"
+   ],
+   "bytes": 95384,
+   "sha256": "dfca2a2c90b4c1770c889b289776c5143016e36c381fef69c8f4e52d366b2a4a",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "dome",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1176
+   }
+  },
+  "arch.roofModule.dome.w9": {
+   "file": "v4_facades/roofModule.dome.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "cedarWood",
+    "gold",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper"
+   ],
+   "bytes": 95380,
+   "sha256": "93c737b894eb8c7a90266f885f5228c7cfcb117899bb0e9fb5dd892acbe1e469",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "dome",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1176
+   }
+  },
+  "arch.roofModule.dome.w12": {
+   "file": "v4_facades/roofModule.dome.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brass",
+    "bronze",
+    "cedarWood",
+    "gold",
+    "slateRoof",
+    "timberFrame",
+    "verdigrisCopper"
+   ],
+   "bytes": 95384,
+   "sha256": "9f7d2e9a931d8fdb66c19aa3c15ee456ff3f3ebd858c7b3a087a486f26818c99",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "dome",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1176
+   }
+  },
+  "arch.roofModule.sawtooth.w6": {
+   "file": "v4_facades/roofModule.sawtooth.w6.glb",
+   "dimensions": [
+    6,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -3.0,
+     0,
+     -4.0
+    ],
+    [
+     3.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "rivetSteel",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 52968,
+   "sha256": "f683d8d06e754656a177018792758432ec80581f31e0f48eeea39da678af634c",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "sawtooth",
+   "size": "w6",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 588
+   }
+  },
+  "arch.roofModule.sawtooth.w9": {
+   "file": "v4_facades/roofModule.sawtooth.w9.glb",
+   "dimensions": [
+    9,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -4.5,
+     0,
+     -4.0
+    ],
+    [
+     4.5,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "rivetSteel",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 73316,
+   "sha256": "8bedb9e75627a1ee7cbe2d83f77bfa6dab0a288313a010d78cd5587e9f5c9cc9",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "sawtooth",
+   "size": "w9",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 848
+   }
+  },
+  "arch.roofModule.sawtooth.w12": {
+   "file": "v4_facades/roofModule.sawtooth.w12.glb",
+   "dimensions": [
+    12,
+    3,
+    8
+   ],
+   "bounds": [
+    [
+     -6.0,
+     0,
+     -4.0
+    ],
+    [
+     6.0,
+     3,
+     4.0
+    ]
+   ],
+   "materials": [
+    "brick",
+    "castIron",
+    "cedarWood",
+    "frostedGlass",
+    "rivetSteel",
+    "timberFrame",
+    "zincRoof"
+   ],
+   "bytes": 93680,
+   "sha256": "98b6944e6270d696d88fc39ad3f926e13160e090aa6ed44d56e634f285c877f1",
+   "part": null,
+   "tier": 2,
+   "lights": [],
+   "pivots": [],
+   "mount": {
+    "socket": [
+     0,
+     0,
+     0
+    ],
+    "axis": "X"
+   },
+   "fallback": "arch.pitchedRoof.t2",
+   "usedBy": [],
+   "family": "roofModule",
+   "variant": "sawtooth",
+   "size": "w12",
+   "anchor": "socket",
+   "walk": "none",
+   "collider": "none",
+   "triangles": {
+    "lod0": 1108
+   }
+  }
+ }
+}

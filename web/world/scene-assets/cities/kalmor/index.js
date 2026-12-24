@@ -7,6 +7,8 @@ export {props} from './props.js'
 export {interiorLayout,buildInfill}
 
 export const cityId='kalmor'
+// 建筑挂点按同一楼板可见性装配场内器物与地契家具，library 无需再加一遍。
+export const rendersFurniture=true
 const districts={"basalt_upper":[100,52],
   "axis_precinct":[96,44],
   "seven_works":[96,56],
@@ -120,7 +122,8 @@ function register(slug,builder,extra={}) {
   const id='mdl.'+cityId+'.'+slug
   entries[id]=Object.freeze({id,...extra,build(k,ctx={}) {
     const timeOfDay=ctx.timeOfDay??(typeof ctx.light==='string'?ctx.light:ctx.localHour??'day')
-    return builder(k,{...extra,...ctx,cityId,id,hookId:id,timeOfDay,lod:ctx.lod??k.lod??2})
+    const draw=ctx.room?.planV4&&slug.endsWith('.i.main')?interior:builder
+    return draw(k,{...extra,...ctx,cityId,id,hookId:id,timeOfDay,lod:ctx.lod??k.lod??2})
   }})
 }
 for(const [slug,[width,depth]] of Object.entries(districts))register('d.'+slug,district,{width,depth})

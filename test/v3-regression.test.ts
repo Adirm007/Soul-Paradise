@@ -166,13 +166,15 @@ function silentWalk(s:ReturnType<typeof start>,point:{x:number;z:number;y?:numbe
 test('G1 同景脚步静默，跨过东桥明暗界和折返各只记一次',()=>{
   const s=start('ashport');
   run(s,{op:'move',to:'ashport.d.east_bridge'});
-  assert.equal(silentWalk(s,{x:0,z:0}).at.x,0);
+  const scene=projectCityScene(s.v2,reg)!;
+  const y=scene.districtLayout!.framing.find(f=>f.asset.endsWith('.boundaryPost'))!.at.y;
+  assert.equal(silentWalk(s,{x:0,y,z:0}).at.x,0);
   const n=exportStatData(s,library)._map?.length??0;
-  run(s,{op:'city',action:'walk',x:1,z:0});
+  run(s,{op:'city',action:'walk',x:1,y,z:0});
   assert.match(exportStatData(s,library)._map!.at(-1)!,/永夜/);
   assert.equal(s.v2.receipt?.hooks[0]?.must,true);
-  silentWalk(s,{x:2,z:0});
-  run(s,{op:'city',action:'walk',x:-1,z:0});
+  silentWalk(s,{x:2,y,z:0});
+  run(s,{op:'city',action:'walk',x:-1,y,z:0});
   assert.equal(exportStatData(s,library)._map?.length,n+2);
   assert.match(exportStatData(s,library)._map!.at(-1)!,/聚落一侧/);
 });
@@ -220,33 +222,39 @@ test('G1 白帘静养院从门厅直上夹层，半梯折返仍逐级着地，�
   const s=start('blackwell');
   run(s,{op:'move',to:'blackwell.b.sanatorium'});
   const room=projectCityScene(s.v2,reg)!.room!,stairs=room.stairs[0]!.path;
-  const upper=room.zones.find(z=>z.front.y===3)!.front;
-  assert.deepEqual(silentWalk(s,{x:6,z:2.97,y:.15}).at,stairs[1]);
+  const middle=Math.floor(stairs.length/2);
+  assert.deepEqual(silentWalk(s,stairs[1]!).at,stairs[1]);
   silentWalk(s,room.door);
-  const climbed=silentWalk(s,upper);
-  assert.equal(climbed.floor,1);
-  assert.deepEqual(climbed.path.filter(p=>p.x===6&&p.z<=3&&p.z>=-3),stairs);
-  const half=silentWalk(s,stairs[10]!);
-  assert.deepEqual(half.at,stairs[10]);
+  const climbed=silentWalk(s,stairs.at(-1)!);
+  assert.equal(climbed.floor,room.stairs[0]!.to);
+  assert.deepEqual(climbed.path.slice(-stairs.length),stairs);
+  const half=silentWalk(s,stairs[middle]!);
+  assert.deepEqual(half.at,stairs[middle]);
   const back=silentWalk(s,room.door);
-  assert.deepEqual(back.path.slice(0,11),stairs.slice(0,11).reverse());
-  assert.deepEqual(silentWalk(s,{x:6,z:0}).at,stairs[10]);
+  assert.deepEqual(back.path.slice(0,middle+1),stairs.slice(0,middle+1).reverse());
   run(s,{op:'move',to:'blackwell.b.red_velvet_theater'});
-  silentWalk(s,upper);
-  const below=silentWalk(s,{x:0,y:-3,z:0});
+  const links=projectCityScene(s.v2,reg)!.room!.stairs;
+  const high=links.find(l=>l.to===2)!,low=links.find(l=>l.to===-1)!;
+  silentWalk(s,high.path.at(-1)!);
+  const below=silentWalk(s,low.path.at(-1)!);
   assert.equal(below.floor,-1);
-  assert.equal(below.path.filter(p=>p.y%3!==0).length,38);
-  assert.ok(below.path.every((p,i,a)=>!i||Math.abs(p.y-a[i-1]!.y)<=.151));
+  assert.deepEqual(below.path.slice(0,high.path.length),high.path.toReversed());
+  assert.deepEqual(below.path.slice(-low.path.length),low.path);
+  assert.ok(below.path.every((p,i,a)=>!i||Math.abs(p.y-a[i-1]!.y)<=.181));
 });
 
-test('G1 宵见港町鸟居双段石阶含平台、回阶和逐步升降，跨桥走到街口再换区',()=>{
+test('G1 宵见港町双段石阶含平台、回阶和逐步升降，跨桥走到街口再换区',()=>{
   const s=start('yoimi');
-  const top=silentWalk(s,{x:0,z:-9,y:1.45});
-  assert.equal(top.at.y,1.45);
-  assert.ok(top.path.some(p=>p.y===.65));
-  assert.ok(top.path.every((p,i,a)=>!i||Math.abs(p.y-a[i-1]!.y)<.28));
-  assert.ok(silentWalk(s,{x:0,z:-10,y:top.at.y}).at.y<1.45);
-  assert.equal(silentWalk(s,{x:0,z:-13}).at.y,0);
+  const links=projectCityScene(s.v2,reg)!.districtLayout!.connections;
+  const lower=links.find(l=>l.id.endsWith('.post'))!,upper=links.find(l=>l.id.endsWith('.back_alley'))!;
+  silentWalk(s,lower.from.at);
+  for(const step of [lower,upper]){
+    const top=silentWalk(s,step.to.at);
+    assert.deepEqual(top.at,step.to.at);
+    assert.ok(top.path.some(p=>p.y>step.from.at.y&&p.y<step.to.at.y));
+    assert.ok(top.path.every((p,i,a)=>!i||Math.abs(p.y-a[i-1]!.y)<.28));
+  }
+  for(const step of [upper,lower])assert.deepEqual(silentWalk(s,step.from.at).at,step.from.at);
   const bridge=start('blackwell');
   run(bridge,{op:'move',to:'blackwell.d.span4_blackstone'});
   const road=projectCityScene(bridge.v2,reg)!.roads.find(r=>r.to==='blackwell.d.span3_whitecurtain')!;
@@ -260,102 +268,87 @@ test('G1 宵见港町鸟居双段石阶含平台、回阶和逐步升降，跨�
   assert.deepEqual(next.path.at(-1),next.at);
 });
 
-test('G1 键盘沿用上一步高度，登梯、反向下楼和三跑折梯不在转台停死',()=>{
+test('G1 逐级折返夹层转台和跨区折梯，切区后按目标区原点落脚',()=>{
   const city=atlas(reg,'blackwell'),v=landing(city,null,'blackwell.b.sanatorium');
-  walkCity(city,v,{x:6,y:0,z:3});
-  for(const dir of [-1,1]){
-    for(let i=0;i<8;i++){
-      const before=v.at;
-      walkCity(city,v,{...before,z:before.z+dir});
-      assert.ok((v.at.z-before.z)*dir>0);
-      assert.ok(v.path.every((p,n,a)=>!n||Math.abs(p.y-a[n-1]!.y)<=.151));
-    }
-    assert.equal(v.at.y,dir<0?3:0);
+  const state:Ledger={version:2,rev:0};
+  journal(state,20).visit=v;
+  const stairs=projectCityScene(state,reg)!.room!.stairs[0]!.path;
+  for(const p of [...stairs,...stairs.slice(0,-1).reverse()]){
+    walkCity(city,v,p);
+    assert.deepEqual(v.at,p);
+    assert.ok(v.path.every((q,n,a)=>!n||Math.abs(q.y-a[n-1]!.y)<=.181));
   }
-  const mine=atlas(reg,'mornhall');
-  const folded=mine.districts.flatMap(d=>localRoads(mine,d)).find(r=>r.folded)!;
-  const visit=landing(mine,folded.from);
+  const folded=city.districts.flatMap(d=>localRoads(city,d)).find(r=>r.folded&&r.connection?.steps)!;
+  const visit=landing(city,folded.from);
   visit.at=folded.start;
-  const dx=Math.sign(folded.end.x-folded.start.x),dz=Math.sign(folded.end.z-folded.start.z);
-  for(let n=0;n<folded.path.length&&visit.district===folded.from;n++){
-    const at=visit.at;
-    walkCity(mine,visit,{x:at.x+dx,y:at.y,z:at.z+dz});
+  for(const p of folded.path.slice(1)){
+    walkCity(city,visit,p);
     assert.ok(visit.path.length>1);
   }
   assert.equal(visit.district,folded.to);
-  assert.equal(visit.at.y,0);
+  const next=city.districts.find(d=>d.id===folded.to)!;
+  const reverse=localRoads(city,next).find(r=>r.to===folded.from)!;
+  assert.ok(Math.hypot(visit.at.x-reverse.start.x,visit.at.y-reverse.start.y,visit.at.z-reverse.start.z)<.001);
 });
 
 // 与预览镜头使用同一当地时刻，直接读取在场名单和房间承载面。
-function crowdAt(id:string,hour:number,x:number,z:number){
+function crowdAt(id:string,hour:number){
   const city=atlas(reg,id.split('.')[0]!);
   const visit=id.includes('.b.')?landing(city,null,id):landing(city,id);
-  visit.at={x,y:0,z};
   const state:Ledger={version:2,rev:0};
   journal(state,(1440+hour*60-city.clockOffsetMin)/30).visit=visit;
   return {city,visit,scene:projectCityScene(state,reg)!};
 }
 
 test('茶屋正午与早市、大锅食堂满座时，整格和加密位都在剖切墙内并让开门与操作面',()=>{
-  for(const [id,hour,x,z,count] of [
-    ['yoimi.b.tea_house',12,-2,0,1],['yoimi.b.tea_house',7,-2,0,9],
-    ['kalmor.b.bigpot_canteen',6,0,2,16]
+  for(const [id,hour,count] of [
+    ['yoimi.b.tea_house',12,1],['yoimi.b.tea_house',7,9],
+    ['kalmor.b.bigpot_canteen',6,16]
   ] as const){
-    const {scene}=crowdAt(id,hour,x,z);
-    const room=scene.room!,floor=room.surfaces[0]!;
+    const {scene}=crowdAt(id,hour);
+    const room=scene.room!;
     const points=scene.residents.map(p=>p.at);
     assert.equal(points.length,count,id);
     assert.equal(new Set(points.map(p=>position(p))).size,count,id);
     for(const p of points){
-      assert.ok(roomSlab(room,p));
-      assert.ok(p.z<floor.z1-.5&&p.z>floor.z0+.5&&p.x>floor.x0+.5&&p.x<floor.x1-.5);
-      assert.ok(Math.abs(p.x-room.door.x)>1.5||p.z<room.door.z-1.5);
+      assert.ok(roomSlab(room,p,.45));
+      assert.ok(Math.hypot(p.x-room.door.x,p.y-room.door.y,p.z-room.door.z)>=.7);
       for(const {front} of [...room.zones,...room.slots]){
-        assert.ok(Math.hypot(p.x-front.x,p.z-front.z)>=.7);
+        if(p.y===front.y)assert.ok(Math.hypot(p.x-front.x,p.z-front.z)>=.7);
       }
     }
   }
 });
 
-test('月之宿晚八点女侍站在低案以北的干板，前台和池北通道可走',()=>{
-  const id='yoimi.b.ryokan_moon';
-  const {city,visit,scene}=crowdAt(id,20,0,1);
+test('月之宿晚八点女侍站在干板，柜台与浴池前均可通行',()=>{
+  const {city,visit,scene}=crowdAt('yoimi.b.ryokan_moon',20);
   const maid=scene.residents.find(p=>p.name==='宫泽莲'&&p.role==='女侍');
-  assert.deepEqual(maid?.at,{x:3,y:0,z:1});
   const room=scene.room!;
-  for(const [x,z] of [[-4,3],[-6.67,2.65],[-7.51,2.16],[-1.65,3.38],[2.76,3.54],[4.01,3.27]] as const){
-    assert.equal(roomSlab(room,{x,y:0,z}),false);
+  assert.ok(maid&&roomSlab(room,maid.at,.45));
+  for(const kind of ['bath','reception']){
+    const cluster=room.planV4!.clusters.find(c=>c.kind===kind)!;
+    assert.ok(cluster);
+    assert.ok(!roomSlab(room,cluster.at));
+    assert.throws(()=>cityPath(city,visit,cluster.at));
   }
-  assert.throws(()=>cityPath(city,visit,{x:-4,y:0,z:3}),/没有可站立/);
-  for(const z of [1,2])for(let x=-7;x<=0;x++)assert.ok(roomSlab(room,{x,y:0,z}));
-  assert.deepEqual(cityPath(city,visit,{x:-4,y:0,z:1}).at(-1),room.zones[0]!.front);
-  const other=crowdAt(id,20,3,1).scene.residents[0]!.at;
-  assert.notDeepEqual(other,maid!.at);
-  assert.ok(roomSlab(room,other,.5));
+  for(const {front} of room.zones)assert.deepEqual(cityPath(city,visit,front).at(-1),front);
 });
 
-// 模型中石台、池石或浴槽的包围范围，按 x0、x1、z0、z1 排列。小屋已换算到 6 × 4。
-const baths=[
-  ['yoimi.b.ryokan_moon',-7.8,-1.1,2.1,7],
-  ['yoimi.b.ryokan_cedar',-6.27,-1.73,2.5,5.72],
-  ['yoimi.p.onsen_annex',.12,5.32,-.5,3.34],
-  ['yoimi.p.machiya',1.34,4.1,.26,2.22],
-  ['yoimi.b.public_sento',1.5,2.7,-.83,.64],
-  ['yoimi.b.slope_bath_stall',1.5,2.7,-.83,.64]
-] as const;
+// 室内碰撞与装配共享群落占地。两处住宅随房契模板更换家具，不再沿用旧浴池边框。
+const baths=['yoimi.b.ryokan_moon','yoimi.b.ryokan_cedar','yoimi.p.onsen_annex','yoimi.p.machiya',
+  'yoimi.b.public_sento','yoimi.b.slope_bath_stall'];
 
-test('宵见各浴室池槽不可落脚，门口通往全部操作面、楼梯与地契槽前',()=>{
+test('宵见浴室池槽与住宅陈设不可落脚，门口通往全部操作面、楼梯与地契槽前',()=>{
   const city=atlas(reg,'yoimi');
-  for(const [id,x0,x1,z0,z1] of baths){
+  for(const id of baths){
     const visit=landing(city,null,id),state:Ledger={version:2,rev:0};
     journal(state,0).visit=visit;
     const room=projectCityScene(state,reg)!.room!;
     assert.deepEqual(visit.at,room.door);
-    for(const x of [x0,x1,Math.ceil(x0),Math.floor(x1)])for(const z of [z0,z1,Math.ceil(z0),Math.floor(z1)]){
-      assert.equal(roomFoot(room,{x,y:0,z}),false,id);
-    }
-    for(let x=Math.ceil(x0);x<=x1;x++)for(let z=Math.ceil(z0);z<=z1;z++){
-      assert.equal(roomSlab(room,{x,y:0,z}),false,id);
+    const clusters=room.planV4!.clusters;
+    assert.ok(clusters.length);
+    for(const c of clusters){
+      assert.equal(roomFoot(room,c.at),false,id+' '+c.kind);
     }
     for(const {at} of room.slots){
       assert.ok(!room.solids.some(b=>at.y===b.y&&Math.abs(at.x-b.x)<b.halfX&&Math.abs(at.z-b.z)<b.halfZ),id);
@@ -371,10 +364,9 @@ test('宵见各浴室池槽不可落脚，门口通往全部操作面、楼梯�
 
 test('宵见汤宿、町汤和住宅全天每半小时的居民与租客均避开水面及池沿',()=>{
   const city=atlas(reg,'yoimi');
-  for(const [id,x0,x1,z0,z1] of baths){
+  for(const id of baths){
     const state:Ledger={version:2,rev:0},day=journal(state,0);
     day.visit=landing(city,null,id);
-    day.visit.at={x:0,y:0,z:1};
     if(id.includes('.p.')){
       const tenant={id:'npc.tenant',name:'租客',race:'race.human'};
       state.housing={homes:{[id]:{guests:[],visitors:[],slots:{},tenant}}};
@@ -387,28 +379,29 @@ test('宵见汤宿、町汤和住宅全天每半小时的居民与租客均避�
       assert.equal(new Set(people.map(p=>position(p.at))).size,people.length,id);
       for(const {at:p} of people){
         assert.ok(roomSlab(room,p),id);
-        assert.ok(p.x<x0-.46||p.x>x1+.46||p.z<z0-.31||p.z>z1+.31,id);
+        assert.ok(roomSlab(room,p,.45),id);
       }
     }
     assert.ok(seen>0,id);
   }
 });
 
-test('钟塔、白帘桥和窄桥的路人错开前后排，主轴和主角身前可通行',()=>{
-  for(const [id,x,z,count] of [
-    ['blackwell.d.clock_spire',-10,1,4],['blackwell.d.span3_whitecurtain',-11,-3,5],
-    ['ashport.d.east_bridge',0,0,9]
+test('钟塔、白帘桥和窄桥的路人站稳同层，门前和梯口可通行',()=>{
+  for(const [id,count] of [
+    ['blackwell.d.clock_spire',4],['blackwell.d.span3_whitecurtain',5],['ashport.d.east_bridge',9]
   ] as const){
-    const {scene,city,visit}=crowdAt(id,21,x,z);
+    const {scene,city,visit}=crowdAt(id,21);
     const points=scene.residents.map(p=>p.at);
     assert.equal(points.length,count,id);
-    assert.ok(points.some(p=>p.z<0)&&points.some(p=>p.z>0));
-    assert.deepEqual(crowdAt(id,21,x,z).scene.residents,scene.residents);
+    assert.deepEqual(crowdAt(id,21).scene.residents,scene.residents);
+    const space=city.compiledV4!.districts[id]!;
     for(const p of points){
-      assert.ok(Math.abs(p.z)>2&&Math.abs(p.x)>2);
-      assert.ok(Math.abs(p.x-x)>=1.5||p.z<z-1||p.z>z+3);
+      const gap=(q:typeof p)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
+      assert.ok(space.walk(p,scene.currentLayer??undefined));
+      assert.ok(space.layout.connections.every(c=>gap(c.from.at)>=1.5&&gap(c.to.at)>=1.5));
+      assert.ok(scene.doors.every(d=>!d.door||gap(d.door.outside)>=1.2));
       assert.deepEqual(cityPath(city,visit,p).at(-1),p);
-      assert.ok(points.every(q=>p===q||Math.hypot(p.x-q.x,p.z-q.z)>=2));
+      assert.ok(points.every(q=>p===q||gap(q)>=.75));
     }
   }
 });

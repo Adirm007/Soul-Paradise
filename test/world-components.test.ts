@@ -725,11 +725,13 @@ test('独立上厅先查顶板和外墙。柱间五联拱的实色、铅条、�
   assert.ok(!openingsFor(s,d).some(w=>w.tracery));
 });
 
-test('野地的山口、灯外遮蔽、桥边横移和高台来自同一布局。无光时不给出高桥与岩脊',()=>{
+import {restoreCreek} from './fixtures/wild-route.ts';
+test('旧档野地的山口、灯外遮蔽、桥边横移和高台来自同一布局。无光时不给出高桥与岩脊',()=>{
   const s=create('穿石谷',library);
   const read=()=>observe(s,library);
   assert.ok(resolve(s,{type:'lamp'},library).turn);
   assert.ok(resolve(s,read().exits.find(e=>e.kind==='boundary')!.action,library).turn);
+  restoreCreek(s,library);
   const land=here(s).space,seen=read();
   assert.equal(seen.wilderness?.landmark,null);
   const hike=(toDeck:string)=>{

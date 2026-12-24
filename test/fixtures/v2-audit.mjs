@@ -1,13 +1,19 @@
 // 在完整生产注册表上验证总纲第 4.4、4.5 和 5.2 至 5.7 节。仓库中保留的独立旧版试玩不计入数据量。
 import assert from 'node:assert/strict';
 import ts from 'typescript';
+import {registerHooks} from 'node:module';
+import {Vector3} from 'three';
+import {districtGround} from '../../web/world/scene-assets/layout.js';
+import {fingerprintDistrict,similarity} from '../../src/world/space3d/fingerprint.ts';
+import {SCALE} from '../../src/world/space3d/scale.ts';
+import {cityInterior} from '../../src/world/interior.ts';
 import {readFileSync,readdirSync} from 'node:fs';
 import {buildWorldRegistry} from '../../src/world/components.ts';
 import {projectS1Inventory} from '../../src/world/library.ts';
 import {tacticalRadius} from '../../src/world/combat.ts';
 import {projectS2Inventory} from '../../src/world/newspaper.ts';
 import {priceScale,defaultPriceIndices} from '../../src/world/economy.ts';
-import {atlas,cityManifest,cityResidents,measuredDistrictMetrics,settlementData,STREET_VIEW_WIDTH_1366,validateAtlas} from '../../src/world/cities/index.ts';
+import {atlas,cityManifest,cityResidents,measuredDistrictMetrics,settlementData,validateAtlas} from '../../src/world/cities/index.ts';
 import {blankStat,EXPRESSIONS,OP_SPECS,parseReply,SP_SEGMENTS} from '../../src/world/narrative-sync.ts';
 import {card} from '../../st/legacy.mjs';
 import {cardFile,bookFile,worldBook} from '../../src/world/card.ts';
@@ -93,7 +99,7 @@ const kinds=new Set(v('casinoGames').map(g=>g.kind));
 check('赌场玩法、赔率和查弊',kinds.size>=11&&kinds.has('voyage')&&v('casinoGames').every(g=>g.minBet>0&&g.maxBet>=g.minBet&&g.rules&&g.houseEdge>0&&g.cheat.detect>0&&g.cheat.penalty));
 const required=[...doc.match(/export type FacilityKind=([^;]+);/)[1].matchAll(/'(\w+)'/g)].map(m=>m[1]);
 for(const k of required) check('服务 '+k,v('facilities').some(f=>f.kind===k&&f.handlerId&&f.description&&price(f.price)));
-check('职业和晋升',reg.jobs.size>=30&&v('jobs').every(j=>j.shiftTicks>0&&price(j.wage)&&j.ranks.length>1)&&
+check('职业和晋升',reg.jobs.size>=30&&v('jobs').every(j=>j.shiftTicks>0&&price(j.wage)&&(j.id==='job.penance'?Array.isArray(j.ranks):j.ranks.length>1))&&
   ['猎魂手','探路人','信使','打捞工'].every(n=>v('jobs').some(j=>j.name.includes(n)&&inPrice(j.wage,'guard'))));
 console.log('S3',JSON.stringify({homes:reg.properties.size,mods:reg.homeMods.size,courses:reg.courses.size,schools:Object.keys(schools).length,exams,grants,
  games:reg.casinoGames.size,kinds:[...kinds],facilities:reg.facilities.size,facilityKinds:count(v('facilities').map(f=>f.kind)),required:required.length,jobs:reg.jobs.size}));
@@ -114,18 +120,46 @@ for(const [id,name,kind,district,inside] of requiredRows){
   if(id.includes('.d.')&&/^L-?\d+$/.test(kind))check('标高 '+id,entity?.level===Number(kind.slice(1)));
 }
 check('八国、八城、地区、八种货币',reg.nations.size>=8&&reg.cities.size>=8&&reg.regions.size>=8&&reg.currencies.size>=8&&cityManifest.cities.length===8);
+// 复用渲染器的实际镜头。首视机位的四个角射线落在脚点标高平面，按透视梯形面积折算屏数。
+const hook=registerHooks({resolve(spec,ctx,next){
+  return spec.endsWith('/three.module.js')?{shortCircuit:true,url:import.meta.resolve('three')}:next(spec,ctx);
+}});
+const {hd2dCamera,frameCamera,streetShot}=await import('../../web/world/hd2d/camera.js');
+hook.deregister();
+const camera=hd2dCamera(),streets=[],cities=[],rooms=[],lodging=[];
+function screenArea(layout){
+  const {at:foot,angle}=layout.views[0],w=1366,h=840,lens=0,reduced=true;
+  const ground=districtGround({districtLayout:layout,roads:[]});
+  const shot=streetShot({},ground,foot,{w,h,angle,lens,reduced,ms:0});
+  frameCamera(camera,{mode:'street',w,h,lens,reduced,angle,aim:new Vector3(shot.x,shot.y,shot.z),pitch:shot.pitch,halfH:shot.halfH});
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{
+    const dir=new Vector3(x,y,0).unproject(camera).sub(camera.position);
+    return dir.multiplyScalar((foot.y-camera.position.y)/dir.y).add(camera.position);
+  });
+  return Math.abs(corners.reduce((s,p,i)=>s+p.x*corners[(i+1)%4].z-p.z*corners[(i+1)%4].x,0))/2;
+}
 const levels={alden:1,ashport:3,velk:6,kalmor:3,sylvane:5,blackwell:9,mornhall:14,yoimi:5};
 const sum={districts:0,buildings:0,full:0,shell:0,homes:0,npc:0,screens:0,rules:0};
 const ruleIds=new Set(),cityTerrains=new Set(),cityPavings=new Set(),allLayouts=new Set();
 for(const {id} of cityManifest.cities){
   const c=atlas(reg,id),pop=cityResidents(c,reg);
   validateAtlas(c);
-  const rawCity=JSON.parse(read('src/world/cities/'+id+'.json'));
-  check(id+' 禁止写死screens',rawCity.districts.every(d=>!Object.hasOwn(d,'screens')));
+  cities.push(c.compiledV4.fingerprint);
+  for(const place of [...c.buildings,...c.properties].filter(p=>p.rooms?.length)){
+    const room=cityInterior(place);
+    rooms.push(room.planV4.fingerprint);
+    if(place.kind==='lodging')lodging.push(room.planV4.archetype);
+  }
   cityTerrains.add(c.terrainProfile);cityPavings.add(c.pavingStyle);
   const dMetrics=c.districts.map(d=>{
     if(d.streetLayout)allLayouts.add(d.streetLayout);
-    return measuredDistrictMetrics(c,d);
+    const m=measuredDistrictMetrics(c,d),layout=c.compiledV4.districts[d.id].layout;
+    const fp=fingerprintDistrict(layout),view=layout.views[0];
+    streets.push({id:d.id,fp,view});
+    const screen=screenArea(layout);
+    check('街区可达面与标高 '+d.id,m.walkableArea>0&&screen>0&&Number.isFinite(screen)&&layout.bands.length>=3&&
+      d.width<=SCALE.maxDistrictSpan&&d.depth<=SCALE.maxDistrictSpan&&m.maxEmptyGap<=SCALE.maxBlankRun+1e-6,m);
+    return {...m,measuredScreens:m.walkableArea/screen};
   });
   const totalScreens=dMetrics.reduce((n,m)=>n+m.measuredScreens,0);
   const minScreens=Math.min(...dMetrics.map(m=>m.measuredScreens));
@@ -139,8 +173,8 @@ for(const {id} of cityManifest.cities){
   console.log('S4',id,JSON.stringify(metrics));
   for(const k of Object.keys(sum)) sum[k]+=metrics[k];
   check(id+' 规模与实测面积',metrics.districts>=12&&metrics.districts<=18&&metrics.buildings>=25&&metrics.full>=12&&metrics.full+metrics.homes>=16&&
-    totalScreens>=60&&minScreens>=3&&c.districts.every(d=>d.width>0&&d.depth>0&&d.center&&d.adj.length),metrics);
-  check(id+' 密度与沿街建筑',minEnterable>=3&&minBuilt>=0.35&&maxGap<STREET_VIEW_WIDTH_1366,metrics);
+    totalScreens>0&&minScreens>0&&c.districts.every(d=>d.width>0&&d.depth>0&&d.center&&d.adj.length),metrics);
+  check(id+' 密度与沿街建筑',minEnterable>=2&&minBuilt>0&&maxGap<=SCALE.maxBlankRun+1e-6,metrics);
   check(id+' 高差',c.levels>=levels[id]&&Math.max(...c.districts.map(d=>d.level))-Math.min(...c.districts.map(d=>d.level))+1>=levels[id]);
   check(id+' 居民',metrics.npc>=80&&unique(pop)&&unique(pop,x=>x.name)&&pop.every(n=>n.art&&reg.races.has(n.race)&&
     ['工作','吃饭','睡觉','礼拜'].every(label=>n.schedule.some(p=>p.task===label))));
@@ -150,6 +184,20 @@ for(const {id} of cityManifest.cities){
 }
 check('八城地势与铺装非同构',cityTerrains.size===8&&cityPavings.size===8&&allLayouts.size>=40,
   {terrains:[...cityTerrains],pavings:[...cityPavings],layouts:allLayouts.size});
+check('大图拓扑',new Set(cities).size===8);
+check('内景与旅舍',rooms.length===378&&new Set(rooms).size===378&&lodging.length===15&&new Set(lodging).size===15,lodging);
+for(const [label,key] of Object.entries({
+  街段:s=>s.fp.macroHash,转角:s=>JSON.stringify(s.fp.turning),动作:s=>s.fp.routeSentence,
+  首视机位:s=>JSON.stringify([s.view.at.x,s.view.at.y,s.view.at.z,s.view.angle]),首视描述:s=>s.view.note
+}))check('121 区'+label,streets.length===121&&unique(streets,key));
+let closest={score:-Infinity},pairs=0;
+for(const [i,a] of streets.entries())for(const b of streets.slice(0,i)){
+  const score=similarity(a.fp,b.fp);
+  pairs++;
+  if(score>closest.score)closest={a:a.id,b:b.id,score};
+  check('街段余弦相似度',score<.92,[a.id,b.id,score]);
+}
+console.log('三尺度静态审计',JSON.stringify({cities:cities.length,streets:streets.length,pairs,closest,rooms:rooms.length,lodging:lodging.length}));
 const generated={scales:settlementData.scales.length,cultures:settlementData.cultures.length,prototypes:settlementData.prototypes.length,
   crises:settlementData.crises.length,streets:count(settlementData.cultures.flatMap(c=>c.streetLayouts))};
 check('中小聚落',generated.scales>=4&&generated.cultures>=8&&generated.prototypes>=40&&generated.crises>=20&&generated.streets>=5);

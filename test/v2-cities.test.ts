@@ -7,17 +7,23 @@ import {newWorldState,type WorldState} from '../src/world/scene.ts';
 import {library} from '../src/world/library.ts';
 import {advanceS4,resolveS4,resolveCityMove,projectS4,projectCityScene,generateSettlement,s4Menu,
   atlas,validateAtlas,settlementData} from '../src/world/cities/index.ts';
+import {roomSlab,roomSpan,mapLegacyInterior} from '../src/world/interior.ts';
+import {isolatedGallery,cityPath} from '../src/world/town.ts';
+import {migrateJournal,rollbackLayout} from '../src/world/space3d/legacy.ts';
+import {journal,landing} from '../src/world/cities/index.ts';
+import {edition} from '../src/world/game.ts';
 import {resolveS2} from '../src/world/newspaper.ts';
 import {s3Menu} from '../src/world/life-sim.ts';
 import {reg,traveler,turn,start,run,view} from './fixtures/v2-world.ts';
 
 test('从每个开局点实际走遍 121 区段、362 座建筑与 34 处房产。双向通行、室内楼梯、井笼和越界拒绝',()=>{
-  let districts=0,buildings=0,homes=0,rooms=0,stairs=0,lifts=0;
+  let districts=0,buildings=0,homes=0,rooms=0,stairs=0,lifts=0,transfers=0,doorsAbove=0,slots=0;
+  const fingerprints=new Set<string>();
   for(const c of reg.cities.values()){
     const city=atlas(reg,c.id),s=traveler(c.id);
     assert.equal(s.where.district,city.entry);
-    const go=(state:WorldState,op:WorldOp)=>turn(resolveS4,state,op,22).state as WorldState;
-    const move=(to:string)=>turn(resolveCityMove,s,{op:'move',to},22).state as WorldState;
+    const go=(state:WorldState,op:WorldOp)=>turn(resolveS4,state,op,20).state as WorldState;
+    const move=(to:string)=>turn(resolveCityMove,s,{op:'move',to},20).state as WorldState;
     turn(resolveS4,s,{op:'city',action:'walk',x:800,z:0},22,'远方',false);
     turn(resolveS4,s,{op:'city',action:'start',city:c.id},22,'重选',false);
     for(const d of city.districts){
@@ -27,17 +33,32 @@ test('从每个开局点实际走遍 121 区段、362 座建筑与 34 处房产�
       assert.ok(!p.generated&&p.cityId===c.id);
       assert.deepEqual(p.residents,projectS4(at,reg).present);
       assert.ok(p.map.length===city.districts.length);
+      const space=city.compiledV4!.districts[d.id]!;
+      assert.equal(p.layoutVersion,4);
+      assert.ok(p.cityOverview!.outline[d.id]!.length>=3);
+      assert.ok(space.layout.fingerprint);
+      fingerprints.add(space.layout.fingerprint);
       districts++;
       for(const near of d.adj){
         const across=go(at,{op:'city',action:'go',district:near});
         assert.equal(across.where.district,near);
-        const reverse=go(across,{op:'city',action:'go',district:d.id});
-        assert.equal(reverse.where.district,d.id);
+        if(city.districts.find(b=>b.id===near)!.adj.includes(d.id)){
+          const reverse=go(across,{op:'city',action:'go',district:d.id});
+          assert.equal(reverse.where.district,d.id);
+        }
       }
-      for(const [floor,y] of (d.stops??[]).entries())if(floor>0){
+      for(const [floor,y] of (d.stops??[]).entries()){
         const above=go(at,{op:'city',action:'stop',floor});
-        assert.equal(projectCityScene(above,reg)!.at.y,y);
-        assert.equal(projectCityScene(go(above,{op:'city',action:'stop',floor:0}),reg)!.at.y,0);
+        const station=projectCityScene(above,reg)!;
+        assert.equal(station.at.y,y);
+        const menu=s4Menu(above,reg).map(a=>a.op);
+        for(const [to,height] of d.stops!.entries()) if(to!==floor){
+          assert.ok(menu.some(op=>op.action==='stop'&&op.floor===to),d.id);
+          assert.equal(projectCityScene(go(above,{op:'city',action:'stop',floor:to}),reg)!.at.y,height);
+          transfers++;
+        }
+        if(isolatedGallery(city,d,station.at))
+          assert.ok(!menu.some(op=>op.action==='enter'||op.action==='go'));
         lifts++;
       }
       for(const front of p.doors){
@@ -46,13 +67,32 @@ test('从每个开局点实际走遍 121 区段、362 座建筑与 34 处房产�
         const scene=projectCityScene(inside,reg)!;
         assert.equal(scene.district,d.id);
         if(!front.door){assert.deepEqual(scene.at,front.at);continue;}
-        if(front.solid)assert.deepEqual(front.door.outside,{...front.at,z:front.at.z+Math.round(Math.cos(front.yaw))});
+        const lot=space.layout.lots.find(l=>l.owner===front.id)!;
+        const {outside,threshold,surface,facing}=lot.door!;
+        assert.deepEqual(front.door.outside,outside);
+        const layer=space.layout.surfaces.find(s=>s.id===surface)!.layer;
+        assert.equal(space.walk(outside,layer)?.surface,surface);
+        const yaw=Math.atan2(outside.x-threshold.x,outside.z-threshold.z);
+        for(const orientation of [lot.yaw,facing,front.yaw])
+          assert.ok(Math.cos(orientation-yaw)>=Math.cos(Math.PI/12),lot.owner);
         rooms++;
         assert.equal(scene.room?.id,front.door.room);
-        const room=scene.room!,base=room.surfaces[0]!;
-        assert.ok(base.x1-base.x0>=12 && base.z1-base.z0>=10,room.id);
-        assert.ok(room.subRooms.length>=2 && room.corridors.length && room.partitions.length,room.id);
-        assert.ok(room.partitions.some(w=>w.openings.some(o=>o.width>=2)),room.id);
+        const room=scene.room!,plan=room.planV4!;
+        const points=plan.slabs.flatMap(s=>s.outline);
+        const extent=(key:'x'|'z')=>Math.max(...points.map(p=>p[key]))-Math.min(...points.map(p=>p[key]));
+        assert.deepEqual([extent('x'),extent('z')],plan.size);
+        assert.ok(room.subRooms.length&&room.corridors.length&&plan.rooms.length,room.id);
+        assert.equal(room.partitions.length,plan.openings.length);
+        assert.ok([...plan.openings,...plan.stairs].every(o=>o.width>=.9));
+        assert.ok(roomSlab(room,room.door));
+        if(room.slots.length){
+          const visit=landing(city,null,front.id);
+          for(const [i,slot] of room.slots.entries()){
+            assert.ok(roomSpan(room,i+1,1),room.id);
+            assert.deepEqual(cityPath(city,visit,slot.front).at(-1),slot.front);
+            slots++;
+          }
+        }
         assert.deepEqual(scene.at,front.door.inside);
         assert.equal(inside.where.building,front.id);
         const levels=new Map([[0,inside]]);
@@ -66,18 +106,24 @@ test('从每个开局点实际走遍 121 区段、362 座建筑与 34 处房产�
           stairs++;
         }
         for(const z of scene.room!.zones){
-          const inFront=go(levels.get(z.front.y/3)!,{op:'city',action:'walk',...z.front});
+          const slab=plan.slabs.find(b=>b.y===z.front.y)!;
+          assert.ok(roomSlab(room,z.front),room.id);
+          const inFront=go(levels.get(slab.floor)!,{op:'city',action:'walk',...z.front});
           assert.deepEqual(projectCityScene(inFront,reg)!.at,z.front);
         }
         const back=go(inside,{op:'city',action:'exit'});
-        assert.deepEqual(projectCityScene(back,reg)!.at,front.door.outside);
+        assert.deepEqual(projectCityScene(back,reg)!.at,outside);
+        if(outside.y!==0) doorsAbove++;
+        const reentered=go(back,{op:'city',action:'enter',building:front.id});
+        assert.deepEqual(projectCityScene(reentered,reg)!.at,plan.door.inside);
       }
     }
     const later=advanceS4(s,reg,30);
     assert.notEqual(projectCityScene(later,reg)!.localClock,projectCityScene(s,reg)!.localClock);
   }
   assert.deepEqual({districts,buildings,homes,rooms},{districts:121,buildings:362,homes:34,rooms:378});
-  assert.ok(stairs>=34 && lifts>0);
+  assert.ok(stairs>=34 && doorsAbove>0);
+  assert.deepEqual([fingerprints.size,lifts,transfers,slots],[121,55,372,424]);
 });
 
 test('四种规模、六类街网在八种文化区均按种子复现。建筑、房产和可办业务属于当前存档',()=>{
@@ -201,4 +247,46 @@ test('隔离外部 JSON 包首次载入第九城、第九国和独立受祷者�
   assert.ok(sworn.verdict.ok,sworn.verdict.why);
   assert.equal((sworn.state as WorldState).pc.faith.primary,'deity.ferry');
   assert.ok(!reg.cities.has('reedport')&&!reg.deities.has('deity.ferry'));
+});
+
+test('v1.1.0 原账本按旧房间和门外点投影，双向回退和失败回滚保留原件与槽号',()=>{
+  assert.equal(edition(library),'world-v2-f0daca78e960045b7739e56744c86fd360de0e331e32df5b1eab4a4cabbf0281');
+  const city=atlas(reg,'yoimi'),owner='yoimi.p.onsen_annex';
+  const entry=landing(city,null,owner),door=city.compiledV4!.layout.legacy.doors[owner]!;
+  const s=traveler(city.id),j=journal(s,20);
+  delete j.layout;
+  const before={x:-6,y:3,z:8};
+  j.visit={city:city.id,district:entry.district,owner,at:before,path:[before],previousPath:[before]};
+  j.returnTo={city:city.id,district:entry.district,at:door.v3,via:owner+'.door',path:[door.v3]};
+  const original=structuredClone(j),copy=structuredClone(j);
+  assert.ok(migrateJournal(copy,city,mapLegacyInterior));
+  assert.deepEqual(copy.visit!.path,[]);
+  assert.equal(copy.visit!.previousPath,undefined);
+  assert.deepEqual(copy.returnTo!.at,door.v4);
+  assert.equal(copy.layout?.[city.id],4);
+  assert.deepEqual(j,original);
+  const current=structuredClone(copy);
+  assert.ok(migrateJournal(copy,city,mapLegacyInterior));
+  assert.deepEqual(copy,current);
+  rollbackLayout(copy,city.id);
+  assert.deepEqual(copy.visit,original.visit);
+  assert.deepEqual(copy.returnTo,original.returnTo);
+  const broken=structuredClone(original);
+  broken.returnTo!.district='missing';
+  assert.equal(migrateJournal(broken,city,mapLegacyInterior),false);
+  assert.equal(broken.layoutRollback?.[city.id],true);
+  assert.deepEqual(broken.visit,original.visit);
+  assert.deepEqual(broken.returnTo!.path,[door.v3]);
+
+  const mod=[...reg.homeMods.values()].find(m=>m.slots===1)!.id;
+  Object.assign(s,{housing:{homes:{[owner]:{guests:[],visitors:[],slots:{[mod]:28}}}}});
+  const projected=projectCityScene(s,reg)!;
+  assert.ok(roomSlab(projected.room!,projected.at));
+  assert.equal(projected.room!.slots.length,28);
+  assert.deepEqual(projected.furniture[0]!.slots,[projected.room!.slots[27]]);
+  assert.deepEqual(j,original);
+  const exit=turn(resolveCityMove,s,{op:'move',to:entry.district},20).state;
+  assert.equal(projectCityScene(exit,reg)!.room,null);
+  const inside=turn(resolveCityMove,exit,{op:'move',to:owner},20).state;
+  assert.deepEqual(projectCityScene(inside,reg)!.furniture,projected.furniture);
 });

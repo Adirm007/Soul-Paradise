@@ -1,7 +1,7 @@
 import { inkBounds,tokenFrame } from './sprites.js';
 import { drawing,frameAt,prepareArt,sampleActor } from './atlas.js';
 import {loadCity} from './scene-catalog.js';
-import {cityTargets} from './scene-assets/layout.js';
+import {cityTargets,districtGround,roomFloorAt,inRing} from './scene-assets/layout.js';
 import {artOf} from './characters/catalog.js';
 import { horizon,skyFor } from './landscape.js';
 import { createSketch } from './flat.js';
@@ -14,7 +14,8 @@ const smooth=t=>t*t*(3-2*t);
 const clamp=t=>Math.min(1,Math.max(0,t));
 // 保留一小段侧墙，主视方向接近街道正面。简图仍用正交四向。
 const streetYaw=.236;
-const toAngle=t=>streetYaw+t*quarter;
+const entryYaw=c=>c?.districtLayout?.views?.[0]?.angle??streetYaw;
+const toAngle=(t,c)=>entryYaw(c)+t*quarter;
 const face=(p,q)=>Math.atan2(q.x-p.x,q.z-p.z);
 const actorKey=(m,scene)=>m.jobId??m.person??(m.role==='foe'?scene.trouble?.foe?.id:null)??
   [scene.frame?.layout,scene.here.id,m.role,pos(m)].join('/');
@@ -205,6 +206,12 @@ export async function startStage(onSelect,fetchPicture) {
   const quality=preference('quality',['auto','standard','compact','coarse'],signal,refresh);
   const cityCanvas=$('cityView'),planView=citySketch(flat);
   let city,assets,cityWalk,cityLayer,waitingAssets=false,loading=0;
+  let holdBatch,cityHold;
+  function releaseCityHold() {
+    const release=cityHold;
+    cityHold=undefined;
+    release?.();
+  }
   const labels=$('doorLabels'),survey=$('survey');
   let wide=false,labelPoints=[];
   const motion=preference('motion',['auto','reduced'],signal,refresh);
@@ -251,7 +258,7 @@ export async function startStage(onSelect,fetchPicture) {
     done();
   }
   function aim(final=false) {
-    const ms=clock.now(),next=toAngle(turn);
+    const ms=clock.now(),next=toAngle(turn,current?.cityScene);
     const offset=Math.atan2(Math.sin(next-angle),Math.cos(next-angle));
     if(final || limited() || !current) {
       angle=next;lens=Number(near);orbit=undefined;
@@ -265,8 +272,12 @@ export async function startStage(onSelect,fetchPicture) {
     w=stage.clientWidth;h=stage.clientHeight;
     if(!w || !h) {
       settle(clock.now(),true);
+      releaseCityHold();
       clock.suspend();mode?.suspend();mode=undefined;return;
     }
+    // flush 会同步切到简图并卸下旧街区。连续改道仍沿用这一票，直到新街区画完。
+    if(waitingAssets && city && mode===city && !manual && !failed && !city.lost())
+      cityHold??=holdBatch('hd2d');
     clock.profile(qualityFor(),limited());
     clock.resume();
     // 步行全程已有可见舞台和唯一的动画时钟，回执先排队，保留即将到来的浏览器绘制。
@@ -291,7 +302,7 @@ export async function startStage(onSelect,fetchPicture) {
       worldFoot:pos(inWorld(current.scene)),layout:scene.frame?.layout??'',section:scene.frame?.section??'',
       scene:scene.frame?.scene??'',phase:scene.calendar?.phase??here.sky,season:scene.calendar?.season??''});
     if(!compass) return;
-    const a=flatMode?angle-streetYaw:Math.atan2(Math.sin(angle),Math.cos(angle)*.46);
+    const a=flatMode?(current?.cityScene?.districtLayout?angle:angle-streetYaw):Math.atan2(Math.sin(angle),Math.cos(angle)*.46);
     compass.querySelector('svg').style.transform='rotate('+a+'rad)';
     const dist=compass.offsetWidth*.55;
     compass.querySelector('b').style.transform='translate(-50%,-50%) translate('+Math.sin(a)*dist+'px,'+(-Math.cos(a)*dist)+'px)';
@@ -310,7 +321,7 @@ export async function startStage(onSelect,fetchPicture) {
       if(!point || reduced) cityWalk=undefined;
       const c=current.cityScene,player=cityWalk?point.at:c.at;
       // 走到梯井再切地下剖面。模型只按整层装配，不能每升一级就重建整条街。
-      const floor=c.room?Math.floor(player.y/3):data.ground.gallery?c.floor:0;
+      const floor=c.room?roomFloorAt(c.room,player.y):data.ground.gallery||c.districtLayout?c.floor:0;
       if(floor===c.floor) cityLayer=null;
       else if(cityLayer?.snapshot.cityScene.floor!==floor) {
         const cityScene={...c,floor};
@@ -352,6 +363,7 @@ export async function startStage(onSelect,fetchPicture) {
     const simple=frame.quality==='flat';
     const urban=frame.snapshot.cityScene;
     const next=urban?(simple?planView:city):(simple?sketch:renderer),map=simple?flat:urban?cityCanvas:canvas;
+    if(cityHold && (!urban || manual || failed || city.lost())) releaseCityHold();
     const switched=mode!==next;
     if(switched) {
       mode?.suspend();mode=next;
@@ -369,7 +381,10 @@ export async function startStage(onSelect,fetchPicture) {
     let cost;
     try {
       cost=mode.draw(frame.snapshot,frame.data,frame)??{};
+      // city.draw 返回时 cityChunk 已持有自己的引用，模块载入完成本身不代表接手。
+      if(cityHold && mode===city && !waitingAssets) releaseCityHold();
     } catch(error) {
+      releaseCityHold();
       if(simple) throw error;
       failed=true;
       console.warn('立体地图已暂停，切换到同一现场的简图',error);
@@ -411,6 +426,7 @@ export async function startStage(onSelect,fetchPicture) {
   crossing.onclick=skip;
   cityCanvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
+    releaseCityHold();
     if(!closed) refresh();
   },{signal});
   cityCanvas.addEventListener('webglcontextrestored',()=>{
@@ -418,6 +434,7 @@ export async function startStage(onSelect,fetchPicture) {
   },{signal});
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();
+    releaseCityHold();
     if(closed) return;
     settle(clock.now(),true);
     if(mode===renderer) {mode?.suspend();mode=undefined;}
@@ -446,7 +463,9 @@ export async function startStage(onSelect,fetchPicture) {
   survey.onclick=()=>{
     if(survey.hidden) return;
     if(near) $('near').click();
-    surveyMode(!wide);refresh();
+    surveyMode(!wide);
+    // 切换俯瞰会重装整个街区，交给同一条渲染时钟，避免在点击事件内编译材质。
+    clock.invalidate();
   };
   $('near').onclick=()=>{
     surveyMode(false);
@@ -469,6 +488,7 @@ export async function startStage(onSelect,fetchPicture) {
   observer.observe(stage);
   function pause(release) {
     paused=true;
+    releaseCityHold();
     settle(clock.now(),true);cue=blend=undefined;
     aim(true);clock.suspend();
     if(release) {
@@ -497,7 +517,8 @@ export async function startStage(onSelect,fetchPicture) {
       return;
     }
     const {scene,scene:{space}}=current;
-    const x=e.offsetX,y=e.offsetY;
+    // 悬停可带小数，点击按 CSS 像素取整。让提示与点击在同一像素取样。
+    const x=Math.round(e.offsetX),y=Math.round(e.offsetY);
     const object=mode.pick(x,y),project=mode.project;
     if(current.cityScene) return object;
     if(object?.role==='foe' && data.cells[0]?.tactical!=null) {
@@ -637,19 +658,32 @@ export async function startStage(onSelect,fetchPicture) {
       const committed=!changedAvatar && moving && before && before.saveId===snapshot.saveId && before.branchId===snapshot.branchId &&
         before.state.version+1===snapshot.state.version;
       const sequence=++loading;
+      stage.toggleAttribute('data-camp',!!snapshot.scene.shelter?.beds?.length&&!snapshot.cityScene);
       current=snapshot;hint=null;cityWalk=cityLayer=null;waitingAssets=false;
+      if(before?.cityScene?.district!==snapshot.cityScene?.district||
+          before?.cityScene?.cityId!==snapshot.cityScene?.cityId) {
+        turn=0;aim(true);
+      }
       survey.hidden=!snapshot.cityScene||!!snapshot.cityScene.room||!!snapshot.s1View?.combat?.active;
       if(survey.hidden||before?.cityScene?.district!==snapshot.cityScene?.district) surveyMode(false);
       labels.replaceChildren();labelPoints=[];
       if(snapshot.cityScene) {
+        data=cityActors(snapshot);
         for(const door of snapshot.cityScene.doors) {
           const b=document.createElement('button');
           b.type='button';b.textContent=door.name;b.title=door.name;
-          b.onclick=()=>onSelect({cityOp:door.door?{op:'city',action:'enter',building:door.id}:
-            {op:'city',action:'walk',...door.at},name:door.name});
-          labelPoints.push({b,at:door.at});labels.append(b);
+          const {districtLayout:layout}=snapshot.cityScene;
+          const lot=door.lot??layout?.lots.find(l=>l.owner===door.id);
+          const layer=layout?.surfaces.find(s=>s.id===lot?.door?.surface)?.layer;
+          const at=lot?.door?.threshold??door.at;
+          if(data.ground.obscured?.(at,layer)) {
+            b.disabled=true;b.style.opacity='.4';b.style.pointerEvents='none';
+          }
+          b.onclick=()=>onSelect({cityOp:door.door||lot?.door?{op:'city',action:'enter',building:door.id}:
+            {op:'city',action:'walk',...(lot?.workface?.[0]?.front??door.at)},name:door.name});
+          labelPoints.push({b,at});labels.append(b);
         }
-        data=cityActors(snapshot);
+        labelPoints.sort((p,q)=>Number(p.b.disabled)-Number(q.b.disabled));
         loadPortraits(snapshot,data.marks);
         if(!art) for(const mark of [data.hero,...data.marks]) {
           if(!mark.still&&!drawing(frameAt(mark.action))) mark.still=token(mark);
@@ -662,16 +696,22 @@ export async function startStage(onSelect,fetchPicture) {
           waitingAssets=true;
           loadCity(snapshot.cityScene).then(value=>{
             if(sequence===loading && !closed) {assets=value;waitingAssets=false;refresh();}
-          }).catch(e=>{
+          },e=>{
             if(sequence!==loading || closed) return;
+            // 通用街屋同样需要贴图，待它实际绘制或降级时归还。
             waitingAssets=false;console.warn('未能装入城市挂点，沿用通用街屋',e);refresh();
           });
         }
-        if(context && !city) import('./geometry.js').then(({cityView})=>{
-          if(!closed && sequence===loading && !city) {city=cityView(cityCanvas);refresh();}
-        }).catch(e=>console.warn('城市立体视图不可用',e));
+        if(context && !city) Promise.all([import('./geometry.js'),import('./scene-assets/library.js')])
+          .then(([{cityView},library])=>{
+            if(closed || sequence!==loading || city) return;
+            holdBatch=library.holdBatch;
+            city=cityView(cityCanvas);
+            refresh();
+          }).catch(e=>console.warn('城市立体视图不可用',e));
         refresh();return;
       }
+      releaseCityHold();
       assets=null;
       data=occupants(snapshot);
       // 转镜中途切换渲染器也沿用上一张画稿的朝向。换支或换景时不能沿用旧人物。
@@ -711,7 +751,7 @@ export async function startStage(onSelect,fetchPicture) {
     step(x,z,repeat=false) {
       if(!current || travel) return;
       const {space,frame}=current.scene;
-      const a=turn*quarter,dx=Math.round(x*Math.cos(a)+z*Math.sin(a)),dz=Math.round(-x*Math.sin(a)+z*Math.cos(a));
+      const a=current.cityScene?.districtLayout?toAngle(turn,current.cityScene):turn*quarter,dx=Math.round(x*Math.cos(a)+z*Math.sin(a)),dz=Math.round(-x*Math.sin(a)+z*Math.cos(a));
       if(current.cityScene) {
         // 按住方向键不能让系统连发抢在动画前面提交整段路。新按键仍可转向。
         if(repeat && cityWalk) return;
@@ -736,8 +776,8 @@ export async function startStage(onSelect,fetchPicture) {
 function cityActors(snapshot) {
   const {cityScene:c,statData:s}=snapshot;
   const engagement=combatCast(snapshot,c.at),active=!!engagement;
-  // cityView 将角色组抬高 35 mm。贴地精灵只留 15 mm，接触影再高 12 mm。
-  const grounded=.015-.035;
+  // 角色组为战斗图标预留 35 mm。v4 的行走精灵落在真实踏面。
+  const grounded=(c.districtLayout||c.room?.planV4?0:.015)-.035;
   const roster=new Map();
   for(const p of [...s.present,...c.residents,...s.party]) roster.set(p.id,{...roster.get(p.id),...p});
   const marks=[];
@@ -746,6 +786,15 @@ function cityActors(snapshot) {
   const beside=()=>{
     const {x,y,z}=c.at,room=c.room;
     const free=q=>!marks.some(p=>Math.abs(p.y-q.y)<1&&Math.hypot(p.x-q.x,p.z-q.z)<1);
+    if(ground.layout) {
+      for(let r=1;r<=5;r++) for(let i=0;i<8*r;i++) {
+        const a=i*Math.PI/(4*r),q={x:x+Math.round(r*Math.sin(a)),z:z+Math.round(r*Math.cos(a)),y};
+        const support=ground.walk(q,ground.layer);
+        if(!support||!free(q)||ground.layout.lots.some(l=>Math.abs(l.base.y-y)<1&&inRing(q,l.footprint))) continue;
+        return {...q,y:support.y};
+      }
+      return c.at;
+    }
     if(!ground.slabs.some(s=>s.y===y)) {
       const distance=p=>Math.hypot(p.x-x,p.y-y,p.z-z);
       const step=ground.treads.flatMap(t=>[t.a,t.b]).filter(p=>distance(p)>=1&&free(p))
@@ -766,6 +815,7 @@ function cityActors(snapshot) {
         w.openings.some(o=>Math.abs((w.axis==='x'?a:b)-o.center)<o.width/2+.25))) continue;
       if(solids.some(t=>Math.abs(t.x-a)<t.width/2+.3&&Math.abs(t.z-b)<t.depth/2+.3)) continue;
       const point={x:a,y:h,z:b};
+      if(ground.plan&&!ground.walk(point)) continue;
       if(free(point)) return point;
     }
     return c.at;
@@ -784,12 +834,13 @@ function cityActors(snapshot) {
 
 // 只收现场下发的承载面。两种视图共用这些面，框景、家具和灯光不会参与地面求交。
 function cityGround(c) {
+  if(!c.room&&c.districtLayout) return districtGround(c);
   const {room,at}=c;
-  const floor=Math.min(0,Math.floor(c.floor));
+  const floor=room?.planV4?c.floor:Math.min(0,Math.floor(c.floor));
   // 廊台之间由吊笼连接，隔着楼板不能步行到另一个停靠层。
   const gallery=!room && c.galleries?.find(g=>g.y===at.y && Math.abs(at.x)<=g.width/2 && Math.abs(at.z)<=g.depth/2);
   const {width,depth}=gallery||c;
-  const slabs=room?room.surfaces.filter(s=>floor<0?s.floor===floor:s.floor>=0):
+  const slabs=room?room.surfaces.filter(s=>room.planV4||floor<0?s.floor===floor:s.floor>=0):
     [{y:gallery?.y??0,x0:-width/2,x1:width/2,z0:-depth/2,z1:depth/2}];
   const treads=[];
   function flight({path,width=2,folded,kind},lanes=false) {
@@ -840,6 +891,7 @@ function cityGround(c) {
       if(!(t>=0 && t<nearest)) continue;
       const x=origin.x+t*dir.x,z=origin.z+t*dir.z;
       if(x<x0 || x>x1 || z<z0 || z>z1) continue;
+      if(room?.planV4&&!room.planV4.slabs.some(s=>s.floor===floor&&inRing({x,z},s.outline)&&!s.holes.some(r=>inRing({x,z},r)))) continue;
       if(room?.stairs.some(({path})=>{
         const a=path[0],b=path.at(-1);
         return a.y===y && a.y>b.y && Math.abs(x-a.x)<=1 && z<=a.z && z>=b.z;
@@ -850,7 +902,20 @@ function cityGround(c) {
     return point;
   }
   const top=Math.max(...slabs.map(s=>s.y),...treads.map(t=>t.b.y))+1;
-  return {pick,slabs,treads,gallery,top};
+  function roomSupport(p) {
+    const level=roomFloorAt(room,p.y);
+    const slab=room.planV4.slabs.find(s=>s.floor===level&&inRing(p,s.outline)&&!s.holes.some(h=>inRing(p,h)));
+    if(slab&&Math.abs(slab.y-p.y)<.01) return {surface:slab.id,y:slab.y,layer:level,elevated:level>0};
+    for(const {a,b,length,ux,uz,width} of treads) {
+      const x=p.x-a.x,z=p.z-a.z,along=x*ux+z*uz;
+      if(along<-.001||along>length+.001||Math.abs(x*uz-z*ux)>width/2) continue;
+      if(p.y<Math.min(a.y,b.y)-.01||p.y>Math.max(a.y,b.y)+.01) continue;
+      return {surface:'step',y:p.y,layer:level,elevated:true};
+    }
+    return null;
+  }
+  return {pick,slabs,treads,gallery,top,plan:room?.planV4,
+    ...(room?.planV4?{walk:roomSupport,layer:floor}:{})};
 }
 
 // S4 已验算每一段高程和转角。按路长而非节点数量取得帧位置，吊笼与楼梯不会跨层跳帧。
@@ -917,18 +982,44 @@ function citySketch(canvas) {
   function draw(snapshot,data,frame) {
     const c=snapshot.cityScene;
     ground=data.ground;
-    w=frame.w;h=frame.h;angle=frame.turn*quarter;center=frame.wide?{x:0,y:c.at.y,z:0}:frame.player;
+    w=frame.w;h=frame.h;angle=c.districtLayout?frame.angle:frame.turn*quarter;center=frame.wide?{x:0,y:c.at.y,z:0}:frame.player;
     if(canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
     pen.fillStyle='#10131e';pen.fillRect(0,0,w,h);
     scale=Math.min(w,h)*(1+frame.lens)/(c.room?(c.room.door.z===2?9:20):29);
     if(frame.wide) scale=.85*(frame.turn%2?Math.min(w/c.depth,h/c.width):Math.min(w/c.width,h/c.depth));
+    if(frame.wide&&ground.layout) {
+      const pts=ground.slabs.flatMap(s=>s.outline);
+      const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+      center={x:(Math.min(...xs)+Math.max(...xs))/2,y:c.at.y,z:(Math.min(...zs)+Math.max(...zs))/2};
+      scale=1;
+      const projected=pts.map(project);
+      scale=.44*Math.min(w/Math.max(1,...projected.map(p=>Math.abs(p.x-w/2))),
+        h/Math.max(1,...projected.map(p=>Math.abs(p.y-h/2))));
+    }
+    function polygon(s,color,active) {
+      pen.save();pen.globalAlpha=active?1:.4;
+      pen.beginPath();
+      for(const ring of [s.outline,...s.holes??[]]) {
+        ring.map(project).forEach(({x,y},i)=>i?pen.lineTo(x,y):pen.moveTo(x,y));
+        pen.closePath();
+      }
+      pen.fillStyle=color;pen.fill('evenodd');pen.strokeStyle='#93a4a8';pen.stroke();pen.restore();
+    }
     function base(x,z,width,depth,color,yaw=0) {
       const p=project({x,z});
       pen.save();pen.translate(p.x,p.y);pen.rotate(angle-yaw);pen.fillStyle=color;
       pen.fillRect(-width*scale/2,-depth*scale/2,width*scale,depth*scale);
       pen.restore();
     }
-    if(c.room) {
+    if(ground.layout) {
+      const layers=[...ground.slabs].sort((a,b)=>Number(a.layer===ground.layer)-Number(b.layer===ground.layer)||a.layer-b.layer);
+      for(const f of layers) polygon(f,'hsl('+((210-f.layer*23)%360)+' 18% '+(28+(f.layer%5)*5)+'%)',f.layer===ground.layer);
+      for(const l of ground.layout.lots) polygon({outline:l.footprint},l.door?'#926c4d':'#554b48',
+        l.door?layers.some(s=>s.id===l.door.surface&&s.layer===ground.layer):Math.abs(l.base.y-c.at.y)<1);
+    } else if(c.room?.planV4) {
+      for(const slab of c.room.planV4.slabs) polygon(slab,slab.floor?'#555d74':'#393e51',slab.floor===c.floor);
+      for(const t of c.room.solids) if(roomFloorAt(c.room,t.y)===c.floor) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
+    } else if(c.room) {
       for(const f of ground.slabs) {
         base((f.x0+f.x1)/2,(f.z0+f.z1)/2,f.x1-f.x0,f.z1-f.z0,f.y>0?'#555d74':'#393e51');
         for(const t of c.room.solids) if(t.y===f.y) base(t.x,t.z,t.halfX*2,t.halfZ*2,'#665a53');
@@ -943,14 +1034,20 @@ function citySketch(canvas) {
       for(const {solid:b} of c.infill??[]) if(b) base(b.x,b.z,b.width,b.depth,'#4c464a');
       for(const {solid:b} of c.doors) if(b) base(b.x,b.z,b.width,b.depth,'#675954');
     }
-    for(const {a,b,length,ux,uz,width,ramp} of ground.treads) {
+    for(const {a,b,length,ux,uz,width,ramp,layer,from,to} of ground.treads) {
+      pen.globalAlpha=layer==null||layer===ground.layer||from===ground.layer||to===ground.layer?1:.4;
       const yaw=Math.atan2(ux,uz);
       base((a.x+b.x)/2,(a.z+b.z)/2,width,length,b.y<0?'#504842':'#80705d',yaw);
       if(!ramp && a.y!==b.y) base(a.x,a.z,width,Math.min(length/3,1.4/scale),'#efcb92',yaw);
     }
+    pen.globalAlpha=1;
     targets=data.cells.length?data.cells.map(point=>({point,tactical:point.tactical,name:String(point.tactical)})):
-      cityTargets(c).filter(t=>t.cityOp.action!=='stairs'||c.at.y===3*c.floor);
-    for(const p of data.marks) if(p.y===c.at.y || c.room&&Math.floor(p.y/3)===Math.floor(c.at.y/3)) targets.push({point:p,citizen:p.id,tactical:p.tactical,name:p.name,mark:p});
+      cityTargets(c).filter(t=>{
+        if(ground.layout) return !ground.obscured(t.point,t.layer);
+        return c.room?.planV4||t.cityOp.action!=='stairs'||c.at.y===3*c.floor;
+      });
+    for(const p of data.marks) if(ground.layout?!ground.obscured(p):p.y===c.at.y||c.room&&roomFloorAt(c.room,p.y)===c.floor)
+      targets.push({point:p,citizen:p.id,tactical:p.tactical,name:p.name,mark:p});
     targets.push({point:frame.player,citizen:'player',name:data.hero.name,mark:data.hero});
     pen.font='13px sans-serif';pen.textAlign='center';
     for(const t of targets) {
@@ -980,7 +1077,8 @@ function citySketch(canvas) {
     if(near) return near;
     const dx=(x-w/2)/scale,dz=(y-h/2)/scale;
     const origin={x:center.x+dx*Math.cos(angle)+dz*Math.sin(angle),y:ground.top,z:center.z-dx*Math.sin(angle)+dz*Math.cos(angle)};
-    const at=ground.pick(origin,{x:0,y:-1,z:0})??{x:Math.round(origin.x),y:center.y,z:Math.round(origin.z)};
+    const at=ground.pick(origin,{x:0,y:-1,z:0})??(!ground.layout&&!ground.plan&&{x:Math.round(origin.x),y:center.y,z:Math.round(origin.z)});
+    if(!at) return;
     return {name:'走到这里',cityOp:{op:'city',action:'walk',...at}};
   }
   return {draw,project,pick,faceZones:()=>[],suspend(){targets=[];ground=null;}};

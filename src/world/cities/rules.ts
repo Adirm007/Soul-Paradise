@@ -1,6 +1,9 @@
 import type { CityRuleDef, LightLevel, WorldOp, WorldRegistry } from '../contracts.ts'
 import { block, clock, inWindow, invariant, minute, minuteOf, type Atlas, type Journal, type Ledger, type Visit } from './types.ts'
 
+import { pointInRing } from '../space3d/polygon.ts'
+import { translated } from '../space3d/connection.ts'
+
 const scheduled=(rule:CityRuleDef,m:number)=>{
   const w=rule.params.window as number[]|undefined
   return !w||inWindow(m,w[0]!,w[1]!)
@@ -21,9 +24,18 @@ export function conditions(city:Atlas,s:Ledger,visit:Visit,tick:number){
   const weather=s.time?.weather,local=slug(d.id),key=city.id+'.'
   const frontier=(s.frontier?.sites as Record<string,{daylight:boolean;civic:boolean}>|undefined)?.[city.id]
   let civic=frontier?.civic??d.civic
-  if(d.frontier&&visit.at.x>0&&!flags.includes('east_homes'))civic=false
-  for(const r of rules)if(r.kind==='boundary_contrast'&&ruleAt(r,visit)){
-    if((r.params.axis==='z'?visit.at.z:visit.at.x)>Number(r.params.limit))civic=false
+  const border=city.compiledV4?.layout.civilization
+  if(visit.outside)civic=false
+  else if(border?.length){
+    const district=city.compiledV4!.districts[d.id]!.layout
+    const at=visit.owner?district.lots.find(l=>l.owner===visit.owner)?.door?.outside??district.spawn.at:visit.at
+    if(!pointInRing(translated(at,d.center),border)&&
+      !(d.frontier&&flags.includes('east_homes')))civic=false
+  }else{
+    if(d.frontier&&visit.at.x>0&&!flags.includes('east_homes'))civic=false
+    for(const r of rules)if(r.kind==='boundary_contrast'&&ruleAt(r,visit)){
+      if((r.params.axis==='z'?visit.at.z:visit.at.x)>Number(r.params.limit))civic=false
+    }
   }
   const hasCycle=civic&&(!frontier||frontier.daylight)
   if(!hasCycle)tags.push('eternal')

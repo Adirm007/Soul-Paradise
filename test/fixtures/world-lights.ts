@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import {library} from '../../src/world/library.ts';
+import {library as generated} from './generated.ts';
+import {withTravelSupplies} from './world-revisit.ts';
 import {options} from '../../src/world/objects.ts';
 import {plan} from '../../src/world/planning.ts';
 import {sceneOf,sceneRef} from '../../src/world/scene.ts';
 import {create,observe,resolve,type Action,type Interval} from '../../src/world/simulation.ts';
 import {containers,position,validDeck} from '../../src/world/space.ts';
 
+const library=withTravelSupplies(generated);
 const count=Number(process.argv[2]??360),prefix=process.argv[3]??'半盏灯';
 assert.ok(Number.isSafeInteger(count) && count>0,'请输入正整数场景数量。');
 const ways=['up','down','north','east','south','west'];
@@ -28,6 +30,8 @@ for(let i=0;i<count;i++) {
     for (const mode of ['dark','lamp','plant'] as const) {
       const s=structuredClone(field);
       if (mode!=='dark') assert.ok(resolve(s,mode==='plant'?proposed:{type:'lamp',at:ref},library).turn);
+      const cost=library.opening.plant!.item!;
+      assert.equal(s.charges[cost.id],field.charges[cost.id]!-(mode==='plant'?cost.count:0));
       const resumed=JSON.parse(JSON.stringify(s)) as typeof s;
       const middle=observe(resumed,library);
       assert.deepEqual(middle,observe(s,library));

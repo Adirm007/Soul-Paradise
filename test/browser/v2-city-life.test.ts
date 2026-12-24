@@ -43,12 +43,15 @@ async function walk(r:Route,input:string|Foot,flat=false) {
   const {page:p,stat:before,city}=r;
   const canvas=p.locator(flat?'#flat':'#cityView');
   await canvas.focus();
-  const position=typeof input==='string'?null:await canvas.evaluate((el,{at,room})=>{
+  const position=typeof input==='string'?null:await canvas.evaluate((el,{at,room,yaw})=>{
     if(el.id==='cityView') return (window as ObservedWindow).cityCamera.project(at);
     const [x,,z]=el.dataset.foot!.split(',').map(Number);
     const scale=Math.min(el.clientWidth,el.clientHeight)/(room?20:29);
-    return {x:el.clientWidth/2+(at.x-x!)*scale,y:el.clientHeight/2+(at.z-z!)*scale};
-  },{at:input,room:!!city.room});
+    const angle=yaw+Number(document.querySelector<HTMLElement>('#stage')!.dataset.angle)*Math.PI/2;
+    const dx=at.x-x!,dz=at.z-z!;
+    return {x:el.clientWidth/2+(dx*Math.cos(angle)-dz*Math.sin(angle))*scale,
+      y:el.clientHeight/2+(dx*Math.sin(angle)+dz*Math.cos(angle))*scale};
+  },{at:input,room:!!city.room,yaw:city.districtLayout!.views[0]!.angle});
   if(position) {
     const size=await canvas.boundingBox();
     assert.ok(size&&position.x>0&&position.y>0&&position.x<size.width&&position.y<size.height,
@@ -84,14 +87,26 @@ async function walk(r:Route,input:string|Foot,flat=false) {
   return r.city.at;
 }
 
-async function climb(r:Route,key:string,to:number) {
-  for(let n=0;r.city.at.y!==to;n++) {
-    assert.ok(n<12,JSON.stringify([key,r.city.at,to]));
-    const before=r.city.at;
+function tread(path:Foot[],i:number){
+  const a=path[i-1]!,b=path[i]!;
+  return {x:a.x*.35+b.x*.65,y:b.y,z:a.z*.35+b.z*.65};
+}
+
+async function climb(r:Route,path:Foot[]){
+  const yaw=r.city.districtLayout!.views[0]!.angle;
+  const angle=yaw+Number(await r.page.locator('#stage').getAttribute('data-angle'))*Math.PI/2;
+  const index=()=>path.findIndex(p=>Math.hypot(p.x-r.city.at.x,p.z-r.city.at.z,p.y-r.city.at.y)<.001);
+  let i=index();
+  assert.ok(i>=0);
+  while(i<path.length-1){
+    const a=path[i]!,b=path[i+1]!,dx=b.x-a.x,dz=b.z-a.z;
+    const u=dx*Math.cos(angle)-dz*Math.sin(angle),v=dx*Math.sin(angle)+dz*Math.cos(angle);
+    const key=Math.abs(u)>Math.abs(v)?u>0?'ArrowRight':'ArrowLeft':v>0?'s':'w';
     const at=await walk(r,key,true);
-    assert.ok((at.z-before.z)*(key==='w'||key==='ArrowUp'?-1:1)>0);
-    assert.ok(r.city.path.every((p,i,path)=>!i||Math.abs(p.y-path[i-1]!.y)<.28));
+    assert.ok(index()>i,JSON.stringify({at,key,i}));
+    assert.ok(r.city.path.every((p,j,list)=>!j||Math.abs(p.y-list[j-1]!.y)<=.181));
     assert.equal(await r.page.locator('#flat').getAttribute('data-foot'),[at.x,at.y,at.z].join(','));
+    i=index();
   }
 }
 
@@ -101,19 +116,18 @@ test('白帘静养院 · 点选踏面和夹层、按键往返，红绒剧院可�
   await r.begin('blackwell');
   await r.address('blackwell.b.sanatorium');
   await p.locator('#cityView[data-block="'+r.city.room!.id+'"]').waitFor();
-  const stairs=r.city.room!.stairs[0]!.path;
-  assert.deepEqual(await walk(r,{x:6,y:1.5,z:.15}),stairs[10]);
-  // 3D 拾取遵循剖层。先点末级到达上层，再点已显露的夹层楼板。
-  assert.deepEqual(await walk(r,{x:6,y:3,z:-2.85}),stairs.at(-1));
-  assert.deepEqual(r.city.path,stairs.slice(10));
-  assert.deepEqual(await walk(r,{x:6,y:3,z:-4}),{x:6,y:3,z:-4});
-  assert.deepEqual(r.city.path,[stairs.at(-1),{x:6,y:3,z:-4}]);
-  assert.deepEqual(await walk(r,{x:6,y:2.4,z:-1.65}),stairs[16]);
-  assert.deepEqual(await walk(r,{x:6,y:1.5,z:.15}),stairs[10]);
+  const link=r.city.room!.stairs[0]!,stairs=link.path;
+  // 到梯脚后按折返梯真实朝向点第一跑。转台及第二跑沿每次回执找到下一段。
+  await r.action('city',{op:'city',action:'stairs',floor:link.to});
+  await r.action('city',{op:'city',action:'stairs',floor:link.from});
+  assert.deepEqual(r.city.at,stairs[0]);
+  const mid=stairs.findIndex(p=>p.y>stairs.at(-1)!.y/3);
+  assert.deepEqual(await walk(r,tread(stairs,mid)),stairs[mid]);
   await p.locator('#mapMode').click();
-  await climb(r,'s',0);
-  await climb(r,'w',3);
-  await climb(r,'ArrowDown',0);
+  await climb(r,stairs);
+  assert.equal(r.city.floor,link.to);
+  await climb(r,stairs.toReversed());
+  assert.equal(r.city.floor,link.from);
   // 用同一舞台时钟采集一次不减动态的长步。脚点应逐级上升，且每帧均在水平踏面或踏鼻上。
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.locator('#stage[data-motion=auto]').waitFor();
@@ -126,40 +140,43 @@ test('白帘静养院 · 点选踏面和夹层、按键往返，红绒剧院可�
     });
     observer.observe(el,{attributeFilter:['data-foot']});
   });
-  await walk(r,{x:6,y:3,z:-4},true);
-  await p.locator('#flat[data-foot="6,3,-4"]:not([data-moving])').waitFor();
+  await r.action('city',{op:'city',action:'stairs',floor:link.to});
+  const top=stairs.at(-1)!;
+  await p.locator('#flat[data-foot="'+[top.x,top.y,top.z].join(',')+'"]:not([data-moving])').waitFor();
   const trace=(await p.evaluate(()=>(window as ObservedWindow).trace)).map(v=>v.split(',').map(Number));
-  assert.ok(trace.some(v=>v[1]!>0&&v[1]!<3));
+  assert.ok(trace.some(v=>v[1]!>0&&v[1]!<top.y));
   for(const [i,v] of trace.entries()) {
-    const y=v[1]!,z=v[2]!;
-    if(i) assert.ok(y>=trace[i-1]![1]!);
-    if(z>=-3&&z<=3) assert.ok(stairs.some((b,j)=>{
+    const x=v[0]!,y=v[1]!,z=v[2]!;
+    if(i) assert.ok(y>=trace[i-1]![1]!-.001);
+    assert.ok(stairs.some((b,j)=>{
       const a=stairs[j-1];
-      return a && z>=b.z-.001 && z<=a.z+.001 &&
-        (Math.abs(b.y-y)<=.03||Math.abs(a.z-z)<=.03 && y>=a.y-.001 && y<=b.y+.001);
+      if(!a)return false;
+      const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+      const along=((x-a.x)*dx+(z-a.z)*dz)/len,cross=((x-a.x)*dz-(z-a.z)*dx)/len;
+      return Math.abs(cross)<.03&&along>=-.03&&along<=len+.03&&
+        (Math.abs(b.y-y)<=.03||Math.abs(along)<=.03&&y>=a.y-.001&&y<=b.y+.001);
     }),String(v));
   }
   await p.emulateMedia({reducedMotion:'reduce'});
   await p.locator('#stage[data-motion=reduced]').waitFor();
   await r.address('blackwell.b.red_velvet_theater');
   const down=r.city.room!.stairs.find(s=>s.to===-1)!.path;
-  // 剧院的门厅加深，简图第一屏先穿过门厅，梯井再进入可点范围。
-  assert.deepEqual(await walk(r,{x:0,y:0,z:6},true),{x:0,y:0,z:6});
-  assert.deepEqual(await walk(r,{x:-6,y:-1.5,z:.15},true),down[10]);
-  await climb(r,'ArrowUp',-3);
-  await climb(r,'s',0);
-  // 反向进入白帘桥。到街口前仍在同一段，只有最后一步发换区回执。
+  await r.action('city',{op:'city',action:'stairs',floor:-1});
+  assert.deepEqual(r.city.at,down.at(-1));
+  await climb(r,down.toReversed());
+  assert.equal(r.city.floor,0);
   const to='blackwell.d.span3_whitecurtain';
   await r.district(to);
   await r.action('city',{op:'city',action:'go',district:'blackwell.d.span4_blackstone'});
   const road=r.city.roads.find(s=>s.to===to)!;
-  assert.deepEqual(r.city.at,road.start);
-  for(let i=4;i<road.path.length-1;i=Math.min(i+10,road.path.length-2)) {
-    const a=road.path[i-1]!,b=road.path[i]!;
-    assert.deepEqual(await walk(r,{...b,z:(a.z+b.z)/2},true),b);
-    if(i===road.path.length-2) break;
-  }
-  await p.locator('#flat').press('w');
+  assert.ok(Math.hypot(r.city.at.x-road.start.x,r.city.at.z-road.start.z)<.001);
+  // 沿实际桥面局部轴点选中间踏面，换区动作单独核对回执。
+  const i=road.path.findIndex((p,j)=>j>=4&&Math.hypot(p.x-road.start.x,p.z-road.start.z)>2&&p.y!==road.path[j-1]!.y);
+  assert.ok(i>0);
+  await walk(r,tread(road.path,i),true);
+  assert.equal(r.city.district,road.from);
+  assert.ok(road.path.some(p=>Math.hypot(p.x-r.city.at.x,p.z-r.city.at.z)<.001));
+  await r.action('city',{op:'city',action:'go',district:to});
   await p.locator('#stage[data-layout="'+to+'"]').waitFor();
   assert.match(await p.locator('#feedback').textContent()??'',/前往.*白帘桥/);
 });
@@ -188,21 +205,26 @@ test('宵见港町 · 减少动态时资源到达补绘，点选鸟居石阶及�
     release();
     await p.waitForFunction(rev=>(window as ObservedWindow).cityCamera.revision>rev,initial.revision);
   } finally {release();}
-  const path=r.city.streetSteps.find(s=>s.path[0]!.x===0)!.path;
-  const step=path[3]!;
-  const mid={...step,z:(path[2]!.z+step.z)/2};
-  assert.deepEqual(await walk(r,mid),step);
-  assert.deepEqual(await walk(r,{x:0,y:1.45,z:-9.1}),{x:0,y:1.45,z:-9});
-  assert.ok(r.city.path.some(p=>p.y===.65));
-  assert.deepEqual(await walk(r,mid),step);
+  const {connections}=r.city.districtLayout!;
+  const first=connections.find(l=>l.id.endsWith('.back_cut'))!.steps!.anchors;
+  const next=connections.find(l=>l.id.endsWith('.back_alley'))!.steps!.anchors;
+  const i=Math.floor(first.length/2);
+  assert.deepEqual(await walk(r,tread(first,i)),first[i]);
   await p.locator('#mapMode').click();
-  await climb(r,'s',0);
-  await climb(r,'ArrowUp',1.45);
-  await climb(r,'w',0);
-  assert.ok(r.city.at.z<=-12.5);
-  await climb(r,'s',1.45);
-  await climb(r,'ArrowDown',0);
-  assert.ok(r.city.at.z>=-5.2);
+  await walk(r,tread(first,first.length-1),true);
+  const j=Math.floor(next.length/2);
+  await walk(r,tread(next,j),true);
+  assert.ok(r.city.at.y>first.at(-1)!.y);
+  assert.ok(r.city.path.some(p=>p.y===first.at(-1)!.y));
+  await walk(r,tread(first,i),true);
+  assert.ok(r.city.at.y<next[0]!.y);
+  // 梯上用方向键退回低处，再向高处折返。
+  const before=r.city.at.y;
+  await walk(r,'ArrowDown',true);
+  assert.ok(r.city.at.y<before);
+  const low=r.city.at.y;
+  await walk(r,'w',true);
+  assert.ok(r.city.at.y>low);
 });
 
 test('酒馆地图 · 同街连走只更新修订，换街仍合并一条有正文的动作',async t=>{
@@ -403,11 +425,13 @@ for(const [index,city] of [...reg.cities.values()].entries())test('主城生活�
   const home=city.properties.filter(p=>p.tenure.includes('buy')&&!p.restriction).at(-1)!.id;
   const paid=await deed(r,home,shop('notary')!.id,id==='alden'||id==='velk');
   const slots=r.city.room!.slots;
-  const upper=slots.find(s=>s.at.y>0);
-  assert.ok(upper);
-  await install(r,home,'mod.study',upper.index);
-  await r.action('city',{op:'city',action:'stairs',floor:1});
-  assert.equal(r.city.at.y,upper.at.y);
+  const targetSlot=slots.find(s=>s.at.y!==0);
+  assert.ok(targetSlot,home);
+  const targetFloor=r.city.room!.surfaces.find(s=>s.y===targetSlot.at.y)?.floor;
+  assert.ok(targetFloor!==undefined && targetFloor!==0,home);
+  await install(r,home,'mod.study',targetSlot.index);
+  await r.action('city',{op:'city',action:'stairs',floor:targetFloor});
+  assert.equal(r.city.at.y,targetSlot.at.y);
   const course=[...reg.courses.values()].find(c=>c.city===id&&c.id.endsWith('.'+syllabus[id]))!;
   await school(r,course,city.gates.find(g=>g.to==='wild')!);
   const table=await play(r,id);

@@ -30,15 +30,33 @@ function setup(seed:string,fixture='shelter') {
   const enter=()=>{if(!s.on) act({type:'lamp'});act({type:'go',to});lit();};
   const anchor=()=>{
     const walk=(id:string)=>act({type:'walk',at:sceneRef(s),to:read().space.connections.find(c=>c.toDeck===id)!.to});
-    if (read().space.connections.some(c=>c.toDeck==='approach')) walk('approach');
-    walk('fork');
+    walk(s.map.sites[s.at]!.space.semantic!.main[1]!);
+    // 先走离弯桥横断面，再在地块内插灯。
+    act({type:'walk',at:sceneRef(s),to:position(read().space.deck!)});
     act(read().wilderness!.action!);
-    if (read().space.connections.some(c=>c.toDeck==='approach')) walk('approach');
     walk('entry');
   };
   const kill=()=>{act({type:'fight',move:'enter'});act({type:'fight',move:'pulse'});};
   return {s,kit,home,to,site,issue,read,act,wait,lit,tool,leave,enter,kill,anchor};
 }
+
+test('曲桥落地处受桥面净空限制，插灯预览与正式放置必须一致',()=>{
+  for(const seed of ['黑岩','雨季']){
+    const {s,kit,enter,read,act}=setup(seed);
+    enter();
+    const id=here(s).space.semantic!.main[1]!;
+    act({type:'walk',at:sceneRef(s),to:read().space.connections.find(c=>c.toDeck===id)!.to});
+    const offer=read().wilderness!;
+    if(!offer.action){
+      assert.equal(offer.reason,'blocked_layout');
+      assert.equal(offer.preview,null);
+      continue;
+    }
+    const result=resolve(s,offer.action,kit);
+    assert.ok(result.turn,JSON.stringify([seed,offer.action,result.reason]));
+    assert.deepEqual(result.turn.plant,offer.preview);
+  }
+});
 
 test('只有空出的黑暗野地可再次生怪。同一只在场、受伤、安抚后或还留着残魂时不换人',()=>{
   for (const seed of ['初雪','树皮','黑岩']) for (const branch of ['peace','remain','withdrawn','torch','new']) {
@@ -128,9 +146,10 @@ test('任务记录锁定当时的个体。回程交班前有新生物也不能�
   for(const to of job.route) act({type:'go',to});
   const old=view.scene.trouble!.foe!.id;
   const walk=(id:string)=>act({type:'walk',to:view.scene.space.connections.find(c=>c.toDeck===id)!.to});
-  if (view.scene.space.connections.some(c=>c.toDeck==='approach')) walk('approach');
-  walk('fork');act(view.scene.wilderness!.action!);
-  if (view.scene.space.connections.some(c=>c.toDeck==='approach')) walk('approach');
+  const trail=view.scene.space.connections.find(c=>c.toDeck!=='entry')!;
+  walk(trail.toDeck);
+  act({type:'walk',to:position(view.scene.space.deck!)});
+  act(view.scene.wilderness!.action!);
   walk('entry');
   act({type:'fight',move:'enter'});act({type:'fight',move:'pulse'});
   if(!view.state.on) act({type:'lamp'});

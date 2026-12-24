@@ -1,6 +1,8 @@
-import { assembleCityRoom, commonCityFurniture } from '../../building.js'
+import { PointLight } from '../../../three.module.js'
+import { assembleCityRoom, commonCityFurniture, roomVisible } from '../../building.js'
 import { paint, repeat, sides, slug } from './materials.js'
-import { prop, vine, plant } from './props.js'
+import { modelSpec } from '../../models.js'
+import { prop, vine, plant, props } from './props.js'
 const {PI,cos,sin}=Math
 
 // 逐项对应实册 zones 的次序。操作面以 roomId 定位，包含穿插在前厅与侧室之间的楼上工作面。
@@ -10,7 +12,7 @@ const plans={
   elder_hall:'oath ledger oathScales knotArchive @refectory @archive councilSeat sunHarp windChimes',
   merchant_lodge:'trade cargoNet ledger canopyChart @refectory knotArchive score',
   winch_lift:'mill pulley score brake canopyChart transportHook ledger @daybed',
-  ropeladder_tavern:'trade teaService brewVat hammock @refectory resinCask keyBoard cargoNet @daybed',
+  ropeladder_tavern:'trade ledger brewVat hammock @refectory resinCask keyBoard cargoNet @daybed',
   distillery:'glass still alembicTree oilFlight herbAirer gauge resinTap @archive',
   apothecary:'herb oilFlight @apothecary',
   herbal_academy:'herb mortar oilFlight mossAtlas @archive alembicTree herbAirer @consultation @apothecary',
@@ -21,18 +23,18 @@ const plans={
   moth_lodge:'moth eyepiece mask cocoon dreamScreen scriptorium',
   root_darkrooms:'root darkScreen eyepiece',
   flower_teahouse:'herb teaService tastingWheel herbAirer @refectory @hearth nursery @cabinet.t2 hammock',
-  rain_baths:'rain @washstand rainSpout oilFlight teaService @cedarBath dreamScreen resinCask @daybed',
+  rain_baths:'rain @washstand rainSpout oilFlight lampOil @cedarBath dreamScreen resinCask @daybed',
   zipline_station:'trade transportHook pulley canopyChart @refectory @archive cargoNet brake hammock',
   root_blackmarket:'moth mask resinCask cocoon ledger cargoNet darkScreen score scriptorium',
-  branchrest_inn:'rain keyBoard ledger dreamScreen @daybed @cedarBath teaService @refectory knotArchive hammock',
+  branchrest_inn:'rain keyBoard ledger dreamScreen @daybed @cedarBath resinLamp @refectory knotArchive hammock',
   canopy_letters:'trade scriptorium press',
   light_shrine:'oath sunHarp @altar',
   notary_branch:'oath ledger knotArchive',
   archery_wager:'trade quiver score bow @casinoTable.t2 ledger @archive bullseye @refectory',
-  caravan_post:'trade cargoNet ledger canopyChart pulley resinCask hammock',
+  caravan_post:'trade cargoNet ledger canopyChart pulley resinCask transportHook',
   mire_watch:'bog canopyChart earHorn',
   mire_lamp_shack:'bog resinLamp lampOil',
-  boot_dry_tavern:'bog teaService smoker',
+  boot_dry_tavern:'bog resinCask smoker',
   spore_herbalist:'bog sporeLog mortar',
   root_shrine:'root rootSeal earHorn',
   timber_tally_office:'mill score logSled',
@@ -41,21 +43,21 @@ const plans={
   lumber_guild_shed:'mill canopyChart saw',
   saw_sharpening_shop:'mill saw @hearth',
   resin_mess_hall:'mill @refectory smoker',
-  hammock_loft:'trade keyBoard cargoNet hammock @daybed @cedarBath teaService windChimes hammock',
+  hammock_loft:'trade keyBoard cargoNet hammock @daybed @cedarBath ledger windChimes hammock',
   knot_braider:'trade loom knotArchive',
   fletcher_booth:'trade quiver bow',
   hook_rental_desk:'trade transportHook score',
   canopy_tea_kiosk:'rain windChimes tastingWheel',
   amber_glass_shop:'glass oilFlight resinTap',
   knot_archive_pavilion:'oath knotArchive scriptorium',
-  herb_sanctuary:'herb teaService @consultation',
+  herb_sanctuary:'herb mortar @consultation',
   canopy_observatory:'rain eyepiece canopyChart',
   seed_vault_shop:'glass seeds nursery',
   glass_tea_terrace:'glass teaService nursery',
   root_hut:'bog resinLamp smoker hammock scriptorium @refectory @daybed dreamScreen @washstand @archive',
   trade_room:'trade cargoNet ledger @daybed knotArchive @refectory @archive',
-  canopy_cabin:'herb teaService alembicTree hammock mossAtlas @refectory @daybed windChimes @apothecary',
-  elder_loft:'oath sunHarp councilSeat @daybed scriptorium teaService knotArchive'
+  canopy_cabin:'herb mossBed alembicTree hammock mossAtlas @refectory @daybed windChimes @apothecary',
+  elder_loft:'oath mossAtlas councilSeat @daybed scriptorium ledger knotArchive'
 }
 const palettes={
   glass:['tile','laneSylvane','plaster','cedarWood','copperPatina',0x5d9070],
@@ -155,7 +157,8 @@ function display(p,item) {
     }
   }else if(item==='sunHarp'||item==='bow'){
     trestle(p,.14)
-    for(const s of sides)prop(p,item,s*.13,.14,0,.92,s===1?0:PI)
+    if(item==='sunHarp')prop(p,item,-.38,.14,0,.92)
+    else for(const s of sides)prop(p,item,s*.13,.14,0,.92,s===1?0:PI)
   }else{
     const [scale,h=0,x=0,z=0]=mounts[item]
     if(h)trestle(p,h)
@@ -392,6 +395,91 @@ export function build(k,ctx) {
   const interior=dim?{...ctx,addLight:spec=>{
     if(spec.kind!=='window')ctx.addLight?.(spec)
   }}:ctx
+  if(ctx.room.planV4){
+    assembleCityRoom(k,interior,{
+      clusterDetail:treeRoom(p,key,style,items),
+      clusterBase(kit,c,w,d){
+        if(c.feature!=='winch')return
+        const q=paint(kit,ctx)
+        q.place(0,0,0,()=>{
+          for(const s of sides){
+            q.box('heart',0,.14,s*.84,4.22,.28,.32)
+            q.box('chain',s*1.62,.34,0,.52,.26,2.25)
+            for(const t of sides)q.cyl('wire',s*1.64,.49,t*.92,.077,.077,.1,6)
+          }
+          // 张紧器与备用缆在主轴下方。横向留出鼓轮的行程。
+          for(const x of [-.66,.66]){
+            q.box('plank',x,.261,0,1.16,.122,1.67)
+            for(let j=0;j<3;j++)q.ring(x<0?'rope':'chain',x,.369+j*.093,.08,.393-j*.024,.051,PI/2)
+            q.rod('wire',[x-.38,.353,.67],[x+.38,.353,.67],.053)
+          }
+        },0,[w/4.35,1,d/2.44])
+      },
+      mountLamps(group,points){
+        if(key!=='root_darkrooms'||!resinActive(ctx))return
+        for(const [i,position] of points.entries()){
+          const name='resin-wall-'+i
+          if(group.getObjectByName(name))continue
+          const light=new PointLight(0xffcf97,3.1,4.3,1.55)
+          light.position.fromArray(position)
+          light.name=name
+          group.add(light)
+        }
+      },
+      slabDetail(kit,surface){
+        if(key!=='root_darkrooms')return
+        const slab=ctx.room.planV4.slabs.find(s=>s.id===surface.slabId)
+        if(slab?.kind!=='stage')return
+        const [a,,b]=slab.outline,z=(a.z+b.z)*.5,q=paint(kit,ctx)
+        q.box('spur',a.x+.042,slab.y+.014,z,.084,.026,b.z-a.z)
+        q.box('wire',a.x+.088,slab.y+.026,z,.027,.025,b.z-a.z)
+      },
+      style:'timber',floor:'sylvaneFloorRing',upper:'sylvaneCarvedCedar',
+      feature(kit,c,w,d){
+        if(key==='great_greenhouse'&&!c.workface&&/\.(glassCase|displayIsland|mortarBench)$/.test(c.asset)){
+          // 玻璃柜留给有标本登记的工作面，周围沿原换盆台穿插晾架与苗床。
+          const q=paint(kit,ctx)
+          const i=ctx.room.planV4.clusters.indexOf(c)
+          if(c.asset.endsWith('.glassCase')&&i%2===0){
+            prop(q,'herbAirer',0,0,0,Math.min(1,w/2.23,d/1.18))
+          }else if(c.asset.endsWith('.displayIsland')||i%3===0){
+            const scale=Math.min(1.24,w/1.94,d/1.22)
+            prop(q,'mossBed',0,0,0,scale)
+            for(const side of sides)prop(q,side>0?'flowers':'fern',side*w*.297,.466*scale,0,scale*.43)
+          }else{
+            const h=.53+i%3*.136
+            q.box('heart',0,h/2,0,w*.93,h,d*.76)
+            q.box('verdigris',0,h,0,w,.084,d)
+            for(const side of sides)prop(q,side>0?'flowers':'fern',side*w*.244,h+.044,0,Math.min(.68,w*.268,d*.52))
+          }
+          return true
+        }
+        if(key==='branchrest_inn'&&c.asset.endsWith('.mortarBench')){
+          const q=paint(kit,ctx)
+          q.box('heart',0,.385,0,w*.92,.77,d*.84)
+          q.box('peel',0,.801,0,w,.085,d)
+          prop(q,c.at.z>1?'keyBoard':'flowers',0,.844,-d*.23,Math.min(.69,w*.45,d*.6))
+          q.box('cream',0,.851,d*.214,w*.41,.016,d*.35,0,.08)
+          return true
+        }
+        if(c.feature!=='winch')return false
+        windingEngine(paint(kit,ctx),w,d)
+        if(!unlit(ctx)){
+          const {x,y,z}=c.at,offset=.37*d
+          const slab=ctx.room.planV4.slabs.find(s=>s.kind==='floor'&&s.y===y)
+          p.light('drum-lamp',[x+offset*sin(c.yaw),y+2.72,z+offset*cos(c.yaw)],0xffcf8d,2,6.2,0,1,
+            {kind:'room',main:true,drop:2.72,floor:slab?.floor,slab:slab?.id})
+        }
+        return true
+      },
+      wall:dim?'rootBark':style==='mill'?'splitLog':wall,trim:dim?'sylvaneMossFoot':'sylvaneCarvedCedar',metal,runner,
+      window:dim?'paperWindow':style==='oath'?'stainedWindow':'glassWindow',
+      remap:{timberFrame:'sylvaneCarvedCedar',cedarShingle:'sylvaneRoofBark',wood:'sylvaneFloorRing',
+        ...(dim?{paper:'velvet',daylight:'basalt',light:'crystal'}:{gold:metal})}
+    })
+    commonCityFurniture(k,ctx)
+    return
+  }
   const garden=dim||['herb','glass','rain'].includes(style)
   assembleCityRoom(garden?lattice(p,style):k,interior,{
     style:'timber',floor,upper,wall,trim,metal,runner,
@@ -457,3 +545,321 @@ const catalogue={
 export const zones=Object.fromEntries(Object.entries(catalogue).map(([id,rows])=>[
   id,rows.map(([label,x,y,z,u,v])=>({label,at:[x,y,z],front:[u,y,v]}))
 ]))
+
+// 篷车驿的马具依附货架正面，层高取自实际模型。保留原有操作面和收货通道。
+function tackRail(p,w,d,top){
+  const z=d*.49,h=top-.17
+  p.box('heart',0,h,z,w*.91,.14,.11)
+  for(const s of sides){
+    const x=s*w*.28
+    p.rod('wire',[x,h,z],[x,h+.04,z+.17],.04)
+    p.curve('rope',12,t=>[x+.14*sin(2*PI*t),h+.04-(s>0?.76:.61)*sin(PI*t),z+.12],.032)
+    p.ring('wire',x,h-(s>0?.78:.63),z+.13,.101,.024)
+  }
+  prop(p,'ropeCoil',0,top,-d*.07,Math.min(.47,d*.56))
+}
+
+// 室内专用器物沿真实群落的朝向装配。柜上小物、睡榻垂帘和机械吊饰都不占操作面。
+function treeRoom(p,key,style,items) {
+  const {ctx}=p,{planV4:plan}=ctx.room
+  const active=ctx.room.surfaces.find(s=>s.floor===ctx.floor)??ctx.room.surfaces.find(s=>s.y===ctx.at?.y)??ctx.room.surfaces[0]
+  const slabs=plan.slabs.filter(s=>roomVisible(ctx,s.floor))
+  const dim=style==='moth'||style==='root',herb=style==='herb'||style==='glass'
+  const motifs=items.filter(v=>Object.hasOwn(props,v))
+  const detail=motifs.length?motifs:style==='mill'?['saw','gauge']:['resinLamp','flowers']
+  const elevation=Math.max(...slabs.map(s=>s.y))
+  const work=plan.clusters.filter(c=>c.workface)
+  const harp=work.find((c,i)=>!c.feature&&c.kind!=='hearth'&&detail[i%detail.length]==='sunHarp')
+  if(slabs.some(s=>s.y===plan.door.inside.y))thresholdSlice(p,plan.door,dim)
+  if(key==='root_darkrooms')rootChamber(p,slabs)
+  const crown=work.find(c=>c.asset.includes('.ringTrunk.')&&c.at.y===0)
+  const focus=work.find(c=>c.at.y===active.y)
+  if(focus&&!focus.feature&&!unlit(ctx)){
+    const {x,y,z}=focus.at
+    p.light('tree-well',[x,y+2.18,z],dim?0x94dfd6:herb?0xe0ffac:0xffcc87,
+      dim?.98:1.58,5.4,0,1,{kind:'bounce',floor:active.floor,slab:active.slabId,drop:2.18})
+  }
+  function canopyPost(p){
+    if(active.y<=-2.35)return
+    const h=Math.max(3.16,elevation+2.33)
+    p.cyl('peel',0,h/2,0,.24,.43,h,10)
+    for(const r of [.93,1.1,1.96])p.ring(r===1.1?'wire':'rope',0,r,0,.398,.044,PI/2)
+    if(key==='hammock_loft'){
+      // 木阁用穿柱吊杆、结绳和高低两串风铃，与暖房花篮、旅舍牌架分开。
+      p.rod('cane',[-1.28,3.08,0],[1.28,3.08,0],.092)
+      for(const sign of sides){
+        const x=sign*1.13,drop=sign>0?.21:.46
+        p.rod('rope',[0,3.66,0],[x,3.08,0],.036)
+        p.rod('rope',[x,3.08,0],[x,3.08-drop,0],.025)
+        prop(p,'windChimes',x,3.08-drop-.98,0,.5)
+        p.curve('knot',8,t=>[t*x,3.08-.32*sin(PI*t),0],.023)
+      }
+      return
+    }
+    // 旅舍柱头做成四面钥匙牌，短斜撑托横梁，牌与梁间有两条吊绳。
+    if(key==='branchrest_inn'){
+      p.cyl('heart',0,3.22,0,.49,.58,.23,8)
+      repeat(4,(_,t)=>p.place(0,0,0,()=>{
+        p.box('heart',0,3.1,.76,.15,.18,1.28)
+        p.rod('peel',[0,2.44,.27],[0,3.04,.96],.069)
+        p.box('wire',0,3.11,1.31,.18,.21,.079)
+        for(const side of sides)p.rod('rope',[0,3.11,1.16],[side*.29,2.78,1.16],.024)
+        prop(p,'keyBoard',0,1.99,1.16,.55)
+        frond(p,0,3.19,.87,.46,false)
+      },t))
+      return
+    }
+    repeat(5,(i,t)=>{
+      const reach=herb?1.9:1.24
+      const x=cos(t)*reach,z=sin(t)*reach
+      p.rod('peel',[0,1.82,0],[x,2.89,z],.113)
+      p.ball(i%2?'shade':'crown',x,2.83,z,.62,.42,.5)
+      if(i%2){
+        p.rod('rope',[x,2.89,z],[x,herb?2.09:2.83,z],.021)
+        if(herb)p.cyl('wire',x,2.06,z,.23,.16,.08,8)
+        prop(p,herb?'flowers':'windChimes',x,2.09,z,.38,t)
+      }
+    })
+    if(key==='great_greenhouse'){
+      const radius=Math.min(...plan.size)*.45
+      repeat(9,(_,t)=>{
+        const angle=t*.5-PI
+        p.curve('verdigris',12,s=>{
+          const a=s*PI/2
+          return [radius*cos(angle)*cos(a),2.3+sin(a)*5,radius*sin(angle)*cos(a)]
+        },.061)
+      })
+    }
+  }
+
+  // 与主体共用局部坐标与让视组，桌饰、吊索和树心不会悬在已隐藏的家具上方。
+  return (kit,c,w,d)=>{
+    const i=work.indexOf(c)
+    if(i<0)return
+    const q=paint(kit,ctx)
+    if(key==='root_darkrooms'&&c.asset.endsWith('.paperBench')){
+      // 原透光台上方搭遮光罩、翻片架和放大目镜。避开临通道的台缘。
+      const back=-d*.39
+      if(!c.at.y){
+        for(const s of sides)q.rod('wire',[s*w*.4,.302,back],[s*w*.4,1.72,back],.031)
+        q.box('heart',0,1.73,back,w*.91,.084,.14)
+        for(let j=-2;j<=2;j++)q.box('velvet',j*w*.158,1.47,back+(j%2)*.034,w*.161,.46,.052)
+        prop(q,'mask',0,1.19,back+.061,.38)
+      }else if(c.at.y<1){
+        for(const s of sides)q.rod('wire',[s*w*.38,.74,back],[s*w*.38,1.71,back],.026)
+        q.rod('rope',[-w*.41,1.65,back],[w*.41,1.65,back],.018)
+        for(let j=-2;j<=2;j++){
+          q.box(j===1?'lens':'cream',j*w*.145,1.45,back,w*.117,.34,.013,0,0,j*.05)
+          q.box('wire',j*w*.145,1.64,back,.04,.107,.05)
+        }
+      }else{
+        const top=modelSpec(c.asset)?.dimensions[1]??1
+        prop(q,'eyepiece',0,top,0,Math.min(.63,d*.56))
+      }
+      return
+    }
+    if(c===crown)canopyPost(q)
+    if(c.feature)return
+    const spec=modelSpec(c.asset),h=spec?.dimensions[1]??1
+    const top=Math.min(2.18,h),table=spec?.tabletop
+    const item=detail[i%detail.length]
+    const name=item==='sunHarp'&&c!==harp?'windChimes':item==='teaService'&&i>=detail.length?'flowers':item
+    if(key==='caravan_post'&&c.asset.endsWith('.shelfRow')){
+      tackRail(q,w,d,top)
+    }else if(key==='caravan_post'&&c.asset.endsWith('.sinkPump')){
+      // 水槽保留净空，只在侧柱挂马缰。
+      q.rod('heart',[w*.37,.22,-d*.32],[w*.37,1.61,-d*.32],.058)
+      q.ring('rope',w*.37,1.34,-d*.28,.24,.032)
+    }else if(c.kind==='sleep'){
+      for(const s of sides)q.rod('rope',[s*w*.4,.6,-d*.38],[s*w*.4,2.05,-d*.38],.039)
+      q.rod('heart',[-w*.4,2.05,-d*.38],[w*.4,2.05,-d*.38],.049)
+      braid(q,w*.78,1.73,-d*.38)
+      prop(q,'dreamScreen',w*.28,1.09,-d*.37,.4)
+    }else if(c.kind==='bath'){
+      q.rod('verdigris',[-w*.42,.6,-d*.41],[-w*.42,1.61,-d*.41],.038)
+      prop(q,'rainSpout',-w*.42,1.39,-d*.41,.44)
+      q.model('nature.shrub.fern',{x:w*.35,y:top*.55,z:-d*.34,scale:.46})
+    }else if(c!==crown&&c.kind!=='hearth'&&!c.asset.endsWith('.lowTable')){
+      const y=table?table[1]*top/h:top
+      if(y<1.68){
+        // 没有茶盘的桌面按用途摆放，避免给每件器物重复垫一张圆几。
+        const pos=(i%2?-.27:.27)*w
+        const pad=herb||style==='mill'
+        if(pad)q.box(herb?'cream':'tar',pos,y+.01,-d*.1,w*.37,.021,d*.57,0,.08)
+        prop(q,name,pos,y+(pad?.024:.004),-d*.1,Math.min(.38,.21*w,.36*d))
+      }else{
+        q.rod('heart',[-w*.41,1.83,d*.42],[w*.41,1.83,d*.42],.037)
+        prop(q,herb?'herbAirer':dim?'mask':style==='oath'?'knotArchive':'canopyChart',0,1.31,d*.43,.39)
+      }
+    }
+    if(key==='elder_hall'&&c.kind==='reception')prop(q,'oathScales',0,top,0,.66)
+    if(key==='zipline_station'&&c.kind==='work')prop(q,'pulley',-w*.26,top,0,.46)
+    if(q.lod&&style==='moth')prop(q,'cocoon',0,1.82,0,.44)
+  }
+}
+
+function unlit(ctx) {
+  return ['dark','pitch',false].includes(ctx.lit??ctx.light)
+}
+
+// 门内的偏心年轮嵌片，琥珀填进木裂。中心与门槛同层，无竖向碰撞。
+function thresholdSlice(p,door,dim){
+  const {x,y,z}=door.inside
+  p.place(x,y,z,()=>{
+    p.cyl('plank',0,.009,0,.56,.58,.018,14)
+    for(const [i,r] of [.13,.23,.39,.5].entries()){
+      p.ring(i===3?'wire':dim?'knot':'spur',.07-i*.021,.023,-.02,r,.014,PI/2)
+    }
+    p.rod('kettle',[.02,.023,.23],[.23,.023,.31],.018)
+    p.rod('wire',[.23,.023,.31],[.28,.023,.47],.019)
+  },door.facing)
+}
+
+// 藤带在奇偶经线上交替穿过，挂在睡铺顶索上。
+function braid(p,w,y,z){
+  repeat(9,i=>{
+    const x=w*((i+.5)/9-.5)
+    p.box(i%3?'knot':'cream',x,y,z,w/10,.67,.036)
+    for(const s of sides){
+      const offset=i%2?.042:-.042
+      p.rod(s>0?'rope':'cane',[x-w/18,y+s*.14,z+s*offset],[x+w/18,y+s*.14,z-s*offset],.037)
+    }
+  })
+  for(const s of sides)p.rod('heart',[-w/2,y+s*.31,z],[w/2,y+s*.31,z],.043)
+}
+
+// 卷筒沿 X 轴，外齿圈与主轴同心，前方刹车手轮经蜗杆接右轴座。
+// 所有构件位于设备工作面内，保留 +Z 的操作位与通往上层的楼梯。
+function windingEngine(p,w,d){
+  p.place(0,0,0,()=>{
+    const y=1.31,z=-.11
+    for(const s of sides){
+      for(const t of sides){
+        p.rod('heart',[s*1.64,.36,t*.89],[s*1.64,1.46,z],.159)
+      }
+      p.box('chain',s*1.64,y,z,.44,.54,.64)
+      p.rod('wire',[s*1.46,y,z],[s*1.91,y,z],.248)
+      p.rod('peel',[s*1.7,.39,-.94],[s*1.7,3.02,-.94],.145)
+      p.rod('wire',[s*1.7,2.23,-.94],[s*1.14,2.94,-.94],.056)
+      p.rod('plank',[s*1.05,y,z],[s*1.19,y,z],.832)
+      for(const r of [.27,.64,.83])p.ring(r===.64?'kettle':'chain',s*1.18,y,z,r,.059,0,PI/2)
+      repeat(8,(_,t)=>{
+        const at=r=>[s*1.22,y+r*cos(t),z+r*sin(t)]
+        p.rod('heart',at(.21),at(.77),.065)
+        p.ball('wire',...at(.64),.061,.054,.054)
+      })
+    }
+    p.rod('chain',[-2.05,y,z],[2.05,y,z],.152)
+    p.rod('heart',[-1.06,y,z],[1.06,y,z],.523)
+    repeat(17,i=>p.ring(i%6?'rope':'knot',(i-8)*.119,y,z,.571,.067,0,PI/2))
+    // 木制吊梁、双导轮和两根受力绳，绳端从卷筒切线出发。
+    p.box('heart',0,3,-.94,4.12,.24,.31)
+    for(const s of sides){
+      const x=s*.83
+      p.rod('chain',[x,2.79,-1.04],[x,2.79,-.55],.091)
+      p.ring('wire',x,2.79,-.61,.23,.055)
+      p.rod('rope',[x,y,z-.57],[x,2.79,-.67],.061)
+      p.rod('rope',[x,2.79,-.67],[x,3.13,-1.04],.061)
+      p.box('chain',s*1.71,3,-.94,.23,.28,.36)
+    }
+    // 主动轮铸铁齿、铜边及减重辐条。
+    p.ring('chain',-1.374,y,z,.858,.111,0,PI/2)
+    p.ring('wire',-1.45,y,z,.85,.048,0,PI/2)
+    repeat(22,(i,t)=>{
+      p.box('kettle',-1.37,y+.986*cos(t),z+.986*sin(t),.198,.154,.135,t)
+      if(i%2===0)p.rod('chain',[-1.38,y,z],[-1.38,y+.84*cos(t),z+.84*sin(t)],.062)
+    })
+    const x=1.32
+    p.rod('chain',[x,y,z],[x,y,1.12],.105)
+    p.rod('heart',[x,.26,.82],[x,y,.82],.104)
+    p.ring('kettle',x,y,1.02,.585,.074)
+    p.ring('wire',x,y,1.04,.513,.043)
+    repeat(8,(_,t)=>p.rod('wire',[x,y,1.02],[x+.55*cos(t),y+.55*sin(t),1.02],.039))
+    p.rod('wire',[x,y,1],[x,y,1.13],.165)
+    p.rod('chain',[-1.84,.47,.65],[-1.91,1.65,.97],.061)
+    p.ball('kettle',-1.91,1.65,.97,.119,.135,.119)
+    // 从背架向前挑出检修灯，灯芯与灯池同轴。
+    p.rod('chain',[0,3,-.94],[0,3,.91],.057)
+    p.cyl('wire',0,2.93,.903,.084,.271,.16,9)
+    p.cyl(unlit(p.ctx)?'lens':'light',0,2.72,.903,.141,.124,.28,9,0xffdc94)
+    p.cyl('kettle',0,2.55,.903,.184,.112,.087,9)
+    // 树脂油位计嵌在架顶中央。
+    p.box('chain',0,2.97,-.7,1.03,.39,.21)
+    for(let i=-2;i<=2;i++)p.box(i>0||unlit(p.ctx)?'lens':'bloom',i*.173,2.97,-.574,.124,.22,.055)
+  },0,[w/4.35,1,d/2.44])
+}
+
+// 根室只在后侧供台生出板根，沿两道台唇嵌入浅色纤维，熄灯时仍可辨阶差。
+function resinActive(ctx){
+  return ctx.room.planV4.owner==='sylvane.b.root_darkrooms'&&ctx.lit==='dark'&&ctx.light!=='pitch'&&ctx.lightsOn!==false
+}
+function rootChamber(p,slabs){
+  // 私人暗室在有效期内为 dark。保留遮光叶窗，用两盏带罩树脂灯洗亮工作墙。
+  const dark=!resinActive(p.ctx)
+  const entry=slabs.find(s=>s.floor===0&&s.kind!=='landing')
+  if(entry&&!dark&&p.ctx.motion){
+    const tray=p.ctx.room.planV4.clusters.find(c=>c.at.y===entry.y&&c.asset.endsWith('.paperBench'))
+    if(tray){
+      const id=tray.id+'.safe'
+      const {x,z}=tray.at
+      // 靠盘沿夹一盏遮光琥珀灯，光从铜盖下落在浸片和面前的过道上。
+      p.ctx.motion({id,pivot:[0,0,0],draw:k=>{
+        k.rod('bronze',[x,.302,z-.794],[x,1.17,z-.794],.024)
+        k.rod('bronze',[x,1.17,z-.794],[x-.21,1.17,z-.794],.023)
+        k.cylinder('copper',x-.21,1.133,z-.794,.05,.144,.087,10)
+        k.ball('light',x-.21,1.065,z-.794,.073,.064,.073,0xff9b4f)
+      },update(group){
+        Object.assign(group.userData,{cutKind:'partition',slab:entry.id,levelY:entry.y,lightId:id})
+        if(group.getObjectByName(id+'.wick'))return
+        const glow=new PointLight(0xffb678,1.86,3.86,1.38)
+        glow.position.set(x-.523,1.091,z-.658)
+        glow.name=id+'.wick'
+        group.add(glow)
+      }})
+    }
+    const id=entry.id+'.resin-entry'
+    const {x,z}=p.ctx.room.planV4.door.inside
+    // 将琥珀灯芯嵌入门内年轮踏板的外沿，遮光铜圈只在踏板附近漏出微光。
+    p.ctx.motion({id,pivot:[0,0,0],draw:k=>{
+      const q=paint(k,p.ctx)
+      for(let i=0;i<10;i++){
+        const angle=i*PI/5
+        q.box(i%5?'light':'wire',x+.463*cos(angle),.022,z+.463*sin(angle),.048,.019,.18,0,-angle,0,0xffae52)
+      }
+    },update(group){
+      Object.assign(group.userData,{cutKind:'partition',slab:entry.id,levelY:0,lightId:id})
+      if(group.getObjectByName(id+'.wick'))return
+      const wick=new PointLight(0xffbc78,2.9,2.85,1.28)
+      wick.position.set(x,.47,z)
+      wick.name=id+'.wick'
+      group.add(wick)
+    }})
+  }
+  for(const s of slabs.filter(s=>s.kind==='stage')){
+    const [a,,b]=s.outline
+    const y=s.y,z=(a.z+b.z)*.5,x=b.x-.26
+    const height=2.61
+    const id=p.ctx.id+'.amber-'+s.id
+    function arch(q){
+      for(const side of sides){
+        const start=z+side*((b.z-a.z)/2-.34)
+        q.curve('peel',7,t=>[x-.14*sin(PI*t),y+height*sin(t*PI/2),z+(start-z)*cos(t*PI/2)],.176)
+        q.curve('knot',7,t=>[x-.17-.14*sin(PI*t),y+height*sin(t*PI/2),z+(start-z)*cos(t*PI/2)],.039)
+      }
+      q.rod('rope',[x,y+height,z],[x-.18,y+2.16,z],.045)
+      q.ball(dark?'lens':'light',x-.18,y+1.94,z,.19,.31,.19,y>1?0x95dfc5:0xffcf83)
+      for(const dy of [1.78,2.1])q.ring('wire',x-.18,y+dy,z,.167,.029,PI/2)
+    }
+    if(p.ctx.motion)p.ctx.motion({id,pivot:[0,0,0],draw:k=>arch(paint(k,p.ctx)),update(group){
+      Object.assign(group.userData,{cutKind:'partition',slab:s.id,levelY:y,lightId:id})
+      // 有效期内普通照明仍关着。光源随灯罩进出剖面，离开房间时随同一组释放。
+      if(!dark&&!group.getObjectByName(id+'.resin')){
+        const glow=new PointLight(y>1?0xb5f2d7:0xffcc82,y>1?4.3:5.1,4.65,1.48)
+        glow.position.set(x-1.24,y+1.98,z)
+        glow.name=id+'.resin'
+        group.add(glow)
+      }
+    }})
+    else arch(p)
+  }
+}

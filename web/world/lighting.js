@@ -1,10 +1,12 @@
 import * as T from './three.module.js';
 import {glow,orb,sky} from './materials.js';
 import {portableLight} from './scene-assets/fittings.js';
-import {axes,depthOf,rise,widthOf,traceryAt,paneColors} from './scene-assets/layout.js';
+import {fieldLight} from './hd2d/look.js';
+import {sunDirection} from './hd2d/lights.js';
+import {axes,depthOf,widthOf,traceryAt,paneColors} from './scene-assets/layout.js';
 
 const count=6,columns=128,rows=48,tau=Math.PI*2;
-const at=(p,h=0)=>new T.Vector3(p.x,p.y*rise+h,p.z);
+const positionFor=env=>(p,h=0)=>new T.Vector3(p.x,p.y*(env.rise??.36)+h,p.z);
 const up=new T.Vector3(0,1,0);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t));
@@ -73,6 +75,7 @@ export const lampGLSL=/* glsl */`
 `;
 
 function walls(env,deck,indoor) {
+  const rise=env.rise??.36;
   const boxes=[];
   function add(p,w,h,d,bottom=p.y*rise,angle=0,receiver=false) {
     const r=angle*Math.PI/180;
@@ -165,6 +168,7 @@ function reachMask(boxes) {
 
 // 背光墙不能通过挪动一张发亮的贴花获得窗光。从每个接收点反向穿过洞口的两侧。
 function windowLight(root,env,scene,boxes) {
+  const rise=env.rise??.36;
   const d=scene.space.deck;
   if(!d || !env.allowed || scene.here.outdoor || !scene.here.settled || d.y<0) return;
   const gaps=[...env.windows.filter(p=>p.deck===d.id),...env.doors.filter(p=>p.deck===d.id && p.room && p.open && !p.locked)
@@ -238,6 +242,7 @@ function windowLight(root,env,scene,boxes) {
 
 // 桩灯使用规则已经裁过的同层格。普通提灯并用时也不能让桩光越过遮挡或出现在下层。
 function stakeField(scene,env,mount) {
+  const rise=env.rise??.36;
   const seat=mount && scene.wilderness?.anchor;
   const side=seat?2*Math.ceil(seat.radius)+1:1;
   const pixels=new Uint8Array(side*side);
@@ -265,6 +270,7 @@ function stakeField(scene,env,mount) {
 }
 
 function lampsOn(root,snapshot,art,env) {
+  const at=positionFor(env);
   const {scene}=snapshot;
   const entries=[];
   const sources=[];
@@ -277,8 +283,8 @@ function lampsOn(root,snapshot,art,env) {
     if(!housing) orb(root,'#d3ebff',p.x,p.y,p.z,.079,.106,.079,'lit');
     sources.push(['room',p,6.3,0x99cdff,1.54]);
   }
-  if(snapshot.state.on && scene.here.lit) sources.unshift(['hand',at(scene.space.foot,1.03),6.8,0xffa04d,2.37]);
-  if(scene.here.source==='magic' || scene.here.source==='glow') {
+  if(env.allowed && snapshot.state.on && scene.here.lit) sources.unshift(['hand',at(scene.space.foot,1.03),6.8,0xffa04d,2.37]);
+  if(env.allowed && (scene.here.source==='magic' || scene.here.source==='glow')) {
     const v=scene.here.source==='magic';
     sources.push([v?'magic':'glow',at(scene.space.foot,v?2.17:.55),v?5.8:4.1,0x94cfff,v?1.33:.82]);
   }
@@ -290,7 +296,7 @@ function lampsOn(root,snapshot,art,env) {
     if(meta.stake && !meta.preview) {
       stakeNode=o;
       if(meta.active) sources.unshift(['stake',at(meta.wick),meta.stake.radius,0xffac51,2.42]);
-    } else if(meta.active && o.name.startsWith('街边/')) {
+    } else if(env.allowed && meta.active && o.name.startsWith('街边/')) {
       const focus=o.getObjectByName('focus');
       const p=(focus?focus.getWorldPosition(new T.Vector3()):
         new T.Vector3(0,1.312,0).applyMatrix4(o.matrixWorld)).applyMatrix4(inverse);
@@ -314,13 +320,14 @@ function lampsOn(root,snapshot,art,env) {
 }
 
 export function lightRig(stage,root,renderer,snapshot,art,env) {
+  const at=positionFor(env);
   const {scene}=snapshot,deck=scene.space.deck;
   const blockers=walls(env,deck,scene.here.room);
   const aperture=windowLight(root,env,scene,blockers);
   const mask=reachMask(blockers);
   const {entries,stakeNode,restore}=lampsOn(root,snapshot,art,env);
   const seat=stakeField(scene,env,stakeNode?.userData.active);
-  const ambient=new T.HemisphereLight(0xacc1ef,0x583e58,.72);
+  const ambient=new T.HemisphereLight(0xacc1ef,0x583e58,0);
   const sun=new T.DirectionalLight(0xffe2bd,0);
   const offset=at(env.origin);
   const shadow=sun.shadow,res=art.detail.shadow;
@@ -331,37 +338,42 @@ export function lightRig(stage,root,renderer,snapshot,art,env) {
   shadow.bias=-.00029;shadow.normalBias=.021;shadow.radius=1.72;
   stage.add(ambient,sun,sun.target);
   stage.environment=env.allowed?sky:null;
+  stage.environmentIntensity=0;
   const fog=new T.Fog(0x383d56,49,65);
   stage.fog=env.allowed?fog:null;
   let lastStamp,lastFocus;
   const dir=new T.Vector3(),right=new T.Vector3(),vertical=new T.Vector3();
   function daylight(frame) {
     const light=frame.sky;
-    const openNight=env.allowed && light.outside && !light.day;
-    ambient.color.set(light.shade).lerp(new T.Color(0xe9e6eb),light.sun?.33:openNight?.17:.08);
-    ambient.groundColor.set(light.fog).lerp(new T.Color(0x765460),openNight?.37:.08).multiplyScalar(openNight?.68:.42);
-    const daylightRoom=aperture && light.day;
-    ambient.intensity=!scene.here.lit?0:!env.allowed?.73:light.sun?1.44+.43*light.cloud:
-      openNight?1.39:daylightRoom?1.67+.57*light.strength:1.01;
-    stage.environmentIntensity=!env.allowed?0:light.sun?.44:openNight?.255:daylightRoom?.27:.095;
-    // 永夜有提灯才显露山地。用同一个方向槽给岩棱补低角度冷反光，关灯或局部桩灯不借光。
-    sun.intensity=light.sun?(4.42+.61*(1-light.cloud))*light.strength:openNight?.92-.38*light.cloud:0;
-    sun.castShadow=light.sun;
+    const field=fieldLight(light,env.allowed && scene.here.lit && scene.here.source!=='stake');
+    const {solar,openNight,wild}=field;
+    ambient.color.set(wild?0xaac4e2:0x9fb4d8);
+    ambient.groundColor.set(wild?0x647088:0x5a4a3a);
+    ambient.intensity=field.ambient;
+    stage.environmentIntensity=field.environment;
+    sun.intensity=solar.intensity;
+    sun.castShadow=light.sun && sun.intensity>0;
     // 正交机位距焦点 44 格。色雾从中景开始，给近街和后岸至少留出一座拱的纵深。
     // 在日出、浓雾和雨天收低远处亮度，避免把城门后的石街直接漂白。
-    fog.color.set(light.fog).lerp(new T.Color(light.shade),.38).multiplyScalar(openNight?.68:.59);
-    fog.near=44+Math.max(3.18,(openNight?5.21:6.45)-light.mist*3.1-light.cloud*.58);
-    fog.far=fog.near+Math.max(9.78,(openNight?17:18)-light.mist*5.8-light.cloud*1.35);
-    dir.fromArray(light.dir).normalize();
+    if(wild) {
+      fog.color.setRGB(...field.fog.color,T.SRGBColorSpace);
+      fog.near=44+field.fog.startOffset;
+      fog.far=44+62;
+    } else {
+      fog.color.set(light.fog).lerp(new T.Color(light.shade),.38).multiplyScalar(openNight?.68:.59);
+      fog.near=44+Math.max(3.18,(openNight?5.21:6.45)-light.mist*3.1-light.cloud*.58);
+      fog.far=fog.near+Math.max(9.78,(openNight?17:18)-light.mist*5.8-light.cloud*1.35);
+    }
+    sunDirection(light.dir,solar.altitude,dir);
     if(!light.sun) {
       if(openNight) {
-        sun.color.set(0x96c0ff);
+        sun.color.set(solar.key);
         sun.target.position.set(0,0,0);
-        sun.position.set(-.63,.51,-.82);
+        sun.position.copy(dir).multiplyScalar(36);
       }
       lastFocus=lastStamp=undefined;return;
     }
-    sun.color.set(light.key);
+    sun.color.set(solar.key);
     const stamp=light.dir.join('/');
     const center=at(frame.center);
     if(lastStamp===stamp && lastFocus && center.distanceToSquared(lastFocus)<.55) return;

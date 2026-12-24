@@ -11,6 +11,7 @@ import {generateMap} from '../../src/world/map.ts';
 import {navigation,position} from '../../src/world/space.ts';
 import {located,openingsFor,streamFor} from '../../src/world/scene-surfaces.ts';
 import {covered} from '../../src/world/passage.ts';
+import {fieldRoute} from './wild-route.ts';
 import {weatherKit} from './world-weather.ts';
 import {library} from '../../src/world/library.ts';
 import {extendContent} from '../../src/world/content-pack.ts';
@@ -58,9 +59,11 @@ if(wants('wild','fork','creek','bank','ridge','peak','summit','slope','hut','bat
     assert.equal(action?.type,'plant');
     advance(action);shots.stake=state;
   } else if(keys.some(k=>!['wild','idle','dark'].includes(k))) {
-    const path=['fork','creek','bank','ridge','peak','summit','peak','ridge','slope'];
-    for(const id of path) {
+    const {main,legacy,bridges}=fieldRoute(seed,kit,state.scene.frame.layout);
+    for(const id of main.slice(1)) {
       walk(id);shots[id]=state;
+      for(const [alias,node] of Object.entries(legacy)) if(node===id) shots[alias]=state;
+      if(bridges.some(b=>b.node===id))shots.slope=state;
       if(wants('hut')&&state.scene.space.connections.some(c=>c.toDeck==='hut')) {
         walk('hut');shots.hut=state;break;
       }

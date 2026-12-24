@@ -1,0 +1,4777 @@
+{
+  "version": 1,
+  "kit": "arch",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "arch.cornerBuilding.chamfer.s9": {
+      "file": "v4_houses/cornerBuilding.chamfer.s9.glb",
+      "bytes": 356764,
+      "dimensions": [
+        9,
+        9,
+        9
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "9a5df982fcd86e296da53f7c8dc4254466f34fbfa4a8b1b1b9c8addb22281fcb",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "chamfer",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4400,
+        "lod1": 412
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.chamfer.s9.lod1.glb",
+        "bytes": 41988,
+        "dimensions": [
+          9,
+          9,
+          9
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "b0a32a2a189749cfcd499e4ea787a849a35e6dcaf46fc9e3265a831beb952a35"
+      }
+    },
+    "arch.cornerBuilding.chamfer.s12": {
+      "file": "v4_houses/cornerBuilding.chamfer.s12.glb",
+      "bytes": 703512,
+      "dimensions": [
+        12,
+        9,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "db87631e88a37f32445d341d426d2331942d34d0115b90a3c7036fe9aef0a867",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "chamfer",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 8840,
+        "lod1": 756
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.chamfer.s12.lod1.glb",
+        "bytes": 68356,
+        "dimensions": [
+          12,
+          9,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "591a7a2382012ff2a91d8061a84add30ca4fef97715ff8c875920b644478cabf"
+      }
+    },
+    "arch.cornerBuilding.round.s9": {
+      "file": "v4_houses/cornerBuilding.round.s9.glb",
+      "bytes": 442308,
+      "dimensions": [
+        9,
+        9,
+        9
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "db9be2c698d9470cd3b0ada84580ac15c82a3ec584c8f779b2fc3e96c45f49c0",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "round",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 5552,
+        "lod1": 620
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.round.s9.lod1.glb",
+        "bytes": 56208,
+        "dimensions": [
+          9,
+          9,
+          9
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "5c717b65bd8bd7eba4035ca6a5ea7bf1cf6b672e7c3c35c137450d29ea378048"
+      }
+    },
+    "arch.cornerBuilding.round.s12": {
+      "file": "v4_houses/cornerBuilding.round.s12.glb",
+      "bytes": 776968,
+      "dimensions": [
+        12,
+        9,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "bbfc8f78a7c04d65dde3badcfa56606e61dd99e0c1506294962940793172d469",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "round",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 9848,
+        "lod1": 1008
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.round.s12.lod1.glb",
+        "bytes": 85504,
+        "dimensions": [
+          12,
+          9,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "f3b336d43e69a93d484191f90a37cb1ebb25c1239d4fd8c6740cff9de53d0848"
+      }
+    },
+    "arch.cornerBuilding.turret.s9": {
+      "file": "v4_houses/cornerBuilding.turret.s9.glb",
+      "bytes": 393156,
+      "dimensions": [
+        9,
+        9,
+        9
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "b88572de6730b029462dee635d1811153d0b1b562e76aefc6713ad1a5165101b",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "turret",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4892,
+        "lod1": 796
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.turret.s9.lod1.glb",
+        "bytes": 70876,
+        "dimensions": [
+          9,
+          9,
+          9
+        ],
+        "materials": [
+          "brass",
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "a53fd042e8eaf6e255ee6d0b4b87bbdb084a74e1b49ad3e2fe69a63d71a3a107"
+      }
+    },
+    "arch.cornerBuilding.turret.s12": {
+      "file": "v4_houses/cornerBuilding.turret.s12.glb",
+      "bytes": 500812,
+      "dimensions": [
+        12,
+        9,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "7a7626cbc141421105d1db849747edd7ac184f34224dfe267d2067a101915780",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "turret",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 6260,
+        "lod1": 892
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.turret.s12.lod1.glb",
+        "bytes": 78376,
+        "dimensions": [
+          12,
+          9,
+          12
+        ],
+        "materials": [
+          "brass",
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "68b9d9d9dd49bb56dab046e447b96b162768ae3fc6a6054c46ae73c4f70bbdab"
+      }
+    },
+    "arch.cornerBuilding.acuteWedge.s9": {
+      "file": "v4_houses/cornerBuilding.acuteWedge.s9.glb",
+      "bytes": 341928,
+      "dimensions": [
+        9,
+        9,
+        9
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "416302e33b83b40f4ebe27074ba296fcd580ea47598d4e983730631481ceea7c",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "acuteWedge",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4196,
+        "lod1": 384
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.acuteWedge.s9.lod1.glb",
+        "bytes": 40312,
+        "dimensions": [
+          9,
+          9,
+          9
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "b6c9697f8d431e5653a00118a12fb2292e195d7e88ea01d6268323f95a9d786a"
+      }
+    },
+    "arch.cornerBuilding.acuteWedge.s12": {
+      "file": "v4_houses/cornerBuilding.acuteWedge.s12.glb",
+      "bytes": 614956,
+      "dimensions": [
+        12,
+        9,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "6cb8e98bedf26e37d47a18fae44fa4d794bfad6d02ed95b84a9b338280ba7414",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "acuteWedge",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 7688,
+        "lod1": 648
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.acuteWedge.s12.lod1.glb",
+        "bytes": 60720,
+        "dimensions": [
+          12,
+          9,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "e0876864f7153a4fb543378709d49d93711165625d0ff28a7dffc8c360479603"
+      }
+    },
+    "arch.cornerBuilding.obtuse.s9": {
+      "file": "v4_houses/cornerBuilding.obtuse.s9.glb",
+      "bytes": 356764,
+      "dimensions": [
+        9,
+        9,
+        9
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "a5c7bf7028f6f53fbc3a81b499a66e899abed8dd48c534e0509fec5ad03c2596",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "obtuse",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4400,
+        "lod1": 412
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.obtuse.s9.lod1.glb",
+        "bytes": 41984,
+        "dimensions": [
+          9,
+          9,
+          9
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "f6094c4bad0960cff5ecc9232cc4dc5cb19a8fcfddba5801e01796bcf88e126b"
+      }
+    },
+    "arch.cornerBuilding.obtuse.s12": {
+      "file": "v4_houses/cornerBuilding.obtuse.s12.glb",
+      "bytes": 703512,
+      "dimensions": [
+        12,
+        9,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "frostedGlass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "1c1caa710e3169fadb95e42076d3b0749521c32100be99cabb3b84d2238e8874",
+      "part": null,
+      "family": "cornerBuilding",
+      "tier": 2,
+      "variant": "obtuse",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 8840,
+        "lod1": 756
+      },
+      "usedBy": [],
+      "fallback": "arch.cornerHouse",
+      "lod1": {
+        "file": "v4_houses/cornerBuilding.obtuse.s12.lod1.glb",
+        "bytes": 68424,
+        "dimensions": [
+          12,
+          9,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "frostedGlass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "2736c96c8b5234be2d829d4a72f95424af2898c36b07bc1f00b81ced97127144"
+      }
+    },
+    "arch.rowhouseNarrow.s2.w4": {
+      "file": "v4_houses/rowhouseNarrow.s2.w4.glb",
+      "bytes": 311128,
+      "dimensions": [
+        4,
+        6.4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "852bd69ee0eab02523a4e3dde6cc3569d27d03eae61ead9a7f142c786f07c04b",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s2",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3796,
+        "lod1": 444
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s2.w4.lod1.glb",
+        "bytes": 46000,
+        "dimensions": [
+          4,
+          6.4,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "a845ce6e44eed313bfb63dc7c88f76bad1fc505dfa8cccf53989ed883e5775d7"
+      }
+    },
+    "arch.rowhouseNarrow.s2.w5": {
+      "file": "v4_houses/rowhouseNarrow.s2.w5.glb",
+      "bytes": 383172,
+      "dimensions": [
+        5,
+        8,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "836756635a11f1535afe032833e5488388af12360905863e76dda7ba737b36ca",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s2",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4696,
+        "lod1": 528
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s2.w5.lod1.glb",
+        "bytes": 52524,
+        "dimensions": [
+          5,
+          8,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "5a1f2953480ab35395446ec6980c54e06ae51c0aa06e82db798cad83be871465"
+      }
+    },
+    "arch.rowhouseNarrow.s2.w6": {
+      "file": "v4_houses/rowhouseNarrow.s2.w6.glb",
+      "bytes": 316736,
+      "dimensions": [
+        6,
+        9.6,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "3a3264e662a2005be99b42e852ebaa815d6a6d960ec1d6d162aad131d470508c",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s2",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3832,
+        "lod1": 456
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s2.w6.lod1.glb",
+        "bytes": 46900,
+        "dimensions": [
+          6,
+          9.6,
+          12
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "copingStone",
+          "glass",
+          "plaster",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "ffca949fff63dc38ca5a591696422b13755530029c8c87bbe507922563a3b4be"
+      }
+    },
+    "arch.rowhouseNarrow.s3.w4": {
+      "file": "v4_houses/rowhouseNarrow.s3.w4.glb",
+      "bytes": 474968,
+      "dimensions": [
+        4,
+        6.4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "1c38b4d327650c53e065a79fa67c0353db2870783fca516ed835f998a49e7e75",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s3",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 5884,
+        "lod1": 636
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s3.w4.lod1.glb",
+        "bytes": 61916,
+        "dimensions": [
+          4,
+          6.4,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "8f4c420d83f14cda6a898b7270ea669abc59361c6dffed7a62e0c253be87da44"
+      }
+    },
+    "arch.rowhouseNarrow.s3.w5": {
+      "file": "v4_houses/rowhouseNarrow.s3.w5.glb",
+      "bytes": 561968,
+      "dimensions": [
+        5,
+        8,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "708a39ff1237d1a350d57c3ea889d4c52ded93169625e15ad376ca3a0104c629",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s3",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 6976,
+        "lod1": 744
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s3.w5.lod1.glb",
+        "bytes": 70284,
+        "dimensions": [
+          5,
+          8,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "509dce0abb88372688233e52da5d9dbc466b003ce2334cb8fde1b9615f918dd2"
+      }
+    },
+    "arch.rowhouseNarrow.s3.w6": {
+      "file": "v4_houses/rowhouseNarrow.s3.w6.glb",
+      "bytes": 480560,
+      "dimensions": [
+        6,
+        9.6,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "588421603440010f71e15805867986b5959f6560a629e225968dfdc368dbb92b",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s3",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 5920,
+        "lod1": 648
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s3.w6.lod1.glb",
+        "bytes": 62824,
+        "dimensions": [
+          6,
+          9.6,
+          12
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "9c288f6bc83721cae69769b78595b546ef600c73a611e480c1055118aa7690da"
+      }
+    },
+    "arch.rowhouseNarrow.s4.w4": {
+      "file": "v4_houses/rowhouseNarrow.s4.w4.glb",
+      "bytes": 637840,
+      "dimensions": [
+        4,
+        6.4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "e5df1cec148999bc0728c090629b016e737d8863025db5a9c4bb0ea8fb975470",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s4",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 7972,
+        "lod1": 828
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s4.w4.lod1.glb",
+        "bytes": 76900,
+        "dimensions": [
+          4,
+          6.4,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "142eeb341824a75c30c2836ea02ddeb7bf8dc690491958b769eb6845285f8efb"
+      }
+    },
+    "arch.rowhouseNarrow.s4.w5": {
+      "file": "v4_houses/rowhouseNarrow.s4.w5.glb",
+      "bytes": 739824,
+      "dimensions": [
+        5,
+        8,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "32168e6117921ac64be8595cd8270c23ffc2eaa3bb071646b08bdfdfe32717c5",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s4",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 9256,
+        "lod1": 960
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s4.w5.lod1.glb",
+        "bytes": 87164,
+        "dimensions": [
+          5,
+          8,
+          12
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "3ef28690b0dd165ce6d09af52336f9154dd63aa962c9a4bf62c574f104cff2c2"
+      }
+    },
+    "arch.rowhouseNarrow.s4.w6": {
+      "file": "v4_houses/rowhouseNarrow.s4.w6.glb",
+      "bytes": 643440,
+      "dimensions": [
+        6,
+        9.6,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "copperPatina",
+        "glass",
+        "iron",
+        "mortar",
+        "plaster",
+        "plasterLime",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "d75ed7c220c3ff6a54c3cc49cedcce23aa4309850dfaa3eed6517780c996df5f",
+      "part": null,
+      "family": "rowhouseNarrow",
+      "tier": 2,
+      "variant": "s4",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 8008,
+        "lod1": 840
+      },
+      "usedBy": [],
+      "fallback": "arch.redBrick.t2",
+      "lod1": {
+        "file": "v4_houses/rowhouseNarrow.s4.w6.lod1.glb",
+        "bytes": 77812,
+        "dimensions": [
+          6,
+          9.6,
+          12
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "copingStone",
+          "glass",
+          "plaster",
+          "plasterLime",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "zincRoof"
+        ],
+        "sha256": "c712c000f724e8fd0dd40b83e22bb03d4ce48453b567020c264add649d6a7760"
+      }
+    },
+    "arch.overhangHouse.jettied.w6": {
+      "file": "v4_houses/overhangHouse.jettied.w6.glb",
+      "bytes": 302604,
+      "dimensions": [
+        6,
+        7,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "8f636c8aaa9ea651768fbc2ffa82bafbd6ba503d323d64f52eee90389b8ab3f6",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "jettied",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3692,
+        "lod1": 408
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.jettied.w6.lod1.glb",
+        "bytes": 41228,
+        "dimensions": [
+          6,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "8b6e6cf8b07512f1e157513ccf0921938a5d36cd7e14f22c81ce204c892a39eb"
+      }
+    },
+    "arch.overhangHouse.jettied.w9": {
+      "file": "v4_houses/overhangHouse.jettied.w9.glb",
+      "bytes": 389640,
+      "dimensions": [
+        9,
+        7,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "216e631786695cec7a83515c2ead3ec30a3f5871d254c759767a60727c55f2f6",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "jettied",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4796,
+        "lod1": 504
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.jettied.w9.lod1.glb",
+        "bytes": 48752,
+        "dimensions": [
+          9,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "5850f4acebdf23c6c97e44fdcf3ddc2896223685257f8c984dad9606105836a8"
+      }
+    },
+    "arch.overhangHouse.bridgeHouse.w6": {
+      "file": "v4_houses/overhangHouse.bridgeHouse.w6.glb",
+      "bytes": 276408,
+      "dimensions": [
+        6,
+        7,
+        8
+      ],
+      "materials": [
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper"
+      ],
+      "sha256": "7c9023678e0db5607a69bcb9bfd1a42cadb5d64c57449f3e9277304e8a9ac89a",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "bridgeHouse",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3380,
+        "lod1": 444
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.bridgeHouse.w6.lod1.glb",
+        "bytes": 43164,
+        "dimensions": [
+          6,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper"
+        ],
+        "sha256": "96f97caabfb1588baed5eb90c6b5eb6d33d3cb025e490b87d3548cd80c84a497"
+      }
+    },
+    "arch.overhangHouse.bridgeHouse.w9": {
+      "file": "v4_houses/overhangHouse.bridgeHouse.w9.glb",
+      "bytes": 331612,
+      "dimensions": [
+        9,
+        7,
+        8
+      ],
+      "materials": [
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper"
+      ],
+      "sha256": "c7a1aa77492c61d2c5ae546266f510f340bdbf609c6323cd5620ac7fabff4225",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "bridgeHouse",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4076,
+        "lod1": 492
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.bridgeHouse.w9.lod1.glb",
+        "bytes": 46920,
+        "dimensions": [
+          9,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper"
+        ],
+        "sha256": "5eaf754131a7c65c8af609ee1b8a2659005f5c2175e0bebd82415a42e97738be"
+      }
+    },
+    "arch.overhangHouse.cantileverCliff.w6": {
+      "file": "v4_houses/overhangHouse.cantileverCliff.w6.glb",
+      "bytes": 302624,
+      "dimensions": [
+        6,
+        7,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "aee7a5ec6e5453558d97d9c2f625bdb6a4c30e51ec679231d7bce7c1a7b3c524",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "cantileverCliff",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3692,
+        "lod1": 408
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.cantileverCliff.w6.lod1.glb",
+        "bytes": 41308,
+        "dimensions": [
+          6,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "7cc3555e32b1a5a37f4727346ea080fed5823f5fb5aaea78a9b7461b5f92cfca"
+      }
+    },
+    "arch.overhangHouse.cantileverCliff.w9": {
+      "file": "v4_houses/overhangHouse.cantileverCliff.w9.glb",
+      "bytes": 389660,
+      "dimensions": [
+        9,
+        7,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "plaster",
+        "slateRoof",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "84fd649901d2511d63377b541e4f78dddf6ac52f9f92e2bc8c03abc918583b2e",
+      "part": null,
+      "family": "overhangHouse",
+      "tier": 2,
+      "variant": "cantileverCliff",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 4796,
+        "lod1": 504
+      },
+      "usedBy": [],
+      "fallback": "arch.nagaya.t2",
+      "lod1": {
+        "file": "v4_houses/overhangHouse.cantileverCliff.w9.lod1.glb",
+        "bytes": 48792,
+        "dimensions": [
+          9,
+          7,
+          8
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "plaster",
+          "slateRoof",
+          "soot",
+          "stainedAmber",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "c23a99c711f097f3ee6ef053dab708f82c432961e82dd5e27962d5ae4577ad8d"
+      }
+    },
+    "arch.backyardWorkshop.shedYard.s8": {
+      "file": "v4_houses/backyardWorkshop.shedYard.s8.glb",
+      "bytes": 88104,
+      "dimensions": [
+        8,
+        4,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "265bc5c1197f10ded975f228e06b64d4165ecd0544fbf7d30c5e4608d24e0439",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "shedYard",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 960
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya"
+    },
+    "arch.backyardWorkshop.shedYard.s12": {
+      "file": "v4_houses/backyardWorkshop.shedYard.s12.glb",
+      "bytes": 134220,
+      "dimensions": [
+        12,
+        4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "6a78aee94ed851f9c354c877b791b74e22ee2cce7ba0238b8ff4e109f82657ac",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "shedYard",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1584,
+        "lod1": 216
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya",
+      "lod1": {
+        "file": "v4_houses/backyardWorkshop.shedYard.s12.lod1.glb",
+        "bytes": 24412,
+        "dimensions": [
+          12,
+          4,
+          12
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "copingStone",
+          "darkWood",
+          "mortar",
+          "soot",
+          "timberFrame",
+          "wood"
+        ],
+        "sha256": "3f6210557284d423ae3cdf44af42eb056f51af9820b9fe916ba4b69b7b6bd8f1"
+      }
+    },
+    "arch.backyardWorkshop.courtWallL.s8": {
+      "file": "v4_houses/backyardWorkshop.courtWallL.s8.glb",
+      "bytes": 91888,
+      "dimensions": [
+        8,
+        4,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "cef7a0b0471c7fa6d0bd95d8c30dabffe95c608736080f0d0a6b54ce1a05a002",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "courtWallL",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1032
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya"
+    },
+    "arch.backyardWorkshop.courtWallL.s12": {
+      "file": "v4_houses/backyardWorkshop.courtWallL.s12.glb",
+      "bytes": 103112,
+      "dimensions": [
+        12,
+        4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "a461cd579a6f7cd02ec16b6095f38a33555394a4b89add533978ebfb3ec43477",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "courtWallL",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1152
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya"
+    },
+    "arch.backyardWorkshop.courtWallU.s8": {
+      "file": "v4_houses/backyardWorkshop.courtWallU.s8.glb",
+      "bytes": 98440,
+      "dimensions": [
+        8,
+        4,
+        8
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "4072979d00695ad8bf23f3a3af8bb48f4895cabcfdf0d9bf0d940317902fe966",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "courtWallU",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1116
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya"
+    },
+    "arch.backyardWorkshop.courtWallU.s12": {
+      "file": "v4_houses/backyardWorkshop.courtWallU.s12.glb",
+      "bytes": 176376,
+      "dimensions": [
+        12,
+        4,
+        12
+      ],
+      "materials": [
+        "brass",
+        "brick",
+        "bronze",
+        "cedarWood",
+        "clayRoofTile",
+        "copingStone",
+        "darkWood",
+        "iron",
+        "mortar",
+        "soot",
+        "stainedAmber",
+        "stone",
+        "terracotta",
+        "timberFrame",
+        "wood"
+      ],
+      "sha256": "3fcac7c3b1a93afa9310648c7c8f8e43519732ef396aa127f4ce1e6063124d8d",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "courtWallU",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2124,
+        "lod1": 384
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya",
+      "lod1": {
+        "file": "v4_houses/backyardWorkshop.courtWallU.s12.lod1.glb",
+        "bytes": 37544,
+        "dimensions": [
+          12,
+          4,
+          12
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "copingStone",
+          "darkWood",
+          "mortar",
+          "soot",
+          "timberFrame",
+          "wood"
+        ],
+        "sha256": "fa33cba6dde29be7f412975e8be89cfd1c56ae5b1f390fce6902289dde434bd4"
+      }
+    },
+    "arch.backyardWorkshop.gateYard.s8": {
+      "file": "v4_houses/backyardWorkshop.gateYard.s8.glb",
+      "bytes": 141804,
+      "dimensions": [
+        8,
+        4,
+        8
+      ],
+      "materials": [
+        "brick",
+        "clayRoofTile",
+        "copperPatina",
+        "iron",
+        "mortar",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "b5cff8e4ddd1b9f2a5cd7a69555a9fb79cd1aeba4a357d654ff2681a1e1eda4d",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "gateYard",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1748,
+        "lod1": 360
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya",
+      "lod1": {
+        "file": "v4_houses/backyardWorkshop.gateYard.s8.lod1.glb",
+        "bytes": 33868,
+        "dimensions": [
+          8,
+          4,
+          8
+        ],
+        "materials": [
+          "brick",
+          "clayRoofTile",
+          "mortar",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "8656f65c1a742354679c1eb732cf3c18d4ff23bd6daead2ee1cc09184646e515"
+      }
+    },
+    "arch.backyardWorkshop.gateYard.s12": {
+      "file": "v4_houses/backyardWorkshop.gateYard.s12.glb",
+      "bytes": 85408,
+      "dimensions": [
+        12,
+        4,
+        12
+      ],
+      "materials": [
+        "brick",
+        "clayRoofTile",
+        "copperPatina",
+        "mortar",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "fa026ea7a9db919bf08c65effe0f80a6c3862850b4efa69fd54c57b07dbd35c5",
+      "part": null,
+      "family": "backyardWorkshop",
+      "tier": 2,
+      "variant": "gateYard",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1004
+      },
+      "usedBy": [],
+      "fallback": "arch.machiya"
+    },
+    "arch.chimneyStack.brickTall.h12": {
+      "file": "v4_houses/chimneyStack.brickTall.h12.glb",
+      "bytes": 85896,
+      "dimensions": [
+        3,
+        12,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "3d117c2686230e98bc4ffb70bf79cd0cdf45c3ab757ee50b089090a2262b8b26",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "brickTall",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1140
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue"
+    },
+    "arch.chimneyStack.brickTall.h24": {
+      "file": "v4_houses/chimneyStack.brickTall.h24.glb",
+      "bytes": 140736,
+      "dimensions": [
+        3,
+        24,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "eb9033b5d53e850108934b5ba356e3d2ea98a8b7e70ab0c735527f97db584611",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "brickTall",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1900,
+        "lod1": 452
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue",
+      "lod1": {
+        "file": "v4_houses/chimneyStack.brickTall.h24.lod1.glb",
+        "bytes": 35540,
+        "dimensions": [
+          3,
+          24,
+          3
+        ],
+        "materials": [
+          "brick",
+          "iron",
+          "soot"
+        ],
+        "sha256": "68004b0c9cc63eb8ce504a86bba91213aa9d13da476b574d79535a4182601515"
+      }
+    },
+    "arch.chimneyStack.ironTriple.h12": {
+      "file": "v4_houses/chimneyStack.ironTriple.h12.glb",
+      "bytes": 123064,
+      "dimensions": [
+        3,
+        12,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "fb04070c0890aad78fa3290515b32177748f6e8d9bcc5aee82c5b956425ef6b8",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "ironTriple",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1696,
+        "lod1": 168
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue",
+      "lod1": {
+        "file": "v4_houses/chimneyStack.ironTriple.h12.lod1.glb",
+        "bytes": 16160,
+        "dimensions": [
+          3,
+          12,
+          3
+        ],
+        "materials": [
+          "brick",
+          "castIron",
+          "iron",
+          "soot"
+        ],
+        "sha256": "938b11c293dd79f76b7597af1f6e1ee1ea56fbbd3ebf06bb69f582c07c31f5c2"
+      }
+    },
+    "arch.chimneyStack.ironTriple.h24": {
+      "file": "v4_houses/chimneyStack.ironTriple.h24.glb",
+      "bytes": 123064,
+      "dimensions": [
+        3,
+        24,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "584fe27c757e20029c30958900c5c87591de9edabe45cd09aa9ee943014839e3",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "ironTriple",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1696,
+        "lod1": 168
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue",
+      "lod1": {
+        "file": "v4_houses/chimneyStack.ironTriple.h24.lod1.glb",
+        "bytes": 16164,
+        "dimensions": [
+          3,
+          24,
+          3
+        ],
+        "materials": [
+          "brick",
+          "castIron",
+          "iron",
+          "soot"
+        ],
+        "sha256": "038d02132b9c8eea333a05d4e0fd7cf403f5901245003b0c6c789f934010b7f3"
+      }
+    },
+    "arch.chimneyStack.coolingTower.h12": {
+      "file": "v4_houses/chimneyStack.coolingTower.h12.glb",
+      "bytes": 90428,
+      "dimensions": [
+        3,
+        12,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "mortar",
+        "soot"
+      ],
+      "sha256": "aa1c4231ec51f4fc4b1dd80953db01cb611f905af732b028b50eb36670ae6dea",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "coolingTower",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1188
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue"
+    },
+    "arch.chimneyStack.coolingTower.h24": {
+      "file": "v4_houses/chimneyStack.coolingTower.h24.glb",
+      "bytes": 116708,
+      "dimensions": [
+        3,
+        24,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "mortar",
+        "soot"
+      ],
+      "sha256": "76d2b5e29d1ec73cc73fa82fbced65f9f8ba15e3241225fbe0e5c3262c96833c",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "coolingTower",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1532,
+        "lod1": 204
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue",
+      "lod1": {
+        "file": "v4_houses/chimneyStack.coolingTower.h24.lod1.glb",
+        "bytes": 18696,
+        "dimensions": [
+          3,
+          24,
+          3
+        ],
+        "materials": [
+          "brick",
+          "iron",
+          "mortar",
+          "soot"
+        ],
+        "sha256": "ac64c677614bb8efa6e8850f17afb2cd82349c47f46da342bda655cc3bce032c"
+      }
+    },
+    "arch.chimneyStack.pipeBundle.h12": {
+      "file": "v4_houses/chimneyStack.pipeBundle.h12.glb",
+      "bytes": 87096,
+      "dimensions": [
+        3,
+        12,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "38156046295e12d9d9c18d89bfb60b6fdb5f4a0ec0e91f7e482b70a3557f67bb",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "pipeBundle",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1176
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue"
+    },
+    "arch.chimneyStack.pipeBundle.h24": {
+      "file": "v4_houses/chimneyStack.pipeBundle.h24.glb",
+      "bytes": 168760,
+      "dimensions": [
+        3,
+        24,
+        3
+      ],
+      "materials": [
+        "brick",
+        "castIron",
+        "copperPipe",
+        "iron",
+        "soot"
+      ],
+      "sha256": "cdeb5f5429874f92d645f1f28c5a7cee15ed47fd73e9b55c320ca7e96a684925",
+      "part": null,
+      "family": "chimneyStack",
+      "tier": 2,
+      "variant": "pipeBundle",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2400,
+        "lod1": 248
+      },
+      "usedBy": [],
+      "fallback": "arch.forgeFlue",
+      "lod1": {
+        "file": "v4_houses/chimneyStack.pipeBundle.h24.lod1.glb",
+        "bytes": 22760,
+        "dimensions": [
+          3,
+          24,
+          3
+        ],
+        "materials": [
+          "brick",
+          "castIron",
+          "copperPipe",
+          "iron",
+          "soot"
+        ],
+        "sha256": "4fc0f0e23477e7e3f7727a7a994952e468de6aca50f6d3dae68519492163f9a8"
+      }
+    },
+    "arch.cliffDwelling.arcadeTier.w8": {
+      "file": "v4_houses/cliffDwelling.arcadeTier.w8.glb",
+      "bytes": 111368,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock"
+      ],
+      "sha256": "ab7c5a926c2aac676a0790db87afcdacb78228d18141ab7823ce27a0463c0094",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "arcadeTier",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1308,
+        "lod1": 264
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.arcadeTier.w8.lod1.glb",
+        "bytes": 24868,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "stainedAmber",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "8da732228479034d7b6b31574402ff4206392e6c34d79a90df0496945abc893d"
+      }
+    },
+    "arch.cliffDwelling.arcadeTier.w12": {
+      "file": "v4_houses/cliffDwelling.arcadeTier.w12.glb",
+      "bytes": 155312,
+      "dimensions": [
+        12,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock"
+      ],
+      "sha256": "cd95efe593d4718b118d5e1f7fdc54ef8af1364180545dfb7cc2d207a30f4528",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "arcadeTier",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1872,
+        "lod1": 372
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.arcadeTier.w12.lod1.glb",
+        "bytes": 32364,
+        "dimensions": [
+          12,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "stainedAmber",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "603ab2ace7eefdd7f831d2cc4dd345a71215cb5b92a8c0e0cf96bcaf93872330"
+      }
+    },
+    "arch.cliffDwelling.stoneWindowRow.w8": {
+      "file": "v4_houses/cliffDwelling.stoneWindowRow.w8.glb",
+      "bytes": 170308,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "blackwellShale",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock"
+      ],
+      "sha256": "be0f2070876febfe000474c91824fc911a502ebf532e936472a7ddf5a79ad94f",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "stoneWindowRow",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2052,
+        "lod1": 228
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.stoneWindowRow.w8.lod1.glb",
+        "bytes": 23516,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "blackwellShale",
+          "frostedGlass",
+          "stainedAmber",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "469953e9c8effafe896196de51906c4536820dd2d6baceb21e078bb3501ad6c4"
+      }
+    },
+    "arch.cliffDwelling.stoneWindowRow.w12": {
+      "file": "v4_houses/cliffDwelling.stoneWindowRow.w12.glb",
+      "bytes": 267404,
+      "dimensions": [
+        12,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "blackwellShale",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock"
+      ],
+      "sha256": "aa128ae24bfad769984640ed6077da06c0530cd6a547590c508fbccc48ea53a4",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "stoneWindowRow",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3300,
+        "lod1": 348
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.stoneWindowRow.w12.lod1.glb",
+        "bytes": 32892,
+        "dimensions": [
+          12,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "blackwellShale",
+          "frostedGlass",
+          "stainedAmber",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "988052648546bf5e8075a9b120dbb99ff324ecdff1fc4fcc83f8a6eaca6730b8"
+      }
+    },
+    "arch.cliffDwelling.cliffDoor.w8": {
+      "file": "v4_houses/cliffDwelling.cliffDoor.w8.glb",
+      "bytes": 140384,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock",
+        "wood"
+      ],
+      "sha256": "d75cc45de0b9e4c1928de42e5f7cdb997393312bcf43696d23c183aca5a4d48a",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "cliffDoor",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1668,
+        "lod1": 288
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.cliffDoor.w8.lod1.glb",
+        "bytes": 28560,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "iron",
+          "stainedAmber",
+          "stone",
+          "strataRock",
+          "wood"
+        ],
+        "sha256": "fa4de36de99c8947468f2321079fbde9a482ed76463a9097428fdb9a924f641f"
+      }
+    },
+    "arch.cliffDwelling.cliffDoor.w12": {
+      "file": "v4_houses/cliffDwelling.cliffDoor.w12.glb",
+      "bytes": 194696,
+      "dimensions": [
+        12,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "stainedAmber",
+        "stone",
+        "strataRock",
+        "wood"
+      ],
+      "sha256": "514797039dafc25abc3b58a5f4b4c9a3855d02ce483522669c3af8584f4ae1d6",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "cliffDoor",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2364,
+        "lod1": 336
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.cliffDoor.w12.lod1.glb",
+        "bytes": 32316,
+        "dimensions": [
+          12,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "iron",
+          "stainedAmber",
+          "stone",
+          "strataRock",
+          "wood"
+        ],
+        "sha256": "a0d5f2f80f1887f6c827893d5dff5ba3e7c366220b924e563cb4124ae32608ba"
+      }
+    },
+    "arch.cliffDwelling.balconyNiche.w8": {
+      "file": "v4_houses/cliffDwelling.balconyNiche.w8.glb",
+      "bytes": 151700,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "slateRoof",
+        "stainedAmber",
+        "stone",
+        "strataRock",
+        "wood"
+      ],
+      "sha256": "74d2038eb3453e88b27b1a335609922312ff1e6cfc36d58addd5ebf02da938f5",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "balconyNiche",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1788,
+        "lod1": 264
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.balconyNiche.w8.lod1.glb",
+        "bytes": 27228,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "iron",
+          "stainedAmber",
+          "stone",
+          "strataRock",
+          "wood"
+        ],
+        "sha256": "0cc26c89ea21b70af45736ff02d1c01010e5444fee869ade2abc0ec6ad3ab4e2"
+      }
+    },
+    "arch.cliffDwelling.balconyNiche.w12": {
+      "file": "v4_houses/cliffDwelling.balconyNiche.w12.glb",
+      "bytes": 230348,
+      "dimensions": [
+        12,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copingStone",
+        "frostedGlass",
+        "iron",
+        "lichenRock",
+        "slateRoof",
+        "stainedAmber",
+        "stone",
+        "strataRock",
+        "wood"
+      ],
+      "sha256": "f7d6cd8b8496bec448f4482abaef58a1732003d2fdcc495324809b5c25e3e854",
+      "part": null,
+      "family": "cliffDwelling",
+      "tier": 2,
+      "variant": "balconyNiche",
+      "anchor": "wall-back-center",
+      "walk": "none",
+      "collider": "box",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2796,
+        "lod1": 384
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneArchway.t2",
+      "lod1": {
+        "file": "v4_houses/cliffDwelling.balconyNiche.w12.lod1.glb",
+        "bytes": 36600,
+        "dimensions": [
+          12,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "frostedGlass",
+          "iron",
+          "stainedAmber",
+          "stone",
+          "strataRock",
+          "wood"
+        ],
+        "sha256": "a2b585da2d5f3013d686472303d5326be26d5cd0f524d47e4d48c77319e385f9"
+      }
+    },
+    "arch.treeDeck.trunkRing.s6": {
+      "file": "v4_houses/treeDeck.trunkRing.s6.glb",
+      "bytes": 160304,
+      "dimensions": [
+        6,
+        3,
+        6
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "54ae604907dd4cbd6133d1bf28d58e44418f514a511844dcd17d64fce77cd931",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "trunkRing",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.913225
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2052,
+        "lod1": 760
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.trunkRing.s6.lod1.glb",
+        "bytes": 59644,
+        "dimensions": [
+          6,
+          3,
+          6
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "68b39209daebfdb9783089705f94e7f9c92c83e65f2acc580423513464d2d02f"
+      }
+    },
+    "arch.treeDeck.trunkRing.s12": {
+      "file": "v4_houses/treeDeck.trunkRing.s12.glb",
+      "bytes": 218228,
+      "dimensions": [
+        12,
+        3,
+        12
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "0e14563f69baa0795d4a36e128eed870498a8a3a9630819b6df18e6b9fd578d3",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "trunkRing",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.923848
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2824,
+        "lod1": 1024
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.trunkRing.s12.lod1.glb",
+        "bytes": 79152,
+        "dimensions": [
+          12,
+          3,
+          12
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "ac3ddc10c5ff3f3ccfbf731ee76658aa1df8150c01b892c333062f34030135da"
+      }
+    },
+    "arch.treeDeck.branchDeck.s6": {
+      "file": "v4_houses/treeDeck.branchDeck.s6.glb",
+      "bytes": 150200,
+      "dimensions": [
+        6,
+        3,
+        6
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "c906ee9647a4f3df25334a0edc239fa50b7e637824174db369993e199a25d5d9",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "branchDeck",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.944959
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1940,
+        "lod1": 760
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.branchDeck.s6.lod1.glb",
+        "bytes": 58348,
+        "dimensions": [
+          6,
+          3,
+          6
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "c7b15772700e0d956d8a8f26cf53890730e78e4fec656e97d96787ffa8d7f892"
+      }
+    },
+    "arch.treeDeck.branchDeck.s12": {
+      "file": "v4_houses/treeDeck.branchDeck.s12.glb",
+      "bytes": 204880,
+      "dimensions": [
+        12,
+        3,
+        12
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "fca61c01c94773e200f29335a5d85021a3e15af5fa8c99c4540e966a592e3acc",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "branchDeck",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.954238
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2664,
+        "lod1": 976
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.branchDeck.s12.lod1.glb",
+        "bytes": 74336,
+        "dimensions": [
+          12,
+          3,
+          12
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "49a857b20b35855d7aff53c2c758da2ae81aa2ca01d0528b6dc08b6b1b089389"
+      }
+    },
+    "arch.treeDeck.hangingHouse.s6": {
+      "file": "v4_houses/treeDeck.hangingHouse.s6.glb",
+      "bytes": 176744,
+      "dimensions": [
+        6,
+        3,
+        6
+      ],
+      "materials": [
+        "bark",
+        "brass",
+        "bronze",
+        "cedarShingle",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "leaf",
+        "ropeHemp",
+        "slateRoof",
+        "stainedAmber",
+        "sylvaneCarvedCedar",
+        "sylvaneFloorRing",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "a85fdba3d5f67daa747622e85f41da2bbabb6eebf44b7157d4a1527bc7bea0de",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "hangingHouse",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 0.398326
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2152,
+        "lod1": 632
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.hangingHouse.s6.lod1.glb",
+        "bytes": 54800,
+        "dimensions": [
+          6,
+          3,
+          6
+        ],
+        "materials": [
+          "bark",
+          "cedarShingle",
+          "cedarWood",
+          "ropeHemp",
+          "stainedAmber",
+          "sylvaneCarvedCedar",
+          "sylvaneFloorRing",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "c43d1e2cc2a2c3f30d176ba98d53172755174c8c1d87686f626b61865e169e1c"
+      }
+    },
+    "arch.treeDeck.hangingHouse.s12": {
+      "file": "v4_houses/treeDeck.hangingHouse.s12.glb",
+      "bytes": 310476,
+      "dimensions": [
+        12,
+        3,
+        12
+      ],
+      "materials": [
+        "bark",
+        "brass",
+        "bronze",
+        "cedarShingle",
+        "cedarWood",
+        "copingStone",
+        "copperPatina",
+        "leaf",
+        "ropeHemp",
+        "slateRoof",
+        "stainedAmber",
+        "sylvaneCarvedCedar",
+        "sylvaneFloorRing",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "6c1babedc7fc5f1db0e4874314de7b3ce5be3b1283e138b200b82e76a189baf4",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "hangingHouse",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 0.395903
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3940,
+        "lod1": 984
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.hangingHouse.s12.lod1.glb",
+        "bytes": 78808,
+        "dimensions": [
+          12,
+          3,
+          12
+        ],
+        "materials": [
+          "bark",
+          "cedarShingle",
+          "cedarWood",
+          "ropeHemp",
+          "stainedAmber",
+          "sylvaneCarvedCedar",
+          "sylvaneFloorRing",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "de76a70d12844f3d55b173b2d4b76b368e3772f10a7027ce3ae469de65aa22a8"
+      }
+    },
+    "arch.treeDeck.canopyWalk.s6": {
+      "file": "v4_houses/treeDeck.canopyWalk.s6.glb",
+      "bytes": 131232,
+      "dimensions": [
+        6,
+        3,
+        6
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneFloorRing"
+      ],
+      "sha256": "438c0def4fddebc43d9a62a1fe18a2093069e4ccb56acc80d6cbcee0ed42e61f",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "canopyWalk",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.692042
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1708,
+        "lod1": 584
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.canopyWalk.s6.lod1.glb",
+        "bytes": 44908,
+        "dimensions": [
+          6,
+          3,
+          6
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp",
+          "sylvaneFloorRing"
+        ],
+        "sha256": "3abcf9bb797af02c73eeac3488edbd847e326b83bb91eeb36db6a4bff6efc450"
+      }
+    },
+    "arch.treeDeck.canopyWalk.s12": {
+      "file": "v4_houses/treeDeck.canopyWalk.s12.glb",
+      "bytes": 198500,
+      "dimensions": [
+        12,
+        3,
+        12
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneFloorRing"
+      ],
+      "sha256": "996b69d3a4e07629582ada9eeca2d66885ea2bb6d8293aef3d1c7ef6070a26b7",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "canopyWalk",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 1.692042
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2644,
+        "lod1": 840
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.canopyWalk.s12.lod1.glb",
+        "bytes": 61412,
+        "dimensions": [
+          12,
+          3,
+          12
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp",
+          "sylvaneFloorRing"
+        ],
+        "sha256": "ddccb75706c54fbb8a2140405eb825c521be3f4443b36cd70094203cef549fd5"
+      }
+    },
+    "arch.treeDeck.crowNest.s6": {
+      "file": "v4_houses/treeDeck.crowNest.s6.glb",
+      "bytes": 208968,
+      "dimensions": [
+        6,
+        3,
+        6
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "5581b772e298677b7181273ea252362e6a227410668cd01510dd75f21b07a4ad",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "crowNest",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 2.015872
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2720,
+        "lod1": 972
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.crowNest.s6.lod1.glb",
+        "bytes": 73944,
+        "dimensions": [
+          6,
+          3,
+          6
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "95a2bfd62c23e7b5b85c16396ab0c9067da97a1dd1ddd9918594a6590eafbf25"
+      }
+    },
+    "arch.treeDeck.crowNest.s12": {
+      "file": "v4_houses/treeDeck.crowNest.s12.glb",
+      "bytes": 281072,
+      "dimensions": [
+        12,
+        3,
+        12
+      ],
+      "materials": [
+        "bark",
+        "cedarWood",
+        "darkWood",
+        "leaf",
+        "ropeHemp",
+        "sylvaneCarvedCedar"
+      ],
+      "sha256": "b7ee09ce359047f094ca1630884eb85d8f59de1dd5c5abe499d8bbed16141ff0",
+      "part": null,
+      "family": "treeDeck",
+      "tier": 2,
+      "variant": "crowNest",
+      "anchor": "ground-center",
+      "walk": "deck",
+      "collider": "hull",
+      "mount": {
+        "deckY": 2.022817
+      },
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 3684,
+        "lod1": 1276
+      },
+      "usedBy": [],
+      "fallback": "arch.canopyJoint",
+      "lod1": {
+        "file": "v4_houses/treeDeck.crowNest.s12.lod1.glb",
+        "bytes": 96080,
+        "dimensions": [
+          12,
+          3,
+          12
+        ],
+        "materials": [
+          "bark",
+          "cedarWood",
+          "ropeHemp"
+        ],
+        "sha256": "c84d0fd9ad5996eedc85f0881693a10f240c96a24ff81a7e3a1aac9b696e8a84"
+      }
+    },
+    "arch.liftShaft.cageTower.h12": {
+      "file": "v4_houses/liftShaft.cageTower.h12.glb",
+      "bytes": 270120,
+      "dimensions": [
+        5,
+        12,
+        5
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "copper",
+        "copperPatina",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "84c55f8d79e25ee522f3752ea0f3448aabbb37a0f1c897bfb0f5a88cbddba99c",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "cageTower",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "cage",
+          "point": [
+            0.0,
+            0.270225,
+            0.0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "materials": [
+            "cedarWood",
+            "bronze"
+          ]
+        },
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            10.438699,
+            1.18
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 3432,
+        "lod1": 600
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.cageTower.h12.lod1.glb",
+        "bytes": 54880,
+        "dimensions": [
+          5,
+          12,
+          5
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "cedarWood",
+          "copper",
+          "iron",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "zincRoof"
+        ],
+        "sha256": "b59e0c0c202f988815379c76e336e872dc21a2ef40a3fb05e7cb6b44a3797855"
+      }
+    },
+    "arch.liftShaft.cageTower.h36": {
+      "file": "v4_houses/liftShaft.cageTower.h36.glb",
+      "bytes": 393540,
+      "dimensions": [
+        5,
+        36,
+        5
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "copper",
+        "copperPatina",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "zincRoof"
+      ],
+      "sha256": "795ced315a48502da1672b2af12b6a1d137c98015ea3ecf120b09cb2e4cdcbd0",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "cageTower",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "cage",
+          "point": [
+            0.0,
+            0.270075,
+            0.0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "materials": [
+            "cedarWood",
+            "bronze"
+          ]
+        },
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            34.439567,
+            1.18
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 5016,
+        "lod1": 780
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.cageTower.h36.lod1.glb",
+        "bytes": 68920,
+        "dimensions": [
+          5,
+          36,
+          5
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "cedarWood",
+          "copper",
+          "iron",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "zincRoof"
+        ],
+        "sha256": "51bfd485125087c33ed482179f799cde757e6029a35ed83d5152153f73b28688"
+      }
+    },
+    "arch.liftShaft.winchTimber.h12": {
+      "file": "v4_houses/liftShaft.winchTimber.h12.glb",
+      "bytes": 234416,
+      "dimensions": [
+        5,
+        12,
+        5
+      ],
+      "materials": [
+        "brass",
+        "cedarShingle",
+        "copper",
+        "copperPatina",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "90e810e13c4d9c4f82dfda8c48bfdc3d9b6964f2806113956d9485c1c95e177c",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "winchTimber",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "winch",
+          "point": [
+            0.0,
+            10.168474,
+            0.04
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 3012,
+        "lod1": 516
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.winchTimber.h12.lod1.glb",
+        "bytes": 46476,
+        "dimensions": [
+          5,
+          12,
+          5
+        ],
+        "materials": [
+          "brass",
+          "cedarShingle",
+          "copper",
+          "iron",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "2074f64adcdc16c17d918f86543fdf672c96054f0666f2d8d14690fdf5a05b47"
+      }
+    },
+    "arch.liftShaft.winchTimber.h36": {
+      "file": "v4_houses/liftShaft.winchTimber.h36.glb",
+      "bytes": 357180,
+      "dimensions": [
+        5,
+        36,
+        5
+      ],
+      "materials": [
+        "brass",
+        "cedarShingle",
+        "copper",
+        "copperPatina",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood"
+      ],
+      "sha256": "ba278d22123aa561dcd83aab028411f1b329ed7c6e8a9a560a9497027eed1a2c",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "winchTimber",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "winch",
+          "point": [
+            0.0,
+            34.169492,
+            0.04
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 4596,
+        "lod1": 696
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.winchTimber.h36.lod1.glb",
+        "bytes": 60508,
+        "dimensions": [
+          5,
+          36,
+          5
+        ],
+        "materials": [
+          "brass",
+          "cedarShingle",
+          "copper",
+          "iron",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood"
+        ],
+        "sha256": "7147572bf800bee84346df85cebbe46f8f49fe54da75df5d1b3c5cfeeadda454"
+      }
+    },
+    "arch.liftShaft.cableWheel.h12": {
+      "file": "v4_houses/liftShaft.cableWheel.h12.glb",
+      "bytes": 221368,
+      "dimensions": [
+        5,
+        12,
+        5
+      ],
+      "materials": [
+        "brass",
+        "castIron",
+        "copper",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "wood"
+      ],
+      "sha256": "4cdc15416444b8d3d9b09a496afe2a903a4e8971e1802779e2d98903200789f3",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "cableWheel",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            9.73,
+            1.18
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 2872,
+        "lod1": 504
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.cableWheel.h12.lod1.glb",
+        "bytes": 43612,
+        "dimensions": [
+          5,
+          12,
+          5
+        ],
+        "materials": [
+          "brass",
+          "castIron",
+          "copper",
+          "iron",
+          "rivetSteel",
+          "stone"
+        ],
+        "sha256": "a88cdb646d82e2683e462b09250b7f13ea0ee3cdbfb3faa35ad384b77ccd25eb"
+      }
+    },
+    "arch.liftShaft.cableWheel.h36": {
+      "file": "v4_houses/liftShaft.cableWheel.h36.glb",
+      "bytes": 344796,
+      "dimensions": [
+        5,
+        36,
+        5
+      ],
+      "materials": [
+        "brass",
+        "castIron",
+        "copper",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "wood"
+      ],
+      "sha256": "62777a9ae797549e8c990669971867f0695c18e9dc3d44e6947aba30e992a64f",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "cableWheel",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            33.73,
+            1.18
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 4456,
+        "lod1": 684
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.cableWheel.h36.lod1.glb",
+        "bytes": 57656,
+        "dimensions": [
+          5,
+          36,
+          5
+        ],
+        "materials": [
+          "brass",
+          "castIron",
+          "copper",
+          "iron",
+          "rivetSteel",
+          "stone"
+        ],
+        "sha256": "debf65077e32d722d384d33ad9d88b0ea636569e19a7f08bea4b449e9592b86f"
+      }
+    },
+    "arch.liftShaft.mineHeadframe.h12": {
+      "file": "v4_houses/liftShaft.mineHeadframe.h12.glb",
+      "bytes": 258748,
+      "dimensions": [
+        5,
+        12,
+        5
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "copper",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "wood"
+      ],
+      "sha256": "3b415aa502d6d3e8dd2041e203f37d086bc49211cd2657d123e89590108509d8",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "mineHeadframe",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "cage",
+          "point": [
+            0.0,
+            0.27,
+            0.0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "materials": [
+            "cedarWood",
+            "bronze"
+          ]
+        },
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            10.43,
+            0.63
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 3328,
+        "lod1": 624
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.mineHeadframe.h12.lod1.glb",
+        "bytes": 54888,
+        "dimensions": [
+          5,
+          12,
+          5
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "cedarWood",
+          "copper",
+          "iron",
+          "rivetSteel",
+          "stone"
+        ],
+        "sha256": "cfbe7f31a7a75fee95d40f06d46b823f2b5b9364fbbc77a7be48f8ef27ac91e2"
+      }
+    },
+    "arch.liftShaft.mineHeadframe.h36": {
+      "file": "v4_houses/liftShaft.mineHeadframe.h36.glb",
+      "bytes": 386500,
+      "dimensions": [
+        5,
+        36,
+        5
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "copper",
+        "iron",
+        "rivetSteel",
+        "ropeHemp",
+        "stone",
+        "wood"
+      ],
+      "sha256": "34ec1a1083b03e1ed7832eddc8c4713c74b7b872b60a68d335b5c58f8538ad8f",
+      "part": null,
+      "family": "liftShaft",
+      "tier": 2,
+      "variant": "mineHeadframe",
+      "anchor": "ground-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [
+        {
+          "part": "cage",
+          "point": [
+            0.0,
+            0.27,
+            0.0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "materials": [
+            "cedarWood",
+            "bronze"
+          ]
+        },
+        {
+          "part": "wheel",
+          "point": [
+            0.0,
+            34.43,
+            0.63
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "materials": [
+            "brass",
+            "copper"
+          ]
+        }
+      ],
+      "triangles": {
+        "lod0": 4972,
+        "lod1": 864
+      },
+      "usedBy": [],
+      "fallback": "arch.lift.t2",
+      "lod1": {
+        "file": "v4_houses/liftShaft.mineHeadframe.h36.lod1.glb",
+        "bytes": 73612,
+        "dimensions": [
+          5,
+          36,
+          5
+        ],
+        "materials": [
+          "brass",
+          "bronze",
+          "castIron",
+          "cedarWood",
+          "copper",
+          "iron",
+          "rivetSteel",
+          "stone"
+        ],
+        "sha256": "73eff443b089eb6803231c3b0ba1883c47d278e7dc8e6e4a726def5b0e28c336"
+      }
+    },
+    "arch.shrineGate.toriiRow.w4": {
+      "file": "v4_houses/shrineGate.toriiRow.w4.glb",
+      "bytes": 184748,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "lacquerRed",
+        "paper",
+        "ropeHemp",
+        "stone",
+        "timberFrame"
+      ],
+      "sha256": "d3ff6be29d18cec08f1c09e60125d3c4493c8eef7d237bb5c99b34a03ffdeac5",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "toriiRow",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2568,
+        "lod1": 660
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.toriiRow.w4.lod1.glb",
+        "bytes": 49352,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "castIron",
+          "lacquerRed",
+          "stone",
+          "timberFrame"
+        ],
+        "sha256": "cae646f215f884c9756f0ab7e1f63ab8cff4e8e3d0d314a6532fb332dea427dd"
+      }
+    },
+    "arch.shrineGate.toriiRow.w8": {
+      "file": "v4_houses/shrineGate.toriiRow.w8.glb",
+      "bytes": 184756,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "castIron",
+        "cedarWood",
+        "lacquerRed",
+        "paper",
+        "ropeHemp",
+        "stone",
+        "timberFrame"
+      ],
+      "sha256": "3743356f78e6be93a5457399dde4e1d41b8551e10bb314fb13f428c738654433",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "toriiRow",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2568,
+        "lod1": 660
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.toriiRow.w8.lod1.glb",
+        "bytes": 49352,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "castIron",
+          "lacquerRed",
+          "stone",
+          "timberFrame"
+        ],
+        "sha256": "6184c72d1087c0932a0705758f8d200d1e10804a4478dc9b3bbcdc6894d4e3a1"
+      }
+    },
+    "arch.shrineGate.sanmon.w4": {
+      "file": "v4_houses/shrineGate.sanmon.w4.glb",
+      "bytes": 173040,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "glazedTile",
+        "lacquerRed",
+        "light",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "yoimiBlackTile"
+      ],
+      "sha256": "c5286e6deb95e3b9805c775a4651502de3ceb1cacb936a6b947122ec9e6e15b0",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "sanmon",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2256,
+        "lod1": 368
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.sanmon.w4.lod1.glb",
+        "bytes": 32200,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "lacquerRed",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "yoimiBlackTile"
+        ],
+        "sha256": "3005ae118ab7cdf44df7dd663007b657fdb04c011656d1f3a2a128d5b73e2e5f"
+      }
+    },
+    "arch.shrineGate.sanmon.w8": {
+      "file": "v4_houses/shrineGate.sanmon.w8.glb",
+      "bytes": 173036,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "bronze",
+        "cedarWood",
+        "copperPatina",
+        "glazedTile",
+        "lacquerRed",
+        "light",
+        "stone",
+        "timberFrame",
+        "verdigrisCopper",
+        "wood",
+        "yoimiBlackTile"
+      ],
+      "sha256": "bf89e2a2ed757100311ea1e68995be03637a397c4020619e599c58f6ddcbfff2",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "sanmon",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2256,
+        "lod1": 368
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.sanmon.w8.lod1.glb",
+        "bytes": 32196,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "lacquerRed",
+          "stone",
+          "timberFrame",
+          "verdigrisCopper",
+          "wood",
+          "yoimiBlackTile"
+        ],
+        "sha256": "0427a8ba3454cbf02a09a28648c2c26db00c6b276576aed4490086520939e064"
+      }
+    },
+    "arch.shrineGate.triumphArch.w4": {
+      "file": "v4_houses/shrineGate.triumphArch.w4.glb",
+      "bytes": 141448,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "marble",
+        "retainAshlar",
+        "stone"
+      ],
+      "sha256": "fd1e31b302eeedbb9f0b80eeb9cb35c8d97b9328537271d8afdf90344d3bbed1",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "triumphArch",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1900,
+        "lod1": 556
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.triumphArch.w4.lod1.glb",
+        "bytes": 45628,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "brass",
+          "copingStone",
+          "marble",
+          "retainAshlar",
+          "stone"
+        ],
+        "sha256": "37a3f083abecc7c57e95f91d133fcdd61c98d8e0580552f50a68387febdc83b3"
+      }
+    },
+    "arch.shrineGate.triumphArch.w8": {
+      "file": "v4_houses/shrineGate.triumphArch.w8.glb",
+      "bytes": 141524,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "brass",
+        "copingStone",
+        "marble",
+        "retainAshlar",
+        "stone"
+      ],
+      "sha256": "f076817fc87de9459ec1a75f2d9074d80b8be9aaf0ee88319b569bea2166ef20",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "triumphArch",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1900,
+        "lod1": 556
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.triumphArch.w8.lod1.glb",
+        "bytes": 45992,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "brass",
+          "copingStone",
+          "marble",
+          "retainAshlar",
+          "stone"
+        ],
+        "sha256": "6a8200c5f445426cc2a555a43894fd899d3b918c20d0a9eacf69ce1cfc1e57d9"
+      }
+    },
+    "arch.shrineGate.bastionGate.w4": {
+      "file": "v4_houses/shrineGate.bastionGate.w4.glb",
+      "bytes": 151428,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "brick",
+        "bronze",
+        "copingStone",
+        "iron",
+        "soot",
+        "stone",
+        "weatheredStone"
+      ],
+      "sha256": "1b276add607b0144fb95216add603ed66619e6dd348e32a2a69e8c2b75598cb6",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "bastionGate",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1932,
+        "lod1": 336
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.bastionGate.w4.lod1.glb",
+        "bytes": 29056,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "brick",
+          "copingStone",
+          "stone"
+        ],
+        "sha256": "ab01bd13f10009e837ba632cba41a348c74f7aab4274d483834898c1cf1e6a8f"
+      }
+    },
+    "arch.shrineGate.bastionGate.w8": {
+      "file": "v4_houses/shrineGate.bastionGate.w8.glb",
+      "bytes": 162668,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "brick",
+        "bronze",
+        "copingStone",
+        "iron",
+        "soot",
+        "stone",
+        "weatheredStone"
+      ],
+      "sha256": "89fe0f4ceb9189a2a11b25f41b04f6e079530d4ea06bb259d26a7f6ba75fd6fc",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "bastionGate",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2076,
+        "lod1": 336
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.bastionGate.w8.lod1.glb",
+        "bytes": 28624,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "basalt",
+          "brick",
+          "copingStone",
+          "stone"
+        ],
+        "sha256": "d535733cd8915d91acbee92f8a0f47eef5997ceb941f70ecc8122c57bce67b59"
+      }
+    },
+    "arch.shrineGate.tunnelPortal.w4": {
+      "file": "v4_houses/shrineGate.tunnelPortal.w4.glb",
+      "bytes": 125728,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "copingStone",
+        "copper",
+        "iron",
+        "lichenRock",
+        "stone",
+        "strataRock",
+        "weatheredStone"
+      ],
+      "sha256": "f97229fb04366bee016aa4dcd03fab8ff8ce0238ccbb6e99c6f5a527d4c0f6b2",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "tunnelPortal",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1560,
+        "lod1": 264
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.tunnelPortal.w4.lod1.glb",
+        "bytes": 23448,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "copingStone",
+          "lichenRock",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "d7c5b8794cd98cd7515ea43146292b44b9b86332c66803c66d02c9be97b6c3a5"
+      }
+    },
+    "arch.shrineGate.tunnelPortal.w8": {
+      "file": "v4_houses/shrineGate.tunnelPortal.w8.glb",
+      "bytes": 125800,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "basalt",
+        "copingStone",
+        "copper",
+        "iron",
+        "lichenRock",
+        "stone",
+        "strataRock",
+        "weatheredStone"
+      ],
+      "sha256": "aebf5fa82ef257894f676ce4054565c4ad597e4ffacb5d04d84a3e8df9313537",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "tunnelPortal",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 1560,
+        "lod1": 264
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.tunnelPortal.w8.lod1.glb",
+        "bytes": 23304,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "copingStone",
+          "lichenRock",
+          "stone",
+          "strataRock"
+        ],
+        "sha256": "a1c61856bdd373d1663abe88f3bb6dced4dd47489491487a63179856680b3d44"
+      }
+    },
+    "arch.shrineGate.drawbridgeGate.w4": {
+      "file": "v4_houses/shrineGate.drawbridgeGate.w4.glb",
+      "bytes": 173944,
+      "dimensions": [
+        4,
+        6,
+        3
+      ],
+      "materials": [
+        "brick",
+        "bronze",
+        "copingStone",
+        "iron",
+        "retainAshlar",
+        "rivetSteel",
+        "soot",
+        "stone",
+        "weatheredStone",
+        "wood"
+      ],
+      "sha256": "70e952eca9b9fd5ee6d7ea0eab33b9096b2f57588cb521c29022511164d29e14",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "drawbridgeGate",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2204,
+        "lod1": 368
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.drawbridgeGate.w4.lod1.glb",
+        "bytes": 32812,
+        "dimensions": [
+          4,
+          6,
+          3
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "iron",
+          "retainAshlar",
+          "stone",
+          "wood"
+        ],
+        "sha256": "513db3fc6b02e028c4673aa9fbe670f63e3dc1ca153087ab189e031b6c573416"
+      }
+    },
+    "arch.shrineGate.drawbridgeGate.w8": {
+      "file": "v4_houses/shrineGate.drawbridgeGate.w8.glb",
+      "bytes": 173796,
+      "dimensions": [
+        8,
+        6,
+        3
+      ],
+      "materials": [
+        "brick",
+        "bronze",
+        "copingStone",
+        "iron",
+        "retainAshlar",
+        "rivetSteel",
+        "soot",
+        "stone",
+        "weatheredStone",
+        "wood"
+      ],
+      "sha256": "ef6fe67325c78f1be277e99290506862a4808e1ab728bbe3348b0d40ca528af1",
+      "part": null,
+      "family": "shrineGate",
+      "tier": 2,
+      "variant": "drawbridgeGate",
+      "anchor": "ground-front-center",
+      "walk": "none",
+      "collider": "hull",
+      "mount": {},
+      "lights": [],
+      "pivots": [],
+      "triangles": {
+        "lod0": 2204,
+        "lod1": 368
+      },
+      "usedBy": [],
+      "fallback": "arch.stoneGate",
+      "lod1": {
+        "file": "v4_houses/shrineGate.drawbridgeGate.w8.lod1.glb",
+        "bytes": 32812,
+        "dimensions": [
+          8,
+          6,
+          3
+        ],
+        "materials": [
+          "brick",
+          "copingStone",
+          "iron",
+          "retainAshlar",
+          "stone",
+          "wood"
+        ],
+        "sha256": "317d79ec9a612deb0f2f5893c9953e07bd2f6822cb6bd31091bdd4543975397c"
+      }
+    }
+  }
+}

@@ -3,6 +3,16 @@ import type { Link, Point, Side } from './space.ts';
 // 场景尺寸用格，逻辑 y 仍是一层十单位。所有梯型从较低的门槛构造一次，反向走只倒序。
 export type Access='stairs'|'straight'|'ladder';
 export const lift=.36;
+export const scaleY=(space:{generatorVersion?:number})=>space.generatorVersion===4?1:lift;
+export type Curve={width:number;clearance:number;back:Side;label:string;over?:'water'|'gap'|'track';
+  sections:{nx:number;nz:number;width:number}[]};
+// 横断面由实走中线派生，前进与后退共用同一脚线。
+export function crossSections(path:Point[],width:number){
+  return path.map((p,i)=>{
+    const a=path[i-1]??p,b=path[i+1]??p,dx=b.x-a.x,dz=b.z-a.z,r=Math.hypot(dx,dz);
+    return {nx:round(-dz/r),nz:round(dx/r),width:round(width*(1+.055*Math.sin(Math.PI*i/(path.length-1))))};
+  });
+}
 export const spanName={stairs:'折返楼梯',straight:'直跑楼梯',ladder:'直爬梯'} as const;
 export const climbing=(way:string)=>way==='up'?'攀上':'爬下';
 export const vertical=(way:string)=>way==='up'||way==='down';
@@ -24,7 +34,7 @@ type Step={p:Point;section:string;label:string;face?:Side};
 // 倒走只翻转 steps，拼口、梁和楼板仍在原地。
 type Mount=Point & {piece:'run'|'turn'|'ladder'|'exit';section:string;forward:{x:number;z:number}};
 export type Assembly={steps:Step[];surfaces:Surface[];rails:Rail[];mounts:Mount[]};
-const round=(n:number)=>Math.round(n*100000)/100000;
+const round=(n:number)=>Math.round(n*100000)/100000+0;
 const opposite:Record<Side,Side>={north:'south',south:'north',west:'east',east:'west'};
 
 export function buildPassage(base:Point,side:Side,access:Access,closed=false,broad=false):Assembly {
@@ -216,23 +226,23 @@ export function machinery(link:Link) {
 type Bounds={x0:number;x1:number;z0:number;z1:number;lo:number;hi:number};
 const overlap=(a:Bounds,b:Bounds)=>a.x0<b.x1-.0001 && b.x0<a.x1-.0001 &&
   a.z0<b.z1-.0001 && b.z0<a.z1-.0001 && a.lo<b.hi-.0001 && b.lo<a.hi-.0001;
-const bounds=(a:Point,b:Point,halfX:number,halfZ:number,below:number,above:number):Bounds=>({
+const bounds=(a:Point,b:Point,halfX:number,halfZ:number,below:number,above:number,unit=lift):Bounds=>({
   x0:Math.min(a.x,b.x)-halfX,x1:Math.max(a.x,b.x)+halfX,z0:Math.min(a.z,b.z)-halfZ,z1:Math.max(a.z,b.z)+halfZ,
-  lo:Math.min(a.y,b.y)*lift-below,hi:Math.max(a.y,b.y)*lift+above,
+  lo:Math.min(a.y,b.y)*unit-below,hi:Math.max(a.y,b.y)*unit+above,
 });
 
 export const bodyHeight=1.9;
 export const slabDepth=.25;
-export const headroom=(bottom:number,top:number)=>(top-bottom)*lift>=bodyHeight+slabDepth-.0001;
+export const headroom=(bottom:number,top:number,unit=lift)=>(top-bottom)*unit>=bodyHeight+slabDepth-.0001;
 export const finitePoint=({x,y,z}:Point)=>[x,y,z].every(Number.isFinite);
 export const validBarrier=(b:Barrier)=>finitePoint(b) && [b.width,b.depth,b.height].every(n=>Number.isFinite(n) && n>0);
-const solid=(b:Barrier)=>bounds(b,b,b.width/2,b.depth/2,0,b.height);
+const solid=(b:Barrier,unit=lift)=>bounds(b,b,b.width/2,b.depth/2,0,b.height,unit);
 
 // 平地也按肩宽扫过两脚之间。两格之间的窄墙不能因为没有覆盖任一格心而被穿过。
-export function clearStep(a:Point,b:Point,barriers?:Barrier[]) {
+export function clearStep(a:Point,b:Point,barriers?:Barrier[],unit=lift) {
   if (!barriers?.length) return true;
-  const body=bounds(a,b,.265,.265,0,bodyHeight);
-  return !barriers.some(obstacle=>overlap(body,solid(obstacle)));
+  const body=bounds(a,b,.265,.265,0,bodyHeight,unit);
+  return !barriers.some(obstacle=>overlap(body,solid(obstacle,unit)));
 }
 
 export function covered(point:Point,cover:Cover) {
@@ -243,6 +253,15 @@ export function covered(point:Point,cover:Cover) {
 // 脚在档心上，肩背在靠近梯子的一侧。上身到井口前也要验算，不能只给横档正上方留空。
 // 穿出上口后归回站立线。收起的盖板、两侧洞框和末档并不改变脚点。
 function volumes(l:Link) {
+  if(l.kind==='curve'&&l.curve){
+    const {sections,clearance}=l.curve;
+    return l.path.slice(1).map((p,i)=>{
+      const a=sections[i]!,b=sections[i+1]!;
+      const rx=Math.max(Math.abs(a.nx)*a.width,Math.abs(b.nx)*b.width)/2;
+      const rz=Math.max(Math.abs(a.nz)*a.width,Math.abs(b.nz)*b.width)/2;
+      return bounds(l.path[i]!,p,Math.max(.265,rx),Math.max(.265,rz),slabDepth,clearance,1);
+    });
+  }
   const art=machinery(l);
   const parts:Bounds[]=[];
   const [dx,dz]=axis[l.side];
@@ -271,12 +290,16 @@ function volumes(l:Link) {
 }
 export function fitsLinks(links:Link[],barriers:Barrier[]=[]) {
   if (!barriers.every(validBarrier)) return false;
-  const prior=barriers.map(solid);
-  const blocks:Bounds[][]=[];
+  const unit=links.some(l=>l.kind==='curve')?1:lift;
+  const prior=barriers.map(b=>solid(b,unit));
+  const blocks:{box:Bounds;parts:Bounds[]}[]=[];
   for(const link of links) {
     const occupied=volumes(link);
-    if (occupied.some(part=>prior.some(b=>overlap(b,part)) || blocks.some(other=>other.some(b=>overlap(b,part))))) return false;
-    blocks.push(occupied);
+    if(!occupied.length)return false;
+    const box=extent(occupied);
+    if (prior.some(b=>overlap(b,box)&&occupied.some(p=>overlap(b,p))) ||
+      blocks.some(other=>overlap(box,other.box)&&occupied.some(p=>other.parts.some(b=>overlap(p,b))))) return false;
+    blocks.push({box,parts:occupied});
   }
   return true;
 }
@@ -285,8 +308,9 @@ export function fitsLinks(links:Link[],barriers:Barrier[]=[]) {
 // 两块地面的外皮可以相接，桥下有足够净高时也允许水平投影相交。
 export function sectionBounds(origin:Point,solids:Barrier[],links:Link[]) {
   const {x,y,z}=origin;
-  return [...solids.map(solid),...links.flatMap(volumes)].map(b=>({
-    x0:b.x0+x,x1:b.x1+x,z0:b.z0+z,z1:b.z1+z,lo:b.lo+y*lift,hi:b.hi+y*lift,
+  const unit=links.some(l=>l.kind==='curve')?1:lift;
+  return [...solids.map(b=>solid(b,unit)),...links.flatMap(volumes)].map(b=>({
+    x0:b.x0+x,x1:b.x1+x,z0:b.z0+z,z1:b.z1+z,lo:b.lo+y*unit,hi:b.hi+y*unit,
   }));
 }
 function extent(parts:Bounds[]) {
@@ -303,6 +327,22 @@ export const separate=(a:Bounds[],b:Bounds[])=>!a.length || !b.length || !overla
 
 export function certified(link:Link) {
   if (link.path.length<3 || !link.path.every(finitePoint)) return false;
+  if(link.kind==='curve'){
+    const c=link.curve;
+    if(!c||link.access||link.closed||link.way!==link.side||!(c.width>=.9&&c.width<=8)||
+       !Number.isFinite(c.clearance)||c.clearance<bodyHeight||c.sections.length!==link.path.length)return false;
+    const expected=crossSections(link.path,c.width);
+    for(const [i,p] of link.path.entries()){
+      const a=c.sections[i],b=expected[i]!;
+      if(!a||a.width!==b.width||a.nx!==b.nx||a.nz!==b.nz)return false;
+      const prev=link.path[i-1];
+      if(!prev)continue;
+      const len=Math.hypot(p.x-prev.x,p.z-prev.z);
+      if(len<.05||len>1.06||Math.abs(p.y-prev.y)>.201)return false;
+      if(a.nx*c.sections[i-1]!.nx+a.nz*c.sections[i-1]!.nz<.75)return false;
+    }
+    return true;
+  }
   if (!vertical(link.way)) return link.way===link.side && !link.access && !link.closed && link.path.every((p,i)=>{
     const prev=link.path[i-1],[dx,dz]=axis[link.side];
     return !prev || p.x===prev.x+dx && p.z===prev.z+dz && p.y===prev.y;

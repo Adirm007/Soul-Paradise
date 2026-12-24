@@ -3,6 +3,7 @@ import {finishResponse} from './scene-catalog.js';
 import {axes,grain,heightAt,rise,yawFor,widthOf,depthOf} from './scene-assets/layout.js';
 import {lampGLSL as directLight} from './lighting.js';
 import {createParticles} from './hd2d/particles.js';
+import {fieldLight,unlitLook} from './hd2d/look.js';
 import {createWater,waterGLSL} from './water.js';
 import {paintSurfaces,fieldSurface,fieldLampGLSL} from './pigment.js';
 import {wildBiome} from './landscape.js';
@@ -24,11 +25,24 @@ const wrap=n=>n-Math.floor(n);
 // 调用 setSurfaceWeather(look)，包括停雨后、转室内、切换到仅能摸索的暗处。
 export function weatherLook(look,frame) {
   const {sky:s,snapshot:{scene},data}=frame;
-  const open=s.outside && s.visible;
+  const allowed=s.allowed && scene.here.lit && scene.here.source!=='stake';
+  const field=fieldLight(s,allowed);
+  const open=allowed && s.outside && s.visible;
+  look.ambient=field.ambient;
+  look.solar=field.solar;
   look.wetness=open?clamp(s.wet):0;
   look.snowCover=open?clamp(s.snow):0;
   look.stakePool=scene.wilderness?.anchor?.remaining>0?8.6:0;
   look.particles=[];
+  if(!allowed) {
+    look.grade.vignette=.52;
+    look.grade.contrast=1.08;
+    Object.assign(look.ao,{intensity:1,power:1.6});
+    look.dof.tilt=0;
+    look.exposure=scene.here.lit?1.13:.87;
+    return unlitLook(look);
+  }
+  if(field.wild) Object.assign(look.fog,field.fog);
   if(open) {
     if(s.rain>0) look.particles.push('rain');
     if(s.flakes>0) look.particles.push('snow');
@@ -42,37 +56,28 @@ export function weatherLook(look,frame) {
         if(s.biome==='reef' && scene.wilderness?.stream) look.particles.push('spray');
       }
     }
-    look.fog.density+=s.mist*.052+s.rain*.007+s.flakes*.009;
-    look.fog.falloff*=1-.38*s.mist;
-    if(s.biome) {
+    if(!field.wild) {
+      look.fog.density+=s.mist*.029+s.rain*.005+s.flakes*.007;
+      look.fog.falloff*=1-.3*s.mist;
+    } else {
       const marsh=s.biome==='fen',ice=s.biome==='ice',shore=marsh || s.biome==='reef';
-      look.fog.density+=marsh?.012:ice?.009:.004;
-      look.fog.falloff*=shore?.73:.87;
-      look.fog.inscatter=.27;
-      look.shafts=marsh?.085:.053;
+      look.shafts=marsh?.04:.026;
       look.water.shallow=ice?'#508095':marsh?'#295149':shore?'#236078':look.water.shallow;
       look.water.deep=ice?'#123144':marsh?'#0e2326':shore?'#092332':look.water.deep;
-      if(!data.cells.length) Object.assign(look.dof,{focusHalf:4.6,nearRamp:3.4,farRamp:11,farCoC:6,tilt:.68});
+      if(!data.cells.length) Object.assign(look.dof,{nearRamp:4.6,farRamp:15,farCoC:5,tilt:.35});
     }
   }
-  if(!s.allowed) {
-    look.ambient=0;
-    look.fog.density=0;
-    look.grade.vignette=.52;
-    look.dof.tilt=0;
-    look.exposure=scene.here.lit?1.13:.87;
-  } else if(data.cells.length) {
+  if(data.cells.length) {
     Object.assign(look.dof,{focusHalf:6,tilt:0,farCoC:3,nearCoC:4});
-  } else if(!s.day && s.outside) {
-    look.grade.shadows=[.84,.94,1.14];
+  } else if(field.openNight) {
+    look.grade.shadows=[.89,.97,1.12];
     look.grade.highlights=[1.09,1,.85];
-    look.grade.vignette=.37;
-    if(s.biome) {
+    if(field.wild) {
       const warm=['clay','slate','ruin'].includes(s.biome);
       look.grade.shadows=warm?[.99,.96,1.12]:[.9,.99,1.14];
-      look.grade.vignette=.32;
-      look.grade.contrast=1.04;
-      look.ao.intensity=.87;
+      look.grade.vignette=.24;
+      look.grade.contrast=1.02;
+      look.ao.intensity=.76;
     }
   }
   return look;
@@ -808,13 +813,14 @@ function lowMist(root,field,env,detail) {
   sheet.instanceMatrix.setUsage(T.DynamicDrawUsage);
   sheet.frustumCulled=false;sheet.userData.temporary=true;
   sheet.raycast=still;root.add(sheet);
-  function update(frame) {
+  function update(frame,look) {
     const {sky,level,player,reduced}=frame;
     const vapor=sky.biome==='fen'?.46:sky.biome==='ice'?.34:sky.biome && env.stream?.22:0;
     sheet.visible=level===0 && (sky.mist>.05 || vapor>0);
     if(!sheet.visible) return;
-    mat.color.set(sky.fog);
-    mat.opacity=.14*Math.max(sky.mist,vapor);
+    if(sky.biome&&!sky.day) mat.color.setRGB(...look.fog.color,T.SRGBColorSpace);
+    else mat.color.set(sky.fog);
+    mat.opacity=(sky.day?.14:.075)*Math.max(sky.mist,vapor);
     const t=reduced?0:frame.ms*.00024;
     const u=Math.floor((player.x+env.origin.x)/5),v=Math.floor((player.z+env.origin.z)/5);
     const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
@@ -907,7 +913,7 @@ export function atmosphere(root,env,scene,detail,lamps,aperture,hd) {
     surface.update(frame,look);
     stream?.update(frame,camera);
     hole?.update(frame,camera);
-    mist?.update(frame);
+    mist?.update(frame,look);
     const count=(drops?.update(frame,camera,renderer)??0)+(fx?.update(frame,camera,renderer,look)??0);
     for(const node of distant) node.visible=frame.level<1 || !!node.userData.essential;
     const s=frame.sky;

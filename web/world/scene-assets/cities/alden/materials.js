@@ -2,6 +2,16 @@ import {getLightingPreset} from '../../city-kit-base.js'
 
 // 使用 P1 的离散纹理、凹凸与气候响应，染色随顶点或实例进入同一材质批。
 export const materials = Object.freeze({
+  sunWall:['aldenLoessWall',0xffefd6], sunFoot:['stone',0xbfc5cb],
+  sunRoof:['aldenRoofOchre',0xffe3c3],
+  copings:['copingStone',0xfffaf0], twill:['linen',0xffebc3],
+  // 屋基用砌石，耕地与草坡只取无灰缝的实地材质。
+  loam:['sylvaneMossFoot',0xe2ba89], fallow:['sandRipple',0xd0aa72], sod:['moss',0xc4c780],
+  scarp:['strataRock',0xc3ae92], bankRock:['lichenRock',0xc8c2a7], towpath:['sandRipple',0xead1a6],
+  jade:['linen',0x308678], canopyRed:['linen',0xd34947], wheatSilk:['linen',0xffbb46],
+  orchard:['leaf',0x80bc47], bloom:['plaster',0xfc8695], peel:['plaster',0xffa634], pulp:['plaster',0xd63336],
+  fenceBlue:['wood',0x4e8093], soot:['stone',0x485264], jadeTile:['copperPatina',0x85b596],
+  brasswork:['brass',0xffcf80], cask:['timberFrame',0xc59565], corn:['thatch',0xffcc6c],
   paving:['cobble',0xe7d7c5], fired:['terracotta',0xf5c1a2], parquet:['herringbone',0xdab68f],
   canalBed:['basalt',0x405561], dado:['wainscot',0xbb9177], aisle:['checkerMarble',0xffebd2],
   chalk:['marble',0xfff9f4], honey:['sandstone',0xffeac9], ashlar:['stone',0xe5d6c6],
@@ -58,6 +68,17 @@ export function lightingPreset(timeOfDay,ctx={}) {
     ...(haze?{fogNear:10,fogFar:62}:{}),hd2d}
 }
 export const sides=[-1,1], tau=2*Math.PI
+// 通过挂点的独立批次隔开可遮挡件。即使关闭动画也要在装配时登记包围盒。
+export function streetPart(k,ctx,kind,id,draw,lightId,bridgeSupport) {
+  if(!ctx.motion)return draw(k)
+  ctx.motion({id:ctx.districtLayout.id+'/'+id,pivot:[0,0,0],draw,update(group){
+    group.userData.cutKind=kind
+    // 街区原点下的定景可以合批，列车父组含独立运动件，保留原层级。
+    if((kind==='lot'||kind==='fixture')&&id!=='express/stock')group.userData.staticScenery=true
+    if(bridgeSupport)group.userData.bridgeSupport=bridgeSupport
+    if(lightId)group.userData.lightId=lightId
+  }})
+}
 export function studio(k,ctx={}) {
   const lod=ctx.lod??k.lod??2
   const base=m=>materials[m]?.[0]??m, dye=m=>materials[m]?.[1]??0xffffff
@@ -92,4 +113,17 @@ export function motion(k,ctx,id,pivot,draw,update) {
 }
 export function slug(ctx) {
   return (ctx.hookId??ctx.id).replace(/^(?:mdl\.)?alden\.(?:b\.)?/,'').replace(/\.i\.main$/,'')
+}
+
+// 建筑钩子所在的变换已含门槛和朝向，投影轮廓只取局部进深，不能再乘一次 yaw。
+export function lotSize(lot) {
+  const {footprint,facade:{edge},yaw}=lot
+  const a=footprint[edge],b=footprint[(edge+1)%footprint.length]
+  const width=Math.hypot(a.x-b.x,a.z-b.z)
+  const depth=Math.max(...footprint.map(p=>(a.x-p.x)*Math.sin(yaw)+(a.z-p.z)*Math.cos(yaw)))
+  return {w:width,d:depth,h:lot.stories*3.35}
+}
+export const goldenStone={
+  sandstone:'aldenLoessWall',retainAshlar:'aldenLoessWall',stone:'aldenPlinth',
+  slateRoof:'aldenRoofOchre',clayRoofTile:'aldenRoofOchre',tile:'aldenRoofOchre',marble:'sandstone'
 }

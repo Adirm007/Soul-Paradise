@@ -1,0 +1,3234 @@
+{
+  "arch.retainWall.straight.h12": {
+    "file": "v4_terrain/retainWall.straight.h12.glb",
+    "bytes": 50204,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 676
+    },
+    "sha256": "c5a2bcd7786aa17a02b65b758e929896a713debbef5bab03012e2bdd6d840e31",
+    "part": null,
+    "tier": 2,
+    "variant": "straight",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.straight.h24": {
+    "file": "v4_terrain/retainWall.straight.h24.glb",
+    "bytes": 59652,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 808
+    },
+    "sha256": "ed911d110f93690562e2e12a50408aa77b4da460c41c8b2912b23cd2de249442",
+    "part": null,
+    "tier": 2,
+    "variant": "straight",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.straight.h36": {
+    "file": "v4_terrain/retainWall.straight.h36.glb",
+    "bytes": 72828,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 988
+    },
+    "sha256": "a64a722862d03fc34ba0ff935e7cb66ed1e7d7215626a0c4d4340c9cfe5bafd2",
+    "part": null,
+    "tier": 2,
+    "variant": "straight",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.straight.h48": {
+    "file": "v4_terrain/retainWall.straight.h48.glb",
+    "bytes": 82260,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1120
+    },
+    "sha256": "57877e09fd6047746aa04fefb304ac53909d96acf4af1f9e9d83aeebf734e596",
+    "part": null,
+    "tier": 2,
+    "variant": "straight",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.innerCorner.h12": {
+    "file": "v4_terrain/retainWall.innerCorner.h12.glb",
+    "bytes": 57656,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 812
+    },
+    "sha256": "68d24c458d6142779d83a0304772fd55359d48208ed915e8c22079afdb86ec7b",
+    "part": null,
+    "tier": 2,
+    "variant": "innerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.innerCorner.h24": {
+    "file": "v4_terrain/retainWall.innerCorner.h24.glb",
+    "bytes": 70268,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 992
+    },
+    "sha256": "130322db7b4872da45494c870517e1cd2bdc74272439bc4f58dca2952298edd1",
+    "part": null,
+    "tier": 2,
+    "variant": "innerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.innerCorner.h36": {
+    "file": "v4_terrain/retainWall.innerCorner.h36.glb",
+    "bytes": 87964,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1252
+    },
+    "sha256": "10875f12bf6ada7a3137f4288e9693defbbf4f0ec06fbb7af97b9462ff3992bf",
+    "part": null,
+    "tier": 2,
+    "variant": "innerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.innerCorner.h48": {
+    "file": "v4_terrain/retainWall.innerCorner.h48.glb",
+    "bytes": 99700,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1432
+    },
+    "sha256": "30601f5efb221b13f74f817585aa09913ba00824f57f68e5be6639b9ea0556cf",
+    "part": null,
+    "tier": 2,
+    "variant": "innerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.outerCorner.h12": {
+    "file": "v4_terrain/retainWall.outerCorner.h12.glb",
+    "bytes": 57656,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 812
+    },
+    "sha256": "feebf7369997293dbf89dedcb7cdbc2a28a1012fcb84d0471941325bab8433e2",
+    "part": null,
+    "tier": 2,
+    "variant": "outerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.outerCorner.h24": {
+    "file": "v4_terrain/retainWall.outerCorner.h24.glb",
+    "bytes": 69984,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 992
+    },
+    "sha256": "475bfc6a8dbd1788d7b0d246abd6c47fc3ee2f961abeb0ff956ff8974f7eb0ab",
+    "part": null,
+    "tier": 2,
+    "variant": "outerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.outerCorner.h36": {
+    "file": "v4_terrain/retainWall.outerCorner.h36.glb",
+    "bytes": 87672,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1252
+    },
+    "sha256": "ee07ffcb870d84cf7029117b350cba48938143c419b81ad030a147aabd6af4e8",
+    "part": null,
+    "tier": 2,
+    "variant": "outerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.outerCorner.h48": {
+    "file": "v4_terrain/retainWall.outerCorner.h48.glb",
+    "bytes": 99412,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1432
+    },
+    "sha256": "9b1808c60ee3b0efb063ec301d20df5cd89c9f9816eb1e4fd1f78d5ac3b6724d",
+    "part": null,
+    "tier": 2,
+    "variant": "outerCorner",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR6.h12": {
+    "file": "v4_terrain/retainWall.curveR6.h12.glb",
+    "bytes": 65864,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 884
+    },
+    "sha256": "747903955f62c575827cb9dfb0ce797834d61e92fabe7d6c9b4e1bcac9d0209e",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR6",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR6.h24": {
+    "file": "v4_terrain/retainWall.curveR6.h24.glb",
+    "bytes": 78096,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1048
+    },
+    "sha256": "02ebdf609786284ee731f79c753e500d9402dc40c864073e3c11c59e9add89fc",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR6",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR6.h36": {
+    "file": "v4_terrain/retainWall.curveR6.h36.glb",
+    "bytes": 96912,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1292
+    },
+    "sha256": "9f47d5733f99df738315739ee2833b89877ff583a75adc4ee73e417d90688c02",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR6",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR6.h48": {
+    "file": "v4_terrain/retainWall.curveR6.h48.glb",
+    "bytes": 107620,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1456
+    },
+    "sha256": "c6d07d7edbac031ffb2642f8215ac4a6c4ab5c450801b279128aa897335cfc4a",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR6",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR12.h12": {
+    "file": "v4_terrain/retainWall.curveR12.h12.glb",
+    "bytes": 66292,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 884
+    },
+    "sha256": "fedf28a37389ef3023a91fb99fdb544687c67357375ef2528ded744b9cdf27ac",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR12",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR12.h24": {
+    "file": "v4_terrain/retainWall.curveR12.h24.glb",
+    "bytes": 78528,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1048
+    },
+    "sha256": "3b972dcdb1f2fc827f3a12fdae2a930b716991b5ff2952db1eed5e5fd0600cac",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR12",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR12.h36": {
+    "file": "v4_terrain/retainWall.curveR12.h36.glb",
+    "bytes": 97636,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1292
+    },
+    "sha256": "43032819675d99f5298ca16552904310e9124b74227207c44b4b84fd7814dd87",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR12",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.curveR12.h48": {
+    "file": "v4_terrain/retainWall.curveR12.h48.glb",
+    "bytes": 107624,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1456
+    },
+    "sha256": "259da2c2f1ddadc84973d772b85555dd2cc034df7d047224664bc66f19cb4279",
+    "part": null,
+    "tier": 2,
+    "variant": "curveR12",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.stepDown.h12": {
+    "file": "v4_terrain/retainWall.stepDown.h12.glb",
+    "bytes": 48740,
+    "dimensions": [
+      4,
+      1.5,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 636
+    },
+    "sha256": "3983363a7963110cfc023cb1aa693462f6b4527ec8e2cf71623b683713473f04",
+    "part": null,
+    "tier": 2,
+    "variant": "stepDown",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.stepDown.h24": {
+    "file": "v4_terrain/retainWall.stepDown.h24.glb",
+    "bytes": 57852,
+    "dimensions": [
+      4,
+      2.7,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 760
+    },
+    "sha256": "e8e9b46a8cc15584f2b196964f34cf6380181603dc2d1de25129b37d9f627785",
+    "part": null,
+    "tier": 2,
+    "variant": "stepDown",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.stepDown.h36": {
+    "file": "v4_terrain/retainWall.stepDown.h36.glb",
+    "bytes": 71964,
+    "dimensions": [
+      4,
+      3.9,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 952
+    },
+    "sha256": "d301dcc8b03b418832192ced0160067a4f336b460f64516b1c1109b5f158c335",
+    "part": null,
+    "tier": 2,
+    "variant": "stepDown",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 3.6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWall.stepDown.h48": {
+    "file": "v4_terrain/retainWall.stepDown.h48.glb",
+    "bytes": 83868,
+    "dimensions": [
+      4,
+      5.1,
+      0.9
+    ],
+    "materials": [
+      "weatheredStone",
+      "mortar",
+      "moss",
+      "retainAshlar",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 1112
+    },
+    "sha256": "a783ca44a2b99dd373d98edf0222cb01ce69d2d29641094ec0feb5b52209624c",
+    "part": null,
+    "tier": 2,
+    "variant": "stepDown",
+    "family": "retainWall",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.alden.h24": {
+    "file": "v4_terrain/retainWallRegional.alden.h24.glb",
+    "bytes": 65788,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 832
+    },
+    "sha256": "a797ed1398a68d37ce82ce9918bd6cb48c85b39f85a756c4b39e4817ab19ef84",
+    "part": null,
+    "tier": 2,
+    "variant": "alden",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "aldenLoessWall",
+        "moss": "aldenPlinth"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.alden.h48": {
+    "file": "v4_terrain/retainWallRegional.alden.h48.glb",
+    "bytes": 82640,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1048
+    },
+    "sha256": "f702cba5d37a0cb6e1bd1035282b2a2676ea144f1b1fd36cb2a4c335f45bbf8a",
+    "part": null,
+    "tier": 2,
+    "variant": "alden",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "aldenLoessWall",
+        "moss": "aldenPlinth"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.ashport.h24": {
+    "file": "v4_terrain/retainWallRegional.ashport.h24.glb",
+    "bytes": 61616,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 772
+    },
+    "sha256": "3ae545ce425162da516334e75fc80b6edb0f5e55d034293627921837fbcece06",
+    "part": null,
+    "tier": 2,
+    "variant": "ashport",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "ashportTarGranite",
+        "moss": "ashportBarnacle"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.ashport.h48": {
+    "file": "v4_terrain/retainWallRegional.ashport.h48.glb",
+    "bytes": 71908,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 904
+    },
+    "sha256": "02ac975c46e1b7f4fe18529681866e09589de9c8b1b5adc000f30cc25c3e9d7c",
+    "part": null,
+    "tier": 2,
+    "variant": "ashport",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "ashportTarGranite",
+        "moss": "ashportBarnacle"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.velk.h24": {
+    "file": "v4_terrain/retainWallRegional.velk.h24.glb",
+    "bytes": 65256,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 840
+    },
+    "sha256": "db8c29da432eab57458b21c6cff22197667696e3e6bc77d7dce864958d3a4582",
+    "part": null,
+    "tier": 2,
+    "variant": "velk",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "velkIceBrick",
+        "moss": "iceCrack"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.velk.h48": {
+    "file": "v4_terrain/retainWallRegional.velk.h48.glb",
+    "bytes": 103496,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1380
+    },
+    "sha256": "383b36e6b1887ab1ae809f0532ed497da469da3c526ff4b211111e254d6f3fe8",
+    "part": null,
+    "tier": 2,
+    "variant": "velk",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "velkIceBrick",
+        "moss": "iceCrack"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.kalmor.h24": {
+    "file": "v4_terrain/retainWallRegional.kalmor.h24.glb",
+    "bytes": 59020,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 772
+    },
+    "sha256": "db1c0046504f2640e08e889087dc69cfcd0bcc685577a48cc141d801214c9949",
+    "part": null,
+    "tier": 2,
+    "variant": "kalmor",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "kalmorBasaltCol",
+        "moss": "kalmorSlagFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.kalmor.h48": {
+    "file": "v4_terrain/retainWallRegional.kalmor.h48.glb",
+    "bytes": 59016,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 772
+    },
+    "sha256": "9c2bfd95357f3192d6c3020bb1d2d10de805ad7a031205850b38f7c4889db897",
+    "part": null,
+    "tier": 2,
+    "variant": "kalmor",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "kalmorBasaltCol",
+        "moss": "kalmorSlagFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.sylvane.h24": {
+    "file": "v4_terrain/retainWallRegional.sylvane.h24.glb",
+    "bytes": 65624,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 864
+    },
+    "sha256": "849d729dc9e342b23c0367f815fbd5e643d9b509d23336d43c9a252108c4d8ae",
+    "part": null,
+    "tier": 2,
+    "variant": "sylvane",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "sylvaneCarvedCedar",
+        "moss": "sylvaneMossFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.sylvane.h48": {
+    "file": "v4_terrain/retainWallRegional.sylvane.h48.glb",
+    "bytes": 65620,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 864
+    },
+    "sha256": "bf826ea5a6edf904f64081cc5e9a6e87f0867c9f54a6addd82acd56c4657f59c",
+    "part": null,
+    "tier": 2,
+    "variant": "sylvane",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "sylvaneCarvedCedar",
+        "moss": "sylvaneMossFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.blackwell.h24": {
+    "file": "v4_terrain/retainWallRegional.blackwell.h24.glb",
+    "bytes": 63564,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 808
+    },
+    "sha256": "2a6403f5ab7ad731ba2bd3eb4cec21c15b68209bd8767728b518130471cbe62e",
+    "part": null,
+    "tier": 2,
+    "variant": "blackwell",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "blackwellShale",
+        "moss": "blackwellDampFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.blackwell.h48": {
+    "file": "v4_terrain/retainWallRegional.blackwell.h48.glb",
+    "bytes": 92584,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1180
+    },
+    "sha256": "a9f5a1d7abdb2229ef07b7b1f940452d8874b5c25afed3d56380244dbe3a8694",
+    "part": null,
+    "tier": 2,
+    "variant": "blackwell",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "blackwellShale",
+        "moss": "blackwellDampFoot"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.mornhall.h24": {
+    "file": "v4_terrain/retainWallRegional.mornhall.h24.glb",
+    "bytes": 65776,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 816
+    },
+    "sha256": "ab22e59492a3b0e703a7606dfbd6b83a9fb19f0c9411e4bbe2fcc1bf67d271b7",
+    "part": null,
+    "tier": 2,
+    "variant": "mornhall",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "mornhallCutRock",
+        "moss": "mornhallOreVein"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.mornhall.h48": {
+    "file": "v4_terrain/retainWallRegional.mornhall.h48.glb",
+    "bytes": 90304,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1124
+    },
+    "sha256": "8be713297047ca488f7e81eb2ff6f1de9d4d166ab5c97cc99abae98c5c9e86dd",
+    "part": null,
+    "tier": 2,
+    "variant": "mornhall",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "mornhallCutRock",
+        "moss": "mornhallOreVein"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.yoimi.h24": {
+    "file": "v4_terrain/retainWallRegional.yoimi.h24.glb",
+    "bytes": 54336,
+    "dimensions": [
+      4,
+      2.7,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 712
+    },
+    "sha256": "3531589bb439d4deb0c1248a68371b32e9ecbe1e6dde0c40223e71c8cacb0929",
+    "part": null,
+    "tier": 2,
+    "variant": "yoimi",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.4,
+      "materialMap": {
+        "retainAshlar": "yoimiIshigaki",
+        "moss": "yoimiBlackTile"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.retainWallRegional.yoimi.h48": {
+    "file": "v4_terrain/retainWallRegional.yoimi.h48.glb",
+    "bytes": 98188,
+    "dimensions": [
+      4,
+      5.1,
+      1
+    ],
+    "materials": [
+      "retainAshlar",
+      "copingStone",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1324
+    },
+    "sha256": "c62da565b5728f5759c9c8d5029337cc967b781bef8ff61931547d43a8d9aa79",
+    "part": null,
+    "tier": 2,
+    "variant": "yoimi",
+    "family": "retainWallRegional",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 4.8,
+      "materialMap": {
+        "retainAshlar": "yoimiIshigaki",
+        "moss": "yoimiBlackTile"
+      }
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.balustrade.l2": {
+    "file": "v4_terrain/terraceEdge.balustrade.l2.glb",
+    "bytes": 68684,
+    "dimensions": [
+      2,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 824
+    },
+    "sha256": "a002c353cd3fd530b1ce6b0bd67cf5714c6561284d909afa5c102af1484b1ff3",
+    "part": null,
+    "tier": 2,
+    "variant": "balustrade",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.balustrade.l4": {
+    "file": "v4_terrain/terraceEdge.balustrade.l4.glb",
+    "bytes": 105888,
+    "dimensions": [
+      4,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 1312
+    },
+    "sha256": "de8831e960692db48ef9f190873f50a89809fdee43f6ef846bec100e94f93a0e",
+    "part": null,
+    "tier": 2,
+    "variant": "balustrade",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.lowWall.l2": {
+    "file": "v4_terrain/terraceEdge.lowWall.l2.glb",
+    "bytes": 47364,
+    "dimensions": [
+      2,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 536
+    },
+    "sha256": "bd711ba1f695a55974351d7d2faab47084d6bfc3d98c79ba7fd729b4beb343f5",
+    "part": null,
+    "tier": 2,
+    "variant": "lowWall",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.lowWall.l4": {
+    "file": "v4_terrain/terraceEdge.lowWall.l4.glb",
+    "bytes": 55792,
+    "dimensions": [
+      4,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 644
+    },
+    "sha256": "5fc5d9e966a551ffe899f5b2e3f42ab2b4030e6bb8fa14466afab6fbe9eadf2a",
+    "part": null,
+    "tier": 2,
+    "variant": "lowWall",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.planter.l2": {
+    "file": "v4_terrain/terraceEdge.planter.l2.glb",
+    "bytes": 52004,
+    "dimensions": [
+      2,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 584
+    },
+    "sha256": "1a16eb77057e33e1a50e4a1a5b40b0b6f403591ea86363c1db4396eaa5910fb4",
+    "part": null,
+    "tier": 2,
+    "variant": "planter",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.planter.l4": {
+    "file": "v4_terrain/terraceEdge.planter.l4.glb",
+    "bytes": 73412,
+    "dimensions": [
+      4,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 840
+    },
+    "sha256": "26da712ce7cd398df494e55daf1d6a0a8a59fc0bd4e54bc5513ebdf5654aa17a",
+    "part": null,
+    "tier": 2,
+    "variant": "planter",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.ironRail.l2": {
+    "file": "v4_terrain/terraceEdge.ironRail.l2.glb",
+    "bytes": 54000,
+    "dimensions": [
+      2,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 632
+    },
+    "sha256": "de4da02d6710ef13a277383e8b205780bbab904d072a0595a8236b91ccc96fc0",
+    "part": null,
+    "tier": 2,
+    "variant": "ironRail",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 2
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.terraceEdge.ironRail.l4": {
+    "file": "v4_terrain/terraceEdge.ironRail.l4.glb",
+    "bytes": 74288,
+    "dimensions": [
+      4,
+      1.05,
+      0.4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood",
+      "grass"
+    ],
+    "triangles": {
+      "lod0": 904
+    },
+    "sha256": "5c3e2c1bc19796ca232de067b09d7f69a39ccb5da48b1fe8150831dc2eedd2e5",
+    "part": null,
+    "tier": 2,
+    "variant": "ironRail",
+    "family": "terraceEdge",
+    "anchor": "span-start",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "axis": "X",
+      "length": 4
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.cobble.l6": {
+    "file": "v4_terrain/ramp.cobble.l6.glb",
+    "bytes": 59132,
+    "dimensions": [
+      3,
+      0.6,
+      6
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 720
+    },
+    "sha256": "71d0bae33b8bd4e58bea0e616a8fd7372eef187094642c0cc05a019c7d422ddf",
+    "part": null,
+    "tier": 2,
+    "variant": "cobble",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.6,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.cobble.l12": {
+    "file": "v4_terrain/ramp.cobble.l12.glb",
+    "bytes": 116240,
+    "dimensions": [
+      3,
+      1.2,
+      12
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 1452
+    },
+    "sha256": "b6be9fe3ddeef31622967544105bd5e4ff19809d21c7ae9fdcd8db07ef5576c1",
+    "part": null,
+    "tier": 2,
+    "variant": "cobble",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 1.2,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 12
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.plank.l6": {
+    "file": "v4_terrain/ramp.plank.l6.glb",
+    "bytes": 45088,
+    "dimensions": [
+      3,
+      0.6,
+      6
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 540
+    },
+    "sha256": "f6a0544d44c799295b79aae2e29eb750747230803248c8608faf7ca1d85d41d2",
+    "part": null,
+    "tier": 2,
+    "variant": "plank",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.6,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.plank.l12": {
+    "file": "v4_terrain/ramp.plank.l12.glb",
+    "bytes": 83480,
+    "dimensions": [
+      3,
+      1.2,
+      12
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 1032
+    },
+    "sha256": "78bed40ffcec23e4fa84469ea6ba6d0a17b5056793b794b6d5dbe3307684e268",
+    "part": null,
+    "tier": 2,
+    "variant": "plank",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 1.2,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 12
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.gravel.l6": {
+    "file": "v4_terrain/ramp.gravel.l6.glb",
+    "bytes": 58564,
+    "dimensions": [
+      3,
+      0.6,
+      6
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 720
+    },
+    "sha256": "16116e5c2b22300fdeb3d988e31f8d6ac2c4d79712ec231062fa4dc7a12dc3e7",
+    "part": null,
+    "tier": 2,
+    "variant": "gravel",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.6,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 6
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.ramp.gravel.l12": {
+    "file": "v4_terrain/ramp.gravel.l12.glb",
+    "bytes": 111424,
+    "dimensions": [
+      3,
+      1.2,
+      12
+    ],
+    "materials": [
+      "cobble",
+      "wood",
+      "mud"
+    ],
+    "triangles": {
+      "lod0": 1404
+    },
+    "sha256": "f939a46c7b5c9b97f6de62f7972753e03e218e32bfc9489654ed9a7aec1c5509",
+    "part": null,
+    "tier": 2,
+    "variant": "gravel",
+    "family": "ramp",
+    "anchor": "stair-bottom-center",
+    "collider": "hull",
+    "walk": "deck",
+    "mount": {
+      "deckY": 1.2,
+      "axis": "-Z",
+      "clearWidth": 2.6,
+      "run": 12
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.square.s3": {
+    "file": "v4_terrain/landing.square.s3.glb",
+    "bytes": 45340,
+    "dimensions": [
+      3,
+      0.3,
+      3
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 592
+    },
+    "sha256": "7b6a7ce7813469f37b435cef89ac35a68f9e87c553f05f0e47880f11fc699711",
+    "part": null,
+    "tier": 2,
+    "variant": "square",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.square.s45": {
+    "file": "v4_terrain/landing.square.s45.glb",
+    "bytes": 52840,
+    "dimensions": [
+      4.5,
+      0.3,
+      4.5
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 688
+    },
+    "sha256": "942b661d67de1e687c0b7b0ae89b2b7640e7403b39ab40310235c78458f482b4",
+    "part": null,
+    "tier": 2,
+    "variant": "square",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.corner.s3": {
+    "file": "v4_terrain/landing.corner.s3.glb",
+    "bytes": 33072,
+    "dimensions": [
+      3,
+      0.3,
+      3
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 420
+    },
+    "sha256": "2d8ddc2889862f3e9f8cff41493034bee1ecfc5ad7e00dcf2368548897621b7e",
+    "part": null,
+    "tier": 2,
+    "variant": "corner",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.corner.s45": {
+    "file": "v4_terrain/landing.corner.s45.glb",
+    "bytes": 40572,
+    "dimensions": [
+      4.5,
+      0.3,
+      4.5
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 516
+    },
+    "sha256": "cdd80cdd5d027a54acb6af8ad3a416020a6af43264eca033deddb75015beacc4",
+    "part": null,
+    "tier": 2,
+    "variant": "corner",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.tee.s3": {
+    "file": "v4_terrain/landing.tee.s3.glb",
+    "bytes": 41132,
+    "dimensions": [
+      3,
+      0.3,
+      3
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 540
+    },
+    "sha256": "b3bcdf9ce26bef0ca984a0322131a780dab09f6611b06cdd38855f0528124b43",
+    "part": null,
+    "tier": 2,
+    "variant": "tee",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.tee.s45": {
+    "file": "v4_terrain/landing.tee.s45.glb",
+    "bytes": 49572,
+    "dimensions": [
+      4.5,
+      0.3,
+      4.5
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 648
+    },
+    "sha256": "0dc7a2592f73e9b59a094a42e1a3207df5cb0468d9c1c2e747ecd103ac36e36f",
+    "part": null,
+    "tier": 2,
+    "variant": "tee",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.round.s3": {
+    "file": "v4_terrain/landing.round.s3.glb",
+    "bytes": 57856,
+    "dimensions": [
+      3,
+      0.3,
+      3
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 796
+    },
+    "sha256": "2abeb2a123bf5913e9711c5a5cb4af8a00f3e4e4b37f4e15c33a3044770ee597",
+    "part": null,
+    "tier": 2,
+    "variant": "round",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.landing.round.s45": {
+    "file": "v4_terrain/landing.round.s45.glb",
+    "bytes": 57860,
+    "dimensions": [
+      4.5,
+      0.3,
+      4.5
+    ],
+    "materials": [
+      "stone",
+      "copingStone"
+    ],
+    "triangles": {
+      "lod0": 796
+    },
+    "sha256": "d00c59aeaa6d1376424cdb4a6a624d218c89c08b989eb1b8d22fe835ee976d87",
+    "part": null,
+    "tier": 2,
+    "variant": "round",
+    "family": "landing",
+    "anchor": "ground-center",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "deckY": 0.3
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.flat.w8": {
+    "file": "v4_terrain/plinth.flat.w8.glb",
+    "bytes": 56888,
+    "dimensions": [
+      8,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 708
+    },
+    "sha256": "4f9f05f389a6d36221539a71945860ac827a0ad0d3afd1085fd6ac1ed76af196",
+    "part": null,
+    "tier": 2,
+    "variant": "flat",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.flat.w12": {
+    "file": "v4_terrain/plinth.flat.w12.glb",
+    "bytes": 77988,
+    "dimensions": [
+      12,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 984
+    },
+    "sha256": "97b63319f532c7558c7585cbbd641ba40dec0eda9a1ce16aa93a078f98518da0",
+    "part": null,
+    "tier": 2,
+    "variant": "flat",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.flat.w16": {
+    "file": "v4_terrain/plinth.flat.w16.glb",
+    "bytes": 96280,
+    "dimensions": [
+      16,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1224
+    },
+    "sha256": "1334a423897363f6313574edfe3a8aadd02b15a3311c9c1befe018a2b48830d1",
+    "part": null,
+    "tier": 2,
+    "variant": "flat",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.stepped.w8": {
+    "file": "v4_terrain/plinth.stepped.w8.glb",
+    "bytes": 52792,
+    "dimensions": [
+      8,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 660
+    },
+    "sha256": "ff2387017d477e717c0ef7b6438f90c48f6c3f81acc893f4394845450315ea33",
+    "part": null,
+    "tier": 2,
+    "variant": "stepped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.stepped.w12": {
+    "file": "v4_terrain/plinth.stepped.w12.glb",
+    "bytes": 58408,
+    "dimensions": [
+      12,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 732
+    },
+    "sha256": "944319248671a2cbcea49d1f971d210101eea1cdc372be2fe4046532e5ab863c",
+    "part": null,
+    "tier": 2,
+    "variant": "stepped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.stepped.w16": {
+    "file": "v4_terrain/plinth.stepped.w16.glb",
+    "bytes": 58408,
+    "dimensions": [
+      16,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 732
+    },
+    "sha256": "1e629a092e286b0e8a587a3af5432c1f878c1019f88d99b850e89a4219f1a518",
+    "part": null,
+    "tier": 2,
+    "variant": "stepped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.sloped.w8": {
+    "file": "v4_terrain/plinth.sloped.w8.glb",
+    "bytes": 31552,
+    "dimensions": [
+      8,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 372
+    },
+    "sha256": "74cb396c0fedd21340dc47bdd0dca9515bc7e1a17f039706b0959dd7d39db076",
+    "part": null,
+    "tier": 2,
+    "variant": "sloped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.sloped.w12": {
+    "file": "v4_terrain/plinth.sloped.w12.glb",
+    "bytes": 39976,
+    "dimensions": [
+      12,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 480
+    },
+    "sha256": "f586caf595a5338085ab548e532d171c6a3d2f0eb0e653546b0041128fb385b9",
+    "part": null,
+    "tier": 2,
+    "variant": "sloped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.sloped.w16": {
+    "file": "v4_terrain/plinth.sloped.w16.glb",
+    "bytes": 45596,
+    "dimensions": [
+      16,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 552
+    },
+    "sha256": "8ab87422d81f506263d5b845a1dcc5f1ba8a8dce69671208857dfa4e31d40249",
+    "part": null,
+    "tier": 2,
+    "variant": "sloped",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.cellarWindow.w8": {
+    "file": "v4_terrain/plinth.cellarWindow.w8.glb",
+    "bytes": 44968,
+    "dimensions": [
+      8,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 544
+    },
+    "sha256": "a6578c17ffb4b265b20b55f62274996a66bda0a329a7dfd1f450295ec4fdcf47",
+    "part": null,
+    "tier": 2,
+    "variant": "cellarWindow",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.cellarWindow.w12": {
+    "file": "v4_terrain/plinth.cellarWindow.w12.glb",
+    "bytes": 66816,
+    "dimensions": [
+      12,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 824
+    },
+    "sha256": "34376e9fcb343e00d9aecd771f0b0986162e86232ccbe3b383631c4b4821ce24",
+    "part": null,
+    "tier": 2,
+    "variant": "cellarWindow",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.plinth.cellarWindow.w16": {
+    "file": "v4_terrain/plinth.cellarWindow.w16.glb",
+    "bytes": 85776,
+    "dimensions": [
+      16,
+      1.8,
+      10
+    ],
+    "materials": [
+      "retainAshlar",
+      "mortar",
+      "moss"
+    ],
+    "triangles": {
+      "lod0": 1068
+    },
+    "sha256": "df4b5a5623d326de7f0d9af561746e7ab869f3d8ff20529e0d0a6a8f65390c60",
+    "part": null,
+    "tier": 2,
+    "variant": "cellarWindow",
+    "family": "plinth",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 1.5
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.stoneArch.h3": {
+    "file": "v4_terrain/bridgeAbutment.stoneArch.h3.glb",
+    "bytes": 71412,
+    "dimensions": [
+      6,
+      3,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 884
+    },
+    "sha256": "db1c43f55db079cce22625ccc98f614c4721a3c8e0902ea7592953790a5e8a15",
+    "part": null,
+    "tier": 2,
+    "variant": "stoneArch",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.stoneArch.h6": {
+    "file": "v4_terrain/bridgeAbutment.stoneArch.h6.glb",
+    "bytes": 88260,
+    "dimensions": [
+      6,
+      6,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 1100
+    },
+    "sha256": "c04c0174ccc518d66990a74b1754f77119c41402e9e370d82610ae23e5d6200d",
+    "part": null,
+    "tier": 2,
+    "variant": "stoneArch",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 5.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.ironTruss.h3": {
+    "file": "v4_terrain/bridgeAbutment.ironTruss.h3.glb",
+    "bytes": 54628,
+    "dimensions": [
+      6,
+      3,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 680
+    },
+    "sha256": "cf85d8d81900403ec8851ade3e038122452135848f3042f2861f9fdb16dac6d3",
+    "part": null,
+    "tier": 2,
+    "variant": "ironTruss",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.ironTruss.h6": {
+    "file": "v4_terrain/bridgeAbutment.ironTruss.h6.glb",
+    "bytes": 83248,
+    "dimensions": [
+      6,
+      6,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 1056
+    },
+    "sha256": "847a64c60be07923bfe8f63c1b1408d1db47a58473ed3cedf1c87a671b62fc86",
+    "part": null,
+    "tier": 2,
+    "variant": "ironTruss",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 5.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.timber.h3": {
+    "file": "v4_terrain/bridgeAbutment.timber.h3.glb",
+    "bytes": 74144,
+    "dimensions": [
+      6,
+      3,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 980
+    },
+    "sha256": "c7544cda89286a02c5d6d8a2eeb7037046a789c34b6e7ebb46a440ed6fd5f58c",
+    "part": null,
+    "tier": 2,
+    "variant": "timber",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.timber.h6": {
+    "file": "v4_terrain/bridgeAbutment.timber.h6.glb",
+    "bytes": 100360,
+    "dimensions": [
+      6,
+      6,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 1316
+    },
+    "sha256": "a84d7e8c00a1bd75cf21e22fd92d8450327dc6b6a368c62e3406437c2769bf07",
+    "part": null,
+    "tier": 2,
+    "variant": "timber",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 5.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.rope.h3": {
+    "file": "v4_terrain/bridgeAbutment.rope.h3.glb",
+    "bytes": 80404,
+    "dimensions": [
+      6,
+      3,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 1016
+    },
+    "sha256": "7f430e3ab9f6864c82669edba300a0a5e5f335338580de097ff7a7827e97a2bf",
+    "part": null,
+    "tier": 2,
+    "variant": "rope",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.bridgeAbutment.rope.h6": {
+    "file": "v4_terrain/bridgeAbutment.rope.h6.glb",
+    "bytes": 97260,
+    "dimensions": [
+      6,
+      6,
+      4
+    ],
+    "materials": [
+      "stone",
+      "iron",
+      "wood"
+    ],
+    "triangles": {
+      "lod0": 1232
+    },
+    "sha256": "92df91ec341dc871dd429557b2540a2557e032c0f7cfdfcda1b21e68224a199f",
+    "part": null,
+    "tier": 2,
+    "variant": "rope",
+    "family": "bridgeAbutment",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "none",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 5.7
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.quayWall.l6": {
+    "file": "v4_terrain/quayEdge.quayWall.l6.glb",
+    "bytes": 67116,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 820
+    },
+    "sha256": "0413c38647d3cedaf311d2ff58ba7d094060825a65cbceb24c02ac53c6681afc",
+    "part": null,
+    "tier": 2,
+    "variant": "quayWall",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.quayWall.l12": {
+    "file": "v4_terrain/quayEdge.quayWall.l12.glb",
+    "bytes": 96648,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1204
+    },
+    "sha256": "180eed23e72d8a43e159fe4d8a47df1f99ef69bc0cd8da00803112e83e16dbe0",
+    "part": null,
+    "tier": 2,
+    "variant": "quayWall",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.wetSteps.l6": {
+    "file": "v4_terrain/quayEdge.wetSteps.l6.glb",
+    "bytes": 88292,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1096
+    },
+    "sha256": "c0e9c03b65be1a4706347fea6a10ffff182dde1190b2d996bfe6f93997ab0c2a",
+    "part": null,
+    "tier": 2,
+    "variant": "wetSteps",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.wetSteps.l12": {
+    "file": "v4_terrain/quayEdge.wetSteps.l12.glb",
+    "bytes": 113580,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1420
+    },
+    "sha256": "3218c32f6710e91c7840d15f10015551094be92fc355effddbb75f6fd95a487e",
+    "part": null,
+    "tier": 2,
+    "variant": "wetSteps",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.fingerPier.l6": {
+    "file": "v4_terrain/quayEdge.fingerPier.l6.glb",
+    "bytes": 91112,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1152
+    },
+    "sha256": "9087ea1ff6fa5687e13a5328a7ee687c83a2db9139d39243571c17e971f201c1",
+    "part": null,
+    "tier": 2,
+    "variant": "fingerPier",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.fingerPier.l12": {
+    "file": "v4_terrain/quayEdge.fingerPier.l12.glb",
+    "bytes": 118268,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1500
+    },
+    "sha256": "96601d7ebdfb73fcc01f245d9182aa53c1e170aa572ba751256f809f63611a63",
+    "part": null,
+    "tier": 2,
+    "variant": "fingerPier",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.jettyHead.l6": {
+    "file": "v4_terrain/quayEdge.jettyHead.l6.glb",
+    "bytes": 69812,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 872
+    },
+    "sha256": "0f9744bc779db049a8a8812ae1fb8f87efd7f0534e92191a0ffc2482397addd6",
+    "part": null,
+    "tier": 2,
+    "variant": "jettyHead",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.jettyHead.l12": {
+    "file": "v4_terrain/quayEdge.jettyHead.l12.glb",
+    "bytes": 102272,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1312
+    },
+    "sha256": "77219c370399507ed91ca7845b3db78097276ea2aaf90b1d965cdd15069659be",
+    "part": null,
+    "tier": 2,
+    "variant": "jettyHead",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.slipway.l6": {
+    "file": "v4_terrain/quayEdge.slipway.l6.glb",
+    "bytes": 68704,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 832
+    },
+    "sha256": "df7f24e95f2ba68ed0dfef9403293b65a5e67b5f229d4749aae3317499fcc9dc",
+    "part": null,
+    "tier": 2,
+    "variant": "slipway",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.slipway.l12": {
+    "file": "v4_terrain/quayEdge.slipway.l12.glb",
+    "bytes": 68704,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 832
+    },
+    "sha256": "7a541b673eb94429f72280b53db9900d0b94cc2fe639c0fc6071e71cb400bb53",
+    "part": null,
+    "tier": 2,
+    "variant": "slipway",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.drydockRim.l6": {
+    "file": "v4_terrain/quayEdge.drydockRim.l6.glb",
+    "bytes": 93840,
+    "dimensions": [
+      6,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1176
+    },
+    "sha256": "3b8c7f4cb577fa5699dce1e462c6fc09eca8f9e3f516e3a39ac54967c1d2846e",
+    "part": null,
+    "tier": 2,
+    "variant": "drydockRim",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  },
+  "arch.quayEdge.drydockRim.l12": {
+    "file": "v4_terrain/quayEdge.drydockRim.l12.glb",
+    "bytes": 114952,
+    "dimensions": [
+      12,
+      2.4,
+      3
+    ],
+    "materials": [
+      "granite",
+      "tidalWet",
+      "wood",
+      "iron",
+      "wetLine"
+    ],
+    "triangles": {
+      "lod0": 1452
+    },
+    "sha256": "2ac7a91dadf1e5d792038554db0b8f46ae1e876843cc32ee0c662994b9fd65e8",
+    "part": null,
+    "tier": 2,
+    "variant": "drydockRim",
+    "family": "quayEdge",
+    "anchor": "top-front-edge",
+    "collider": "box",
+    "walk": "deck",
+    "mount": {
+      "topY": 0,
+      "embed": 0.3,
+      "drop": 2.1,
+      "deckY": 0
+    },
+    "lights": [],
+    "pivots": [],
+    "fallback": "box"
+  }
+}

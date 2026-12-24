@@ -65,7 +65,7 @@ test('只放行本机酒馆的同步操作。校验预检、IPv6、Host/CSP、Co
   assert.equal((await p.json()).statData._rev,0);
 });
 
-test('城市清单与静态白名单按注册表载入，每城八项资源的 MIME 正确，越界或未登记路径无响应数据',async t=>{
+test('城市清单与静态白名单按注册表载入，各城资源及布莱克韦尔对岸模块的 MIME 正确，越界或未登记路径无响应数据',async t=>{
   const {url,close}=await startWorld({file:':memory:',port:0});
   t.after(close);
   const response=await fetch(url+'/api/cities');
@@ -80,7 +80,9 @@ test('城市清单与静态白名单按注册表载入，每城八项资源的 M
     const prefix='/scene-assets/cities/'+city.id+'/';
     assert.equal(city.module,prefix+'index.js');
     assert.equal(city.hooksUrl,prefix+'hooks.json');
-    for(const asset of ['index.js','materials.js','districts.js','facades.js','interiors.js','landmarks.js','props.js','hooks.json']) {
+    const assets=['index.js','materials.js','districts.js','facades.js','interiors.js','landmarks.js','props.js','hooks.json'];
+    if(city.id==='blackwell')assets.push('banks.js');
+    for(const asset of assets) {
       const file=await fetch(url+prefix+asset);
       assert.equal(file.status,200,prefix+asset);
       assert.equal(file.headers.get('X-Content-Type-Options'),'nosniff');
@@ -88,7 +90,7 @@ test('城市清单与静态白名单按注册表载入，每城八项资源的 M
       assert.ok((await file.text()).length>0);
     }
   }
-  for(const path of ['gen.s.1/index.js','alden/C1.md','alden/index.js.bak','alden/%2e%2e%2fmanifest.json',
+  for(const path of ['gen.s.1/index.js','alden/banks.js','alden/C1.md','alden/index.js.bak','alden/%2e%2e%2fmanifest.json',
     'alden/../../../../content/world.json','alden/props.json','alden..x/hooks.json','unknown/index.js','alden/parts/index.js']) {
     const file=await fetch(url+'/scene-assets/cities/'+path);
     assert.equal(file.status,404,path);

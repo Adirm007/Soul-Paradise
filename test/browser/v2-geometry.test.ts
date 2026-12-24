@@ -11,7 +11,8 @@ import {firstSpace,position,spatial,type Side} from '../../src/world/space.ts';
 import {startWorld,WorldGame} from '../fixtures/generated.ts';
 import {weatherKit} from '../fixtures/world-weather.ts';
 import {inspectConsole,record} from '../fixtures/v2-browser.ts';
-import {bridgeFrame,measureBridge,measureProfiles,ridgeFrame,sampleFoundations} from '../fixtures/v2-geometry.mjs';
+import {fieldRoute} from '../fixtures/wild-route.ts';
+import {bridgeFrame,measureBridge,measureProfiles,trailFrame,sampleFoundations} from '../fixtures/v2-geometry.mjs';
 
 const loaded='main[data-ready=yes]:not([aria-busy=true])',ready='#stage[data-render=three] #world[data-art-state=ready]';
 type Snapshot=ReturnType<WorldGame['open']>;
@@ -109,7 +110,7 @@ function terrace(ground:string,side?:Side) {
     frame:{section:'a',origin,kind:'wild',components,edges:[],sections:[{id:'a',origin,surfaces:spaceSurfaces(s),covers:s.covers??[]}]}};
 }
 
-test('#547 · 两座野谷的林坡台肩避开远壁，四向旋转后断面与兜底网仍分离',async t=>{
+test('#547 · 两座野谷按语义主路到达曲桥，四向转镜后中心线和两侧断面均有承载',async t=>{
   const app=await startWorld({file:':memory:',port:0,seed:'岩林'});
   t.after(()=>app.close());
   const browser=await chromium.launch({channel:process.env.SOUL_BROWSER||'chrome',args:['--enable-unsafe-swiftshader']});
@@ -121,7 +122,8 @@ test('#547 · 两座野谷的林坡台肩避开远壁，四向旋转后断面与
   await page.route('**/api',route=>route.request().postDataJSON().op==='open'?route.fulfill({json:snap}):route.continue());
   const scenes=new Set();
   for(const [i,seed] of ['穿石谷','新雪背坡'].entries()){
-    const game=new WorldGame(':memory:',{seed,kit:weatherKit(i?'snow':'clear',96)});
+    const kit=weatherKit(i?'snow':'clear',96);
+    const game=new WorldGame(':memory:',{seed,kit});
     t.after(()=>game.close());
     snap=game.open(ref);
     function step(action:Action) {
@@ -132,15 +134,23 @@ test('#547 · 两座野谷的林坡台肩避开远壁，四向旋转后断面与
     }
     if(!snap.state.on)step({type:'lamp'});
     step(snap.scene.exits.find(e=>e.kind==='boundary')!.action);
-    for(const deck of ['approach','fork','creek']) {
+    const semantic=fieldRoute(seed,kit,snap.scene.frame.layout);
+    const bridge=semantic.bridges.find(b=>semantic.main.includes(b.node))!;
+    for(const deck of semantic.main.slice(1,semantic.main.indexOf(bridge.node))) {
       const target=snap.scene.space.connections.find(c=>c.toDeck===deck);
-      if(!target&&deck==='approach')continue;
       assert.ok(target,deck);
       step({type:'walk',to:target.to});
     }
+    const link=snap.scene.space.links.find(l=>l.to===bridge.node&&l.curve?.over===bridge.over)!;
+    const mid=Math.floor(link.path.length/2);
+    step({type:'walk',to:position(link.path[mid]!)});
+    assert.ok(snap.scene.wilderness?.bridge&&snap.scene.space.transit);
+    assert.equal(snap.scene.frame.foot.y,link.path[mid]!.y);
     scenes.add(snap.scene.frame.layout);
-    const cliffs=snap.scene.wilderness!.cliffs;
-    assert.ok(cliffs.length);
+    const probes=[mid-1,mid,mid+1].flatMap(j=>{
+      const {x,y,z}=link.path[j]!,{nx,nz,width}=link.curve!.sections[j]!;
+      return [-.34,0,.34].map(k=>({x:x+k*width*nx,y,z:z+k*width*nz}));
+    });
     await page.goto(app.url);
     await page.waitForSelector(loaded);
     await page.waitForSelector(ready);
@@ -148,20 +158,13 @@ test('#547 · 两座野谷的林坡台肩避开远壁，四向旋转后断面与
     for(let turn=1;turn<=4;turn++) {
       await page.click('#right');
       await page.waitForSelector('#stage[data-angle="'+turn%4+'"] #world[data-art-state=ready]');
-      const {groves,ridges,banks}=await page.evaluate(ridgeFrame);
-      assert.equal(ridges.length,cliffs.length);
-      assert.ok(groves.length);
-      for(const g of groves) {
-        const radius=[7.43,8.49,3.85,6.89][g.variant-1]!*g.scale*.66;
-        for(const b of cliffs)assert.ok(Math.abs(g.x-b.x)>b.width/2+radius||Math.abs(g.z-b.z)>b.depth/2+radius,
-          JSON.stringify({g,b,radius}));
-      }
-      const rock=banks.filter((b:{name:string})=>b.name==='地层/cliff');
-      assert.equal(rock.filter((b:{valley:boolean})=>b.valley).length,1);
-      assert.ok(rock.some((b:{height:number;valley:boolean})=>!b.valley&&b.height>.5));
+      await page.waitForFunction(()=>typeof (window as any).trailFrame==='function');
+      const {meshes,foreground,misses}=await page.evaluate(trailFrame,probes);
+      assert.ok(meshes>0);
+      assert.deepEqual(misses,[],JSON.stringify({seed,turn,bridge,misses}));
       if(turn===2||turn===4) {
         record('shots/ridge-'+i+'-'+turn+'.png',await page.screenshot());
-        console.log('RIDGE '+JSON.stringify({seed,turn,ridges,groves:groves.length,banks}));
+        console.log('RIDGE '+JSON.stringify({seed,turn,meshes,foreground,bridge}));
       }
     }
   }

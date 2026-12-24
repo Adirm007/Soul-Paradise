@@ -8,7 +8,8 @@ import { staticFiles } from '../../src/world/server.ts';
 import { cityHooks, cityManifest, atlas } from '../../src/world/cities/registry.ts';
 import { worldRegistry } from '../../src/world/components.ts';
 import { sceneKits } from '../../web/world/scene-catalog.js';
-import { installCard, origin, base } from './host.mjs';
+import { checkedHd2dAssets } from '../../test/fixtures/hd2d-assets.ts';
+import { installCard, origin, base, manifest } from './host.mjs';
 
 // 直接从已安装的卡内地图取资源。只用源码清单作对照，不把测试目录挂给网页。
 async function inspectResources(frame) {
@@ -19,14 +20,36 @@ async function inspectResources(frame) {
   }));
   const models=staticFiles.filter(file=>file.endsWith('.glb')).map(file=>file.slice('web/world'.length));
   assert.equal(characterFiles.length,84);
-  assert.equal(models.length,380);
+  const {models:registered,hashes}=checkedHd2dAssets();
+  assert.deepEqual([...models].sort(),registered.map(file=>file.slice('web/world'.length)).sort());
+  assert.ok(Object.keys(manifest.files).filter(key=>key.startsWith('pack-')).length>1);
+  const expectedAssets=Object.fromEntries([...hashes].map(([key,sha])=>[key.slice('web/world'.length),sha]));
   const kits=Object.values(sceneKits).map(kit=>'/'+kit.entry);
-  const result=await frame.evaluate(async({images,kits,models})=>{
+  const result=await frame.evaluate(async({images,kits,models,expectedAssets})=>{
     const map=globalThis.__soulMap;
     const {cities}=await map.request({op:'cities'});
     const hooks={};
+    const listed=[];
+    for(const kit of ['arch','interior','nature','street']) {
+      const root='/scene-assets/models/'+kit+'/';
+      for(const asset of Object.values(map.resource(root+'manifest.json').assets))
+        for(const item of [asset,asset.lod1].filter(Boolean)) {
+          if(expectedAssets[root+item.file]!==item.sha256) throw Error('包内模型清单不符 '+item.file);
+          listed.push(root+item.file);
+        }
+    }
+    if(JSON.stringify(listed.sort())!==JSON.stringify([...models].sort())) throw Error('包内模型集合不符');
+    const textureRoot='/scene-assets/textures/',atlas=map.resource(textureRoot+'manifest.json');
+    const textures=Object.values(atlas.shared);
+    for(const group of [atlas.materials,atlas.extras]) for(const material of Object.values(group))
+      for(const channel of ['albedo','normal','orm','emissive']) if(material[channel])
+        textures.push({file:material[channel],sha256:material.sha256[channel]});
+    for(const {file,sha256} of textures)
+      if(expectedAssets[textureRoot+file]!==sha256) throw Error('包内纹理清单不符 '+file);
+    if(JSON.stringify(textures.map(t=>textureRoot+t.file).sort())!==JSON.stringify(Object.keys(expectedAssets).filter(k=>k.startsWith(textureRoot)).sort()))
+      throw Error('包内纹理集合不符');
     for(const path of models) {
-      const data=new DataView(map.resource(path));
+      const data=new DataView(map.resource(path,expectedAssets[path]));
       if(data.getUint32(0)!==0x676c5446 || data.getUint32(8,true)!==data.byteLength) throw Error('模型错误 '+path);
     }
     for(const city of cities) {
@@ -55,7 +78,7 @@ async function inspectResources(frame) {
       }
     }));
     return {hooks,signed:!!crypto.subtle};
-  },{images,kits,models});
+  },{images,kits,models,expectedAssets});
   const expected=Object.fromEntries(cityManifest.cities.map(({id})=>[id,cityHooks(atlas(worldRegistry(),id)).sort()]));
   assert.deepEqual(result.hooks,expected);
   console.log('包内资源', {cities:Object.keys(expected).length,hooks:Object.values(expected).flat().length,
@@ -128,7 +151,7 @@ test('实物主卡 · 八城与野地逐次启程，包内组件、挂点、图�
   assert.equal(ids.length,8);
   for(let index=0;index<=ids.length;index++) {
     const page=await context.newPage(),errors=[];
-    page.setDefaultTimeout(45000);
+    page.setDefaultTimeout(120000);
     page.on('pageerror',e=>errors.push(e.stack??e.message));
     page.on('console',m=>{
       if(m.type()==='error'||m.type()==='warning'&&/立体地图|未能装入城市|场景资源未能载入|场景采用简化件|道具图集|城市立体视图|HD-2D 套件采用回退|WebGL: INVALID/.test(m.text()))

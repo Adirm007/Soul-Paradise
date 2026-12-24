@@ -2,6 +2,54 @@
 // 同一材质可跨块引用。用对象身份、真实 dispose 事件和当前挂载树三方核账。
 export async function observeCity() {
   const T=await import('/three.module.js');
+  const {kitRevision}=await import('/scene-assets/models.js');
+  const {resourceUsage}=await import('/scene-assets/library.js');
+  // evaluate 会把函数单独送到页面。等待导入后再判重，并发调用也只能安装一组观察器。
+  if(window.readPngProbe) return;
+  const history=new WeakMap(),detachedUploads=[],invalidStorage=[];
+  let tracked=0,closedPng=0;
+  globalThis.trackPng=(image,file)=>{
+    if(history.has(image)) return;
+    history.set(image,{file,rev:kitRevision(),closedAt:null,closeStack:null});
+    tracked++;
+  };
+  window.readPngProbe=()=>({tracked,closed:closedPng,
+    detachedUploads:structuredClone(detachedUploads),invalidStorage:structuredClone(invalidStorage)});
+  const bitmap=globalThis.ImageBitmap?.prototype;
+  if(bitmap) {
+    const close=bitmap.close;
+    bitmap.close=function(...args) {
+      const record=history.get(this);
+      if(record && record.closedAt===null) {
+        record.closedAt=kitRevision();
+        record.closeStack=new Error().stack;
+        closedPng++;
+      }
+      return close.apply(this,args);
+    };
+  }
+  // 仅在异常时复制元数据。图源、画布和上下文本身都不写入历史，驱动错误留给帧验收读取。
+  function report(list,gl,details) {
+    const entry={...details,canvas:gl.canvas?.id,shot:window.shot,pass:window.pass,
+      revision:kitRevision(),usage:resourceUsage(),stack:new Error().stack};
+    list.push(entry);
+    console.error('detached bitmap',entry);
+  }
+  const gl=globalThis.WebGL2RenderingContext?.prototype;
+  if(gl) {
+    const upload=gl.texSubImage2D,storage=gl.texStorage2D;
+    gl.texSubImage2D=function(...args) {
+      const src=args.at(-1);
+      if(bitmap && src instanceof ImageBitmap && (!src.width || !src.height))
+        report(detachedUploads,this,{...history.get(src),method:'texSubImage2D',width:src.width,height:src.height});
+      return upload.apply(this,args);
+    };
+    gl.texStorage2D=function(...args) {
+      const [,,,width,height]=args;
+      if(width<=0 || height<=0) report(invalidStorage,this,{method:'texStorage2D',width,height});
+      return storage.apply(this,args);
+    };
+  }
   const active=new Set(),seen=new WeakSet(),roots=new Set(),duplicates=[];
   let mounted=0,maxBlocks=0,created=0,closed=0;
   const attach=T.Scene.prototype.add;
@@ -97,6 +145,7 @@ export async function observeCity() {
   };
 }
 
+export function readPngProbe() {return window.readPngProbe();}
 export function readArt() {
   return window.readArt();
 }

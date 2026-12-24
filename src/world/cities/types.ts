@@ -1,9 +1,11 @@
 import type { CityBlueprint, District, Building, Property, StatData, V2State, CityRuleDef } from '../contracts.ts'
 import type { Point, Side } from '../space.ts'
+import type { Connection, DistrictLayout, Lot, CityLayoutV4, CompiledCityV4, InteriorPlanV4 } from '../space3d/types.ts'
 
-export type Road = { from:string; to:string; kind:string; width:number }
+export type Road = { from:string; to:string; kind:string; width:number; connectionId?:string }
 export type Block = District & {
   center:Point; width:number; depth:number; neck?:{halfLength:number;halfWidth:number}
+  layoutV4?:DistrictLayout
   stops?:number[]; span?:number; frontier?:boolean
 }
 // 门牌只保存设计参数。实尺边界、墙段、操作面和梯级由 interior.ts 一次展开。
@@ -32,27 +34,34 @@ export type Interior = {
   surfaces:RoomSurface[];subRooms:SubRoom[];corridors:SubRoom[];partitions:Partition[]
   stairs:RoomStair[];solids:RoomSolid[]
   zones:(WorkFace & {label:string;service:string})[];slots:(WorkFace & {index:number})[]
+  planV4?:InteriorPlanV4
 }
 type InteriorDesign = {interiorPlan?:InteriorPlan;interiorTheme?:string;architectureStyle?:string}
-export type Parcel = Building & InteriorDesign & {structure?:boolean;basements?:number;activities?:string[]}
+export type Parcel = Building & InteriorDesign & {addition?:boolean;lotV4?:Lot;structure?:boolean;basements?:number;activities?:string[]}
 export type Residence = Property & InteriorDesign
 export type Gate = CityBlueprint['gates'][number] & { side?:Side|'sea'|'line'; offshoreMeters?:number }
 export type Atlas = Omit<CityBlueprint,'districts'|'gates'|'buildings'|'properties'> & {
   architectureStyle:string; entry:string; districts:Block[]; roads:Road[]; buildings:Parcel[]; gates:Gate[]; properties:Residence[]
   generated?:boolean
   population:CityBlueprint['population'] & { lineages?:string[]; deities?:string[]; names?:string }
+  layoutVersion?:number; layoutV4?:CityLayoutV4; compiledV4?:CompiledCityV4
 }
 export type CrisisSeed = {id:string;name:string;pressure:string;problem:string;solution:string;relief:string;days:number}
-export type Locality = {blueprint:Atlas;ruined:boolean;crisis:CrisisSeed;solved:boolean;origin:string;scale:string;layout:string;born:number}
-export type DistrictAddition = {district:Block; road:Road}
+export type Locality = {
+  blueprint:Atlas;ruined:boolean;crisis:CrisisSeed;solved:boolean;origin:string;scale:string;layout:string;born:number
+  lotVersion?:number;layoutV4?:CityLayoutV4;fingerprint?:string
+}
+export type DistrictAddition = {district:Block; road:Road; connectionV4?:Connection}
 export type Visit = {
   city:string; district:string; owner?:string; at:Point; path:Point[]; gate?:string
   // 只有下车端发生变化时重新定位。跨门路径绝不跨不同坐标系插值。
+  layoutVersion?:number; floor?:number; roomVersion?:number
   outside?:boolean; via?:string; approach?:StatData['where']; previousPath?:Point[]
 }
 export type Journal = {
-  tick:number; visit?:Visit; returnTo?:Visit; changes:Record<string, {streets:DistrictAddition[];shops:Building[]}>
+  tick:number; visit?:Visit; returnTo?:Visit; changes:Record<string, {streets:DistrictAddition[];shops:(Building & {lotV4?:Lot})[]}>
   effects:Record<string,number>; decisions:Record<string,string>; temperature:number
+  layout?:Record<string,number>; legacyVisit?:Visit; legacyReturnTo?:Visit; layoutRollback?:Record<string,boolean>
 }
 export type Ledger = V2State & {
   pc?:StatData['pc']; pack?:StatData['pack']; time?:StatData['time']; where?:StatData['where']

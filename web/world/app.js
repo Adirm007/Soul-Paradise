@@ -800,19 +800,19 @@ function updateLedger(recent) {
   $('area').textContent=opening?'夜历四百年':c.name+' · '+c.alias;
   $('site').textContent=opening?'天亮只到城门':site?.name??c.districtName;
   $('site').classList.toggle('long',$('site').textContent.length>8);
-  const level=Number.isInteger(c?.floor)?(c.floor?c.floor<0?'地下 '+(-c.floor)+' 层':'夹层':'门厅'):'楼梯';
-  $('level').textContent=opening?'启程':c.room?c.districtName+' · '+level:'高程 '+(c.center.y+c.at.y)+' 米';
+  const level=Number.isInteger(c?.floor)?(c.floor?c.floor<0?'地下 '+(-c.floor)+' 层':c.floor===1?'夹层':'上层 '+c.floor:'门厅'):'楼梯';
+  $('level').textContent=opening?'启程':c.room?c.districtName+' · '+level:'高程 '+Number((c.center.y+c.at.y).toFixed(2))+' 米';
   $('light').textContent=opening?'选择故乡与来历':({bright:'明亮',dim:'微光',dark:'暗处',pitch:'漆黑'})[where.lit]+(where.observed?' · 被观测':' · 无人直视');
   $('weather').textContent=opening?'':c.room?'室内':({rain:'雨',fog:'雾',snow:'雪',clear:'晴',cloud:'多云',ash:'落灰'})[time.weather?.kind]??'';
   $('retention').textContent=c?.generated?'当地聚落':c&&!c.civic?'界外永夜':'';
   $('localClock').textContent=time.clock;
-  $('loc').textContent=c?[c.at.x,c.at.y,c.at.z].join(' · '):'';
+  $('loc').textContent=c?[c.at.x,c.at.y,c.at.z].map(n=>Number(n.toFixed(2))).join(' · '):'';
   $('guide').textContent=c?'点地面移动，点门牌或人物互动':'在启程页选择故乡与种族';
   $('feedback').textContent=recent?.text??'';
   document.querySelector('.time use').setAttribute('href',['eternal','night'].includes(time.light)?'#moon':'#sun');
   const links=$('links');links.replaceChildren();
   if(c) {
-    for(const a of game.acts??s._acts??[]) if(a.op?.op==='city'&&['exit','stairs','go','cross'].includes(a.op.action))
+    for(const a of game.acts??s._acts??[]) if(a.op?.op==='city'&&['exit','stairs','stop','go','cross'].includes(a.op.action))
       links.append(button(a.label,()=>worldAction(a.op,a.label),{pass:a.op.action}));
   }
 }

@@ -5,14 +5,16 @@ import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,copyFileSync,constants} from 'node:fs';
 import {join,relative,resolve,sep} from 'node:path';
 import {chromium,type Browser} from 'playwright-core';
-import {startWorld} from '../../src/world/server.ts';
+import {library,startWorld} from './generated.ts';
 import {worldVersion} from '../../src/world/edition.ts';
-import {library} from '../../src/world/library.ts';
+import {withTravelSupplies} from './world-revisit.ts';
 import {create,observe,resolve as move,type State,type Action} from '../../src/world/simulation.ts';
 import {sceneRef} from '../../src/world/scene.ts';
 import {sceneOrders,sceneUses,landmarkOrders,furnitureOrders,floorOrders,soilOrders} from '../../web/world/scene-catalog.js';
 import {environmentFor,grain,edgeLots,roofPlan} from '../../web/world/scene-assets/layout.js';
 import {pieceReview,type artManifest} from './world-art.ts';
+
+const kit=withTravelSupplies(library);
 
 type World={position:number[];rotation:number[];scale:number[];lo:number[];hi:number[]};
 type Mount={site:string;orders:string[];scope?:string[];world?:World|null;named?:string[];inputs?:string[]};
@@ -227,7 +229,7 @@ function targets(scene:ReturnType<typeof observe>) {
 // 在临时规则副本中只保留每个可到达楼面的最短路径，避免为整批种子重复启动浏览器。
 // 这些候选不是实拍证据，只有后面的正式入口看到了对应挂点才记入 observed。
 function candidates(seed:string) {
-  const queue:{state:State;actions:Action[]}[]=[{state:create(seed,library),actions:[]}];
+  const queue:{state:State;actions:Action[]}[]=[{state:create(seed,kit),actions:[]}];
   const seen=new Set<string>(),choices:Sample[]=[];
   const plant=needs('stake') || needs('CMP-05');
   for(let i=0;i<queue.length && i<80;i++) {
@@ -238,7 +240,7 @@ function candidates(seed:string) {
     seen.add(key);
     const step=(a:Action)=>{
       const next=structuredClone(state);
-      const result=move(next,a,library);
+      const result=move(next,a,kit);
       if(result.turn && next.hp) queue.push({state:next,actions:[...actions,a]});
     };
     if(!state.on && !actions.some(a=>a.type==='lamp')) {
@@ -246,7 +248,7 @@ function candidates(seed:string) {
       step({type:'lamp',at:ref});
       if(queue.length>before) continue;
     }
-    const view=observe(state,library);
+    const view=observe(state,kit);
     const deck=view.space.deck?.id;
     if (!deck || !view.here.lit) continue;
     const way=view.frame.kind+'-'+deck;
@@ -255,8 +257,8 @@ function candidates(seed:string) {
     if(tags.length) choices.push(select());
     if(plant && view.wilderness?.action) {
       const planted=structuredClone(state),action=view.wilderness.action;
-      if(move(planted,action,library).turn) {
-        const actual=observe(planted,library);
+      if(move(planted,action,kit).turn) {
+        const actual=observe(planted,kit);
         if(actual.wilderness?.anchor) choices.push({...select(),way:'stake',actions:[...actions,action],targets:targets(actual)});
       }
     }
@@ -307,7 +309,7 @@ async function capture(browser:Browser,route:Sample) {
   if(sections.has(key) || costs.some(c=>c.seed===seed && c.way===way && (c as Sample & Shot).section===route.section)) return;
   sections.add(key);
   attempts.push(route);
-  const host=await startWorld({file:':memory:',seed,port:0});
+  const host=await startWorld({file:':memory:',seed,port:0,kit});
   try {
     const now=await replay(host.url,route),{scene,state}=now;
     const page=await browser.newPage({viewport:{width:1366,height:800},locale:'zh-CN',reducedMotion:'reduce'});

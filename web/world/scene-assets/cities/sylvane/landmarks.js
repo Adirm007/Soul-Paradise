@@ -1,4 +1,6 @@
 import { paint, repeat, sides, slug, tau } from './materials.js'
+import { lotFrame } from '../../terrain-skin.js'
+import { threshold } from './facades.js'
 import { prop, vine, plant, planter, lamp } from './props.js'
 const {sin,cos,PI,hypot,atan2}=Math
 
@@ -247,4 +249,133 @@ function sawmill(p) {
 }
 const works={great_greenhouse:greenhouse,winch_lift:lift,zipline_station:zipline,
   hollow_oak:p=>hollow(p),whisper_hollow:p=>hollow(p,true),steam_sawmill:sawmill}
-export function build(k,ctx) {works[slug(ctx)](paint(k,ctx))}
+export function build(k,ctx) {
+  const key=slug(ctx),p=paint(k,ctx)
+  if(ctx.lot)return monument(p,key,lotFrame(ctx.lot))
+  works[key](p)
+}
+
+// 按门槛局部坐标放样，玻璃穹半径从真实地块取值。树井和视线沿穹顶中轴对齐。
+function glassCrown(p,{x,z,w,d}){
+  const r=Math.min(w,d)/2-.18,h=4.3,rise=8.2,n=p.fine?32:24
+  p.place(x,0,z,()=>{
+    p.cyl('joint',0,.19,0,r+.11,r+.36,.42,n)
+    p.cyl('flask',0,h/2,0,r-.11,r-.11,h,n)
+    p.k.vault('glass',0,h,0,r-.09,rise)
+    // 穹内母树和环形苗床可从半透明玻璃后读到。
+    p.cyl('peel',0,4.1,0,.56,1.58,8.2,12)
+    repeat(7,(i,t)=>{
+      p.rod('peel',[0,2.4,0],[4.8*sin(t),7.2+cos(i),4.8*cos(t)],.36)
+      p.ball(i%2?'crown':'shade',4.5*sin(t),6.9+cos(i),4.5*cos(t),2.9,2,2.6)
+    })
+    for(const y of [.58,2.97,h])p.ring('verdigris',0,y,0,r,.146,PI/2)
+    for(const a of [.29,.58,.88,1.2]){
+      p.ring('wire',0,h+rise*sin(a),0,r*cos(a),.088,PI/2)
+    }
+    repeat(n,(i,t)=>{
+      if(i)p.rod('chain',[r*sin(t),.18,r*cos(t)],[r*sin(t),h,r*cos(t)],.118)
+      p.curve(i%3?'chain':'verdigris',p.fine?16:10,u=>{
+        const a=PI*u/2
+        return [r*cos(a)*sin(t),h+rise*sin(a),r*cos(a)*cos(t)]
+      },i%3?.084:.15)
+      if(i%3===1) {
+        p.place(sin(t)*(r+.13),.22,cos(t)*(r+.13),()=>{
+          p.box('heart',0,.32,0,1.66,.55,.95)
+          p.model('nature.shrub.flowerBed.m',{y:.56,w:1.92,h:.92,d:.97})
+        },t)
+      }
+    })
+    p.cyl('verdigris',0,h+rise,0,1.23,1.71,1.02,n)
+    p.cyl('flask',0,h+rise+.96,0,1.01,1.06,1.28,12)
+    p.cyl('brassLeaf',0,h+rise+1.96,0,.07,1.37,1.13,12)
+    prop(p,'petalLamp',0,h+rise+2.53,0,.7)
+  })
+  p.box('heart',0,1.78,-.35,3.66,3.56,.76)
+  threshold(p,3.7,h,0,0,7)
+  for(const s of sides) {
+    prop(p,'alembicTree',s*2.3,0,-.24,.93)
+    p.light('orchid'+s,[s*3.5,1.93,-2],0xb0fcb4,3.6,8,.05,1.12,{kind:'lamp'})
+  }
+}
+function heartwood(p,key,{w,d,z}){
+  const fallen=key==='whisper_hollow',r=w*.49,h=fallen?4.1:8.5
+  if(fallen){
+    p.rod('peel',[0,1.43,-.2],[0,1.43,-d],r)
+    for(const u of [0,.15,.41,.7,1])p.ring(u?'joint':'plank',0,1.43,-d*u,r-.16,.19)
+    for(const side of sides)p.rod('peel',[side*r*.29,2,z],[side*r*.92,h,z-1.25],.55)
+    p.model('nature.shrub.mossClump.m',{x:0,y:1.34+r,z,w:w*.74,h:.8,d:d*.8})
+    p.curve('sap',16,t=>[1.78*cos(t*PI),.24+3.2*sin(t*PI),.034],.071)
+  }else{
+    p.cyl('peel',0,h/2,z,r*.68,r,h,12)
+    repeat(9,(i,t)=>{
+      const x=sin(t)*r*.82,v=z+d*.38*cos(t)
+      p.rod('peel',[x,.15,v],[x*1.42,h+1.5*sin(i*4),z+.82*r*cos(t)],.31)
+      if(i%3===0)vine(p,x,h,v,1.6,t)
+    })
+    p.ring('wire',0,h*.74,z,r*.95,.077,PI/2)
+    p.box('heart',0,1.7,-.48,3.33,3.4,.96)
+    prop(p,'oathScales',0,3.1,-.18,1.1)
+  }
+  threshold(p,w,h,0,.045,2)
+  for(const side of sides){
+    const x=side*(r-.72)
+    prop(p,fallen?'sporeLog':'rootSeal',x,0,-.16,.78,side*1.1)
+    p.light('echo'+side,[x,1.23,.18],fallen?0x74cbaa:0xffcb77,1.9,5,.08,1.3,{kind:'crystal'})
+  }
+}
+function wheel(k){
+  for(const x of [-.52,.52]){
+    k.ring('sylvaneCarvedCedar',x,0,0,2.01,.17,0,PI/2)
+    k.ring('iron',x,0,0,1.69,.085,0,PI/2)
+    repeat(8,(_,t)=>k.rod('cedarWood',[x,0,0],[x,2*cos(t),2*sin(t)],.092))
+  }
+  repeat(18,(_,t)=>k.box('sylvaneFloorRing',0,2.15*cos(t),2.15*sin(t),1.45,.53,.21,t))
+}
+function millHouse(p,{x,z,w,d}){
+  p.model('arch.roofModule.sawtooth.w12',{x,z,y:5.52,w:w+.84,d:d+.91,h:2.5,remap:{slateRoof:'sylvaneRoofBark'}})
+  p.box('heart',x,2.71,-d+.12,w,5.45,.24)
+  p.box('plank',x,-.17,z,w,.34,d)
+  for(const s of sides){
+    repeat(4,i=>{
+      const u=x+s*w*.47,v=-.19-i*(d-.4)/3
+      p.rod('peel',[u,-.82,v],[u,5.69,v],.26)
+      p.rod('chain',[u,3.65,v],[u*.62,5.6,v],.097)
+    })
+    p.box('spur',s*3.1,3.06,-.16,4.07,.34,.43)
+    prop(p,s<0?'logSled':'saw',s*3.1,.04,-1.7,1.27)
+    p.cyl('chain',s*w*.37,5,z,.31,.54,8.1+s,10)
+    p.cyl('wire',s*w*.37,9+s*.5,z,.46,.46,.22)
+  }
+  p.k.add('boiler',{x:2.3,y:.06,z:-d+.92,scale:1.21,lights:false})
+  threshold(p,w,5.4,x,0,4)
+  p.rod('chain',[-w*.47,1.04,z],[-w*.5-2,1.04,z],.23)
+  const pivot=[-w*.5-1.22,1.04,z]
+  if(p.ctx.motion)p.ctx.motion({id:p.ctx.id+'.wheel',pivot,draw:wheel,update:(g,t)=>{g.rotation.x=-.37*t}})
+  else p.place(...pivot,()=>wheel(p.k))
+}
+function stationHouse(p,key,{x,z,w,d}){
+  const lift=key==='winch_lift',h=lift?8.9:5.35
+  p.box('heart',x,h*.25,z-.36,w-.32,h*.5,d-.72)
+  for(const s of sides){
+    for(const v of [-.31,-d+.22]){
+      const u=x+s*w*.46
+      p.rod('heart',[u,-.54,v],[u,h+.22,v],.22)
+      p.rod('chain',[u,h*.43,v],[x-s*w*.46,h,v],.072)
+      p.cyl('wire',u,h*.5,v,.265,.265,.29,9)
+    }
+    p.box('plank',x,h*(s===1?1:.5),z,w+.44,.24,d+.48)
+    p.ring('kettle',x+s*w*.22,h*.78,-.39,.86,.13)
+    repeat(7,(_,a)=>p.rod('wire',[x+s*w*.22,h*.78,-.39],[x+s*w*.22+.8*cos(a),h*.78+.8*sin(a),-.39],.046))
+    prop(p,lift?'gauge':'transportHook',s*w*.32,.06,-.11,.8)
+  }
+  p.model(lift?'arch.roofModule.hip.w6':'arch.roofModule.gable.w6',{x,y:h,z,w:w+.98,d:d+.72,h:1.69,remap:{slateRoof:'sylvaneRoofBark'}})
+  p.rod('peel',[x,h,z],[x,h+3.8,z],.082)
+  p.model('street.signage.flag',{x,y:h+2.7,z,yaw:lift?.2:1.2,w:1.62,h:1.2})
+  threshold(p,w,h,x,0,5)
+}
+function monument(p,key,frame){
+  if(key==='great_greenhouse')return glassCrown(p,frame)
+  if(key==='steam_sawmill')return millHouse(p,frame)
+  if(key==='hollow_oak'||key==='whisper_hollow')return heartwood(p,key,frame)
+  return stationHouse(p,key,frame)
+}

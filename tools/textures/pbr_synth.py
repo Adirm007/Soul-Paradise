@@ -3,7 +3,7 @@
 python -B tools/textures/pbr_synth.py --self-test
 python -B tools/textures/pbr_synth.py wetCobble tile --out <目录> --cluster 2
 
-generate(kind, seed=0, size=256, cluster=2) 返回 dict[str, PIL.Image]。
+generate(kind, seed=0, size=256, cluster=2) 返回 dict[str, PIL.Image]，部分 v4 表面另含 emissive。
 albedo 是 sRGB 原色，法线 normal 为 OpenGL +Y，orm 是线性 AO/粗糙度/金属度。
 cluster 控制每笔占用的输出像素宽度，建议 1 或 2。先画在逻辑像素格上，
 再烘焙并以最近邻输出，三张图的细节共用同一取样位置。无外部素材。
@@ -11,6 +11,7 @@ cluster 控制每笔占用的输出像素宽度，建议 1 或 2。先画在逻�
 import argparse
 from io import BytesIO
 from pathlib import Path
+from typing import NamedTuple
 from zlib import crc32
 
 import numpy as np
@@ -84,7 +85,7 @@ class Canvas:
 
     def __init__(self, kind, seed, n, pad=0):
         self.kind = kind
-        self.base = rgb(BASE[kind] if kind in BASE else EXTRA[kind])
+        self.base = rgb(V4[kind].color if kind in V4 else (BASE | EXTRA)[kind])
         self.rng = np.random.default_rng(crc32(f"{kind}/{seed}".encode()))
         self.n = n
         px = (np.arange(-pad, n + pad) + .5) * (256 / n)
@@ -142,9 +143,8 @@ class Canvas:
                 (end-start)*(256/cols))
 
 
-def _basalt_hex(c):
+def _basalt_hex(c, cols=12, rows=14, irregularity=.06):
     """周期六棱玄武岩柱截面，12×14 格对应 4 m 下约 0.33 m 六边形。"""
-    cols, rows = 12, 14
     dx, dy = 256 / cols, 256 / rows
     u = (c.x + .55*c.noise(10) + .22*c.fine) / dx
     v = (c.y + .55*c.noise(11) + .22*c.chip) / dy
@@ -158,8 +158,8 @@ def _basalt_hex(c):
             row, col = j + dr, i + dc
             rmod, cmod = row % rows, col % cols
             jx, jy, tv = grid[rmod, cmod].transpose(2, 0, 1)
-            cx = (col + .5*(rmod & 1) + .5 + jx*.06) * dx
-            cy = (row + .5 + jy*.06) * dy
+            cx = (col + .5*(rmod & 1) + .5 + jx*irregularity) * dx
+            cy = (row + .5 + jy*irregularity) * dy
             d2 = (u*dx - cx)**2 + (v*dy - cy)**2
             tint = np.where(d2 < first, tv, tint)
             second = np.minimum(second, np.maximum(first, d2))
@@ -610,6 +610,830 @@ FAMILIES = {
 DRAW = {kind: fn for fn, names in FAMILIES.items() for kind in names.split()}
 
 
+# Kept in source so the atlas can be rebuilt in a checkout without design docs.
+class Finish(NamedTuple):
+    fallback: str
+    color: str
+    finish: str = ""   # inherit the weather response unless the surface changes
+    scale: float = .42
+    low: float = .65
+    high: float = .90
+    metal: float = 0
+    glow: float = 0
+
+
+V4 = {
+    "retainAshlar": Finish("stone", "968572", "", .48, .34),
+    "copingStone": Finish("marble", "d9c4a2", "", .32, .41, .82),
+    "stairNosing": Finish("stone", "9a8975", "", .38, .45, .88),
+    "mossJoint": Finish("moss", "797d53", "stone", .47, .38),
+    "wetLine": Finish("wetCobble", "5c6764", "", .40, .24, .84),
+    "saltCrust": Finish("sandstone", "d3b999"),
+    "sootStreak": Finish("soot", "655047", "", .30),
+    "snowSlush": Finish("snow", "c3d2de", "", .28, .42),
+    "strataRock": Finish("granite", "817267", "", .42),
+    "lichenRock": Finish("weatheredStone", "70766b", "", .36),
+    "riverPebble": Finish("cobble", "796f65", "", .33, .41, .83),
+    "tidalWet": Finish("tidalSand", "998772", "", .24, .38, .67),
+    "iceCrack": Finish("ice", "7bb1c9", "", .29, .24, .48),
+    "sandRipple": Finish("sandstone", "c8ae85", "earth", .25),
+    "rootBark": Finish("bark", "754632", "", .50),
+    "slateRoof": Finish("slate", "596975", "", .46, .55, .84),
+    "clayRoofTile": Finish("terracotta", "b25435"),
+    "cedarShingle": Finish("cedarWood", "9f6748", "tile"),
+    "zincRoof": Finish("iron", "829196", "", .36, .37, .69, .72),
+    "plasterLime": Finish("plaster", "dfd1b0", "", .27),
+    "timberFrame": Finish("darkWood", "5d382c"),
+    "boardwalk": Finish("wood", "996b46"),
+    "washiPanel": Finish("shoji", "dfc494", "", .25, .62, .89, 0, .42),
+    "lacquerRed": Finish("lacquer", "b73322", "", .23, .27, .49),
+    "verdigrisCopper": Finish("copperPatina", "579585", "", .37, .37, .81, .77),
+    "castIron": Finish("iron", "45444b", "", .43, .48, .78, .72),
+    "rivetSteel": Finish("iron", "63666e", "", .45, .36, .72, .80),
+    "copperPipe": Finish("copper", "be7145", "", .31, .28, .67, .81),
+    "frostedGlass": Finish("glass", "bddce5", "", .20, .35, .62),
+    "stainedAmber": Finish("stainedGlass", "e9a354", "", .28, .19, .64, .55, .60),
+    "parquet": Finish("herringbone", "aa6c3d", "", .32, .52, .79),
+    "terrazzo": Finish("tile", "bea691", "stone", .28, .48, .77),
+    "ceramicTile": Finish("tile", "7bada5", "", .30, .33, .79),
+    "glazedTile": Finish("kilnTile", "347e80", "", .39, .28, .58),
+    "tatami": Finish("shoji", "c0ad70", "cloth", .32),
+    "felt": Finish("velvet", "2f6952", "", .24, .76, .96),
+    "leather": Finish("velvet", "773f2b", "", .31, .42, .80),
+    "brocade": Finish("velvet", "832c40", "", .32, .49, .89),
+    "linen": Finish("paper", "d9c6a0", "", .25),
+    "bookSpines": Finish("parchment", "774339", "", .32, .45, .85),
+    "canvas": Finish("paper", "c49d65", "", .29),
+    "ropeHemp": Finish("thatch", "ad814d", "cloth"),
+    "rattan": Finish("bamboo", "bf874e"),
+    "aldenLoessWall": Finish("sandstone", "c69051"),
+    "aldenPlinth": Finish("stone", "a2794b"),
+    "aldenRoofOchre": Finish("terracotta", "b35d2c"),
+    "aldenFloorSun": Finish("marble", "c2a37a", "", .22, .54, .79),
+    "ashportTarGranite": Finish("granite", "556269", "", .44, .32, .87),
+    "ashportBarnacle": Finish("tidalSand", "687773", "", .50, .29, .84),
+    "ashportRoofZinc": Finish("iron", "5d7f88", "", .40, .35, .73, .70),
+    "ashportFloorDeck": Finish("wood", "976b4e", "", .41, .29, .84),
+    "velkIceBrick": Finish("ice", "89bdd6", "", .37, .24, .55),
+    "velkRedLacquer": Finish("lacquer", "942523", "", .28, .29, .57),
+    "velkRoofSnow": Finish("snowRoof", "c6d9e5", "", .39, .56, .90),
+    "velkFloorGrate": Finish("iron", "5f4f4b", "", .43, .40, .74, .69, .36),
+    "kalmorBasaltCol": Finish("basalt", "524749", "", .50),
+    "kalmorSlagFoot": Finish("cinder", "454046", "", .44, .58, .91, 0, .16),
+    "kalmorRoofIron": Finish("rust", "794637", "", .46, .42, .88, .66),
+    "kalmorFloorPlate": Finish("iron", "534947", "", .45, .44, .80, .74),
+    "sylvaneCarvedCedar": Finish("cedarWood", "934d2b"),
+    "sylvaneMossFoot": Finish("moss", "675740", "", .34, .48),
+    "sylvaneRoofBark": Finish("bark", "74492f", "tile", .48),
+    "sylvaneFloorRing": Finish("wood", "ac7944", "", .38),
+    "blackwellShale": Finish("slate", "535361", "stone", .37),
+    "blackwellDampFoot": Finish("wetCobble", "505360", "", .35, .35, .82),
+    "blackwellRoofSlate": Finish("slate", "454657", "", .45, .50, .82),
+    "blackwellFloorCheck": Finish("checkerMarble", "a09b91", "", .28, .33, .78),
+    "mornhallCutRock": Finish("granite", "766763", "", .50),
+    "mornhallOreVein": Finish("obsidian", "463947", "stone", .48, .34, .86, .66),
+    "mornhallRoofCage": Finish("iron", "655459", "", .48, .43, .83, .66),
+    "mornhallFloorShale": Finish("slate", "68585a", "stone", .44),
+    "yoimiIshigaki": Finish("granite", "817a71", "", .50),
+    "yoimiBlackTile": Finish("slate", "384150", "", .43, .34, .70),
+    "yoimiRedBrick": Finish("brick", "9f4735"),
+    "yoimiFloorTatamiEdge": Finish("shoji", "bb9d64", "cloth", .32),
+}
+V4_ALPHA = {"frostedGlass", "stainedAmber"}
+
+
+def wave(t):
+    return np.sin(2*np.pi*t)
+
+
+def line(t, width):
+    return sat(1.5-to_edge(t)/width)
+
+
+class Layer:
+    """Paint and carve with the same mask. Polish maps to the lower roughness bound."""
+    def __init__(self, c):
+        self.c = c
+        self.x, self.y = c.x/256, c.y/256
+        self.color = tone(c.base, 1 + .68*c.grit)
+        self.h = .04*c.wash + .027*c.chip + .016*c.fine
+        self.polish = .26 + .19*c.wash + .12*c.chip - .13*c.fine
+        self.metal = np.full_like(c.x, float(V4[c.kind].metal > 0))
+        self.glow = self.alpha = None
+
+    def mark(self, mask, pigment=None, relief=0., polish=None, metal=None):
+        amount = sat(mask)
+        if pigment is not None:
+            self.color = paint(self.color, pigment, amount)
+        self.h += relief*amount
+        if polish is not None:
+            self.polish = blend(self.polish, polish, amount)
+        if metal is not None:
+            self.metal = blend(self.metal, metal, amount)
+
+    def shade(self, amount):
+        self.color *= (1+amount)[..., None]
+
+    def joint(self, distance, depth=.43, width=2.4, mortar="38313a"):
+        c = self.c
+        d = (distance-.52*c.chip-.65*c.wear)/width
+        cut = sat(1.23-d)
+        self.mark(cut*.87, mortar, -depth, .06)
+        self.shade(.12*sat(1.25-abs(d-1.32)*2)*(.8+.37*c.fine))
+        return cut
+
+
+def stonework(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    sizes = dict(retainAshlar=(5, 9), copingStone=(4, 5), stairNosing=(3, 12),
+                 mossJoint=(6, 11), wetLine=(4, 7), aldenLoessWall=(6, 12),
+                 aldenPlinth=(4, 8), ashportTarGranite=(5, 6), ashportBarnacle=(4, 9),
+                 velkIceBrick=(7, 10),
+                 mornhallCutRock=(3, 5), yoimiRedBrick=(10, 19))
+    if k == "yoimiIshigaki":
+        d, crown, tint = _basalt_hex(c, 6, 8, .18)
+        s.h += .28*crown + .095*tint
+        s.shade(.19*tint + .13*crown + .075*c.chip)
+        s.joint(d, .57, 3.3)
+        s.mark((d < 4)*sat(.2+.9*c.wash+.36*c.fine), "778346", .18)
+        return
+    cols, rows = sizes[k]
+    u, v, i, j, w = c.courses(cols, rows, .14, 1.4 if rows < 12 else .72)
+    tint = c.rng.uniform(-1, 1, (rows, cols))[j, i]
+    dx, dy = to_edge(u)*w, to_edge(v)*256/rows
+    d = np.minimum(dx, dy) - .48*sat(4-dx-dy)
+    s.h += .085*tint + .05*wave(v*.5)
+    s.shade(.15*tint+.07*(.5-v))
+    if k == "aldenLoessWall":
+        erosion = c.noise(8, 42, y=c.y+2*c.wash)
+        s.shade(.115*erosion)
+        s.mark(sat(.36+c.wash-.35*erosion), "d8a663", .08)
+    if k == "mornhallCutRock":
+        tool = sat(wave(x*34+y*11+.18*c.wash)-.22)*sat(.32+v+.51*c.chip)
+        s.mark(tool, "493b3b", -.21)
+        s.mark((c.fine>.69)*sat(.6+c.wash), "e7bd79", .075)
+    mortar = dict(yoimiRedBrick="d3ad83", velkIceBrick="4182a6",
+                  aldenLoessWall="955733", aldenPlinth="563627").get(k, "34313a")
+    gap = s.joint(d, .44, 1.85 if rows > 12 else 2.85, mortar)
+    if k in ("stairNosing", "copingStone", "aldenPlinth"):
+        nose = sat(1-abs(v-.77+.024*c.chip)*7)*(1-gap)
+        wear = nose*sat(.84+c.wash+.21*c.fine)
+        s.mark(wear, "fbe7bd", -.09, 1)
+        if k == "aldenPlinth":
+            groove = (line(v-.32,.06)+line(v-.53,.04))*(j%3==1)
+            s.mark(groove, "6a4022", -.18)
+        elif k == "copingStone":
+            s.mark(line(x*3+y*2+.23*c.wash+.05*c.chip,.035), "ab825f", -.04)
+    elif k == "velkIceBrick":
+        s.mark((dy<4)*(v>.5)*(1-gap), "d8fbff", .12, .8)
+        s.mark(sat(.3+c.noise(48,5)+.35*c.fine)*.45, "def8fc", .04)
+    elif k == "ashportTarGranite":
+        tar = sat(.8*gap+.62*c.noise(22,4)-.4*c.wash+.18)
+        s.mark(tar, "282c38", .08, 1)
+        s.mark((c.fine>.68)*(1-tar), "b9c1c0", .06)
+    elif k == "mossJoint":
+        moss = sat(1.15-.23*d+c.wash+.38*c.chip)
+        s.mark(moss, tone(rgb("71813a"), 1+.31*c.fine+.24*c.chip), .35, .13)
+        s.mark(gap*(1-moss), "263436", 0, .96)
+    elif k in ("retainAshlar", "wetLine", "ashportBarnacle"):
+        tide = wave(y+.024*c.wash+.011*c.chip)
+        damp = sat(.53+1.9*tide+.25*c.chip+.35*c.noise(40,5))
+        if k == "retainAshlar":
+            damp *= sat(1.36*gap+.23*c.wash)
+        else:
+            s.mark(sat(1-abs(tide+.26)*8)*sat(.69+c.chip), "b2ba8b", .08)
+        s.mark(damp, "344744", -.025, .93)
+        if k == "ashportBarnacle":
+            r, border, _ = c.cells(27, 24, .89)
+            colony = sat(.53+c.wash+.74*tide)*sat(border*18)
+            s.mark(colony*sat(2-r*4.8), "d6c39d", .37, .23)
+            s.mark(colony*(r<.16), "51443e", -.29)
+
+
+def fracture_planes(c, count, stretch, dip):
+    """在环绕坐标中散布岩块。各块同向倾斜，裂隙以相邻两面的距离差塑形。"""
+    x = c.x + 5*c.noise(6, 4) + 1.5*c.chip
+    y = c.y + 6*c.wash + 1.2*c.noise(19, 13) + .62*c.fine
+    nearest = second = np.full_like(x, np.inf)
+    tint = local = np.zeros_like(x)
+    for u, v, t in c.rng.random((count, 3)):
+        dx = (x - u*256 + 128) % 256 - 128
+        dy = (y - v*256 + 128) % 256 - 128 + dip*dx
+        d = dx**2 + (dy*stretch)**2
+        closer = d < nearest
+        tint = np.where(closer, 2*t-1, tint)
+        local = np.where(closer, dy, local)
+        second = np.minimum(second, np.maximum(nearest, d))
+        nearest = np.minimum(nearest, d)
+    return (np.sqrt(second)-np.sqrt(nearest)) / (1+stretch), tint, local
+
+
+def outcrop(s):
+    c, k = s.c, s.c.kind
+    # 数量、展宽比、倾角斜率。页岩薄碎，苔岩钝厚，潮湿石脚保留较长的承压面。
+    shape = {"strataRock": (44, 1.84, .27), "blackwellShale": (82, 3.1, -.19),
+             "lichenRock": (38, 1.24, .42), "blackwellDampFoot": (53, 2.1, .08)}
+    gap, tint, face = fracture_planes(c, *shape[k])
+    weather = .26*c.noise(4, 3) + .23*c.wash + .73*c.noise(9, 11) + .42*c.chip
+    flake, hair, pigment = c.cells(12, 17, .98)
+    shale = k == "blackwellShale"
+    # 层理止于断口，局部剥落。只在风化较浅的区域留下深缝，避免整圈描边。
+    beds = c.noise(7, 62 if shale else 39, y=face+3*c.wash+.8*c.chip)
+    bevel = sat(1-gap/5)
+    crack = sat(1.24-.81*gap)*sat(.51-.58*weather+.31*c.fine)
+    splinter = sat(.8-14*hair)*sat(.3+bevel-.6*weather+.33*c.chip)
+    facet = .24*tint + .32*pigment + .17*weather + .36*beds - .18*np.clip(face/15, -1, 1)
+    s.color = c.base + facet[..., None]*[32, 29, 26] + c.fine[..., None]*7
+    s.h += .19*facet - .12*bevel + .052*beds
+    s.mark(crack, "443d3b" if k=="strataRock" else "292c36", -.25, .07)
+    s.mark(splinter, "3b363b", -.14, .11)
+    if k in ("strataRock", "blackwellShale"):
+        cleavage = sat(2.7*beds-.72+.42*c.fine)*sat(.3+.43*pigment-.2*weather)
+        chip = sat(1.55-flake*4)*sat(pigment+.48*c.wash-.13)
+        s.mark(cleavage, "807d88" if shale else "ad9a83", .12, .52)
+        s.mark(chip, "636775" if shale else "958374", .13)
+        s.mark(sat(-2*beds-.87)*sat(.35+weather), "39353d" if shale else "5c4944", -.11)
+    elif k == "lichenRock":
+        # 地衣沿细裂和渗水凹处成片蔓延，边缘断续，不给每块石面都染上黄绿。
+        bloom = .61*weather + .41*bevel + .37*pigment + .42*c.fine
+        s.mark(sat(1.6*bloom-.13), "53604a", .07, .13)
+        s.mark(sat(2*bloom-.94)*sat(.83+c.chip), "7f8763", .09, .09)
+        s.mark(sat(.88-6*abs(bloom-.76))*sat(c.fine+c.chip), "a0a278", .04)
+    else:
+        seep = c.noise(25, 5, x=c.x+4*c.wash+1.5*c.chip)
+        stain = .52*weather + .53*seep + .44*bevel + .21*c.fine
+        wet = sat(.23+1.08*stain)
+        s.mark(wet*.76, "2e3943", -.04, .94)
+        s.mark(sat(.8-5*abs(stain-.21))*sat(.19+c.chip), "707476", .035, .41)
+        moss = sat(1.6*stain+.82*pigment+.62*c.chip-.93)
+        s.mark(moss, "48584d", .09, .29)
+        s.mark(moss*sat(c.fine+.45*c.chip), "6a714f", .07, .17)
+
+
+def forest_floor(s):
+    c = s.c
+    clod, edge, tint = c.cells(22, 21, .97)
+    soil = .28*c.noise(4, 3) + .27*c.wash + .33*tint + .35*c.chip + .28*c.fine
+    s.color = c.base + soil[..., None]*[21, 19, 16]
+    s.h += .1*soil - .06*clod
+    s.mark(sat(1-16*edge)*sat(.35-soil), "423933", -.09)
+    moss = sat(.38+.72*c.noise(6, 7)+.52*c.chip+.34*c.fine+.26*soil)
+    s.mark(moss, tone(rgb("62683f"), 1+.18*c.fine+.13*c.chip), .1, .15)
+
+    # 局部露出断续的侧根，中心略高，根梢收细并埋进苔土。
+    for x, y, turn in ((34, 19, .7), (215, 144, 2.9), (74, 246, -1.23)):
+        dx, dy = (c.x-x+128)%256-128, (c.y-y+128)%256-128
+        u = dx*np.cos(turn)+dy*np.sin(turn)
+        v = dy*np.cos(turn)-dx*np.sin(turn)
+        bend = 3*wave(u/49)+2*c.wash+.54*c.chip
+        width = 2.7-.027*u
+        trunk = sat(width-abs(v-bend))*sat((u+4)/10)*sat((67-u)/15)
+        twig = sat(1.84-abs(v-bend*.63-(u-21)*.65))*sat((u-21)/6)*sat((49-u)/9)
+        root = np.maximum(trunk, twig)*sat(1.12-.85*moss+.28*c.chip)
+        s.mark(root, "93734f", .16, .34)
+
+    # 半卷叶片的一侧受光，另一侧沾泥；小叶群随风散落。
+    litter = ("9c874d", "89683e", "95874b", "694b36", "777644")
+    for _ in range(22):
+        ox, oy = c.rng.uniform(0, 256, 2)
+        for _ in range(c.rng.integers(2, 6)):
+            x, y = c.rng.normal((ox, oy), 11)
+            a = c.rng.uniform(0, 2*np.pi)
+            dx, dy = (c.x-x+128)%256-128, (c.y-y+128)%256-128
+            u = (dx*np.cos(a)+dy*np.sin(a))/c.rng.uniform(5, 10)
+            v = (dy*np.cos(a)-dx*np.sin(a))/c.rng.uniform(2.6, 4.5) + .5*u*u
+            leaf = sat((1-abs(v)-abs(u)**1.45)*4)
+            s.mark(leaf, c.rng.choice(litter), .095, .29)
+            s.shade(leaf*np.where(v>0, -.12, .08))
+
+
+def deposits(s):
+    c, k = s.c, s.c.kind
+    # 风堆、潮沟与砾滩各自有连续的底色，只有局部露出细节。
+    bank = .23*c.noise(4, 3) + .25*c.wash + .71*c.noise(11, 8) + .46*c.noise(18, 15)
+    grain = .43*c.chip + .37*c.fine
+    s.h *= .49
+    s.h += .078*bank
+    if k == "riverPebble":
+        r, gap, tint = c.cells(16, 20, .99)
+        bed = sat(.66+.45*bank+.29*c.chip)
+        stone = sat(12*gap)*sat((.49-r+.1*tint)*10)*bed
+        s.color = c.base + (12*bank+14*grain)[..., None]
+        s.mark(stone, tone(rgb("898176"), 1+.19*tint+.13*(.4-r)), .1, .53)
+        s.mark(stone*sat(.26-tint), "67686a", .02, .62)
+        s.h += .18*stone*(.5-r)
+        s.mark(sat(1-18*gap)*bed*.54, "514a48", -.1, .74)
+        return
+
+    if k == "snowSlush":
+        drift = c.noise(5, 15, y=c.y+14*c.wash+2.2*c.chip)
+        crust = c.noise(19, 27)
+        shelf = .53*bank + .38*drift + .35*grain + .42*crust
+        s.color = c.base + shelf[..., None]*[18, 15, 12] + grain[..., None]*6
+        s.h += .066*drift + .041*crust
+        s.mark(sat(1.14*shelf+.14), "dfe7ee", .12, .13)
+        s.mark(sat(-1.42*shelf-.39)*sat(.61+crust), "a7b9c9", -.11, .71)
+        s.mark(sat(.89-5*abs(shelf-.06))*sat(.29+c.chip), "dbe5e9", .06)
+        return
+
+    wet = k == "tidalWet"
+    flow = c.y + 11*c.noise(4, 4) + 1.4*c.chip
+    ridge = c.noise(6, 38, y=flow) + .43*c.noise(12, 72, y=flow) + .17*c.fine
+    ripple = ridge*sat(.47+.33*c.wash-.34*bank)
+    s.color = c.base + (9*bank+13*grain+13*ripple)[..., None]
+    s.h += .082*ripple + .045*grain
+    if wet:
+        # 湿砂靠反光表现湿度，让水膜顺着短潮沟积聚，以免成片积水连成棋盘。
+        pool = .29*bank+.49*grain+.54*ridge+.41*c.noise(15, 26, y=flow)
+        s.mark(sat(.37-pool), "77766d", -.064, .92)
+        rim = sat(.91-4*abs(pool+.24))*sat(.36+c.chip-.4*ridge)
+        s.mark(rim, "ada38b", .06, .47)
+    else:
+        s.mark(sat(.79-ridge)*sat(-.25-bank+.45*grain), "b29976", -.046, .55)
+        s.mark(sat(1.7*ripple-.43), "e0c797", .07, .19)
+    s.mark(sat(2*c.fine+c.chip-1.54), "786b5b" if wet else "a08664", .046, .16)
+
+
+def geology(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    clouds = c.noise(3)+.51*c.wash+.26*c.chip
+    if k=="kalmorSlagFoot":
+        # Broken shelves of cooled basalt. Only the recess under a shelf holds embers.
+        fold = y+.032*wave(x)+.026*c.wash+.009*c.chip
+        c.y = fold*256
+        c.x = c.x+12*c.noise(5,4)+4*c.chip
+        u,v,i,j,w = c.courses(4,7,.29,3.2)
+        tint = c.rng.uniform(-1,1,(7,4))[j,i]
+        layers = c.noise(6,56)
+        foot = (1-v)*256/7
+        edge = np.minimum(np.minimum(u,1-u)*w, np.minimum(foot,v*256/7))
+        s.shade(.17*tint+.12*layers+.18*(.5-v))
+        s.h += .14*tint+.08*layers+.13*(.5-v)
+        s.mark(sat(.55+clouds)*sat(layers+.23*c.fine), "755346", .035, .28)
+        s.mark(c.wear*(layers<.15), "342f34", -.09, .06)
+        s.joint(edge,.32,3.2,"211e27")
+        ember = sat(1.4-foot*.61)*sat(1.3*clouds-.25+.32*c.fine)
+        s.mark(ember,"8b3727",0,.06)
+        s.glow = ember[...,None]*[132,32,13]
+    elif k in ("iceCrack", "mornhallOreVein"):
+        ice = k == "iceCrack"
+        c.x = c.x + 8*c.wash
+        c.y = c.y + 10*wave(x)+3*c.chip
+        r, gap, tint = c.cells(5 if ice else 8, 6 if ice else 12, .97)
+        _, hair, _ = c.cells(14, 21, .91)
+        vein = sat(1.15-19*gap+.22*c.fine)
+        split = sat(1-24*hair)*sat(1.45-gap*6+.6*c.chip)
+        s.h += .16*tint+.12*r
+        s.shade(.14*tint+.085*wave(x*6+y*8+c.wash*.33))
+        if ice:
+            s.mark(sat(1-gap*7), "436f9e", -.08, .93)
+            s.mark(vein+split*.81, "edffff", -.12, .09)
+            s.mark((c.fine>.7)*sat(clouds+.22), "c5f6ff", .02)
+        else:
+            s.mark(sat(1.4-gap*10), "27232f", -.31, .12)
+            ore = sat(vein+split)*sat(.89+.43*clouds+.36*c.fine)
+            s.mark(ore, tone(rgb("da9b47"),1+.22*c.fine+.15*c.chip), .23, .96)
+            s.metal = ore
+    elif k=="mornhallFloorShale":
+        c.x, c.y = c.x+c.y, c.y-c.x
+        rows = 9
+        u, v, i, j, w = c.courses(4, rows, .26, 2.1)
+        tint = c.rng.uniform(-1,1,(rows,4))[j,i]
+        plane = c.noise(7,58,y=c.y+1.4*c.chip)
+        s.h += .14*tint+.11*plane+.22*v
+        s.shade(.21*tint+.14*plane+.16*(v-.5))
+        s.joint(np.minimum(to_edge(u)*w,to_edge(v)*256/rows),.32,1.85,"28232c")
+        s.mark((i%3==1)*line(v-.3,.042)*sat(.72+clouds), "c19364", .06)
+    elif k in ("terrazzo","saltCrust"):
+        count = 38 if k=="terrazzo" else 13
+        r, gap, tint = c.cells(count,count+3,.94)
+        if k=="terrazzo":
+            for n, col in enumerate(("604d51","eedabc","a05642","637771","ebbd7d")):
+                s.mark((index(2.5*(1+tint))==n)*sat(7*gap-.38)*sat(.55+c.chip),col,.045,.81)
+            s.joint(128*np.minimum(to_edge(2*x),to_edge(2*y)),.16,1.5,"725740")
+        else:
+            s.mark(sat(.47+clouds+5*gap-.44*r),"f6ead3",.11)
+            s.mark(sat(1-13*gap)*sat(.43-clouds),"986748",-.12)
+    elif k=="kalmorBasaltCol":
+        u = x*7+.06*c.wash+.016*c.chip
+        v = y*2+.34*((index(u)%7)%3)+.13*c.wash
+        facet = np.floor(to_edge(u)*6)/3
+        s.h += .52*facet
+        s.shade(.37*(facet-.5)+.13*c.noise(49,6))
+        s.joint(np.minimum(to_edge(u)*36,to_edge(v)*123),.6,3,"211a25")
+    else:
+        drip = c.noise(46,5,x=c.x+1.8*c.wash)
+        if k=="sootStreak":
+            stain = sat(.42+.63*clouds+.49*drip+.13*c.fine)
+            s.mark(stain, "24232b", .065)
+            s.mark(sat(-clouds-.36)*(.45+.39*drip),"bd7550",-.05)
+        else:
+            plaster = c.noise(11,37,y=c.y+4*c.wash)
+            _, gap, _ = c.cells(5,5,.92)
+            s.shade(.055*plaster)
+            s.mark(sat(.26-clouds+.22*plaster),"cfb993",-.08)
+            s.mark(sat(1-33*gap)*sat(clouds+.14),"967451",-.14)
+
+
+def shingles(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    cols, rows = dict(slateRoof=(10,12), blackwellRoofSlate=(8,9),
+                      clayRoofTile=(13,9), glazedTile=(11,8), yoimiBlackTile=(8,10),
+                      aldenRoofOchre=(12,10), cedarShingle=(13,8),
+                      sylvaneRoofBark=(7,6), velkRoofSnow=(9,7))[k]
+    barrel = k in ("clayRoofTile","glazedTile","yoimiBlackTile")
+    if barrel:
+        u = fraction(x*cols+.012*c.wash)
+        shift = .26 if k=="yoimiBlackTile" else .09
+        course = y*rows-shift*wave(u+.25)
+        i, j = index(x*cols)%cols, index(course)%rows
+        v, width = fraction(course), 256/cols
+        roll = wave(u+.25)
+        if k=="yoimiBlackTile":
+            roll = 2*sat(roll)-.91
+        s.h += .32*roll
+        s.shade(.21*roll)
+        s.mark(sat(1-abs(roll-.74)*5)*.52,"f5d58e" if k=="clayRoofTile" else "91c5c8",.04,.93)
+    else:
+        u, v, i, j, width = c.courses(cols, rows, .105, .71)
+        if k in ("aldenRoofOchre","blackwellRoofSlate"):
+            clip = abs(u-.5)
+            curve = clip**2*1.53 if k=="aldenRoofOchre" else np.maximum(0,clip-.27)*1.45
+            v = fraction(v+curve)
+        if k in ("cedarShingle","sylvaneRoofBark"):
+            streak = c.noise(62,7,x=c.x+2.6*c.wash)
+            s.shade(.21*streak)
+            s.h += .15*streak
+            s.mark(sat(.24-streak)*sat(4*v-2.3),"442d29",-.13)
+        s.joint(to_edge(u)*width,.3,1.9)
+    tint = c.rng.uniform(-1,1,(rows,cols))[j,i]
+    s.h += .46*v+.073*tint
+    s.shade(.34*(v-.5)+.15*tint)
+    s.joint(to_edge(v)*256/rows,.27,2.0,"302331")
+    s.shade(.22*sat(1-abs(v-.84)*11))
+    if k=="velkRoofSnow":
+        snow = sat(.52+c.noise(4,6)+.34*c.wash+.27*c.chip-.3*v)
+        s.shade(-.25*(1-snow))
+        s.mark(snow,tone(rgb("ecf5fc"),1+.3*c.grit),.46,.13)
+        s.mark((v>.82)*sat(c.fine+.14)*snow,"ffffff",.15)
+    if k=="sylvaneRoofBark":
+        s.mark(sat(c.wash+.42*c.chip+.28*c.fine-.13),"7e873b",.18)
+
+
+def joinery(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    if k=="rootBark":
+        axis = 5*x+.39*wave(y)+.31*c.wash+.079*c.chip
+        ridge = wave(axis-.22)+.32*wave(3*axis+.17*c.wash)
+        furrow = c.noise(68,9,x=c.x+5*wave(y)+4*c.wash)
+        s.h += .27*ridge+.15*furrow
+        s.shade(.16*ridge+.21*furrow)
+        s.mark(line(axis,.065),"34212a",-.31)
+        return
+    if k=="sylvaneFloorRing":
+        r, gap, tint = c.cells(3,3,.63)
+        ring = wave(11*r+.58*tint)
+        s.shade(.16*tint+.14*ring)
+        s.h += .064*ring
+        s.mark(sat(1-r*9),"623021",-.11)
+        s.mark(sat(1-gap*12),"634029",.03)
+        s.joint(gap*84,.41,3.3)
+        return
+    if k=="parquet":
+        # Basket parquet with a mitred dark fillet around each square.
+        a,b = (x+y)*3,(y-x)*3
+        turn = (index(a)+index(b))%2==0
+        u,v = np.where(turn,a,b),np.where(turn,b,a)
+        bound = np.minimum(to_edge(a),to_edge(b))*60
+        tone_id = wave((index(v*5)+index(u)*2)%3/3)
+        grain = c.noise(5,103,x=u*256,y=(v+.009*c.wash)*256)
+        s.shade(.14*tone_id+.12*grain)
+        s.joint(np.minimum(to_edge(v*5)*12,bound),.18,1.49,"5e2e1b")
+        s.mark(bound<4,"67351f",.04)
+        s.mark(bound<1.4,"d7ad65",-.02)
+        return
+    boards = dict(ashportFloorDeck=(2,14),boardwalk=(3,10),timberFrame=(2,6),
+                  velkRedLacquer=(1,8),lacquerRed=(2,4),sylvaneCarvedCedar=(2,4))
+    cols, rows = boards[k]
+    if k in ("velkRedLacquer","sylvaneCarvedCedar","timberFrame"):
+        c.x,c.y = c.y,c.x
+    u,v,i,j,w = c.courses(cols,rows,.14,.38)
+    dx,dy = to_edge(u)*w,to_edge(v)*256/rows
+    kx, ky, span = c.rng.uniform(.2,.8,(3,rows,cols))[:,j,i]
+    knot = np.hypot((u-kx)*w*.44, (v-ky)*256/rows)/(span*1.6)
+    grain = c.noise(7,91,y=c.y+2.1*c.wash+4*sat(1-knot/16))
+    grain += wave(knot*.22)*sat(1-knot/14)
+    s.shade(.15*grain+.12*c.rng.uniform(-1,1,(rows,cols))[j,i])
+    s.h += .063*grain
+    if k in ("lacquerRed","velkRedLacquer"):
+        s.mark(.38+.24*c.wash, c.base, .03,.7)
+        s.mark(sat(.45-c.chip-.29*c.fine)*sat(1-dy/5),"d78244",-.08,.13)
+        if k=="velkRedLacquer":
+            frost = line(v-.5,.022)*sat(wave(8*x)+.49)
+            s.mark(frost,"efb063",.09)
+    if k=="timberFrame":
+        brace = np.minimum(to_edge(2*x),to_edge(2*y))
+        field = (brace>.061)&(abs(to_edge(x)-to_edge(y))>.035)
+        s.mark(field,tone(rgb("e8cc95"),1+.72*c.grit),-.32)
+        s.mark((brace<.035)&(to_edge(4*x+4*y)<.036),"36242a",.1)
+        return
+    if k=="sylvaneCarvedCedar":
+        stem = (v-.5)*64
+        a = fraction(u*4)
+        leaf = abs(abs(stem)-9*wave(.5*a))
+        vine = sat(1-abs(stem)*.5)+sat(1-leaf*.42)
+        s.mark(vine,"572b20",-.26)
+        s.mark(sat(1-abs(leaf-3)*.75)*(abs(stem)<10),"e7a052",.12)
+    s.joint(np.minimum(dx,dy),.35,2.2,"362226")
+    if k in ("boardwalk","ashportFloorDeck"):
+        stud = np.hypot(dx-6,dy-5)
+        s.mark(stud<2.45,"3e3230",-.19)
+        s.mark(stud<1.48,"957762",.22)
+        if k=="ashportFloorDeck":
+            s.mark(sat(.4+c.wash+.11*c.chip)*.58,"45525b",-.06,.96)
+            s.mark(dy<1.21,"211e29",-.16)
+            s.mark((dy>2)&(dy<4)&(c.fine<.42),"d09d60",.02)
+
+
+def metalwork(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    streak = c.noise(46,5,x=c.x+c.wash)
+    oxide = sat(c.wash+.41*c.chip+.29*streak+.17*c.fine)
+    s.shade(.095*streak+.08*c.fine)
+    if k=="verdigrisCopper":
+        s.mark(sat(.58-oxide*1.62-.31*c.chip),"b76b3d",.09,.89)
+        s.mark(oxide,"81b19a",.15,.07,0)
+        s.mark(line(x*4,.028),"365855",.28)
+        return
+    if k=="copperPipe":
+        joint = to_edge(y*3)*85
+        s.shade(.14*wave(x*4))
+        s.mark(oxide*sat(1-joint/23),"507f72",.11,.07,0)
+        s.mark(joint<8,"834131",.23,.44)
+        s.mark((joint<5)&(joint>2),"efa55e",.16,.9)
+        return
+    if k=="castIron":
+        relief = line(4*x,.066)+line(4*y,.066)
+        r = np.hypot(to_edge(x*4),to_edge(y*4))
+        s.mark(relief,"2e2832",.24)
+        s.mark(abs(r-.32)<.041,"726364",.18,.71)
+        s.mark(oxide*.69,"784a37",.056,.08,0)
+        return
+    cols, rows = dict(zincRoof=(5,2),ashportRoofZinc=(4,3),kalmorRoofIron=(3,4),
+                      rivetSteel=(4,4),kalmorFloorPlate=(3,3),
+                      velkFloorGrate=(4,4),mornhallRoofCage=(4,2))[k]
+    dx, dy = to_edge(x*cols)*256/cols, to_edge(y*rows)*256/rows
+    edge = np.minimum(dx,dy)
+    s.mark(oxide, "9a5434" if k!="ashportRoofZinc" else "46928c", .09,.07,0)
+    if k in ("velkFloorGrate","mornhallRoofCage"):
+        warm = k=="velkFloorGrate"
+        lattice = np.minimum(to_edge(x*20),to_edge(y*12 if warm else y*20+x*4))
+        slot = sat((lattice-.12)*10)*sat((edge-4)*.6)
+        s.mark(slot,"201a28",-.54,.07,0)
+        if warm:
+            heat = slot*sat(.38+.35*wave(3*y)+.46*c.wash+.21*c.chip)
+            s.mark(heat,"db6332",0,.24)
+            s.glow = heat[...,None]*[193,76,26]
+        else:
+            s.mark((dx<4)|(dy<6),"926a4e",.22,.67)
+    elif k=="kalmorFloorPlate":
+        crosses = (index(x*16)+index(y*16))%2==0
+        a,b = fraction(16*x)-.5,fraction(16*y)-.5
+        tread = np.hypot(a+b*np.where(crosses,1,-1),.35*b)
+        s.mark((tread<.17)&(edge>5),"9d8163",.27,.83)
+    elif k in ("zincRoof","ashportRoofZinc","kalmorRoofIron"):
+        if k!="zincRoof":
+            flute = wave(x*(20 if k=="ashportRoofZinc" else 12))
+            s.h += .17*flute
+            s.shade(.16*flute)
+        s.mark(dx<3,c.base*1.35,.38,.71)
+        s.mark(dy<4,c.base*.69,.18,.32)
+        if k=="kalmorRoofIron":
+            s.mark(sat(.35+c.wash+.42*streak),"a34b28",.07,.04,0)
+    s.joint(edge,.32,1.79,"29232e")
+    rivet = np.hypot(dx-6,dy-6)
+    s.mark(rivet<3.6,"2b232c",-.12)
+    s.mark(rivet<2.63,"b39a76",.43,.9,1)
+
+
+def panes(s):
+    c, x, y = s.c, s.x, s.y
+    if c.kind=="stainedAmber":
+        a, b = fraction(x*4)-.5, fraction(y*4)-.5
+        r, theta = np.hypot(a,b), np.arctan2(a,b)
+        petal = r-.29-.086*np.cos(theta*4)
+        lead = (abs(petal)<.025)|(abs(r-.105)<.024)
+        lead |= (np.minimum(abs(a),abs(b))<.018)&(r>.11)
+        lead |= (abs(abs(a)+abs(b)-.72)<.029)|(abs(r-.45)<.018)
+        s.mark(petal<0,"ec7829",.03)
+        s.mark(r<.11,"ffda73",.08)
+        s.mark(r>.45,"376478",.07)
+        s.mark(abs(a)+abs(b)>.72,"a93f28",.03)
+        s.shade(.13*c.wash+.085*c.chip)
+        s.mark(lead,"342735",.26,.03)
+        s.metal = lead
+        s.alpha = np.where(lead,255,192+26*c.wash)
+        s.glow = s.color*(~lead)[...,None]*[.67,.64,.60]
+    elif c.kind=="washiPanel":
+        border = np.minimum(to_edge(4*x)*64,to_edge(2*y)*128)
+        grid = np.minimum(to_edge(16*x)*16,to_edge(8*y)*32)
+        slat = (border<3.5)|(grid<1.2)
+        s.shade(.052*c.noise(11,96)+.074*wave(2*y))
+        s.mark(slat,"6f3823",.25,.56)
+        s.mark(border<2,"482b27",.14,.77)
+        s.glow = s.color*(~slat)[...,None]*[.65,.56,.38]
+    else:
+        frost = sat(.2+.56*c.wash+.41*c.fine+.28*c.chip)
+        s.mark(frost,"eef7fd",.075,.06)
+        s.mark(line(x*16,.12)*.34,"719cb8",-.12,.81)
+        s.alpha = 146+82*frost+11*c.fine
+
+
+def mosaic(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    if k=="aldenFloorSun":
+        # One flush medallion per four metres. Stop the stone joints at its rim.
+        a,b = fraction(x)-.5,fraction(y)-.5
+        r, theta = np.hypot(a,b),np.arctan2(b,a)
+        joint = np.minimum(to_edge(x*4),to_edge(y*4))*64
+        s.joint(np.where(r>.268,joint,8),.085,1.65,"987656")
+        s.mark(r<.266,"b58b5e",.014,.4)
+        s.mark(r<.224,"aa6e4d",.012,.46)
+        ray = (1+np.cos(12*theta))*.5
+        sun = .078+ray**2*(.111+.019*np.cos(6*theta))
+        s.mark(r<sun,"e7bd78",.027,.67)
+        s.mark(abs(a)+abs(b)<.046,"d29a5b",-.012,.55)
+        s.mark(abs(a)+abs(b)<.028,"edc881",.012,.67)
+        s.mark(abs(r-.071)<.006,"af754e",-.031)
+        s.mark(abs(r-.232)<.005,"926243",-.032)
+        s.mark(abs(r-.257)<.005,"d7ad70",.015,.63)
+        s.mark((abs(r-.244)<.009)&(np.cos(24*theta)>.71),"e6bd7c",.016,.7)
+        s.shade(.046*c.noise(18,6)+.03*c.fine)
+    elif k=="blackwellFloorCheck":
+        u,v = (x+y)*5,(y-x)*5
+        light = (index(u)+index(v))%2==0
+        s.mark(~light,"605e6b",.024)
+        edge = np.minimum(to_edge(u),to_edge(v))*36
+        worn = sat(1.15-edge*.21+.5*c.chip+.31*c.fine)
+        s.mark(worn*.56,"867e79",-.07,.24)
+        vein = line(4*x+7*y+.51*c.wash+.08*c.chip,.043)
+        s.mark(vein*.43,"baa991",.014)
+        corner = to_edge(u)+to_edge(v)
+        s.mark(corner<.2,"a98a62",-.04,.77)
+        s.mark(corner<.105,"534e59",.04)
+        s.shade(.072*c.chip+.064*c.wash+.038*c.fine)
+        s.joint(edge,.17,1.45,"514854")
+        wet = sat(.23+.85*c.noise(4,7)-.39*c.wash+.23*c.chip)
+        s.mark(wet*.85,None,0,.96)
+        s.shade(-.16*wet)
+    else:
+        a,b = abs(fraction(x*8)-.5),abs(fraction(y*8)-.5)
+        petal = np.hypot(a-.18,b-.18)
+        s.mark(petal<.18,"39777e",.09,.87)
+        s.mark(petal<.087,"efe4b4",.06,.82)
+        s.mark(a+b<.23,"d59b59",.095,.93)
+        s.mark(a+b>.78,"285667",.036)
+        s.shade(.11*c.wash)
+        s.joint(32*(.5-np.maximum(a,b)),.29,1.9,"dbc296")
+
+
+def textile(s):
+    c, x, y = s.c, s.x, s.y
+    k = c.kind
+    warp = c.noise(98,8,x=c.x+.84*c.wash)
+    weft = c.noise(9,96,y=c.y+.78*c.chip)
+    if k in ("tatami","yoimiFloorTatamiEdge"):
+        ornate = k=="yoimiFloorTatamiEdge"
+        mat = index(x*4)
+        u,v = 4*x,2*y+.5*(mat%2)
+        straw = .42*wave(48*y+.023*warp)+.41*weft+.28*wave(x*32)
+        s.shade(.24*straw+.077*(mat%2))
+        s.h += .12*straw
+        hem = to_edge(u)*64
+        s.mark(hem<(9 if ornate else 4),"242736" if ornate else "365240",.12)
+        if ornate:
+            s.mark((hem<8)&(hem>6),"ca8f52",.05)
+            diamond = abs(hem+to_edge(16*y)*14-5)
+            s.mark(diamond<1.26,"ebc47d",.04)
+            s.mark(hem<1.3,"912320",.03)
+        s.joint(np.minimum(hem,to_edge(v)*128),.2,1.55)
+    elif k=="brocade":
+        a,b = to_edge(4*x),to_edge(4*y)
+        d = np.hypot(a-.19,b-.19)
+        s.mark(a+b<.43,"51243c",.035)
+        s.mark(d<.16,"d07339",.06)
+        s.mark(d<.082,"652340",-.03)
+        s.mark((abs(a+b-.5)<.033)|(abs(d-.144)<.026)|(a+b<.13),"f1be60",.13,.89)
+        s.mark(a+b>.83,"e19444",.12,.83)
+        s.shade(.13*weft+.08*warp)
+    elif k=="bookSpines":
+        c.x,c.y = c.y,c.x
+        u,v,i,j,w = c.courses(4,23,.18,.46)
+        colors = np.stack([rgb(code) for code in ("814033","455d4c","64404d","996234","473844","414853")])
+        s.color = colors[c.rng.integers(0,len(colors),(23,4))[j,i]]
+        band = (abs(to_edge(u)-.16)<.024)|(abs(to_edge(u)-.25)<.022)
+        s.mark(band,"e8ae5b",.14,.77)
+        s.mark((u>.34)&(u<.63)&(abs(v-.5)<.26),"512526",-.08)
+        s.mark((u>.38)&(u<.59)&(abs(v-.5)<.16)&(c.fine>-.18),"e3b362",.08,.72)
+        s.h += .22*wave(v*.5)
+        s.shade(.16*wave(v*.5)+.11*c.chip)
+        s.joint(np.minimum(to_edge(u)*w,to_edge(v)*11),.31,1.6,"211823")
+    elif k=="ropeHemp":
+        braid = 7*x+12*y+.06*c.wash
+        strand = wave(braid)+.38*wave(3*braid+.43)
+        s.shade(.18*strand+.13*warp)
+        s.h += .21*strand
+        s.joint(to_edge(braid)*17,.25,1.67,"664028")
+    elif k in ("rattan","linen","canvas"):
+        n = dict(rattan=20,linen=56,canvas=32)[k]
+        a, b = x*n+.043*c.wash,y*n+.03*c.chip
+        top = (index(a)+index(b))%2==0
+        thread = np.where(top,to_edge(a),to_edge(b))
+        weave = wave(.5*thread)-.5
+        s.h += (.33 if k=="rattan" else .11)*weave
+        s.shade(.29*weave+.093*np.where(top,warp,weft))
+        if k=="rattan":
+            s.mark(thread<.084,"68402d",-.13)
+        if k=="canvas":
+            seam = to_edge(x*4)*64
+            s.mark(seam<4,"845636",.17)
+            s.mark((seam<2)&(to_edge(y*32)<.27),"ffe0a4",.1)
+    elif k=="leather":
+        _,gap,tint = c.cells(33,31,.96)
+        s.mark(sat(1-8*gap)*.48,"351d25",-.22,.04)
+        s.shade(.14*tint)
+        seam = to_edge(2*x)*128
+        s.mark(seam<3,"40232a",-.28)
+        s.mark((abs(seam-5)<1.5)&(to_edge(y*27+x*3)<.29),"d99765",.11)
+    else:
+        nap = c.noise(38,11,y=c.y+5*wave(x))
+        s.shade(.079*nap+.18*c.fine+.078*warp)
+        s.h += .052*nap+.036*c.fine
+        s.mark(c.fine>.83,"6e966a",.07)
+
+
+V4_FAMILIES = {
+    outcrop: "strataRock lichenRock blackwellShale blackwellDampFoot",
+    deposits: "sandRipple tidalWet snowSlush riverPebble",
+    forest_floor: "sylvaneMossFoot",
+    stonework: "retainAshlar copingStone stairNosing mossJoint wetLine aldenLoessWall aldenPlinth "
+               "ashportTarGranite ashportBarnacle velkIceBrick mornhallCutRock "
+               "yoimiIshigaki yoimiRedBrick",
+    geology: "saltCrust sootStreak iceCrack plasterLime terrazzo kalmorBasaltCol "
+             "kalmorSlagFoot mornhallOreVein mornhallFloorShale",
+    shingles: "slateRoof clayRoofTile cedarShingle glazedTile aldenRoofOchre velkRoofSnow "
+              "sylvaneRoofBark blackwellRoofSlate yoimiBlackTile",
+    joinery: "rootBark timberFrame boardwalk lacquerRed parquet ashportFloorDeck velkRedLacquer "
+             "sylvaneCarvedCedar sylvaneFloorRing",
+    metalwork: "zincRoof verdigrisCopper castIron rivetSteel copperPipe ashportRoofZinc "
+               "velkFloorGrate kalmorRoofIron kalmorFloorPlate mornhallRoofCage",
+    panes: "washiPanel frostedGlass stainedAmber",
+    mosaic: "ceramicTile aldenFloorSun blackwellFloorCheck",
+    textile: "tatami felt leather brocade linen bookSpines canvas ropeHemp rattan yoimiFloorTatamiEdge",
+}
+V4_DRAW = {kind: fn for fn, names in V4_FAMILIES.items() for kind in names.split()}
+
+
+def v4_pixels(c):
+    """The same periodic fields feed pigment, bevel highlights, AO and specular response."""
+    spec = V4[c.kind]
+    s = Layer(c)
+    V4_DRAW[c.kind](s)
+    rough = blend(spec.high, spec.low, sat(s.polish))
+    normal, orm = normal_baker.bake(s.h, rough, s.metal >= .5, strength=3.6*c.n/128)
+    nx, ny = (normal[..., :2].astype(float)-127.5).transpose(2,0,1)
+    shade = (ny-nx)/164 * (.78+.22*c.chip)
+    pigment = s.color + shade[...,None]*[42,35,25] - (1-orm[...,0:1]/255)*[28,21,10]
+    # Roll off pale stone, paper and snow together before palette reduction.
+    # Keep RGB ratios and midtones intact instead of clipping each channel to white.
+    luma = pigment @ [.2126,.7152,.0722]
+    over = np.maximum(0,luma-202)
+    pigment *= ((202+over/(1+over/36))/(202+over))[...,None]
+    albedo = np.clip(np.rint(pigment),0,255).astype(np.uint8)
+    if s.alpha is not None:
+        albedo = np.dstack((albedo,np.rint(s.alpha).astype(np.uint8)))
+    maps = dict(albedo=albedo,normal=normal,orm=orm)
+    if s.glow is not None:
+        maps["emissive"] = np.clip(np.rint(s.glow),0,255).astype(np.uint8)
+    return maps
+
+
+def v4_palette(albedo):
+    """Quantize only the completed tile, so border samples never skew its colour weights."""
+    image = Image.fromarray(albedo[..., :3])
+    quantized = image.quantize(colors=24,method=Image.Quantize.MEDIANCUT,kmeans=2,
+                               dither=Image.Dither.NONE).convert("RGB")
+    if albedo.shape[2]==4:
+        quantized.putalpha(Image.fromarray(albedo[..., 3]))
+    return quantized
+
+
 def _render(c, color, height, roughness, metallic):
     if not np.isfinite(color).all():
         raise ValueError(f"{c.kind}: 非有限颜色值")
@@ -621,19 +1445,20 @@ def _render(c, color, height, roughness, metallic):
 
 def generate(kind, seed=0, size=256, cluster=2):
     """确定性生成一套贴图。簇宽取最接近目标宽度的整格分割数。"""
-    if kind not in DRAW:
+    if kind not in DRAW and kind not in V4_DRAW:
         raise ValueError(f"未知材质 {kind!r}，运行 --list 查看可用名称")
     if not (isinstance(size, int) and isinstance(cluster, int)
             and cluster >= 1 and size >= cluster*32):
         raise ValueError("size 和 cluster 为正整数，每边至少保留 32 个逻辑像素")
     c = Canvas(kind, seed, round(size/cluster))
-    maps = _render(c, *DRAW[kind](c))
-    return {name: Image.fromarray(pixels).resize((size, size), Image.Resampling.NEAREST)
+    maps = v4_pixels(c) if kind in V4 else _render(c, *DRAW[kind](c))
+    return {name: (v4_palette(pixels) if kind in V4 and name=="albedo" else Image.fromarray(pixels))
+            .resize((size, size), Image.Resampling.NEAREST)
             for name, pixels in maps.items()}
 
 
 def save_set(kind, out, **kwargs):
-    """将单套贴图保存为 <kind>_<albedo|normal|orm>.png，返回对应路径。"""
+    """将单套贴图保存为 <kind>_<channel>.png，返回对应路径。"""
     maps = generate(kind, **kwargs)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -690,14 +1515,24 @@ def _check_kind(kind):
 
 def self_test():
     normal_baker.self_test()
-    if set(DRAW) != set(KINDS) or len(BASE) != 46:
+    if set(DRAW) != set(KINDS) or len(BASE) != 46 or V4.keys()!=V4_DRAW.keys():
         raise AssertionError("材质注册缺失")
     for kind in KINDS:
         _check_kind(kind)
+    for kind in V4:
+        # A second seed independent of the production atlas; test the unpadded CLI path.
+        pixels = v4_pixels(Canvas(kind, 0, 128, 12))
+        for channel, image in generate(kind).items():
+            raw = pixels[channel]
+            tile = raw[12:-12,12:-12]
+            np.testing.assert_array_equal(raw[9:-9,9:-9], np.pad(tile,((3,3),(3,3),(0,0)),mode="wrap"),
+                                          err_msg=f"{kind}/{channel} 接边")
+            expected = np.asarray(v4_palette(tile)) if channel=="albedo" else tile
+            np.testing.assert_array_equal(np.asarray(image)[::2,::2],expected,err_msg=f"{kind}/{channel}")
     a, b = (generate("brick", seed=seed, cluster=1)["albedo"] for seed in (13, 14))
     if np.array_equal(a, b):
         raise AssertionError("随机种子未生效")
-    print(f"OK: {len(BASE)} city + {len(EXTRA)} variants, {len(KINDS)*3} PNGs, "
+    print(f"OK: {len(BASE)} city + {len(EXTRA)} variants + {len(V4)} v4, "
           "256x256, wrap XY/corners, normals, AO/roughness, alpha")
 
 
@@ -716,6 +1551,7 @@ def main():
     elif args.list:
         print("cityMaterials:", *BASE)
         print("variants:", *EXTRA)
+        print("v4:", *V4)
     elif args.out and args.kinds:
         for kind in args.kinds:
             paths = save_set(kind, args.out, size=args.size, seed=args.seed, cluster=args.cluster)

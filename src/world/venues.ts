@@ -1,6 +1,7 @@
 import life from '../../content/life.json' with { type: 'json' }
 import { TICKS_PER_DAY as DAY, type FacilityServiceDef, type ItemDef, type WorldOp } from './contracts.ts'
 import { type Desk, type Menu, terms, at, check, must, live, pos, ask, str, pay, income, moveItem, mark, price, roll, note, contract, recover, sleep, high, person, applyEconomy } from './economy.ts'
+import { cityInterior } from './interior.ts'
 import { applyStudy } from './academy.ts'
 import { applyGamble } from './gambling.ts'
 import type { nourish as intake, applyWork as shift } from './life-sim.ts'
@@ -328,11 +329,15 @@ export function venueMenu(d:Desk):Menu[]{
  for(const id of f.books)out.push({label:'研读 '+id,op:{op:'read_book',id}})
  if(!d.site)return out
  for(const c of f.cases)if(c.site===d.site.id)out.push({label:'取报告 '+c.id+' · 第'+c.due+'段',op:{op:'report',id:c.id}})
+ // 原有业务入口仍然可用。分店同一业态的柜台只在本屋内寻址，露天摊位不创建室内。
+ const room=d.site.interior!=='none'&&s.where.room===d.site.id+'.i.main'?cityInterior(d.site):undefined
  for(const svc of r.facilities.values() as Iterable<Service>){
    if(!available(d,svc))continue
    const cost=price(d,svc.price,svc.kind)
+   const face=room?.zones.find(zone=>zone.service===svc.kind)??room?.zones[0]
+   const where=face?' '+face.label+'（标高 '+face.front.y+' m）。':''
    const add=(label:string,data:Record<string,unknown>={},fields:NonNullable<Menu['fields']>={})=>
-     out.push({label:svc.name+' '+label,detail:svc.description+' 基价'+cost+'厘，'+svc.ticks+'段。',op:{op:'venue',service:svc.id,...data},fields})
+     out.push({label:svc.name+' '+label,detail:svc.description+where+' 基价'+cost+'厘，'+svc.ticks+'段。',op:{op:'venue',service:svc.id,...data},fields})
    switch(svc.handlerId){
      case 'currency':case 'deed':case 'work':case 'study':case 'game':continue // moneyMenu、工作、教务与赌桌菜单直达对应流程
      case 'clinic':case 'inn':

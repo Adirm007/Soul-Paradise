@@ -1,6 +1,6 @@
 import * as T from '../three.module.js';
 import {construction,sceneKits,sceneOrders,sceneUses} from '../scene-catalog.js';
-import {loadKits,disposeKits,kitRevision} from './models.js';
+import {loadKits,disposeKits,kitRevision,modelSpec,loadStreamMaps} from './models.js';
 import {setSurfaceWeather} from '../hd2d/surface.js';
 
 const mounted=new Set(Object.values(sceneUses).flat());
@@ -8,6 +8,7 @@ const mounted=new Set(Object.values(sceneUses).flat());
 // 批次入口不同。只在本场确实要用时导入。材质未就绪时仍可操作原有简化几何。
 async function prepare(batch) {
   if(batch==='hd2d') return {art:await loadKits(),release:disposeKits};
+  if(batch==='stream') return loadStreamMaps();
   if(batch==='timber-wall') return {art:await import('./kits/B1033/source/walls.mjs'),release(){}};
   const spec=sceneKits[batch];
   const art=await import(new URL('../'+spec.entry,import.meta.url));
@@ -125,6 +126,17 @@ function collect(entry) {
   finally {for (const pin of entry.pins) drop(pin);}
 }
 function drop(entry) {entry.users--;collect(entry);}
+
+// 简图接管期间跨过旧街区与新街区之间的空档，沿用同一份批次计数。
+export function holdBatch(batch) {
+  let entry=retain(batch);
+  return ()=>{
+    if(!entry) return;
+    const held=entry;
+    entry=null;
+    drop(held);
+  };
+}
 
 export function discardGeometry(root) {
   const shapes=new Set();
@@ -263,12 +275,17 @@ export function createLibrary(canvas) {
       if(!sheets.has(key)) sheets.set(key,build());
       return sheets.get(key);
     }
+    // 城镇由场景订单装配桥、岸和街屋。水层单独持有贴图，加载时只用程序水面。
+    // undefined 表示沿用完整套件的水面，null 表示这一帧还在等待城镇贴图。
+    function waterMaps() {
+      const env=frame.environment;
+      if(env?.kind==='town' && env.stream && !env.wildV4) return get('stream')?.maps??null;
+    }
     function commit(redraw) {
       if (generation!==epoch) return;
-      // makeDeck 此时已写入公开环境。野地与溪流需要自然套件和水面贴图，
-      // 普通生成房间只用自身订单，刷新时不再顺带下载整城。主城由 cityChunk 持有。
       const env=frame.environment;
-      if(typeof window!=='undefined' && (env?.kind==='wild' || env?.stream)) get('hd2d');
+      if(typeof window!=='undefined' && (env?.kind==='wild' || env?.wildV4 ||
+         env?.stream && env.kind!=='town')) get('hd2d');
       // 先放掉各实例独有的几何，再回收上个地点不用的共享材质。
       for (const [key,item] of objects) if (!kept.has(key)) {
         retire(item);objects.delete(key);
@@ -313,6 +330,7 @@ export function createLibrary(canvas) {
         record:(...args)=>record(scope,...args)};
     }
     const frame=scoped(Array.isArray(context)?context:[context]);
+    frame.waterMaps=waterMaps;
     return frame;
   }
   function detach() {
@@ -337,10 +355,19 @@ export function recordCost(canvas,renderer,extra={}) {
   return cost;
 }
 
-import {createCityKit,disposeCityKit,getLightingPreset} from './city-kit-base.js';
+import {SHADOW_LAYER} from '../hd2d/sprite.js';
+import {createCityKit,disposeCityKit,settleCityKit,batchCityShadows,getLightingPreset} from './city-kit-base.js';
+import {terrainSkin,releaseSkin} from './terrain-skin.js';
 import {cityPlan} from './layout.js';
 import {cityStreetBed,commonCityFront,commonCityInfill} from './streets.js';
 import {commonCityRoom,commonCityFurniture} from './building.js';
+
+// Three 复用点光距离材质和日光深度材质。无贴图的静态投影不会覆盖旧的 map uniform，
+// 下个街区就可能重传已归还的底色图。实心投影只需轮廓，在写入 uniform 前去掉贴图。
+function solidCityShadow(renderer,object,camera,shadowCamera,geometry,depth) {
+  if(depth.alphaTest || depth.displacementMap || depth===object.customDepthMaterial || depth===object.customDistanceMaterial) return;
+  depth.map=depth.alphaMap=null;
+}
 
 // 每个动态件自有一个可运动的子批次。父节点只承担门槛的平移、朝向，避免 update 重写世界变换。
 export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
@@ -348,6 +375,8 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
   if(old && old.key===plan.key && old.assets===assets && !old.outdated()) return old;
   const {seed,timeOfDay}=plan.context;
   const root=new T.Group(),lights=[],motions=[],built=[];
+  // 室内投影单独挂到光照层，不给家具槽位增加第二套实体顶点。
+  const roomShadow=scene.room&&lod>0?new T.Group():null;
   const fallback=timeOfDay==='night'?'cityNight':timeOfDay;
   const preset=timeOfDay==='eternal'?getLightingPreset('eternalNight'):
     assets?.mod.lightingPreset?.(timeOfDay,plan.context)??
@@ -363,20 +392,36 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
     if(released) return;
     released=true;
     root.removeFromParent();
+    if(roomShadow) {
+      roomShadow.removeFromParent();
+      disposeCityKit(roomShadow);
+      roomShadow.clear();
+    }
+    releaseSkin(root);
     disposeCityKit(root);
     root.clear();
+    for(const light of lights) if(light.ownerNode) light.ownerNode=null;
     motions.length=lights.length=0;
     if(entry) drop(entry);
   }
+  // 显隐随所属组，避免在灯光参数的序列化结果里包含整棵几何树。
+  function registerLight(light,ownerNode) {
+    Object.defineProperty(light,'ownerNode',{value:ownerNode,writable:true});
+    lights.push(light);
+  }
   function batchInto(parent,draw) {
-    const k=createCityKit({seed,lod,city:scene.cityId});
+    const k=createCityKit({seed,lod,city:scene.cityId,scope:root.id});
     try {draw(k);} finally {parent.add(k.finish());}
     return parent.children.at(-1);
   }
   try {
     setSurfaceWeather({...weather,indoor:!!scene.room});
+    const layout=scene.districtLayout;
+    // 俯瞰覆盖整区，放大投影分格以减少两级日照重复提交。
+    const cellSize=lod===1?32:16;
+    if(layout && !scene.room) terrainSkin(root,plan.context,{lights});
     batchInto(root,k=>{
-      if(!scene.room) cityStreetBed(k,plan.context,known(scene.landmarkModel),assets?.mod?.ownsStreetBed===true);
+      if(!layout&&!scene.room) cityStreetBed(k,plan.context,known(scene.landmarkModel),assets?.mod?.ownsStreetBed===true);
       for(const job of plan.jobs) {
         const {kind,model,transform}=job;
         const {x,y,z,yaw}=transform;
@@ -388,28 +433,55 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
         local.updateMatrix();
         function addLight(spec) {
           const point=new T.Vector3().fromArray(spec.position).applyMatrix4(local.matrix);
-          lights.push({...spec,point});
+          registerLight({...spec,point},local);
         }
-        function motion({id,pivot,draw,update}) {
-          const group=batchInto(local,draw);
+        function motion({id,pivot,draw,update,articulated=false}) {
+          // 复合运动分开承载轨道坡度与车身转向，灯和挂点跟随最终车身。
+          const group=articulated?new T.Group():batchInto(local,draw);
+          if(articulated) local.add(group);
+          const body=articulated?batchInto(group,draw):group;
           group.name=id;
           group.position.fromArray(pivot);
-          update(group,0);
-          if(!reducedMotion) motions.push(seconds=>update(group,seconds));
+          update(group,0,body);
+          settleCityKit(body);
+          // 桥跨和岸屋随镜头独立显隐。实心投影在组内合批，随组移动或退出。
+          if(lod>0 && !scene.room && !articulated && ['bridge','lot'].includes(group.userData.cutKind))
+            batchCityShadows(group,SHADOW_LAYER,{localToRoot:true,cellSize});
+          // 墙和夹层借此接口分组，剖切只改材质覆盖率，实体轮廓固定。
+          group.userData.moving=!['roomWall','upper','beam','fixture','partition'].includes(group.userData.cutKind);
+          if(!reducedMotion&&group.userData.moving) motions.push(seconds=>update(group,seconds,body));
         }
         const ctx={...job.ctx,motion,addLight,light:typeof scene.light==='string'?scene.light:addLight};
         const custom=known(model);
-        k.withTransform(transform,()=>{
+        function drawJob(k) {
+          if(kind==='infill') {commonCityFront(k,ctx);return;}
           if(custom) {
-            if(assets.mod.buildHook(k,model,ctx)===false) throw Error('未知挂点 '+model);
+            const made=assets.mod.buildHook(k,model,ctx);
+            if(made===false && kind==='front' && ctx.lot) commonCityFront(k,ctx);
+            else if(made===false) throw Error('未知挂点 '+model);
             built.push(model);
           } else if(kind==='front') commonCityFront(k,ctx);
           else if(kind==='room') commonCityRoom(k,ctx);
           if(kind==='room' && !(custom && assets.mod.rendersFurniture===true)) commonCityFurniture(k,ctx);
-        });
+        }
+        if(job.lot && !scene.room) {
+          local.name=job.lot.owner;
+          local.userData.cutKind='lot';local.userData.lot=job.lot;
+          batchInto(local,k=>{
+            drawJob(k);
+            if(!job.lot.door) return;
+            const id='street.streetLight.doorLamp',fixture=modelSpec(id)?.lights?.[0];
+            const [u,v,w]=fixture?.point??fixture?.at??[0,.2,0];
+            const x=-1.1,z=.35;
+            addLight({kind:'door',position:[x+u,2.05+v,z+w],id:job.lot.owner+'/lamp',drop:2.05+v,
+              surface:job.lot.door.surface,main:job.lot.stories>=3});
+            if(k.hasModel(id)) k.addModel(id,{x,y:2.05,z,lights:false});
+            else k.add('lantern',{x,y:2.25,z,scale:.65});
+          });
+        } else k.withTransform(transform,()=>drawJob(k));
         if(!local.children.length) root.remove(local);
       }
-      if(!scene.room && Array.isArray(scene.infill)) {
+      if(!layout && !scene.room && Array.isArray(scene.infill)) {
         const customInfill=typeof assets?.mod?.buildInfill==='function'?assets.mod.buildInfill:null;
         for(const lot of scene.infill) {
           k.withTransform({x:lot.at.x,y:lot.at.y,z:lot.at.z,yaw:lot.yaw},()=>{
@@ -420,22 +492,29 @@ export function cityChunk(scene,assets,lod,weather,reducedMotion,old,refresh) {
       }
     });
     root.name=scene.room?.id??scene.district;
+    if(roomShadow) {
+      roomShadow.matrixAutoUpdate=false;
+      roomShadow.matrix=root.matrix;
+      batchCityShadows(root,SHADOW_LAYER,roomShadow);
+    } else if(layout&&lod>0) batchCityShadows(root,SHADOW_LAYER,{cellSize});
     const pivots=[];
     root.updateMatrixWorld();
     root.traverse(node=>{
+      if(node.isMesh && node.castShadow && node.onBeforeShadow===T.Object3D.prototype.onBeforeShadow)
+        node.onBeforeShadow=solidCityShadow;
       if(!node.userData.cityBatch) return;
       for(const p of node.userData.pivots??[]) pivots.push({...p,parent:node});
       for(const spec of node.userData.lights??[]) {
         const point=spec.point.clone().applyMatrix4(node.matrixWorld);
         const id=spec.id??root.name+'/model/'+lights.length;
-        lights.push({...spec,id,point});
-        if(node.parent!==root && !reducedMotion) motions.push(()=>{
+        registerLight({...spec,id,point},node);
+        if(node.parent!==root && node.userData.moving!==false && !reducedMotion) motions.push(()=>{
           node.updateWorldMatrix(true,false);
           point.copy(spec.point).applyMatrix4(node.matrixWorld);
         });
       }
     });
-    return {root,lights,pivots,built,preset,release,key:plan.key,assets,outdated,
+    return {root,roomShadow,lights,pivots,built,preset,timeOfDay,release,key:plan.key,assets,outdated,
       animate(seconds){for(const update of motions) update(seconds);},
       animated:motions.length>0||lights.some(l=>l.pulse)};
   } catch(e) {release();throw e;}

@@ -1,30 +1,31 @@
 import * as T from './three.module.js';
 import { group,release,ring,shade,glow,box,orb } from './materials.js';
 import { figure,releaseFigures } from './figures.js';
-import { makeDeck,makeLinks,makeMark,rise } from './geometry.js';
+import { makeDeck,makeLinks,makeMark,capsuleOccludes,cutawayRig } from './geometry.js';
 import { partCenter,touchSurfaces } from './scene-catalog.js';
 import { createLibrary,detailFor,recordCost } from './scene-assets/library.js';
 import { releaseTerrain,foreground } from './terrain.js';
 import { lightRig } from './lighting.js';
 import { atmosphere,weatherLook } from './weather.js';
-import { skyBackdrop } from './landscape.js';
+import { skyBackdrop,fieldSight } from './landscape.js';
+import { batchCityShadows,disposeCityKit } from './scene-assets/city-kit-base.js';
 import { riverSurface } from './water.js';
 import { faceBox,poseFor,pos } from './render-clock.js';
-import { axes,contains } from './scene-assets/layout.js';
+import { axes,contains,environmentFor } from './scene-assets/layout.js';
 import { inkAt } from './atlas.js';
 import { createHD2D,qualityFor,qualityLevels } from './hd2d/pipeline.js';
-import { hd2dCamera,frameCamera } from './hd2d/camera.js';
+import { hd2dCamera,frameCamera,streetHeight,streetAim,streetShot,streetFocus } from './hd2d/camera.js';
 import { adoptWater } from './hd2d/water.js';
 import { lookFor } from './hd2d/look.js';
-import { fitSun } from './hd2d/lights.js';
-import { litSpriteMaterial } from './hd2d/sprite.js';
+import { cascadedSun } from './hd2d/lights.js';
+import { litSpriteMaterial,SHADOW_LAYER } from './hd2d/sprite.js';
 import { chainCompile } from './hd2d/volume.js';
 
 export { createHD2D,qualityFor,hd2dCamera,frameCamera,adoptWater };
 
 const displayed=new WeakMap(),keys=new WeakMap();
 export function inspectView(canvas,points) {return displayed.get(canvas)?.(points)??null;}
-const point=(p,lift=0)=>new T.Vector3(p.x,p.y*rise+lift,p.z);
+
 const visible=node=>{
   for(let p=node;p;p=p.parent) if(!p.visible) return false;
   return true;
@@ -34,7 +35,7 @@ const clamp=t=>Math.max(0,Math.min(1,t));
 // 只有走到侧渡的已知连接时才装配该处的水面。桥长由两个岸沿之间的格数决定，
 // 不从楼层种子反推隐蔽支路。熄灯、仅有界灯或尚未公开两端时沿用原来的局部投影。
 function riverView(scene) {
-  if(!scene.wilderness || !scene.here.lit || scene.here.source==='stake' || !scene.here.outdoor) return scene;
+  if(scene.frame?.metre || !scene.wilderness || !scene.here.lit || scene.here.source==='stake' || !scene.here.outdoor) return scene;
   const link=scene.space.links.find(l=>l.from==='inlet' && (l.to==='islet'||l.to==='bank'));
   if(!link || link.path.length<3) return scene;
   const a=link.path[1],b=link.path.at(-2),x=(a.x+b.x)*.5,z=(a.z+b.z)*.5;
@@ -58,15 +59,15 @@ function siteKey(snapshot) {
   const obscured=!here.lit || here.source==='stake';
   const landscape=obscured?[space.tiles,space.adjacent,space.links,space.marks]:[frame?.sections,frame?.components,frame?.fronts,scene.wilderness?.stream,
     scene.wilderness?.bridge,scene.wilderness?.landmark,scene.wilderness?.cliffs,space.landings,
-    space.links.map(l=>[l.path,l.access,l.broad,l.closed,l.side,l.from,l.to]),
+    space.links.map(l=>[l.path,l.curve,l.access,l.broad,l.closed,l.side,l.from,l.to]),
     space.parts.map(p=>[p.id,p.x,p.y,p.open,p.angle,p.bodyWidth,p.bodyDepth,p.slots,
       p.id==='basket' && Object.keys(p.contents).length>0]),
     space.marks.filter(m=>!['person','foe'].includes(m.role))];
   const light=here.roomLight;
   const outlet=weather?.opening?[weather.sense,weather.opening,weather.kind,weather.wind,weather.intensity]:
     ['open','shelter'].includes(weather?.sense);
-  const key=JSON.stringify([snapshot.saveId,snapshot.branchId,frame?.scene,frame?.layout,frame?.section,frame?.origin,
-    here.id,here.lit,here.source,here.outdoor,here.settled,state.on,scene.ground,space.deck,landscape,frame?.abutments,outlet,
+  const key=JSON.stringify([snapshot.saveId,snapshot.branchId,frame?.scene,frame?.layout,frame?.layoutVersion,frame?.fingerprint,frame?.metre,frame?.section,frame?.origin,
+    obscured?null:scene.wilderness?.terrainV4,here.id,here.lit,here.source,here.outdoor,here.settled,state.on,scene.ground,space.deck,landscape,frame?.abutments,outlet,
     light && [light.item,light.on,light.at,light.lift],scene.wilderness?.anchor,scene.shelter,
     scene.trouble?.active,scene.trouble?.foe?.phase,scene.services?.map(s=>s.kind),
     scene.calendar?.season,frame?.kind==='wild' && scene.calendar?.season==='winter' && weather?.snow>.44,
@@ -372,7 +373,9 @@ function silhouette(root,env) {
     for(let i=0;i<4;i++) {
       const u=(uv.getX(i)-cel.foot)*cel.height*cel.w/cel.h;
       const v=(uv.getY(i)+cel.base-1)*cel.height+lift;
-      pos.setXYZ(i,feet.x+u*right.x+v*dir.x,feet.y+.018,feet.z+u*right.z+v*dir.z);
+      const x=u*right.x+v*dir.x,z=u*right.z+v*dir.z;
+      const n=support.normal,dy=n?.y?-(n.x*x+n.z*z)/n.y:0;
+      pos.setXYZ(i,feet.x+x,support.y*(env.rise??.36)+dy+.018,feet.z+z);
     }
     pos.needsUpdate=true;
   }
@@ -380,11 +383,13 @@ function silhouette(root,env) {
 }
 
 function addActor(root,env,mark,selectable) {
+  const rise=env.rise??.36;
   const hero=mark.role==='player';
   const unit=figure(root,mark.action,mark.name,{id:mark.id,lift:mark.lift,still:mark.still});
   const body=unit.userData,ink=paperLight(body.sprite);
   const shadow=silhouette(root,env);
-  const contact=shade(root,0,0,1,.6,.017);
+  const contact=shade(root,0,0,.9,.45,.017);
+  contact.material=contact.material.clone();contact.material.opacity=.55;
   const ringMark=hero?ring(root,'#dcb575',0,.024,0,.394,.015,'lit'):
     mark.distress?ring(root,'#ffa06e',0,.043,0,.45,.046,'lit'):null;
   if(!mark.departing) selectable(body.sprite,{role:mark.role,person:mark.person,jobId:mark.jobId,key:mark.key});
@@ -408,7 +413,7 @@ function addActor(root,env,mark,selectable) {
   function shadeBody(frame,camera,lights) {
     if(!unit.visible) return;
     const p=hero?frame.player:mark;
-    const support=env.layer.find(s=>Math.abs(s.y-p.y)<.022 && contains(s,p,.002));
+    const support=env.trail?.walk(p)??env.layer.find(s=>Math.abs(s.y-p.y)<.022 && contains(s,p,.002));
     exposed=hero && !frame.walking?!!frame.snapshot.scene.weather?.exposed:env.weatherAt(p).exposed;
     const lift=mark.lift??0;
     torso.copy(feet);torso.y+=lift+.84;
@@ -424,34 +429,43 @@ function addActor(root,env,mark,selectable) {
       // 投影的方向另由太阳、手灯或现场灯决定，窄梯上不能将影子延伸到下一阶。
       const free=support.width/2-Math.abs(p.x-support.x)>.92 &&
         support.depth/2-Math.abs(p.z-support.z)>.92;
-      const w=Math.min(free?1.83:1.49,support.width),d=Math.min(free?1.23:.91,support.depth);
+      const w=Math.min(.9,support.width),d=Math.min(.45,support.depth);
       const within=(v,c,r)=>Math.max(c-r,Math.min(c+r,v));
       contact.rotation.set(-Math.PI/2,free?-Math.atan2(right.z,right.x):0,0,'YXZ');
+      if(support.normal) {
+        const align=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3().copy(support.normal).normalize());
+        contact.quaternion.premultiply(align);
+      }
       contact.scale.set(w,d,1);
       contact.position.set(within(p.x,support.x,(support.width-w)/2),support.y*rise+.026,
         within(p.z,support.z,(support.depth-d)/2));
     }
   }
-  return {mark,unit,ink,pose,shadeBody,anchor:feet,readShade:()=>({contact:contact.visible?contact.position.toArray():null,
+  return {mark,unit,ink,contact,pose,shadeBody,anchor:feet,readShade:()=>({contact:contact.visible?contact.position.toArray():null,
       cast:shadow.read()}),get sheet(){return body.sprite.userData.cel.sheet;},
     get sample(){return sample;},get exposed(){return exposed;}};
 }
 
 export function createView(canvas,context) {
+  let rise=.36,cascades,framing,lastCut;
+  let field,fieldShadow;
+  const trailShot={};
+  const point=(p,lift=0)=>new T.Vector3(p.x,p.y*rise+lift,p.z);
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:false});
   const stage=new T.Scene(),camera=hd2dCamera();
   const ray=new T.Raycaster();
+  ray.layers.set(0);
   const library=createLibrary(canvas),ghosts=new Map(),aperture=apertures(renderer,camera);
   const origin=new T.Vector3(),aimPoint=new T.Vector3(),focus=new T.Vector3();
   const sky=skyBackdrop(stage,T);
-  let hd,look,water,leaves,sun,ambient,lastShadow,reflection;
+  let hd,look,water,leaves,sun,lastShadow,reflection;
   const sections=[],interactive=[],occupants=[],tokens=[],obstacles=[];
   const guards=[],bounds=new Map(),hiddenPlates=[];
   let key,root,live,env,light,air,hint,viewport,actorsKey,perspective,detail,scale,lastSight;
   let chunksFor,activeChunks,sequence=0;
   function world(p,h=0) {return point(p,h).add(origin);}
   function clearActors() {
-    for(const actor of occupants) actor.ink.material.dispose();
+    for(const actor of occupants) {actor.ink.material.dispose();actor.contact.material.dispose();}
     occupants.length=tokens.length=0;
     if(live) {release(live);live.removeFromParent();}
     live=actorsKey=hint=undefined;
@@ -468,7 +482,15 @@ export function createView(canvas,context) {
     flushMaterials();
     clearActors();
     water?.dispose();
-    water=leaves=sun=ambient=reflection=lastShadow=undefined;
+    cascades?.dispose();cascades=undefined;
+    framing?.dispose();framing=lastCut=undefined;
+    if(fieldShadow){
+      fieldShadow.removeFromParent();
+      disposeCityKit(fieldShadow);
+      fieldShadow=undefined;
+    }
+    if(field){fieldSight(field);field=undefined;}
+    water=leaves=sun=reflection=lastShadow=undefined;
     for(const p of obstacles) if(p.userData.faded) fade(p,false,ghosts);
     for(const mat of ghosts.values()) if(next) deferred.push(mat);else mat.dispose();
     ghosts.clear();
@@ -489,10 +511,30 @@ export function createView(canvas,context) {
     // 探索视宽沿用原有步行尺度，在焦平面换算为透视相机的距离。
     const width=combat?9.8:crossing?12.1:open?19.6:16;
     const height=combat?8.2:crossing?9.7:open?14.85:12.5;
-    const halfH=.5*Math.max(height+(5.3-height)*near,(width+(6.2-width)*near)*h/w);
-    aimPoint.copy(point(center,open?1.62-.72*lens:.73+.1*lens));
+    let pitch=0,halfH=open?streetHeight(w,h,near):.5*Math.max(height+(5.3-height)*near,(width+(6.2-width)*near)*h/w);
+    aimPoint.copy(point(center,open?streetAim(near):.73+.1*lens));
+    trailShot.settling=false;
+    const beds=scene.shelter?.beds;
+    if(!combat&&!crossing&&beds?.length&&scene.space.deck) {
+      // 扎营后以旅人和铺位共同构图。临崖的向前探镜会把身后整排铺位挤出画布。
+      const bounds=new T.Box3().setFromPoints([point(frame.world??center)]);
+      const offset=point(scene.frame?.origin??{x:0,y:0,z:0});
+      for(const bed of beds) for(const p of [bed,bed.end]) bounds.expandByPoint(point(p).add(offset));
+      const target=bounds.getCenter(new T.Vector3());
+      target.y+=.85;
+      aimPoint.lerp(target,1-near);
+      const radius=bounds.getSize(new T.Vector3()).length()*.5+1;
+      halfH=Math.max(halfH,(1-near)*radius*Math.max(1,h/w)*1.18);
+    } else if(open&&scene.frame?.metre&&scene.here.lit&&scene.here.source!=='stake') {
+      const shot=streetShot(trailShot,environmentFor(scene).trail,frame.player,frame);
+      aimPoint.x+=shot.x-frame.player.x;
+      aimPoint.y+=shot.y-frame.player.y-streetAim(near);
+      aimPoint.z+=shot.z-frame.player.z;
+      halfH=shot.halfH;pitch=shot.pitch;
+    }
     frameCamera(camera,{mode:combat?'battle':scene.here.outdoor?'street':'room',
-      angle,lens:near,aim:aimPoint,halfH,w,h,ms:frame.ms,reduced:frame.reduced});
+      angle,lens:near,aim:aimPoint,halfH,pitch,w,h,ms:frame.ms,reduced:frame.reduced});
+    if(open) look.dof.sharpNear=streetFocus(camera,point(frame.world??center));
     scale=h/(2*camera.userData.hd2d.now.halfH);
   }
   function preset(frame) {
@@ -507,7 +549,7 @@ export function createView(canvas,context) {
   // 保留逐灯遮挡、窗孔投影和点灯时序。水面取同一份实时灯位，灯芯只在 HDR 通道发光。
   function prepareLight() {
     sun=stage.children.find(o=>o.isDirectionalLight);
-    ambient=stage.children.find(o=>o.isHemisphereLight);
+    cascades=cascadedSun(stage,sun);
     Object.assign(sun.shadow,{normalBias:.02,bias:-.0002,radius:3});
     reflection=light.entries.map(entry=>{
       const lamp={position:new T.Vector3(),color:entry.color,intensity:0};
@@ -525,25 +567,26 @@ export function createView(canvas,context) {
   function daylight(frame,pose) {
     light.update(frame,camera,pose);
     const s=frame.sky;
-    ambient.intensity=Math.min(ambient.intensity,look.ambient);
+    // 有照明的野地由现场光照统一控制。未知区和桩灯不获得天空反射。
+    const openField=env.allowed&&s.outside&&s.biome;
     const moon=s.outside && !s.day;
     sun.castShadow=s.sun || moon;
-    if(moon) sun.intensity=((s.biome && s.biome!=='ice'?1.38:1.25)-.55*s.cloud)*(1-.28*s.mist);
+    if(!env.allowed) sun.castShadow=false;
     if(sun.castShadow) {
       const stamp=[frame.angle,scale,frame.w,frame.h,camera.userData.hd2d.now.elevation,...s.dir].join('/');
       if(lastShadow?.stamp!==stamp || lastShadow.center.distanceToSquared(aimPoint)>.42) {
-        fitSun(sun,camera,aimPoint,{ground:focus.y-.9,mapSize:detail.shadow,dir:light.dir,reach:1.9});
+        cascades.fit(camera,aimPoint,light.dir);
         lastShadow={stamp,center:aimPoint.clone(),position:sun.position.clone(),target:sun.target.position.clone()};
         renderer.shadowMap.needsUpdate=true;
       } else {
         sun.position.copy(lastShadow.position);sun.target.position.copy(lastShadow.target);
       }
-    } else lastShadow=undefined;
+    } else {lastShadow=undefined;cascades.fit(camera,aimPoint,light.dir);}
     if(stage.fog) {
       // 远坡的淡出距离相对焦平面，避免变焦时露出谷底接缝。
       const distance=camera.position.distanceTo(aimPoint);
-      stage.fog.near=distance+Math.max(3,(s.biome?5:7)-s.mist*3);
-      stage.fog.far=stage.fog.near+(s.biome?19:17)-s.mist*4;
+      stage.fog.near=distance+(openField?7:Math.max(3,7-s.mist*3));
+      stage.fog.far=openField?distance+62:stage.fog.near+17-s.mist*4;
     }
     for(const [i,entry] of light.entries.entries()) {
       const lamp=reflection[i];
@@ -576,10 +619,32 @@ export function createView(canvas,context) {
         const slope=sight.dot(axis)/depth;
         return Math.abs(relative.dot(axis)-slope*front)<halfSize+radius+Math.abs(slope)*d;
       };
-      return overlaps(right,w) && overlaps(up,h);
+      return overlaps(right,w) && overlaps(up,h) &&
+        capsuleOccludes(b.box,p,camera.position,Math.max(radius,1.2));
     });
   }
   const sight=new T.Vector3();
+  // 只检测眼前的独立树冠。这里的包围盒和脚点都在当前野地的局部坐标中。
+  const trailEye=new T.Vector3(),chest=new T.Vector3(),nearTree=new T.Vector3();
+  function clearTrail(player) {
+    trailEye.copy(camera.position).sub(origin);
+    chest.set(player.x,player.y+.91,player.z);
+    const right=relative.setFromMatrixColumn(camera.matrixWorld,0);
+    const dx=-right.z,dz=right.x;
+    // 竖屏的机位比横屏远。按树冠近缘与镜头的实际距离筛选。
+    const eyeDepth=(trailEye.x-player.x)*dx+(trailEye.z-player.z)*dz;
+    fieldSight(field,(box,hidden)=>{
+      if(box.max.y<player.y+.26)return false;
+      const offset=box.getCenter(nearTree).sub(chest);
+      const depth=offset.x*dx+offset.z*dz;
+      const extent=.5*(Math.abs(dx)*(box.max.x-box.min.x)+Math.abs(dz)*(box.max.z-box.min.z));
+      if(depth<.22||depth-extent>eyeDepth)return false;
+      const radius=(hidden?.32:0)+Math.min(2.15,1.26+depth*.072);
+      if(Math.abs(offset.dot(right))>radius+.55*((box.max.x-box.min.x)+(box.max.z-box.min.z)))return false;
+      return capsuleOccludes(box,chest,trailEye,radius);
+    });
+  }
+
   // 整栋剖面只看人物到镜头的实际射线。
   // 把脚下至肩头的线段扩到箱体上测试，不能错切在人物斜后方的另一栋楼。
   function cutsSight(box,p) {
@@ -626,7 +691,7 @@ export function createView(canvas,context) {
     const under=span=>(span.y-player.y)*rise-(span.thickness??.25)>1.7 && contains(span,player);
     const canopy=env.kind==='wild'?env.decks.filter(under):[];
     const turn=Math.round(angle*36),zoom=Math.round(frame.lens*10);
-    const state=[turn,zoom,scale,frame.w,frame.h,frame.orbiting,hint && pos(hint),walking?.index,
+    const state=[turn,zoom,scale,camera.userData.hd2d.now.elevation,frame.w,frame.h,frame.orbiting,hint && pos(hint),walking?.index,
       walking?Math.floor(walking.progress*3):pos(player),!!frame.cue?.fallen,...env.spans.map(under),
       ...canopy.map(p=>p.deck)].join('/');
     if(state===lastSight) {
@@ -791,11 +856,20 @@ export function createView(canvas,context) {
     canvas.dataset.remains=String(drops.size);
     light=lightRig(stage,root,renderer,snapshot,art,env);
     prepareLight();
-    if(hd.supported && env.stream) {
-      water=adoptWater(root,hd.layers.water,{shared:hd.shared,look});
+    if(hd.supported && (env.stream||env.wildV4)) {
+      water=adoptWater(root,hd.layers.water,{shared:hd.shared,look,maps:art.waterMaps()});
     }
     air=atmosphere(root,env,scene,detail,light,aperture,hd);
     leaves=foreground(stage,art,env,scene);
+    cascades.bind(root);
+    if(env.wildV4){
+      field=root.children.find(o=>o.userData.field);
+      if(field){
+        sun.shadow.camera.layers.enable(SHADOW_LAYER);
+        fieldShadow=batchCityShadows(field,SHADOW_LAYER,{localToRoot:true});
+      }
+      framing=cutawayRig(root);
+    }
     stage.updateMatrixWorld();
     obstacles.push(...new Set([...sections,...interactive.filter(p=>{
       const meta=p.userData.worldPick;
@@ -803,7 +877,7 @@ export function createView(canvas,context) {
     })]));
     for(const part of obstacles) {
       const box=new T.Box3().setFromObject(part);
-      if(!box.isEmpty()) bounds.set(part,{center:box.getCenter(new T.Vector3()),
+      if(!box.isEmpty()) bounds.set(part,{box,center:box.getCenter(new T.Vector3()),
         half:box.getSize(new T.Vector3()).multiplyScalar(.5)});
     }
     const current=sequence;
@@ -841,7 +915,7 @@ export function createView(canvas,context) {
     ray.setFromCamera(new T.Vector2(2*x/w-1,1-2*y/h),camera);
     let behind;
     for(const hit of ray.intersectObjects([...tokens,...interactive],true)) {
-      if(!visible(hit.object) || hit.object.isSprite && !hit.object.userData.actor) continue;
+      if(!visible(hit.object) || hit.object.userData.noPick || hit.object.isSprite && !hit.object.userData.actor) continue;
       let obj=hit.object;
       while(obj && !obj.userData.worldPick) obj=obj.parent;
       if(!obj) continue;
@@ -920,10 +994,12 @@ export function createView(canvas,context) {
     sky.update(frame);
     renderer.info.autoReset=false;renderer.info.reset();
     renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap;
+    rise=snapshot.scene.frame?.metre?1:.36;
     aim(frame);
     const geometry=siteKey(snapshot);
     focus.copy(point(frame.world??frame.center,.9));
-    if(key!==geometry || setup.id!==detail?.id || setup.compact!==detail?.compact) {
+    const rebuilt=key!==geometry || setup.id!==detail?.id || setup.compact!==detail?.compact;
+    if(rebuilt) {
       detail=setup;build(frame);key=geometry;
     }
     activeChunks=chunksFor?.(snapshot.scene.frame?.chunks)??{chunks:0,preload:0};
@@ -943,6 +1019,9 @@ export function createView(canvas,context) {
     daylight(frame,pose);
     for(const actor of occupants) actor.shadeBody(frame,camera,light);
     cutaway(frame);
+    const changing=framing?.update(camera,point(frame.world??frame.center),Math.min(.25,(frame.ms-(lastCut??frame.ms-16))*.001),frame.reduced,false);
+    if(field)clearTrail(frame.player);
+    lastCut=frame.ms;
     for(const entry of light.entries) if(entry.core) {
       // 铜罩的原件包含不透明内胆。将亮芯沿原投影射线移至灯罩表面，
       // 仍受人物与前景深度遮挡。光源和点选坐标保持在真实灯芯处。
@@ -955,7 +1034,7 @@ export function createView(canvas,context) {
     const weather=air.update(frame,camera,renderer,look);
     if(water) {
       water.sync();
-      riverSurface(hd.layers.water,env.stream,look,frame.sky,camera.position.distanceTo(aimPoint));
+      if(env.stream) riverSurface(hd.layers.water,env.stream,look,frame.sky,camera.position.distanceTo(aimPoint));
     }
     if(canvas.dataset.pose!==String(pose.cel.pose)) canvas.dataset.pose=String(pose.cel.pose);
     if(canvas.dataset.face!==pose.face) canvas.dataset.face=pose.face;
@@ -966,16 +1045,37 @@ export function createView(canvas,context) {
         point:world(actor.mark.role==='player'?frame.player:actor.mark,actor.mark.lift??0),
         height:actor.sample.cel.height
       }));
-    if(frame.hint) sharp.push({point:world(frame.hint),height:.75});
-    const stats=hd.render(stage,camera,{seconds:frame.reduced?0:frame.ms*.001,
-      focus,sharp,ground:focus.y-.9,sun,lamps:reflection,reduced:frame.reduced});
+    if(frame.hint) sharp.unshift({point:world(frame.hint),height:.75});
+    const anchor=snapshot.scene.wilderness?.anchor;
+    if(anchor?.foot) sharp.unshift({point:world(anchor.foot),height:1.7});
+    for(const entry of light.entries) if(entry.kind==='stake'&&entry.active)
+      sharp.unshift({point:entry.p.clone().add(origin),height:.9});
+    for(const e of snapshot.scene.exits) if(e.gate) sharp.push({point:world(e.gate),height:2,protectText:true});
+    for(const p of snapshot.scene.space.marks) if(p.front) sharp.push({point:world(p),height:1.35});
+    // 首次展开或换景时先批量提交着色器，由浏览器并行编译，避免逐个绘制时同步等待。
+    const precompile=rebuilt&&hd.supported;
+    if(precompile) {
+      const previous=renderer.getRenderTarget(),target=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
+      try {
+        renderer.setRenderTarget(target);
+        cascades.render(()=>renderer.compile(stage,camera));
+      } finally {
+        renderer.setRenderTarget(previous);
+        target.dispose();
+      }
+    }
+    const stats=cascades.render(()=>hd.render(stage,camera,{seconds:frame.reduced?0:frame.ms*.001,
+      focus,sharp,framing:!!leaves||!!env.wildV4,ground:focus.y-.9,sun,lamps:reflection,reduced:frame.reduced}));
+    // 视锥外的材质可能尚未绘制，先完成首次链接检查，再允许后续换景释放它们。
+    if(precompile) for(const program of renderer.info.programs) program.getUniforms();
     // targets 仍记录全档移轴焦带是否启用，独立统计实际执行的管线通道。
     const targets=Number(hd.supported && hd.quality!=='compact' && look.dof.tilt>0);
     flushMaterials();
     if(!displayed.has(canvas)) displayed.set(canvas,inspect);
     const cost=recordCost(canvas,renderer,{...library.usage(),targets,actors:occupants.length,
       ...activeChunks,water:weather.water,passes:stats.passes,waterMeshes:water?.count??0,tier});
-    return {...cost,...weather,face:pose.face,pose:pose.cel.pose};
+    return {...cost,...weather,continuous:!!(weather.continuous||changing||camera.userData.hd2d.blend<1||frame.ms-trailShot.at<600||trailShot.settling),
+      face:pose.face,pose:pose.cel.pose};
   }
   // 联验时从真实场景取坐标，平时不把整套人物、墙体和命中射线抄进 DOM。
   function inspect(points=[]) {
@@ -983,7 +1083,7 @@ export function createView(canvas,context) {
     const {data,snapshot,walking,sky,player}=viewport;
     const {scene}=snapshot;
     // 按物种计数，一棵树拆成树皮、叶簇等多个材质槽时只计一次。
-    const nature={};
+    const nature={...field?.userData.fieldCounts};
     for(const node of sections) if(node.name.startsWith('nature.') && node.children[0]?.isInstancedMesh)
       nature[node.name]=node.children[0].count;
     return {origin:origin.toArray(),focus:viewport.center,world:viewport.world,scale,
